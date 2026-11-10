@@ -1870,6 +1870,15 @@ export type Database = {
         }
         Returns: string[]
       }
+      minha_sessao: {
+        Args: never
+        Returns: {
+          ativo: boolean
+          avisos: number
+          nome: string
+          papel: Database["public"]["Enums"]["papel"]
+        }[]
+      }
       minhas_pendencias: {
         Args: never
         Returns: {

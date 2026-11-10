@@ -10,22 +10,29 @@ export interface Sessao {
   nome: string;
   papel: Papel;
   ativo: boolean;
+  /** Avisos não lidos (selo do menu). */
+  avisos: number;
 }
 
-/** Usuário logado + perfil (uma consulta por requisição). */
+/**
+ * Usuário logado + perfil + avisos (uma ida ao banco por requisição).
+ * O login é conferido pela assinatura do token (chave ES256 do projeto), sem consultar o Supabase Auth.
+ */
 export const obterSessao = cache(async (): Promise<Sessao | null> => {
   const supabase = await clienteServidor();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
-  const { data: perfil } = await supabase.from("perfis").select("nome, papel, ativo").eq("id", user.id).maybeSingle();
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) return null;
+  const { data: linhas } = await supabase.rpc("minha_sessao");
+  const perfil = linhas?.[0];
+  const email = typeof claims.email === "string" ? claims.email : null;
   return {
-    usuarioId: user.id,
-    email: user.email ?? null,
-    nome: perfil?.nome ?? user.email ?? "Usuário",
+    usuarioId: claims.sub,
+    email,
+    nome: perfil?.nome ?? email ?? "Usuário",
     papel: perfil?.papel ?? "leitura",
     ativo: perfil?.ativo ?? false,
+    avisos: perfil?.avisos ?? 0,
   };
 });
 

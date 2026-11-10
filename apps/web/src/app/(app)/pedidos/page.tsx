@@ -38,11 +38,8 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
     const n = Number(termo);
     q = Number.isInteger(n) && n > 0 ? q.eq("numero", n) : q.ilike("cliente_nome", `%${termo.replace(/[%_]/g, "")}%`);
   }
-  const [{ data }, { data: vendedores }, { count: avisos }] = await Promise.all([
-    q,
-    supabase.rpc("nomes_usuarios"),
-    supabase.from("notificacoes").select("id", { count: "exact", head: true }).eq("usuario_id", s.usuarioId).is("lida_em", null),
-  ]);
+  const [{ data }, { data: vendedores }] = await Promise.all([q, supabase.rpc("nomes_usuarios")]);
+  const avisos = s.avisos;
   const nomes = new Map((vendedores ?? []).map((v) => [v.id, v.nome.split(" ")[0]]));
   const lista = data ?? [];
   const colunas: Etapa[] = filtro === "encerrados" ? ["ENTREGUE", "CANCELADO"] : ETAPAS.filter((e) => e !== "ENTREGUE");

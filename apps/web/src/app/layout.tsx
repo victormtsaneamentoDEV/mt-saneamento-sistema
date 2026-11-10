@@ -13,6 +13,9 @@ export const metadata: Metadata = {
   icons: { icon: "/icone.png", apple: "/icone.png" },
 };
 
+// Servidor em São Paulo, ao lado do banco (sa-east-1): cada consulta leva poucos milissegundos.
+export const preferredRegion = "gru1";
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,

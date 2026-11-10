@@ -115,3 +115,15 @@ dialog.janela[open] {
 @media (prefers-reduced-motion: reduce) {
   dialog.janela[open], .toast-entra { animation: none; }
 }
+
+/* Barra de progresso da navegação. */
+@keyframes barra-progresso {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+.barra-progresso {
+  animation: barra-progresso 1s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .barra-progresso { animation: none; width: 100%; opacity: 0.6; }
+}

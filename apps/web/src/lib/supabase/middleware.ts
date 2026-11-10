@@ -27,9 +27,10 @@ export async function atualizarSessao(req: NextRequest) {
     },
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims confere a assinatura do token localmente (chave ES256 publicada pelo projeto, guardada em cache)
+  // e renova a sessão quando o token vence; não faz uma ida ao Supabase Auth a cada página.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? data.claims : null;
 
   const caminho = req.nextUrl.pathname;
   if (!user && !ehRotaPublica(caminho)) {
