@@ -38,12 +38,11 @@ export const GUIA: SecaoGuia[] = [
     titulo: "Estoque",
     papeis: ["estoque", "gerente", "admin"],
     passos: [
-      "Estoque → Lançar (ou o botão de código de barras para ler a etiqueta) → produto → marca → quantidade → confirmar.",
+      "Estoque → Lançar (ou Entrada/Saída no Início) → produto → marca → quantidade → confirmar.",
       "Chegou mercadoria de vários itens? Estoque → Em lote.",
       "Fim do dia: Estoque → Conferência do dia → confira os lançamentos e marque como conferido.",
       "Contagem geral: Estoque → Inventário → conte por produto e marca → finalize (o sistema lança os ajustes).",
       "Pedidos vendidos já aparecem como “reservado” na ficha do produto; a saída é lançada sozinha quando o vendedor marca “Enviado”.",
-      "Etiquetas: Estoque → Etiquetas → por categoria ou escolhendo produtos → imprima (24 por folha A4).",
       "Sem internet: abra “Lançar sem internet” (aparece na faixa amarela ou em /offline). Os lançamentos ficam guardados e vão sozinhos quando a internet voltar.",
     ],
   },

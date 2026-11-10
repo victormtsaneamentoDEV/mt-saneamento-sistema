@@ -15,16 +15,7 @@
 - **Permissões:** cada papel só vê o que já podia ver (orçamentos, só para quem vê custo).
 
 ## Código de barras
-- **Etiquetas (Estoque → Etiquetas).**
-  - Folha A4 com 24 etiquetas de 70 × 37 mm, para folha adesiva ou papel comum.
-  - Podem ser feitas por categoria ou para produtos escolhidos.
-  - Dá para escolher cópias por produto, pular as etiquetas já usadas na folha e mostrar a marca.
-  - Na ficha do produto há o atalho "Imprimir etiqueta".
-- **Formato:** Code 128 com o **código** do produto. O teste lê de volta as barras impressas com um leitor independente (zxing).
-- **Leitura:** botão de câmera no Estoque, no Lançar, na busca de produtos e no Lançar sem internet.
-  - Usa o leitor nativo do aparelho (Android) ou o zxing (iPhone).
-  - Leitor USB ou Bluetooth funciona direto no campo de busca.
-  - O código lido abre a ficha ou o lançamento do produto (`/estoque/abrir`).
+Retirado em 10/11/2026, a pedido do Victor. As etiquetas, o leitor pela câmera e o gerador Code 128 saíram do sistema.
 
 ## Notificações no celular (push)
 - **Como ativar:** Mais → Notificações no celular → Ativar neste aparelho. No iPhone, só funciona com o app instalado na Tela de Início.
@@ -43,6 +34,5 @@
 | Onde | Arquivo | Verificações |
 |---|---|---|
 | Banco | `supabase/tests/07_offline.sql` e `08_push.sql` | 198 no total |
-| Unidade | `packages/regras` (Code 128) | 86 |
-| Unidade | `apps/web` (relatórios, etiquetas lidas de volta) | 35 |
+| Unidade | `apps/web` (relatórios) | 34 |
 | Navegador | `apps/web/e2e/fase6.cjs` | 12, estável em 4 de 4 execuções |

@@ -5,7 +5,7 @@ import { FileDown, FileSpreadsheet } from "lucide-react";
 import { Cartao } from "@/components/ui";
 import type { TipoRelatorio } from "@/lib/relatorios/dados";
 
-const COM_CATEGORIA: TipoRelatorio[] = ["estoque", "compra", "movimentacoes"];
+const COM_CATEGORIA: TipoRelatorio[] = ["estoque", "estoque_dn", "compra", "movimentacoes"];
 const COM_PERIODO: TipoRelatorio[] = ["movimentacoes", "vendas"];
 
 function hoje() {
@@ -31,7 +31,7 @@ export function CartaoRelatorio(p: {
   function url(formato: "pdf" | "xlsx") {
     const q = new URLSearchParams({ formato });
     if (COM_CATEGORIA.includes(p.tipo) && categoria) q.set("categoria", categoria);
-    if (p.tipo === "estoque" && comSaldo) q.set("comSaldo", "1");
+    if ((p.tipo === "estoque" || p.tipo === "estoque_dn") && comSaldo) q.set("comSaldo", "1");
     if (COM_PERIODO.includes(p.tipo)) {
       q.set("de", de);
       q.set("ate", ate);
@@ -65,7 +65,7 @@ export function CartaoRelatorio(p: {
             </select>
           </label>
         ) : null}
-        {p.tipo === "estoque" ? (
+        {p.tipo === "estoque" || p.tipo === "estoque_dn" ? (
           <label className="flex items-center gap-2 self-end pb-2 text-sm">
             <input type="checkbox" className="size-5" checked={comSaldo} onChange={(e) => setComSaldo(e.target.checked)} />
             Só produtos com saldo

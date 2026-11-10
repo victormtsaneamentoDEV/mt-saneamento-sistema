@@ -7,13 +7,13 @@ Estoque, orçamentos e pedidos da **MT Saneamento** (V E Gomes Araújo Ltda., Cu
 | Fase | Situação |
 |---|---|
 | 0 — Planejamento | ✅ aprovado ([plano](docs/fase-0-planejamento.md), [decisões](docs/decisoes.md)) |
-| Regras de negócio | ✅ `packages/regras`, 86 testes (inclui a proposta real Brasil Infra, centavo a centavo, e o Code 128) |
+| Regras de negócio | ✅ `packages/regras`, 83 testes (inclui a proposta real Brasil Infra, centavo a centavo) |
 | 1 — Base (login, papéis, catálogo, importação) | ✅ no ar em https://mt-saneamento-sistema.vercel.app |
 | 2 — Estoque (entrada/saída, ajuste, transferência, lote, conferência do dia, inventário) | ✅ |
 | 3 — Preços e orçamentos | ✅ tabelas PAM/Angolini, clientes, orçamento (numeração por vendedor, versões, apagar), tubo fabricado, importar lista, PDF no modelo único |
 | 4 — Pedidos | ✅ vendedores conduzem as etapas; reserva ao aprovar, baixa ao enviar; pagamentos; avisos ([detalhes](docs/fase-4-pedidos.md)) |
 | 5 — Painel e relatórios | ✅ painel por papel; 8 relatórios em PDF e Excel ([detalhes](docs/fase-5-painel-relatorios.md)) |
-| 6 — Acabamento | ✅ app instalável, lançar sem internet, busca global, código de barras e etiquetas, push, backup, guia rápido ([detalhes](docs/fase-6-acabamento.md), [guia do administrador](docs/guia-administrador.md)) |
+| 6 — Acabamento | ✅ app instalável, lançar sem internet, busca global, push, backup, guia rápido ([detalhes](docs/fase-6-acabamento.md), [guia do administrador](docs/guia-administrador.md)) |
 
 ## Estrutura
 
@@ -77,7 +77,7 @@ E2E_SENHA=... E2E_VENDAS=... E2E_ESTOQUE=... node e2e/fase3-orcamento.cjs   # Or
 E2E_SENHA=... E2E_VENDAS=... E2E_LISTA=lista.xlsx node e2e/fase3-extras.cjs   # Tubo fabricado, importar lista, apagar (7)
 E2E_SENHA=... E2E_VENDAS=... E2E_ESTOQUE=... node e2e/fase4-pedidos.cjs   # Pedidos (14)
 E2E_SENHA=... E2E_VENDAS=... E2E_ESTOQUE=... node e2e/fase5-painel.cjs    # Painel e relatórios (11)
-E2E_SENHA=... E2E_VENDAS=... E2E_ESTOQUE=... node e2e/fase6.cjs           # Sem internet, busca, código de barras (12)
+E2E_SENHA=... E2E_VENDAS=... E2E_ESTOQUE=... node e2e/fase6.cjs           # Sem internet, busca, notificações
 ```
 
 O `fase2.cjs` precisa de um produto de teste `ZZ-TESTE-E2E-1` (UN, sem movimentos). Lançamentos de estoque

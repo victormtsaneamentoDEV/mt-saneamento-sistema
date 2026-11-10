@@ -103,20 +103,11 @@ async function main() {
     await page.getByText("Teste E2E sem internet").first().waitFor();
     ok(`saldo da PAM baixou 2 (${antes} → ${depois}) com o motivo digitado`);
 
-    // Código de barras: etiqueta (PDF) e abrir pelo código lido.
-    const pdf = await page.request.get(`${URL_BASE}/estoque/etiquetas/pdf?codigos=${CODIGO}&copias=2`);
-    assert.equal(pdf.status(), 200);
-    assert.equal(pdf.headers()["content-type"], "application/pdf");
-    await page.goto(`${URL_BASE}/estoque/abrir?codigo=${CODIGO}`);
-    await page.waitForURL(`${URL_BASE}/estoque/${CODIGO}`);
-    await page.goto(`${URL_BASE}/estoque/abrir?codigo=${CODIGO}&para=lancar`);
-    await page.waitForURL(/\/estoque\/lancar\?codigo=ZZ-TESTE-E2E-1/);
-    ok("etiqueta em PDF e código lido abre a ficha / o lançamento");
-    await page.goto(`${URL_BASE}/estoque/etiquetas`);
-    await page.getByRole("link", { name: "Gerar etiquetas (PDF)" }).waitFor();
+    // O código de barras foi retirado do sistema (pedido do Victor em 10/11/2026).
+    assert.equal((await page.request.get(`${URL_BASE}/estoque/etiquetas`, { maxRedirects: 0 })).status(), 404);
     await page.goto(`${URL_BASE}/estoque`);
-    await page.getByRole("button", { name: "Ler código de barras com a câmera" }).waitFor();
-    ok("tela de etiquetas e botão de ler código pela câmera");
+    assert.equal(await page.getByRole("button", { name: /Ler código/ }).count(), 0);
+    ok("sem etiquetas nem leitor de código de barras");
 
     await page.goto(`${URL_BASE}/mais/ajuda`);
     await page.getByText("Estoque → Lançar", { exact: false }).first().waitFor();

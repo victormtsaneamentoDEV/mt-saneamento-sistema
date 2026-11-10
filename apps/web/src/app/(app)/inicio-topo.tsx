@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { ArrowDownToLine, ArrowUpFromLine, ChevronRight, ClipboardList, Layers, Plus, Search, Wallet } from "lucide-react";
-import { LerEAbrir } from "@/components/ler-e-abrir";
+import { ArrowDownToLine, Boxes, ArrowUpFromLine, ChevronRight, ClipboardList, Layers, Plus, Search, Wallet } from "lucide-react";
 import { Cartao, cx } from "@/components/ui";
 import { lancaEstoque, type Papel } from "@/lib/papeis";
 import { clienteServidor } from "@/lib/supabase/servidor";
@@ -56,7 +55,9 @@ export async function InicioTopo({ nome, papel }: { nome: string; papel: Papel }
             <ArrowUpFromLine className="size-6" aria-hidden />
             <span className="text-[17px] font-bold">Saída</span>
           </Link>
-          <LerEAbrir para="lancar" rotulo="Ler código" />
+          <Link href="/estoque" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-borda-forte bg-superficie px-3 text-sm font-semibold">
+            <Search className="size-5" aria-hidden /> Consultar estoque
+          </Link>
           <Link href="/estoque/lote" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-borda-forte bg-superficie px-3 text-sm font-semibold">
             <Layers className="size-5" aria-hidden /> Em lote
           </Link>
@@ -66,7 +67,9 @@ export async function InicioTopo({ nome, papel }: { nome: string; papel: Papel }
           <Link href="/orcamentos/novo" className="inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-xl bg-marca px-3 text-[15px] font-semibold text-sobre-marca hover:bg-marca-forte">
             <Plus className="size-5" aria-hidden /> Novo orçamento
           </Link>
-          <LerEAbrir rotulo="Ler código" />
+          <Link href="/estoque" className="inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-xl border border-borda-forte bg-superficie px-3 text-[15px] font-semibold">
+            <Boxes className="size-5" aria-hidden /> Ver estoque
+          </Link>
         </div>
       ) : papel === "financeiro" ? (
         <div className="grid grid-cols-2 gap-2.5 md:max-w-md">

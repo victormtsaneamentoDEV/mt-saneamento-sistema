@@ -5,7 +5,7 @@ import { veCusto, type Papel } from "../papeis";
 import { clienteServidor } from "../supabase/servidor";
 import { montarRelatorio, nomeArquivo, type Coluna, type Linha, type Relatorio } from "./modelo";
 
-export type TipoRelatorio = "estoque" | "compra" | "encomendar" | "movimentacoes" | "inventario" | "vendas" | "receber" | "resumo";
+export type TipoRelatorio = "estoque" | "estoque_dn" | "compra" | "encomendar" | "movimentacoes" | "inventario" | "vendas" | "receber" | "resumo";
 
 export interface Parametros {
   categoria?: number | null;
@@ -73,7 +73,11 @@ async function estoque(p: Parametros, quem: Quem): Promise<Relatorio> {
   const supabase = await clienteServidor();
   const custo = veCusto(quem.papel);
   const itens = await todas((de, ate) => {
-    let q = supabase.rpc("buscar_estoque", { categoria_filtro: p.categoria ?? undefined }).order("categoria").order("descricao");
+    let q = supabase
+      .rpc("buscar_estoque", { categoria_filtro: p.categoria ?? undefined })
+      .order("categoria")
+      .order("dn", { nullsFirst: false })
+      .order("descricao");
     if (p.comSaldo) q = q.neq("saldo", 0);
     return q.range(de, ate);
   });
@@ -111,6 +115,65 @@ async function estoque(p: Parametros, quem: Quem): Promise<Relatorio> {
   }));
   const notas = custo ? ["Valor = saldo × custo com IPI vigente do produto (o mesmo do painel)."] : undefined;
   return montarRelatorio(base("Estoque por categoria", filtros, colunas, quem, notas), linhas, { agruparPor: "categoria" });
+}
+
+/* ------------------------------------------------ Estoque por categoria e DN (resumo) ------------------------------------------------ */
+
+/** Uma linha por DN dentro de cada categoria: quantos produtos, quantidade em estoque e valor. */
+async function estoqueDn(p: Parametros, quem: Quem): Promise<Relatorio> {
+  const supabase = await clienteServidor();
+  const custo = veCusto(quem.papel);
+  const itens = await todas((de, ate) => {
+    let q = supabase.rpc("buscar_estoque", { categoria_filtro: p.categoria ?? undefined }).order("categoria").order("descricao");
+    if (p.comSaldo) q = q.neq("saldo", 0);
+    return q.range(de, ate);
+  });
+  type Acc = { categoria: string; dn: string; ordem: number; produtos: number; comSaldo: number; unidades: Set<string>; qtd: number; valor: number | null };
+  const mapa = new Map<string, Acc>();
+  for (const e of itens) {
+    const categoria = e.categoria ?? "SEM CATEGORIA";
+    // DN do cadastro; sem DN, usa a medida (reduções: "80X50" → "DN 80 × 50").
+    const med = (e.medida ?? "").trim().toUpperCase();
+    const mm = /^(\d+)\s*X\s*(\d+)$/.exec(med);
+    const dn =
+      e.dn !== null && e.dn !== undefined ? `DN ${Number(e.dn)}` : mm ? `DN ${mm[1]} × ${mm[2]}` : med ? (/^DN/.test(med) ? med : `DN ${med}`) : "Sem DN";
+    const ordem = e.dn !== null && e.dn !== undefined ? Number(e.dn) : mm ? Number(mm[1]) + Number(mm[2]) / 10000 : Infinity;
+    const k = `${categoria}|${dn}`;
+    const a = mapa.get(k) ?? { categoria, dn, ordem, produtos: 0, comSaldo: 0, unidades: new Set<string>(), qtd: 0, valor: null };
+    a.produtos++;
+    if (Number(e.saldo ?? 0) > 0) a.comSaldo++;
+    if (e.unidade) a.unidades.add(e.unidade);
+    a.qtd += Number(e.saldo ?? 0);
+    if (e.valor_total !== null && e.valor_total !== undefined) a.valor = (a.valor ?? 0) + Number(e.valor_total);
+    mapa.set(k, a);
+  }
+  const linhas: Linha[] = [...mapa.values()]
+    .sort((x, y) => x.categoria.localeCompare(y.categoria) || x.ordem - y.ordem || x.dn.localeCompare(y.dn))
+    .map((a) => ({
+      categoria: a.categoria,
+      dn: a.dn,
+      produtos: a.produtos,
+      com_saldo: a.comSaldo,
+      unidade: [...a.unidades].join("/"),
+      quantidade: Math.round(a.qtd * 1000) / 1000,
+      valor: a.valor === null ? null : Math.round(a.valor * 100) / 100,
+    }));
+  const colunas: Coluna[] = [
+    { chave: "dn", rotulo: "DN", tipo: "texto", peso: 14 },
+    { chave: "produtos", rotulo: "Produtos", tipo: "inteiro", peso: 8, somar: true },
+    { chave: "com_saldo", rotulo: "Com saldo", tipo: "inteiro", peso: 8, somar: true },
+    { chave: "unidade", rotulo: "Un.", tipo: "texto", peso: 6 },
+    { chave: "quantidade", rotulo: "Quantidade", tipo: "qtd", peso: 10, somar: true },
+    ...(custo ? ([{ chave: "valor", rotulo: "Valor (custo c/ IPI)", tipo: "moeda", peso: 14, somar: true }] as Coluna[]) : []),
+  ];
+  const filtros = [p.categoria ? `Categoria: ${(await nomesCategorias()).get(p.categoria) ?? p.categoria}` : "Todas as categorias"];
+  if (p.comSaldo) filtros.push("Só produtos com saldo");
+  const notas = [
+    "Uma linha por DN em cada categoria, com subtotal da categoria e total geral.",
+    ...(custo ? ["Valor = saldo × custo com IPI vigente de cada produto (o mesmo do painel e do relatório detalhado)."] : []),
+    "A quantidade soma unidades iguais (UN, M ou MM) de cada DN; quando há mais de uma unidade no mesmo DN, aparecem as duas em \"Un.\".",
+  ];
+  return montarRelatorio(base("Estoque por categoria e DN", filtros, colunas, quem, notas), linhas, { agruparPor: "categoria" });
 }
 
 /* ------------------------------------------------ Compra sugerida ------------------------------------------------ */
@@ -467,13 +530,14 @@ async function resumo(_p: Parametros, quem: Quem): Promise<Relatorio> {
 }
 
 export async function gerarDadosRelatorio(tipo: TipoRelatorio, p: Parametros, quem: Quem): Promise<Relatorio> {
-  const f = { estoque, compra, encomendar, movimentacoes, inventario, vendas, receber, resumo }[tipo];
+  const f = { estoque, estoque_dn: estoqueDn, compra, encomendar, movimentacoes, inventario, vendas, receber, resumo }[tipo];
   return f(p, quem);
 }
 
 export const RELATORIOS: Array<{ tipo: TipoRelatorio; titulo: string; descricao: string }> = [
   { tipo: "resumo", titulo: "Resumo geral", descricao: "O painel em uma folha: estoque, vendas, orçamentos, pedidos e a receber." },
-  { tipo: "estoque", titulo: "Estoque por categoria", descricao: "Saldo por marca, mínimo, situação e valor, com subtotal por categoria." },
+  { tipo: "estoque_dn", titulo: "Estoque por categoria e DN", descricao: "Resumo: em cada categoria, uma linha por DN com quantidade e valor, subtotal por categoria e total geral." },
+  { tipo: "estoque", titulo: "Estoque por categoria (detalhado)", descricao: "Produto a produto, em ordem de DN: saldo por marca, mínimo, situação e valor, com subtotal por categoria." },
   { tipo: "compra", titulo: "Compra sugerida", descricao: "Produtos no mínimo ou abaixo (descontando reservas) e quanto comprar." },
   { tipo: "encomendar", titulo: "Itens a encomendar e fabricar", descricao: "O que os pedidos em andamento precisam que não sai do estoque." },
   { tipo: "movimentacoes", titulo: "Movimentações do estoque", descricao: "Entradas, saídas e ajustes do período, dia a dia, com motivo e quem lançou." },

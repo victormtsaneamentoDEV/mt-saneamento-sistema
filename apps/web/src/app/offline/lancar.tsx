@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CloudOff, RefreshCw, Trash2, Wifi } from "lucide-react";
 import { useConfirmar } from "@/components/feedback";
-import { LeitorCodigo } from "@/components/leitor-codigo";
 import { Aviso, Botao, Campo, Cartao, cx } from "@/components/ui";
 import {
   avisarMudanca,
@@ -184,15 +183,6 @@ export function LancarSemInternet() {
                 <div className="flex-1">
                   <Campo rotulo="Produto" name="busca-offline" value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="Código ou descrição" autoComplete="off" />
                 </div>
-                <LeitorCodigo
-                  rotulo=""
-                  className="w-12 shrink-0 px-0"
-                  aoLer={(t) => {
-                    const p = cat.produtos.find((x) => x.codigo.toLowerCase() === t.toLowerCase());
-                    if (p) escolher(p);
-                    else setTermo(t);
-                  }}
-                />
               </div>
               {resultados.length ? (
                 <ul className="mt-2 max-h-72 divide-y divide-borda overflow-auto rounded-xl border border-borda">

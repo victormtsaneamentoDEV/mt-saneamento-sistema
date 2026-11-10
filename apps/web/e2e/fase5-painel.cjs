@@ -16,7 +16,7 @@ const URL_BASE = process.env.E2E_URL ?? "http://localhost:3000";
 const { E2E_SENHA: SENHA, E2E_VENDAS: VENDAS, E2E_ESTOQUE: ESTOQUE } = process.env;
 const PRINTS = process.argv[2];
 const print = async (page, nome) => PRINTS && page.screenshot({ path: `${PRINTS}/${nome}.png`, fullPage: true });
-const TIPOS = ["resumo", "estoque", "compra", "encomendar", "movimentacoes", "inventario", "vendas", "receber"];
+const TIPOS = ["resumo", "estoque_dn", "estoque", "compra", "encomendar", "movimentacoes", "inventario", "vendas", "receber"];
 
 async function entrar(page, email) {
   await page.goto(`${URL_BASE}/entrar`);
@@ -83,6 +83,15 @@ async function main() {
     assert.ok(linhaTotal.includes(new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2 }).format(valorPainel)), linhaTotal);
     assert.match(txt, /Subtotal /);
     ok("total do PDF de estoque = painel, com subtotais por categoria");
+
+    // Por categoria e DN: total = painel; cada categoria dividida por DN.
+    const dn = await lerExcel(await (await page.request.get(`${URL_BASE}/mais/relatorios/estoque_dn?formato=xlsx`)).body());
+    const cabDn = dn.find((l) => l[0] === "DN");
+    const totDn = dn.find((l) => l[0] === "TOTAL GERAL");
+    assert.equal(Math.round(totDn[cabDn.indexOf("Valor (custo c/ IPI)")] * 100), Math.round(valorPainel * 100));
+    assert.ok(dn.some((l) => /^DN \d+$/.test(String(l[0]))), "linhas por DN");
+    assert.ok(dn.some((l) => /^Subtotal /.test(String(l[0]))), "subtotal por categoria");
+    ok("relatório por categoria e DN: total = painel, linhas por DN e subtotal por categoria");
 
     for (const tipo of TIPOS) {
       for (const formato of ["pdf", "xlsx"]) {

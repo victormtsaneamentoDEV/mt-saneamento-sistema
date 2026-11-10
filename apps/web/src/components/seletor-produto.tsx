@@ -4,7 +4,6 @@ import { useEffect, useState, useTransition } from "react";
 import { Search } from "lucide-react";
 import { buscarProdutos, type ProdutoBusca } from "@/app/(app)/estoque/acoes";
 import { qtd } from "@/lib/formato";
-import { LeitorCodigo } from "./leitor-codigo";
 import { cx } from "./ui";
 
 /** Campo de busca de produto que mostra resultados enquanto digita. */
@@ -52,25 +51,6 @@ export function SeletorProduto({
             )}
           />
         </label>
-        <LeitorCodigo
-          rotulo=""
-          className="w-12 shrink-0 px-0"
-          aoLer={(texto) => {
-            setTermo(texto);
-            // Código lido igual ao de um produto: já escolhe.
-            iniciar(async () => {
-              const r = await buscarProdutos(texto);
-              const exato = r.find(
-                (p) => p.codigo.toLowerCase() === texto.toLowerCase(),
-              );
-              if (exato) {
-                aoEscolher(exato);
-                setTermo("");
-                setLista([]);
-              } else setLista(r);
-            });
-          }}
-        />
       </div>
       {lista.length ? (
         <ul className="mt-2 divide-y divide-borda overflow-hidden rounded-xl border border-borda bg-superficie">
