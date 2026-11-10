@@ -1,0 +1,40 @@
+# Sistema MT Saneamento
+
+Estoque, orçamentos e pedidos da **MT Saneamento** (V E Gomes Araújo Ltda., Cuiabá-MT). É uma aplicação web que funciona no celular e no computador.
+
+## Situação
+
+| Fase | Situação |
+|---|---|
+| 0 — Planejamento | ✅ aprovado ([plano](docs/fase-0-planejamento.md), [decisões](docs/decisoes.md)) |
+| Regras de negócio | ✅ `packages/regras`, 75 testes (inclui a proposta real Brasil Infra, centavo a centavo) |
+| 1 — Base (login, papéis, catálogo, importação) | ⏳ próxima |
+
+## Estrutura
+
+| Pasta | O que é |
+|---|---|
+| `docs/` | Plano, decisões e pendências |
+| `packages/regras/` | Regras de negócio em TypeScript: preço, IPI, arredondamento, numeração por vendedor, nomes de PDF, tubos fabricados, consumo da fabricação, parcelas, K7→K9, CNPJ, saldo por marca |
+| `dados/` | Conferências dos dados de origem (ex.: tubos fabricados × tabela PAM) |
+| `assets/` | Logotipos |
+
+## Rodar os testes
+
+```bash
+cd packages/regras
+npm install
+npm test
+```
+
+## Contas que o Victor precisa criar (Fase 1)
+
+Crie as duas contas com o e-mail da empresa. Assim você fica como dono.
+
+1. **Supabase** (banco de dados e login): https://supabase.com
+   1. Entre em "Start your project" e faça login com o GitHub `victormtsaneamentoDEV`.
+   2. Crie o projeto `mt-saneamento`, região **South America (São Paulo)**, plano Free.
+   3. Guarde a senha do banco num lugar seguro. **Não mande a senha no chat.**
+2. **Vercel** (hospedagem do site): https://vercel.com
+   1. Faça login com o mesmo GitHub, plano Hobby (gratuito).
+   2. Ainda não precisa importar o projeto.
