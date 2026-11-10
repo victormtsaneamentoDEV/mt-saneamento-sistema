@@ -399,6 +399,18 @@ export async function mudarStatus(orcamentoId: number, status: "ENVIADO" | "APRO
   return {};
 }
 
+/** "Aprovado (vendeu)": cria o pedido, reserva o que sai do estoque e avisa a equipe. Vai direto para o pedido. */
+export async function aprovarOrcamento(orcamentoId: number): Promise<{ erro?: string }> {
+  await exigirVendas();
+  const supabase = await clienteServidor();
+  const { data, error } = await supabase.rpc("aprovar_orcamento", { orc: orcamentoId });
+  if (error || !data) return { erro: error?.message.replace(/\s*\(SQLSTATE.*$/, "") || "Não foi possível aprovar." };
+  revalidatePath(`/orcamentos/${orcamentoId}`);
+  revalidatePath("/orcamentos");
+  revalidatePath("/pedidos");
+  redirect(`/pedidos/${data}?novo=1`);
+}
+
 export async function novaVersao(orcamentoId: number): Promise<{ erro?: string }> {
   await exigirVendas();
   const supabase = await clienteServidor();

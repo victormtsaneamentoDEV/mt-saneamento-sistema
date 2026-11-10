@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CopyPlus, FileDown, Share2, Trash2, Users } from "lucide-react";
+import Link from "next/link";
+import { CopyPlus, FileDown, Share2, Trash2, Truck, Users } from "lucide-react";
 import { Aviso, Botao, cx } from "@/components/ui";
 import type { StatusOrcamento } from "@/lib/orcamentos";
-import { apagarOrcamento, mudarStatus, novaVersao } from "../acoes";
+import { apagarOrcamento, aprovarOrcamento, mudarStatus, novaVersao } from "../acoes";
 
 const PROXIMOS: Record<StatusOrcamento, Array<{ status: StatusOrcamento; rotulo: string; cor?: string }>> = {
   RASCUNHO: [{ status: "ENVIADO", rotulo: "Marcar como enviado" }],
@@ -28,6 +29,7 @@ export function AcoesOrcamento(p: {
   totalTexto: string;
   numeroTexto: string;
   temItens: boolean;
+  pedido: { id: number; numero: number } | null;
 }) {
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
@@ -117,7 +119,12 @@ export function AcoesOrcamento(p: {
               key={x.status}
               type="button"
               disabled={ocupado}
-              onClick={() => iniciar(async () => setErro((await mudarStatus(p.id, x.status as never)).erro ?? null))}
+              onClick={() => {
+                if (x.status === "APROVADO") {
+                  if (confirm("Confirmar a venda? Será aberto o pedido e os itens do estoque ficam reservados para este cliente."))
+                    iniciar(async () => setErro((await aprovarOrcamento(p.id))?.erro ?? null));
+                } else iniciar(async () => setErro((await mudarStatus(p.id, x.status as never)).erro ?? null));
+              }}
               className={cx("rounded-full border border-borda bg-superficie px-3 py-1.5 text-sm font-medium", x.cor)}
             >
               {x.rotulo}
@@ -148,7 +155,14 @@ export function AcoesOrcamento(p: {
           <Trash2 className="size-4" aria-hidden /> Apagar orçamento feito errado
         </button>
       ) : null}
-      {p.status === "APROVADO" ? <Aviso tipo="ok">Aprovado. Na Fase 4, aprovar vai reservar o estoque e abrir o pedido automaticamente.</Aviso> : null}
+      {p.pedido ? (
+        <Link
+          href={`/pedidos/${p.pedido.id}`}
+          className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-ok-fundo text-sm font-semibold text-ok"
+        >
+          <Truck className="size-4" aria-hidden /> Vendido — abrir pedido nº {p.pedido.numero}
+        </Link>
+      ) : null}
       {erro ? <Aviso tipo="erro">{erro}</Aviso> : null}
     </div>
   );

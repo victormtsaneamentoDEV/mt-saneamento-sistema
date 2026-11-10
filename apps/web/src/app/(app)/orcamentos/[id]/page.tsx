@@ -8,6 +8,7 @@ import { carregarOrcamento, COR_STATUS, NOME_STATUS } from "@/lib/orcamentos";
 import { calcularLinhas, nomeArquivo, montarDadosPropostaSeguro } from "./util";
 import { veCusto } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
+import { clienteServidor } from "@/lib/supabase/servidor";
 import { AcoesOrcamento } from "./acoes-ui";
 import { AdicionarItem } from "./adicionar";
 import { Cabecalho } from "./cabecalho";
@@ -24,6 +25,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
   const s = await exigirSessaoAtiva();
   if (!veCusto(s.papel)) redirect("/");
   const dados = await carregarOrcamento(id);
+  const { data: pedido } = await (await clienteServidor()).from("pedidos").select("id, numero").eq("orcamento_id", id).maybeSingle();
   if (!dados) notFound();
   const { orc, itens, vendedor, versoes } = dados;
   const editavel = orc.atual && (orc.status === "RASCUNHO" || orc.status === "ENVIADO") && s.papel !== "leitura";
@@ -75,6 +77,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
         totalTexto={moeda(total)}
         numeroTexto={formatarNumeroProposta(orc.numero)}
         temItens={itens.length > 0}
+        pedido={pedido ? { id: pedido.id, numero: pedido.numero } : null}
       />
 
       <h2 className="mb-2 mt-6 font-semibold">Itens ({itens.length})</h2>

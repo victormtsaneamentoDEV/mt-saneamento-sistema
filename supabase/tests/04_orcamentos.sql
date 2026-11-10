@@ -155,7 +155,7 @@ select pg_temp.checar((select apagar_orcamento((select id from orcamentos where 
   'apagar orçamento apaga todas as versões');
 select pg_temp.checar((select count(*) = 0 from orcamentos where numero = 2 and vendedor_id = auth.uid()) and
                       (select count(*) = 0 from orcamento_itens where descricao = 'CURVA C45FF.10 600'), 'versões e itens apagados');
-update orcamentos set status = 'APROVADO' where numero = 1 and vendedor_id = auth.uid() and atual;
+select aprovar_orcamento((select id from orcamentos where numero = 1 and vendedor_id = auth.uid() and atual));
 do $$ begin
   begin
     perform apagar_orcamento((select id from orcamentos where numero = 1 and vendedor_id = auth.uid() and atual));

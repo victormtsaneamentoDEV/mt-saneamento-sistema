@@ -25,7 +25,7 @@ export function ativo(caminho: string, href: string) {
 }
 
 /** Barra de baixo (celular) e barra lateral (computador). Orçamentos só para quem vê custo. */
-export function Navegacao({ veOrcamentos = true }: { veOrcamentos?: boolean }) {
+export function Navegacao({ veOrcamentos = true, avisos = 0 }: { veOrcamentos?: boolean; avisos?: number }) {
   const caminho = usePathname();
   const itens = ITENS.filter((i) => veOrcamentos || i.href !== "/orcamentos");
   return (
@@ -47,7 +47,10 @@ export function Navegacao({ veOrcamentos = true }: { veOrcamentos?: boolean }) {
                     on ? "text-marca" : "text-texto-suave",
                   )}
                 >
-                  <Icone className="size-5" strokeWidth={on ? 2.4 : 1.8} aria-hidden />
+                  <span className="relative">
+                    <Icone className="size-5" strokeWidth={on ? 2.4 : 1.8} aria-hidden />
+                    {href === "/pedidos" && avisos ? <Selo n={avisos} className="absolute -right-2.5 -top-1.5" /> : null}
+                  </span>
                   {rotulo}
                 </Link>
               </li>
@@ -73,7 +76,8 @@ export function Navegacao({ veOrcamentos = true }: { veOrcamentos?: boolean }) {
                   )}
                 >
                   <Icone className="size-5" aria-hidden />
-                  {rotulo}
+                  <span className="flex-1">{rotulo}</span>
+                  {href === "/pedidos" && avisos ? <Selo n={avisos} /> : null}
                 </Link>
               </li>
             );
@@ -81,5 +85,13 @@ export function Navegacao({ veOrcamentos = true }: { veOrcamentos?: boolean }) {
         </ul>
       </nav>
     </>
+  );
+}
+
+function Selo({ n, className }: { n: number; className?: string }) {
+  return (
+    <span className={cx("min-w-4 rounded-full bg-perigo px-1 text-center text-[10px] font-bold leading-4 text-white", className)} aria-label={`${n} avisos novos`}>
+      {n > 99 ? "99+" : n}
+    </span>
   );
 }

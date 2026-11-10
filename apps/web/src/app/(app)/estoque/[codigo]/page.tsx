@@ -39,7 +39,11 @@ export default async function Produto({
   const supabase = await clienteServidor();
   const { data: p } = await supabase.from("estoque_valorizado").select("*").eq("codigo", codigo).maybeSingle();
   if (!p?.id) notFound();
-  const { data: hist } = await supabase.rpc("historico_produto", { produto: p.id, limite: 100 });
+  const [{ data: hist }, { data: disp }] = await Promise.all([
+    supabase.rpc("historico_produto", { produto: p.id, limite: 100 }),
+    supabase.from("disponibilidade").select("marca, reservado, disponivel").eq("produto_id", p.id),
+  ]);
+  const reservadoPorMarca = new Map((disp ?? []).filter((d) => Number(d.reservado) > 0).map((d) => [d.marca!, { reservado: Number(d.reservado), disponivel: Number(d.disponivel) }]));
   const marcas = Object.entries((p.por_marca ?? {}) as Record<string, number>);
   const custo = veCusto(s.papel);
 
@@ -118,7 +122,14 @@ export default async function Produto({
         {marcas.length ? (
           marcas.map(([m, q]) => (
             <div key={m} className="flex items-center justify-between px-4 py-3 text-sm">
-              <span>{m}</span>
+              <span>
+                {m}
+                {reservadoPorMarca.get(m) ? (
+                  <span className="block text-xs text-texto-suave">
+                    {qtd(reservadoPorMarca.get(m)!.reservado)} reservado para pedidos · disponível {qtd(reservadoPorMarca.get(m)!.disponivel)}
+                  </span>
+                ) : null}
+              </span>
               <span className={`num font-semibold ${q < 0 ? "text-perigo" : ""}`}>{qtd(q)}</span>
             </div>
           ))

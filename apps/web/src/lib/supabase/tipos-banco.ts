@@ -461,6 +461,41 @@ export type Database = {
           },
         ]
       }
+      notificacoes: {
+        Row: {
+          criado_em: string
+          id: number
+          lida_em: string | null
+          pedido_id: number | null
+          texto: string
+          usuario_id: string
+        }
+        Insert: {
+          criado_em?: string
+          id?: never
+          lida_em?: string | null
+          pedido_id?: number | null
+          texto: string
+          usuario_id: string
+        }
+        Update: {
+          criado_em?: string
+          id?: never
+          lida_em?: string | null
+          pedido_id?: number | null
+          texto?: string
+          usuario_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notificacoes_pedido_id_fkey"
+            columns: ["pedido_id"]
+            isOneToOne: false
+            referencedRelation: "pedidos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orcamento_itens: {
         Row: {
           aliquota_ipi: number
@@ -687,6 +722,229 @@ export type Database = {
           },
         ]
       }
+      pedido_eventos: {
+        Row: {
+          criado_em: string
+          de: Database["public"]["Enums"]["etapa_pedido"] | null
+          id: number
+          para: Database["public"]["Enums"]["etapa_pedido"] | null
+          pedido_id: number
+          texto: string | null
+          tipo: string
+          usuario_id: string | null
+        }
+        Insert: {
+          criado_em?: string
+          de?: Database["public"]["Enums"]["etapa_pedido"] | null
+          id?: never
+          para?: Database["public"]["Enums"]["etapa_pedido"] | null
+          pedido_id: number
+          texto?: string | null
+          tipo: string
+          usuario_id?: string | null
+        }
+        Update: {
+          criado_em?: string
+          de?: Database["public"]["Enums"]["etapa_pedido"] | null
+          id?: never
+          para?: Database["public"]["Enums"]["etapa_pedido"] | null
+          pedido_id?: number
+          texto?: string | null
+          tipo?: string
+          usuario_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pedido_eventos_pedido_id_fkey"
+            columns: ["pedido_id"]
+            isOneToOne: false
+            referencedRelation: "pedidos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pedido_itens: {
+        Row: {
+          descricao: string
+          id: number
+          ordem: number
+          pedido_id: number
+          produto_id: string | null
+          quantidade: number
+          situacao: Database["public"]["Enums"]["situacao_item_pedido"]
+          unidade: string
+        }
+        Insert: {
+          descricao: string
+          id?: never
+          ordem: number
+          pedido_id: number
+          produto_id?: string | null
+          quantidade: number
+          situacao?: Database["public"]["Enums"]["situacao_item_pedido"]
+          unidade: string
+        }
+        Update: {
+          descricao?: string
+          id?: never
+          ordem?: number
+          pedido_id?: number
+          produto_id?: string | null
+          quantidade?: number
+          situacao?: Database["public"]["Enums"]["situacao_item_pedido"]
+          unidade?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pedido_itens_pedido_id_fkey"
+            columns: ["pedido_id"]
+            isOneToOne: false
+            referencedRelation: "pedidos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pedido_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_produtos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pedido_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_valorizado"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pedido_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pedido_pagamentos: {
+        Row: {
+          criado_em: string
+          criado_por: string | null
+          id: number
+          numero: number | null
+          observacao: string | null
+          pedido_id: number
+          recebido_em: string | null
+          tipo: string
+          valor: number
+          vencimento: string | null
+        }
+        Insert: {
+          criado_em?: string
+          criado_por?: string | null
+          id?: never
+          numero?: number | null
+          observacao?: string | null
+          pedido_id: number
+          recebido_em?: string | null
+          tipo: string
+          valor: number
+          vencimento?: string | null
+        }
+        Update: {
+          criado_em?: string
+          criado_por?: string | null
+          id?: never
+          numero?: number | null
+          observacao?: string | null
+          pedido_id?: number
+          recebido_em?: string | null
+          tipo?: string
+          valor?: number
+          vencimento?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pedido_pagamentos_pedido_id_fkey"
+            columns: ["pedido_id"]
+            isOneToOne: false
+            referencedRelation: "pedidos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pedidos: {
+        Row: {
+          atualizado_em: string
+          cliente_id: number | null
+          cliente_nome: string | null
+          codigo_rastreio: string | null
+          criado_em: string
+          etapa: Database["public"]["Enums"]["etapa_pedido"]
+          id: number
+          nota_fiscal: string | null
+          numero: number
+          orcamento_id: number
+          prazo_entrega: string | null
+          total: number
+          transportadora: string | null
+          vendedor_id: string
+        }
+        Insert: {
+          atualizado_em?: string
+          cliente_id?: number | null
+          cliente_nome?: string | null
+          codigo_rastreio?: string | null
+          criado_em?: string
+          etapa?: Database["public"]["Enums"]["etapa_pedido"]
+          id?: never
+          nota_fiscal?: string | null
+          numero?: number
+          orcamento_id: number
+          prazo_entrega?: string | null
+          total?: number
+          transportadora?: string | null
+          vendedor_id: string
+        }
+        Update: {
+          atualizado_em?: string
+          cliente_id?: number | null
+          cliente_nome?: string | null
+          codigo_rastreio?: string | null
+          criado_em?: string
+          etapa?: Database["public"]["Enums"]["etapa_pedido"]
+          id?: never
+          nota_fiscal?: string | null
+          numero?: number
+          orcamento_id?: number
+          prazo_entrega?: string | null
+          total?: number
+          transportadora?: string | null
+          vendedor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pedidos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pedidos_orcamento_id_fkey"
+            columns: ["orcamento_id"]
+            isOneToOne: true
+            referencedRelation: "orcamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pedidos_orcamento_id_fkey"
+            columns: ["orcamento_id"]
+            isOneToOne: true
+            referencedRelation: "orcamentos_resumo"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       perfis: {
         Row: {
           ativo: boolean
@@ -811,6 +1069,85 @@ export type Database = {
             columns: ["categoria_id"]
             isOneToOne: false
             referencedRelation: "categorias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reservas: {
+        Row: {
+          criado_em: string
+          criado_por: string | null
+          id: number
+          marca_id: number
+          movimento_id: string | null
+          pedido_item_id: number
+          produto_id: string
+          quantidade: number
+          status: Database["public"]["Enums"]["status_reserva"]
+        }
+        Insert: {
+          criado_em?: string
+          criado_por?: string | null
+          id?: never
+          marca_id: number
+          movimento_id?: string | null
+          pedido_item_id: number
+          produto_id: string
+          quantidade: number
+          status?: Database["public"]["Enums"]["status_reserva"]
+        }
+        Update: {
+          criado_em?: string
+          criado_por?: string | null
+          id?: never
+          marca_id?: number
+          movimento_id?: string | null
+          pedido_item_id?: number
+          produto_id?: string
+          quantidade?: number
+          status?: Database["public"]["Enums"]["status_reserva"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reservas_marca_id_fkey"
+            columns: ["marca_id"]
+            isOneToOne: false
+            referencedRelation: "marcas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reservas_movimento_id_fkey"
+            columns: ["movimento_id"]
+            isOneToOne: false
+            referencedRelation: "movimentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reservas_pedido_item_id_fkey"
+            columns: ["pedido_item_id"]
+            isOneToOne: false
+            referencedRelation: "pedido_itens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reservas_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_produtos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reservas_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_valorizado"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reservas_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
             referencedColumns: ["id"]
           },
         ]
@@ -977,6 +1314,46 @@ export type Database = {
           },
           {
             foreignKeyName: "custos_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      disponibilidade: {
+        Row: {
+          disponivel: number | null
+          marca: string | null
+          marca_id: number | null
+          produto_id: string | null
+          reservado: number | null
+          saldo: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "movimentos_marca_id_fkey"
+            columns: ["marca_id"]
+            isOneToOne: false
+            referencedRelation: "marcas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "movimentos_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_produtos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "movimentos_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_valorizado"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "movimentos_produto_id_fkey"
             columns: ["produto_id"]
             isOneToOne: false
             referencedRelation: "produtos"
@@ -1226,6 +1603,18 @@ export type Database = {
     }
     Functions: {
       apagar_orcamento: { Args: { orc: number }; Returns: number }
+      aprovar_orcamento: { Args: { orc: number }; Returns: number }
+      atualizar_dados_pedido: {
+        Args: {
+          codigo_rastreio: string
+          nota_fiscal: string
+          ped: number
+          prazo: string
+          transportadora: string
+        }
+        Returns: undefined
+      }
+      baixar_reservas: { Args: { ped: number }; Returns: number }
       buscar_clientes: {
         Args: { termo: string }
         Returns: {
@@ -1360,6 +1749,15 @@ export type Database = {
           nome: string
         }[]
       }
+      definir_item_pedido: {
+        Args: {
+          item: number
+          marca?: number
+          nova: Database["public"]["Enums"]["situacao_item_pedido"]
+          produto?: string
+        }
+        Returns: number
+      }
       dia_cuiaba: { Args: { t: string }; Returns: string }
       diferencas_inventario: {
         Args: { inv: number }
@@ -1387,6 +1785,7 @@ export type Database = {
           variacao: number
         }[]
       }
+      exigir_vendas: { Args: never; Returns: undefined }
       finalizar_inventario: { Args: { inv: number }; Returns: Json }
       historico_preco: {
         Args: { codigo_item: string; marca_nome?: string }
@@ -1444,7 +1843,22 @@ export type Database = {
           unidade: string
         }[]
       }
+      mudar_etapa_pedido: {
+        Args: {
+          codigo_rastreio?: string
+          nota_fiscal?: string
+          para: Database["public"]["Enums"]["etapa_pedido"]
+          ped: number
+          texto?: string
+          transportadora?: string
+        }
+        Returns: undefined
+      }
       normalizar: { Args: { texto: string }; Returns: string }
+      notificar: {
+        Args: { ped: number; tambem_estoque?: boolean; txt: string }
+        Returns: undefined
+      }
       nova_versao_orcamento: { Args: { orc: number }; Returns: number }
       orcamento_editavel: { Args: { orc: number }; Returns: boolean }
       papel_atual: {
@@ -1452,6 +1866,15 @@ export type Database = {
         Returns: Database["public"]["Enums"]["papel"]
       }
       proximo_numero_proposta: { Args: { vendedor: string }; Returns: number }
+      reservar: {
+        Args: {
+          item: number
+          marca?: number
+          produto: string
+          quantidade: number
+        }
+        Returns: number
+      }
       resumo_diferencas_tabela: { Args: { tabela: number }; Returns: Json }
       resumo_estoque: { Args: never; Returns: Json }
       salvar_meus_dados_proposta: {
@@ -1485,6 +1908,14 @@ export type Database = {
       }
     }
     Enums: {
+      etapa_pedido:
+        | "VENDIDO"
+        | "CONFERENCIA"
+        | "CONFIRMADO"
+        | "PAGO"
+        | "ENVIADO"
+        | "ENTREGUE"
+        | "CANCELADO"
       modalidade_preco: "CIF" | "FOB"
       papel:
         | "admin"
@@ -1494,6 +1925,7 @@ export type Database = {
         | "financeiro"
         | "logistica"
         | "leitura"
+      situacao_item_pedido: "PENDENTE" | "ESTOQUE" | "ENCOMENDAR" | "FABRICAR"
       status_inventario: "ABERTO" | "FINALIZADO" | "CANCELADO"
       status_orcamento:
         | "RASCUNHO"
@@ -1501,6 +1933,7 @@ export type Database = {
         | "APROVADO"
         | "PERDIDO"
         | "CANCELADO"
+      status_reserva: "ATIVA" | "BAIXADA" | "CANCELADA"
       tipo_movimento:
         | "INICIAL"
         | "ENTRADA"
@@ -1636,6 +2069,15 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      etapa_pedido: [
+        "VENDIDO",
+        "CONFERENCIA",
+        "CONFIRMADO",
+        "PAGO",
+        "ENVIADO",
+        "ENTREGUE",
+        "CANCELADO",
+      ],
       modalidade_preco: ["CIF", "FOB"],
       papel: [
         "admin",
@@ -1646,6 +2088,7 @@ export const Constants = {
         "logistica",
         "leitura",
       ],
+      situacao_item_pedido: ["PENDENTE", "ESTOQUE", "ENCOMENDAR", "FABRICAR"],
       status_inventario: ["ABERTO", "FINALIZADO", "CANCELADO"],
       status_orcamento: [
         "RASCUNHO",
@@ -1654,6 +2097,7 @@ export const Constants = {
         "PERDIDO",
         "CANCELADO",
       ],
+      status_reserva: ["ATIVA", "BAIXADA", "CANCELADA"],
       tipo_movimento: [
         "INICIAL",
         "ENTRADA",
