@@ -15,42 +15,53 @@ import { LOGO_PNG } from "./logo";
 Font.registerHyphenationCallback((palavra) => [palavra]);
 
 const ESCURO = "#3b3737";
+
+/** Margens laterais menores (pedido do Victor): conteúdo de 28 a 814 pt (786 pt de largura). */
+const MARGEM = 28;
+const LARGURA = 842 - 2 * MARGEM;
+/** Escala horizontal em relação ao desenho original (591 pt de largura). */
+const K = LARGURA / 591;
+/** Escala das letras e alturas (leitura melhor, ainda cabe numa folha). */
+const F = 1.22;
+const w = (n: number) => Math.round(n * K * 10) / 10;
+const f = (n: number) => Math.round(n * F * 10) / 10;
 const BORDA = "#000000";
 
 const C = StyleSheet.create({
-  pagina: { paddingTop: 36, paddingBottom: 30, paddingLeft: 127, paddingRight: 124, fontFamily: "Helvetica", fontSize: 6.4, color: "#000" },
+  pagina: { paddingTop: 26, paddingBottom: 26, paddingLeft: MARGEM, paddingRight: MARGEM, fontFamily: "Helvetica", fontSize: f(6.4), color: "#000" },
   b: { fontFamily: "Helvetica-Bold" },
-  logo: { width: 200, alignSelf: "center", marginBottom: 6 },
-  topo: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", height: 17, marginBottom: 3 },
-  topoRotulo: { fontFamily: "Helvetica-Bold", fontSize: 8.5, marginRight: 8 },
-  topoCaixa: { borderWidth: 1, borderColor: BORDA, height: 16, justifyContent: "center", alignItems: "center" },
-  topoTexto: { fontFamily: "Helvetica-Bold", fontSize: 8.5 },
-  linhaCampos: { flexDirection: "row" },
-  rotulo: { fontFamily: "Helvetica-Bold", fontSize: 6.6, textAlign: "right", paddingRight: 3 },
-  valor: { fontSize: 6.4 },
+  logo: { width: 210, alignSelf: "center", marginBottom: 6 },
+  topo: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", height: f(17), marginBottom: 4 },
+  topoRotulo: { fontFamily: "Helvetica-Bold", fontSize: f(8.5), marginRight: 8 },
+  topoCaixa: { borderWidth: 1, borderColor: BORDA, height: f(16), justifyContent: "center", alignItems: "center" },
+  topoTexto: { fontFamily: "Helvetica-Bold", fontSize: f(8.5) },
+  // minHeight (e não height): nome de cliente comprido quebra em 2 linhas sem encavalar na linha de baixo.
+  linhaCampos: { flexDirection: "row", paddingBottom: 2 },
+  rotulo: { fontFamily: "Helvetica-Bold", fontSize: f(6.6), textAlign: "right", paddingRight: 3 },
+  valor: { fontSize: f(6.4) },
   cab: { flexDirection: "row", backgroundColor: ESCURO, borderTopWidth: 0.7, borderLeftWidth: 0.7, borderColor: BORDA },
-  cabCel: { color: "#fff", fontFamily: "Helvetica-Bold", fontSize: 6.6, textAlign: "center", borderRightWidth: 0.7, borderBottomWidth: 0.7, borderColor: BORDA, height: 27, paddingHorizontal: 1 },
+  cabCel: { color: "#fff", fontFamily: "Helvetica-Bold", fontSize: f(6.6), textAlign: "center", borderRightWidth: 0.7, borderBottomWidth: 0.7, borderColor: BORDA, height: f(27), paddingHorizontal: 1 },
   linha: { flexDirection: "row", borderLeftWidth: 0.7, borderColor: BORDA },
-  cel: { borderRightWidth: 0.7, borderBottomWidth: 0.7, borderColor: BORDA, minHeight: 14.9, paddingHorizontal: 2.5, paddingTop: 4.2, paddingBottom: 2, fontSize: 6.4 },
-  totalRotulo: { backgroundColor: ESCURO, color: "#fff", fontFamily: "Helvetica-Bold", fontSize: 6.6, paddingVertical: 4, textAlign: "center", borderWidth: 0.7, borderColor: BORDA },
-  totalValor: { fontFamily: "Helvetica-Bold", fontSize: 7.2, paddingVertical: 3.6, textAlign: "center", borderWidth: 0.7, borderColor: BORDA },
-  obsTitulo: { fontFamily: "Helvetica-Bold", marginTop: 12, marginBottom: 6, fontSize: 6.8 },
-  obs: { marginBottom: 3.5, fontSize: 6.4 },
+  cel: { borderRightWidth: 0.7, borderBottomWidth: 0.7, borderColor: BORDA, minHeight: f(14.9), paddingHorizontal: 3, paddingTop: f(4.2), paddingBottom: 2, fontSize: f(6.4) },
+  totalRotulo: { backgroundColor: ESCURO, color: "#fff", fontFamily: "Helvetica-Bold", fontSize: f(6.6), paddingVertical: f(4), textAlign: "center", borderWidth: 0.7, borderColor: BORDA },
+  totalValor: { fontFamily: "Helvetica-Bold", fontSize: f(7.2), paddingVertical: f(3.6), textAlign: "center", borderWidth: 0.7, borderColor: BORDA },
+  obsTitulo: { fontFamily: "Helvetica-Bold", marginTop: 14, marginBottom: 6, fontSize: f(6.8) },
+  obs: { marginBottom: 4, fontSize: f(6.4) },
 });
 
-/** Larguras das colunas em pt (somam 591 = 718 − 127), proporcionais às colunas A–K do modelo. */
+/** Larguras das colunas (desenho original em 591 pt, escalado para a largura nova), proporcionais às colunas A–K do modelo. */
 const COLS: Array<{ titulo: string; w: number; alinhar: "left" | "center" | "right"; negrito?: boolean; fonte?: number; topo: number }> = [
-  { titulo: "ITEM", w: 41, alinhar: "center", topo: 10 },
-  { titulo: "DESCRIÇÃO", w: 168, alinhar: "left", fonte: 6.8, topo: 10 },
-  { titulo: "MAT.", w: 34, alinhar: "center", negrito: true, topo: 10 },
-  { titulo: "APLIC.", w: 40, alinhar: "center", topo: 10 },
-  { titulo: "QTD.", w: 32, alinhar: "center", topo: 10 },
-  { titulo: "UN.", w: 24, alinhar: "center", topo: 10 },
-  { titulo: "VALOR UNIT.\nSEM IPI", w: 50, alinhar: "right", topo: 6.5 },
-  { titulo: "IPI UNIT.\n(R$)", w: 44, alinhar: "right", topo: 6.5 },
-  { titulo: "VALOR UNIT.\nCOM IPI", w: 50, alinhar: "right", topo: 6.5 },
-  { titulo: "TOTAL ITEM", w: 64, alinhar: "right", negrito: true, fonte: 6.9, topo: 10 },
-  { titulo: "ENTREGA\n(DIAS)", w: 44, alinhar: "center", topo: 6.5 },
+  { titulo: "ITEM", w: w(41), alinhar: "center", topo: f(10) },
+  { titulo: "DESCRIÇÃO", w: w(168), alinhar: "left", fonte: f(6.8), topo: f(10) },
+  { titulo: "MAT.", w: w(34), alinhar: "center", negrito: true, topo: f(10) },
+  { titulo: "APLIC.", w: w(40), alinhar: "center", topo: f(10) },
+  { titulo: "QTD.", w: w(32), alinhar: "center", topo: f(10) },
+  { titulo: "UN.", w: w(24), alinhar: "center", topo: f(10) },
+  { titulo: "VALOR UNIT.\nSEM IPI", w: w(50), alinhar: "right", topo: f(6.5) },
+  { titulo: "IPI UNIT.\n(R$)", w: w(44), alinhar: "right", topo: f(6.5) },
+  { titulo: "VALOR UNIT.\nCOM IPI", w: w(50), alinhar: "right", topo: f(6.5) },
+  { titulo: "TOTAL ITEM", w: w(64), alinhar: "right", negrito: true, fonte: f(6.9), topo: f(10) },
+  { titulo: "ENTREGA\n(DIAS)", w: w(44), alinhar: "center", topo: f(6.5) },
 ];
 
 function celulas(l: LinhaCalculada): string[] {
@@ -72,12 +83,12 @@ function celulas(l: LinhaCalculada): string[] {
 /** Uma linha com 3 pares rótulo/valor; os rótulos ficam alinhados à direita nas posições do modelo. */
 function TresCampos({ campos, altura, negritoValor }: { campos: Array<[string, string] | null>; altura: number; negritoValor?: boolean[] }) {
   const larg: Array<[number, number]> = [
-    [44, 205],
-    [52, 113],
-    [74, 150],
+    [w(44), w(205)],
+    [w(52), w(113)],
+    [w(74), w(148)],
   ];
   return (
-    <View style={[C.linhaCampos, { height: altura }]}>
+    <View style={[C.linhaCampos, { minHeight: f(altura) }]}>
       {larg.map(([wr, wv], i) => {
         const c = campos[i];
         return (
@@ -123,11 +134,11 @@ function Proposta({ d }: { d: DadosProposta }) {
       <Image src={LOGO_PNG} style={C.logo} />
       <View style={C.topo}>
         <Text style={C.topoRotulo}>PROPOSTA Nº:</Text>
-        <View style={[C.topoCaixa, { width: 46, marginRight: 26 }]}>
+        <View style={[C.topoCaixa, { width: w(46), marginRight: w(26) }]}>
           <Text style={C.topoTexto}>{numero}</Text>
         </View>
         <Text style={C.topoRotulo}>DATA:</Text>
-        <View style={[C.topoCaixa, { width: 46 }]}>
+        <View style={[C.topoCaixa, { width: w(46) }]}>
           <Text style={C.topoTexto}>{dataCurta(d.emitidoEm)}</Text>
         </View>
       </View>
@@ -155,7 +166,7 @@ function Proposta({ d }: { d: DadosProposta }) {
           {celulas(l).map((v, i) => {
             const c = COLS[i]!;
             return (
-              <Text key={c.titulo} style={[C.cel, { width: c.w, textAlign: c.alinhar }, c.negrito ? C.b : {}, c.fonte ? { fontSize: c.fonte, paddingTop: 3.8 } : {}]}>
+              <Text key={c.titulo} style={[C.cel, { width: c.w, textAlign: c.alinhar }, c.negrito ? C.b : {}, c.fonte ? { fontSize: c.fonte, paddingTop: f(3.8) } : {}]}>
                 {v}
               </Text>
             );
@@ -163,9 +174,9 @@ function Proposta({ d }: { d: DadosProposta }) {
         </View>
       ))}
       <View style={{ flexDirection: "row", marginTop: 2 }} wrap={false}>
-        <View style={{ width: 41 + 168 + 34 + 40 + 32 + 24 + 50 }} />
-        <Text style={[C.totalRotulo, { width: 44 + 50 }]}>VALOR TOTAL=</Text>
-        <Text style={[C.totalValor, { width: 64 }]}>{fmt.moeda(total)}</Text>
+        <View style={{ width: w(41 + 168 + 34 + 40 + 32 + 24 + 50) }} />
+        <Text style={[C.totalRotulo, { width: w(44 + 50) }]}>VALOR TOTAL=</Text>
+        <Text style={[C.totalValor, { width: w(64) }]}>{fmt.moeda(total)}</Text>
       </View>
       <Observacoes d={d} />
     </Page>
