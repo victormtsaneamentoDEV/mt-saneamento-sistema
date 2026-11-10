@@ -15,7 +15,16 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
   const dados = await carregarOrcamento(Number((await params).id));
   if (!dados) return new NextResponse("Orçamento não encontrado", { status: 404 });
   const proposta = montarDadosProposta(dados.orc, dados.itens, dados.vendedor);
-  const pdf = await gerarPdfProposta(proposta);
+  let pdf: Buffer;
+  try {
+    pdf = await gerarPdfProposta(proposta);
+  } catch (e) {
+    console.error("Falha ao gerar PDF da proposta", dados.orc.id, e);
+    return new NextResponse("Não foi possível gerar o PDF desta proposta. Tente de novo; se continuar, avise o administrador.", {
+      status: 500,
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
+  }
   const nome = nomeArquivo(proposta);
   const ascii = nome.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\x20-\x7e]/g, "_");
   return new NextResponse(new Uint8Array(pdf), {

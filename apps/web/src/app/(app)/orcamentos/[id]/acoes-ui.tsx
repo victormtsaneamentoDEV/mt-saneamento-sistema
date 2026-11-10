@@ -39,7 +39,7 @@ export function AcoesOrcamento(p: {
     iniciar(async () => {
       try {
         const r = await fetch(urlPdf);
-        if (!r.ok) throw new Error();
+        if (!r.ok) throw new Error(`O servidor não conseguiu gerar o PDF (erro ${r.status}). Tente de novo; se continuar, avise o administrador.`);
         const arquivo = new File([await r.blob()], p.nomeArquivo, { type: "application/pdf" });
         const texto = `Segue a proposta nº ${p.numeroTexto} da MT Saneamento (total ${p.totalTexto}).`;
         if (navigator.canShare?.({ files: [arquivo] })) {
@@ -54,7 +54,7 @@ export function AcoesOrcamento(p: {
           if (cel.length >= 10) window.open(`https://wa.me/55${cel}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
         }
       } catch (e) {
-        if ((e as Error).name !== "AbortError") setErro("Não foi possível gerar/compartilhar o PDF.");
+        if ((e as Error).name !== "AbortError") setErro((e as Error).message || "Não foi possível gerar/compartilhar o PDF.");
       }
     });
   }
