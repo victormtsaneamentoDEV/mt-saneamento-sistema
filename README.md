@@ -8,7 +8,7 @@ Estoque, orçamentos e pedidos da **MT Saneamento** (V E Gomes Araújo Ltda., Cu
 |---|---|
 | 0 — Planejamento | ✅ aprovado ([plano](docs/fase-0-planejamento.md), [decisões](docs/decisoes.md)) |
 | Regras de negócio | ✅ `packages/regras`, 75 testes (inclui a proposta real Brasil Infra, centavo a centavo) |
-| 1 — Base (login, papéis, catálogo, importação) | ✅ banco no Supabase, permissões, estoque importado e telas (falta publicar na Vercel) |
+| 1 — Base (login, papéis, catálogo, importação) | ✅ no ar em https://mt-saneamento-sistema.vercel.app |
 
 ## Estrutura
 
@@ -70,6 +70,11 @@ Crie as duas contas com o e-mail da empresa. Assim você fica como dono.
 2. **Vercel** (hospedagem do site): https://vercel.com
    1. Faça login com o mesmo GitHub, plano Hobby (gratuito).
    2. Ainda não precisa importar o projeto.
+
+## No ar
+
+- Site: https://mt-saneamento-sistema.vercel.app (Vercel, publica sozinho a cada envio para a `main`).
+- Supabase Auth: `site_url` e URLs de retorno apontam para o site (e `localhost:3000` para desenvolvimento).
 
 ## Banco no Supabase
 
