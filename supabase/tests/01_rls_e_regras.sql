@@ -199,4 +199,4 @@ do $$ begin
 end $$;
 reset role;
 
-\echo 'TODOS OS TESTES DO BANCO PASSARAM'
+\echo 'ARQUIVO 01 OK'

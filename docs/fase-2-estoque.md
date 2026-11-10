@@ -1,0 +1,34 @@
+# Fase 2 — Estoque (entregue em 10/11/2026)
+
+## O que tem
+| Tela | Onde | Quem usa |
+|---|---|---|
+| **Lançar** entrada / saída / ajuste / transferência | Ficha do produto → Entrada, Saída ou Ajuste · Estoque → Lançar | Estoque, Gerente, Admin |
+| **Em lote** (baixa ou entrada de uma nota inteira) | Estoque → Em lote | Estoque, Gerente, Admin |
+| **Conferência do dia** ("abrir e fechar caixa") | Estoque → Conferência do dia | Todos veem; Estoque, Gerente e Admin conferem |
+| **Inventário** (contagem física por marca) | Estoque → Inventário | Todos veem; Estoque, Gerente e Admin contam e finalizam |
+
+## Regras
+- **Entrada** sugere a marca preferida (PAM). **Saída** sugere a marca com mais saldo.
+- **Entrada ou saída em 2 toques + digitar a quantidade:** Entrada/Saída → quantidade → Confirmar.
+- **UN só aceita número inteiro.** M e MM aceitam fração (ex.: 2,5).
+- **Saída que deixa uma marca negativa** pede confirmação explícita. Se a quantidade ou a marca mudar, pede de novo.
+- **Ajuste e transferência exigem motivo.** Há botões de motivo rápido.
+- **Transferência** tira de uma marca e põe em outra; o total não muda.
+- **Lote é tudo ou nada:** se um item tiver erro, nada é gravado. A nota fiscal é obrigatória.
+- **Conferência do dia:**
+  - guarda quem conferiu, quando e quantos lançamentos havia;
+  - lançamento feito depois da conferência aparece em destaque;
+  - pode-se conferir de novo.
+- **Inventário:**
+  - vazio = não contado; 0 = contei e não tem;
+  - só ajusta as marcas que foram contadas;
+  - ao finalizar, gera um ajuste com motivo "Inventário #N: nome" para cada diferença;
+  - não dá para finalizar duas vezes nem mudar a contagem depois.
+- **Nenhum lançamento é apagado.** Para corrigir, faz-se um ajuste com motivo, e tudo fica na auditoria.
+
+## Testes
+- Banco: 79 verificações (`supabase/tests/`).
+- Navegador:
+  - `apps/web/e2e/fase2.cjs`: 13 verificações;
+  - `apps/web/e2e/fluxo.cjs`: 14 verificações, para garantir que a Fase 1 não quebrou.

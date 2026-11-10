@@ -38,6 +38,7 @@ export function Campo({
   erro,
   ajuda,
   id,
+  className,
   ...p
 }: ComponentProps<"input"> & { rotulo: string; erro?: string; ajuda?: string }) {
   const nome = id ?? p.name;
@@ -50,6 +51,7 @@ export function Campo({
           "min-h-11 w-full rounded-xl border bg-superficie px-3 text-base outline-none transition",
           "focus:border-marca focus:ring-2 focus:ring-marca/25",
           erro ? "border-perigo" : "border-borda",
+          className,
         )}
         aria-invalid={erro ? true : undefined}
         {...p}

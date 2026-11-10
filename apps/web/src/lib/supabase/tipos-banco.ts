@@ -65,6 +65,33 @@ export type Database = {
         }
         Relationships: []
       }
+      conferencias_dia: {
+        Row: {
+          conferido_em: string
+          conferido_por: string
+          dia: string
+          movimentos: number
+          observacoes: string | null
+          ultimo_movimento_em: string | null
+        }
+        Insert: {
+          conferido_em?: string
+          conferido_por?: string
+          dia: string
+          movimentos: number
+          observacoes?: string | null
+          ultimo_movimento_em?: string | null
+        }
+        Update: {
+          conferido_em?: string
+          conferido_por?: string
+          dia?: string
+          movimentos?: number
+          observacoes?: string | null
+          ultimo_movimento_em?: string | null
+        }
+        Relationships: []
+      }
       configuracoes: {
         Row: {
           atualizado_em: string
@@ -151,6 +178,113 @@ export type Database = {
           },
         ]
       }
+      inventario_contagens: {
+        Row: {
+          contado_em: string
+          contado_por: string | null
+          inventario_id: number
+          marca_id: number
+          produto_id: string
+          quantidade: number
+        }
+        Insert: {
+          contado_em?: string
+          contado_por?: string | null
+          inventario_id: number
+          marca_id: number
+          produto_id: string
+          quantidade: number
+        }
+        Update: {
+          contado_em?: string
+          contado_por?: string | null
+          inventario_id?: number
+          marca_id?: number
+          produto_id?: string
+          quantidade?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventario_contagens_inventario_id_fkey"
+            columns: ["inventario_id"]
+            isOneToOne: false
+            referencedRelation: "inventarios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventario_contagens_marca_id_fkey"
+            columns: ["marca_id"]
+            isOneToOne: false
+            referencedRelation: "marcas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventario_contagens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_produtos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventario_contagens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_valorizado"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventario_contagens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inventarios: {
+        Row: {
+          categoria_id: number | null
+          criado_em: string
+          criado_por: string | null
+          finalizado_em: string | null
+          finalizado_por: string | null
+          id: number
+          observacoes: string | null
+          status: Database["public"]["Enums"]["status_inventario"]
+          titulo: string
+        }
+        Insert: {
+          categoria_id?: number | null
+          criado_em?: string
+          criado_por?: string | null
+          finalizado_em?: string | null
+          finalizado_por?: string | null
+          id?: never
+          observacoes?: string | null
+          status?: Database["public"]["Enums"]["status_inventario"]
+          titulo: string
+        }
+        Update: {
+          categoria_id?: number | null
+          criado_em?: string
+          criado_por?: string | null
+          finalizado_em?: string | null
+          finalizado_por?: string | null
+          id?: never
+          observacoes?: string | null
+          status?: Database["public"]["Enums"]["status_inventario"]
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventarios_categoria_id_fkey"
+            columns: ["categoria_id"]
+            isOneToOne: false
+            referencedRelation: "categorias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       marcas: {
         Row: {
           ativa: boolean
@@ -182,6 +316,7 @@ export type Database = {
         Row: {
           criado_em: string
           documento: string | null
+          grupo: string | null
           id: string
           marca_id: number
           motivo: string | null
@@ -197,6 +332,7 @@ export type Database = {
         Insert: {
           criado_em?: string
           documento?: string | null
+          grupo?: string | null
           id?: string
           marca_id: number
           motivo?: string | null
@@ -212,6 +348,7 @@ export type Database = {
         Update: {
           criado_em?: string
           documento?: string | null
+          grupo?: string | null
           id?: string
           marca_id?: number
           motivo?: string | null
@@ -546,6 +683,48 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      conferencia_do_dia: {
+        Args: { dia: string }
+        Returns: {
+          conferido_em: string
+          conferido_por_nome: string
+          movimentos: number
+          observacoes: string
+        }[]
+      }
+      conferir_dia: {
+        Args: { dia: string; observacoes?: string }
+        Returns: {
+          conferido_em: string
+          conferido_por: string
+          dia: string
+          movimentos: number
+          observacoes: string | null
+          ultimo_movimento_em: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "conferencias_dia"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      dia_cuiaba: { Args: { t: string }; Returns: string }
+      diferencas_inventario: {
+        Args: { inv: number }
+        Returns: {
+          codigo: string
+          contado: number
+          descricao: string
+          diferenca: number
+          marca: string
+          marca_id: number
+          produto_id: string
+          sistema: number
+          unidade: string
+        }[]
+      }
+      finalizar_inventario: { Args: { inv: number }; Returns: Json }
       historico_produto: {
         Args: { limite?: number; produto: string }
         Returns: {
@@ -558,6 +737,34 @@ export type Database = {
           ocorrido_em: string
           quantidade: number
           tipo: Database["public"]["Enums"]["tipo_movimento"]
+        }[]
+      }
+      inventario_aberto: { Args: { inv: number }; Returns: boolean }
+      lancar_movimentos: {
+        Args: {
+          documento?: string
+          itens: Json
+          motivo?: string
+          observacoes?: string
+          tipo: Database["public"]["Enums"]["tipo_movimento"]
+        }
+        Returns: string[]
+      }
+      movimentos_do_dia: {
+        Args: { dia: string }
+        Returns: {
+          autor: string
+          codigo: string
+          descricao: string
+          documento: string
+          grupo: string
+          id: string
+          marca: string
+          motivo: string
+          ocorrido_em: string
+          quantidade: number
+          tipo: Database["public"]["Enums"]["tipo_movimento"]
+          unidade: string
         }[]
       }
       normalizar: { Args: { texto: string }; Returns: string }
@@ -574,6 +781,16 @@ export type Database = {
         Args: { papeis: Database["public"]["Enums"]["papel"][] }
         Returns: boolean
       }
+      transferir_entre_marcas: {
+        Args: {
+          marca_destino: number
+          marca_origem: number
+          motivo: string
+          produto: string
+          quantidade: number
+        }
+        Returns: string
+      }
     }
     Enums: {
       papel:
@@ -584,6 +801,7 @@ export type Database = {
         | "financeiro"
         | "logistica"
         | "leitura"
+      status_inventario: "ABERTO" | "FINALIZADO" | "CANCELADO"
       tipo_movimento:
         | "INICIAL"
         | "ENTRADA"
@@ -728,6 +946,7 @@ export const Constants = {
         "logistica",
         "leitura",
       ],
+      status_inventario: ["ABERTO", "FINALIZADO", "CANCELADO"],
       tipo_movimento: [
         "INICIAL",
         "ENTRADA",

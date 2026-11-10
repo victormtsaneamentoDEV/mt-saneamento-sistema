@@ -9,6 +9,7 @@ Estoque, orçamentos e pedidos da **MT Saneamento** (V E Gomes Araújo Ltda., Cu
 | 0 — Planejamento | ✅ aprovado ([plano](docs/fase-0-planejamento.md), [decisões](docs/decisoes.md)) |
 | Regras de negócio | ✅ `packages/regras`, 75 testes (inclui a proposta real Brasil Infra, centavo a centavo) |
 | 1 — Base (login, papéis, catálogo, importação) | ✅ no ar em https://mt-saneamento-sistema.vercel.app |
+| 2 — Estoque (entrada/saída, ajuste, transferência, lote, conferência do dia, inventário) | ✅ |
 
 ## Estrutura
 
@@ -18,7 +19,7 @@ Estoque, orçamentos e pedidos da **MT Saneamento** (V E Gomes Araújo Ltda., Cu
 | `packages/regras/` | Regras de negócio em TypeScript: preço, IPI, arredondamento, numeração por vendedor, nomes de PDF, tubos fabricados, consumo da fabricação, parcelas, K7→K9, CNPJ, saldo por marca |
 | `apps/web/` | Aplicativo (Next.js): cadastro, login, início, estoque, ficha do produto, pendências, usuários |
 | `supabase/migrations/` | Banco de dados: tabelas, permissões por papel (RLS), saldo por marca, auditoria |
-| `supabase/tests/` | Testes do banco (45 verificações de permissão, regra e busca) |
+| `supabase/tests/` | Testes do banco (79 verificações: permissões, regras, busca, lançamentos, lote, inventário) |
 | `packages/importacao/` | Importador idempotente da planilha do AppSheet + relatório de migração |
 | `docs/migracao/` | Relatório da migração do estoque |
 | `dados/` | Conferências dos dados de origem (ex.: tubos fabricados × tabela PAM) |
@@ -52,12 +53,16 @@ cp apps/web/.env.example apps/web/.env.local   # preencha com a URL e a chave p�
 npm run dev                                      # abre em http://localhost:3000
 ```
 
-Teste no navegador, com dois usuários de teste já liberados (um Vendas e um Estoque):
+Testes no navegador, com dois usuários de teste já liberados (um Vendas e um Estoque):
 
 ```bash
 cd apps/web
-E2E_SENHA=... E2E_VENDAS=... E2E_ESTOQUE=... node e2e/fluxo.cjs
+E2E_SENHA=... E2E_VENDAS=... E2E_ESTOQUE=... node e2e/fluxo.cjs   # Fase 1 (14 verificações)
+E2E_SENHA=... E2E_VENDAS=... E2E_ESTOQUE=... node e2e/fase2.cjs   # Fase 2 (13 verificações)
 ```
+
+O `fase2.cjs` precisa de um produto de teste `ZZ-TESTE-E2E-1` (UN, sem movimentos). Lançamentos de estoque
+não podem ser apagados pelo sistema; para remover os dados de teste é preciso acesso de dono do banco.
 
 ## Contas que o Victor precisa criar (Fase 1)
 

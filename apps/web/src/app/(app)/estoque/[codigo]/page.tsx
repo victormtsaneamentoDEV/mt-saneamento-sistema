@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowDownToLine, ArrowUpFromLine, SlidersHorizontal } from "lucide-react";
 import { SeloStatus } from "@/components/selo-status";
 import { Aviso, Cartao, Titulo } from "@/components/ui";
 import { dataHora, moeda, qtd } from "@/lib/formato";
-import { veCusto } from "@/lib/papeis";
+import { lancaEstoque, veCusto } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 
@@ -24,8 +26,15 @@ export async function generateMetadata({ params }: { params: Promise<{ codigo: s
   return { title: decodeURIComponent((await params).codigo) };
 }
 
-export default async function Produto({ params }: { params: Promise<{ codigo: string }> }) {
+export default async function Produto({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ codigo: string }>;
+  searchParams: Promise<{ ok?: string }>;
+}) {
   const codigo = decodeURIComponent((await params).codigo);
+  const { ok } = await searchParams;
   const s = await exigirSessaoAtiva();
   const supabase = await clienteServidor();
   const { data: p } = await supabase.from("estoque_valorizado").select("*").eq("codigo", codigo).maybeSingle();
@@ -37,6 +46,11 @@ export default async function Produto({ params }: { params: Promise<{ codigo: st
   return (
     <>
       <Titulo voltar="/estoque">Produto</Titulo>
+      {ok ? (
+        <div className="mb-4">
+          <Aviso tipo="ok">✅ {ok}</Aviso>
+        </div>
+      ) : null}
       <Cartao className="mb-4 p-4">
         <p className="text-xs text-texto-suave">
           {p.categoria} · {p.codigo}
@@ -64,6 +78,29 @@ export default async function Produto({ params }: { params: Promise<{ codigo: st
           </dl>
         ) : null}
       </Cartao>
+
+      {lancaEstoque(s.papel) ? (
+        <div className="mb-4 grid grid-cols-3 gap-2">
+          <Link
+            href={`/estoque/lancar?codigo=${encodeURIComponent(p.codigo!)}&tipo=ENTRADA`}
+            className="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl bg-ok-fundo text-sm font-semibold text-ok"
+          >
+            <ArrowDownToLine className="size-5" aria-hidden /> Entrada
+          </Link>
+          <Link
+            href={`/estoque/lancar?codigo=${encodeURIComponent(p.codigo!)}&tipo=SAIDA`}
+            className="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl bg-perigo-fundo text-sm font-semibold text-perigo"
+          >
+            <ArrowUpFromLine className="size-5" aria-hidden /> Saída
+          </Link>
+          <Link
+            href={`/estoque/lancar?codigo=${encodeURIComponent(p.codigo!)}&tipo=AJUSTE_SAIDA`}
+            className="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl bg-superficie-2 text-sm font-semibold"
+          >
+            <SlidersHorizontal className="size-5" aria-hidden /> Ajuste
+          </Link>
+        </div>
+      ) : null}
 
       {p.tem_marca_negativa ? (
         <div className="mb-4">
