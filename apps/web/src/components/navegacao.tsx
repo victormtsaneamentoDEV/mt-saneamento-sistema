@@ -24,17 +24,18 @@ export function ativo(caminho: string, href: string) {
   return href === "/" ? caminho === "/" : caminho === href || caminho.startsWith(`${href}/`);
 }
 
-/** Barra de baixo (celular) e barra lateral (computador). */
-export function Navegacao() {
+/** Barra de baixo (celular) e barra lateral (computador). Orçamentos só para quem vê custo. */
+export function Navegacao({ veOrcamentos = true }: { veOrcamentos?: boolean }) {
   const caminho = usePathname();
+  const itens = ITENS.filter((i) => veOrcamentos || i.href !== "/orcamentos");
   return (
     <>
       <nav
         aria-label="Principal"
         className="fixed inset-x-0 bottom-0 z-20 border-t border-borda bg-superficie/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
-        <ul className="mx-auto grid max-w-lg grid-cols-5">
-          {ITENS.map(({ href, rotulo, icone: Icone }) => {
+        <ul className={cx("mx-auto grid max-w-lg", itens.length === 5 ? "grid-cols-5" : "grid-cols-4")}>
+          {itens.map(({ href, rotulo, icone: Icone }) => {
             const on = ativo(caminho, href);
             return (
               <li key={href}>
@@ -59,7 +60,7 @@ export function Navegacao() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo.png" alt="MT Saneamento" className="mb-6 mt-2 h-10 w-auto self-start dark:brightness-0 dark:invert" />
         <ul className="space-y-1">
-          {ITENS.map(({ href, rotulo, icone: Icone }) => {
+          {itens.map(({ href, rotulo, icone: Icone }) => {
             const on = ativo(caminho, href);
             return (
               <li key={href}>

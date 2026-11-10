@@ -10,7 +10,7 @@ Estoque, orçamentos e pedidos da **MT Saneamento** (V E Gomes Araújo Ltda., Cu
 | Regras de negócio | ✅ `packages/regras`, 75 testes (inclui a proposta real Brasil Infra, centavo a centavo) |
 | 1 — Base (login, papéis, catálogo, importação) | ✅ no ar em https://mt-saneamento-sistema.vercel.app |
 | 2 — Estoque (entrada/saída, ajuste, transferência, lote, conferência do dia, inventário) | ✅ |
-| 3 — Preços e orçamentos | 🔨 tabelas de preço PAM (importação pelo site, histórico, o que mudou) ✅ · orçamento e PDF ⏳ |
+| 3 — Preços e orçamentos | ✅ tabelas PAM/Angolini, clientes, orçamento com numeração por vendedor, versões e PDF (2 modelos) · tubo fabricado ⏳ |
 
 ## Estrutura
 
@@ -20,7 +20,7 @@ Estoque, orçamentos e pedidos da **MT Saneamento** (V E Gomes Araújo Ltda., Cu
 | `packages/regras/` | Regras de negócio em TypeScript: preço, IPI, arredondamento, numeração por vendedor, nomes de PDF, tubos fabricados, consumo da fabricação, parcelas, K7→K9, CNPJ, saldo por marca |
 | `apps/web/` | Aplicativo (Next.js): cadastro, login, início, estoque, ficha do produto, pendências, usuários |
 | `supabase/migrations/` | Banco de dados: tabelas, permissões por papel (RLS), saldo por marca, auditoria |
-| `supabase/tests/` | Testes do banco (99 verificações: permissões, regras, busca, lançamentos, lote, inventário, tabelas de preço) |
+| `supabase/tests/` | Testes do banco (126 verificações: permissões, regras, estoque, tabelas de preço, clientes, orçamentos) |
 | `packages/importacao/` | Importador idempotente da planilha do AppSheet + relatório de migração |
 | `docs/migracao/` | Relatório da migração do estoque |
 | `dados/` | Conferências dos dados de origem (ex.: tubos fabricados × tabela PAM) |
@@ -70,6 +70,7 @@ cd apps/web
 E2E_SENHA=... E2E_VENDAS=... E2E_ESTOQUE=... node e2e/fluxo.cjs   # Fase 1 (14 verificações)
 E2E_SENHA=... E2E_VENDAS=... E2E_ESTOQUE=... node e2e/fase2.cjs   # Fase 2 (13 verificações)
 E2E_SENHA=... E2E_VENDAS=... E2E_ESTOQUE=... E2E_TABELA_REAL=... E2E_TABELA_TESTE=... node e2e/fase3-tabelas.cjs   # Tabelas (9)
+E2E_SENHA=... E2E_VENDAS=... E2E_ESTOQUE=... node e2e/fase3-orcamento.cjs   # Orçamento + PDF (13)
 ```
 
 O `fase2.cjs` precisa de um produto de teste `ZZ-TESTE-E2E-1` (UN, sem movimentos). Lançamentos de estoque

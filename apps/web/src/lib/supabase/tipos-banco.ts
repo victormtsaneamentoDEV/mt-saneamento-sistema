@@ -65,6 +65,75 @@ export type Database = {
         }
         Relationships: []
       }
+      clientes: {
+        Row: {
+          atualizado_em: string
+          bairro: string | null
+          celular: string | null
+          cep: string | null
+          cidade: string | null
+          codigo_legado: string | null
+          contato: string | null
+          criado_em: string
+          criado_por: string | null
+          documento: string | null
+          email: string | null
+          endereco: string | null
+          excluido_em: string | null
+          fantasia: string | null
+          id: number
+          ie: string | null
+          razao_social: string
+          telefone: string | null
+          uf: string | null
+          vendedor_legado: string | null
+        }
+        Insert: {
+          atualizado_em?: string
+          bairro?: string | null
+          celular?: string | null
+          cep?: string | null
+          cidade?: string | null
+          codigo_legado?: string | null
+          contato?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          documento?: string | null
+          email?: string | null
+          endereco?: string | null
+          excluido_em?: string | null
+          fantasia?: string | null
+          id?: never
+          ie?: string | null
+          razao_social: string
+          telefone?: string | null
+          uf?: string | null
+          vendedor_legado?: string | null
+        }
+        Update: {
+          atualizado_em?: string
+          bairro?: string | null
+          celular?: string | null
+          cep?: string | null
+          cidade?: string | null
+          codigo_legado?: string | null
+          contato?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          documento?: string | null
+          email?: string | null
+          endereco?: string | null
+          excluido_em?: string | null
+          fantasia?: string | null
+          id?: never
+          ie?: string | null
+          razao_social?: string
+          telefone?: string | null
+          uf?: string | null
+          vendedor_legado?: string | null
+        }
+        Relationships: []
+      }
       conferencias_dia: {
         Row: {
           conferido_em: string
@@ -392,6 +461,226 @@ export type Database = {
           },
         ]
       }
+      orcamento_itens: {
+        Row: {
+          aliquota_ipi: number
+          aplicacao: string
+          codigo_fornecedor: string | null
+          custo_com_ipi: number
+          descricao: string
+          id: number
+          marca: string | null
+          material: string
+          multiplicador: number
+          orcamento_id: number
+          ordem: number
+          origem: string
+          prazo_entrega_dias: number | null
+          preco_com_ipi: number
+          produto_id: string | null
+          quantidade: number
+          unidade: string
+        }
+        Insert: {
+          aliquota_ipi: number
+          aplicacao?: string
+          codigo_fornecedor?: string | null
+          custo_com_ipi: number
+          descricao: string
+          id?: never
+          marca?: string | null
+          material?: string
+          multiplicador: number
+          orcamento_id: number
+          ordem: number
+          origem: string
+          prazo_entrega_dias?: number | null
+          preco_com_ipi: number
+          produto_id?: string | null
+          quantidade: number
+          unidade: string
+        }
+        Update: {
+          aliquota_ipi?: number
+          aplicacao?: string
+          codigo_fornecedor?: string | null
+          custo_com_ipi?: number
+          descricao?: string
+          id?: never
+          marca?: string | null
+          material?: string
+          multiplicador?: number
+          orcamento_id?: number
+          ordem?: number
+          origem?: string
+          prazo_entrega_dias?: number | null
+          preco_com_ipi?: number
+          produto_id?: string | null
+          quantidade?: number
+          unidade?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orcamento_itens_orcamento_id_fkey"
+            columns: ["orcamento_id"]
+            isOneToOne: false
+            referencedRelation: "orcamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orcamento_itens_orcamento_id_fkey"
+            columns: ["orcamento_id"]
+            isOneToOne: false
+            referencedRelation: "orcamentos_resumo"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orcamento_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_produtos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orcamento_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_valorizado"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orcamento_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orcamentos: {
+        Row: {
+          atual: boolean
+          atualizado_em: string
+          celular: string | null
+          cliente_documento: string | null
+          cliente_id: number | null
+          cliente_ie: string | null
+          cliente_nome: string | null
+          condicao_pagamento: string
+          contato: string | null
+          criado_em: string
+          email: string | null
+          emitido_em: string
+          entrega_cidade: string | null
+          entrega_endereco: string | null
+          entrega_local: string | null
+          entrega_uf: string | null
+          finalidade: string
+          frete: string
+          id: number
+          impostos: string
+          modalidade_custo: Database["public"]["Enums"]["modalidade_preco"]
+          multiplicador: number
+          numero: number
+          observacoes: string | null
+          prazo_entrega: string
+          raiz_id: number | null
+          status: Database["public"]["Enums"]["status_orcamento"]
+          telefone: string | null
+          validade_dias: number
+          vendedor_id: string
+          versao: number
+        }
+        Insert: {
+          atual?: boolean
+          atualizado_em?: string
+          celular?: string | null
+          cliente_documento?: string | null
+          cliente_id?: number | null
+          cliente_ie?: string | null
+          cliente_nome?: string | null
+          condicao_pagamento?: string
+          contato?: string | null
+          criado_em?: string
+          email?: string | null
+          emitido_em?: string
+          entrega_cidade?: string | null
+          entrega_endereco?: string | null
+          entrega_local?: string | null
+          entrega_uf?: string | null
+          finalidade?: string
+          frete?: string
+          id?: never
+          impostos?: string
+          modalidade_custo?: Database["public"]["Enums"]["modalidade_preco"]
+          multiplicador?: number
+          numero: number
+          observacoes?: string | null
+          prazo_entrega?: string
+          raiz_id?: number | null
+          status?: Database["public"]["Enums"]["status_orcamento"]
+          telefone?: string | null
+          validade_dias?: number
+          vendedor_id?: string
+          versao?: number
+        }
+        Update: {
+          atual?: boolean
+          atualizado_em?: string
+          celular?: string | null
+          cliente_documento?: string | null
+          cliente_id?: number | null
+          cliente_ie?: string | null
+          cliente_nome?: string | null
+          condicao_pagamento?: string
+          contato?: string | null
+          criado_em?: string
+          email?: string | null
+          emitido_em?: string
+          entrega_cidade?: string | null
+          entrega_endereco?: string | null
+          entrega_local?: string | null
+          entrega_uf?: string | null
+          finalidade?: string
+          frete?: string
+          id?: never
+          impostos?: string
+          modalidade_custo?: Database["public"]["Enums"]["modalidade_preco"]
+          multiplicador?: number
+          numero?: number
+          observacoes?: string | null
+          prazo_entrega?: string
+          raiz_id?: number | null
+          status?: Database["public"]["Enums"]["status_orcamento"]
+          telefone?: string | null
+          validade_dias?: number
+          vendedor_id?: string
+          versao?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orcamentos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orcamentos_raiz_id_fkey"
+            columns: ["raiz_id"]
+            isOneToOne: false
+            referencedRelation: "orcamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orcamentos_raiz_id_fkey"
+            columns: ["raiz_id"]
+            isOneToOne: false
+            referencedRelation: "orcamentos_resumo"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       perfis: {
         Row: {
           ativo: boolean
@@ -402,6 +691,11 @@ export type Database = {
           id: string
           nome: string
           papel: Database["public"]["Enums"]["papel"]
+          proposta_celular: string | null
+          proposta_email: string | null
+          proposta_modelo: string
+          proposta_nome: string | null
+          proposta_numero_inicial: number
         }
         Insert: {
           ativo?: boolean
@@ -412,6 +706,11 @@ export type Database = {
           id: string
           nome: string
           papel?: Database["public"]["Enums"]["papel"]
+          proposta_celular?: string | null
+          proposta_email?: string | null
+          proposta_modelo?: string
+          proposta_nome?: string | null
+          proposta_numero_inicial?: number
         }
         Update: {
           ativo?: boolean
@@ -422,6 +721,11 @@ export type Database = {
           id?: string
           nome?: string
           papel?: Database["public"]["Enums"]["papel"]
+          proposta_celular?: string | null
+          proposta_email?: string | null
+          proposta_modelo?: string
+          proposta_nome?: string | null
+          proposta_numero_inicial?: number
         }
         Relationships: []
       }
@@ -571,7 +875,9 @@ export type Database = {
           ncm: string | null
           peso: number | null
           preco_com_ipi: number
+          preco_com_ipi_esgoto: number | null
           preco_sem_ipi: number
+          preco_sem_ipi_esgoto: number | null
           tabela_id: number
           unidade: string
           usina: string | null
@@ -588,7 +894,9 @@ export type Database = {
           ncm?: string | null
           peso?: number | null
           preco_com_ipi: number
+          preco_com_ipi_esgoto?: number | null
           preco_sem_ipi: number
+          preco_sem_ipi_esgoto?: number | null
           tabela_id: number
           unidade: string
           usina?: string | null
@@ -605,7 +913,9 @@ export type Database = {
           ncm?: string | null
           peso?: number | null
           preco_com_ipi?: number
+          preco_com_ipi_esgoto?: number | null
           preco_sem_ipi?: number
+          preco_sem_ipi_esgoto?: number | null
           tabela_id?: number
           unidade?: string
           usina?: string | null
@@ -734,6 +1044,69 @@ export type Database = {
           },
         ]
       }
+      orcamentos_resumo: {
+        Row: {
+          atual: boolean | null
+          atualizado_em: string | null
+          celular: string | null
+          cliente_documento: string | null
+          cliente_id: number | null
+          cliente_ie: string | null
+          cliente_nome: string | null
+          condicao_pagamento: string | null
+          contato: string | null
+          criado_em: string | null
+          email: string | null
+          emitido_em: string | null
+          entrega_cidade: string | null
+          entrega_endereco: string | null
+          entrega_local: string | null
+          entrega_uf: string | null
+          finalidade: string | null
+          frete: string | null
+          id: number | null
+          impostos: string | null
+          modalidade_custo:
+            | Database["public"]["Enums"]["modalidade_preco"]
+            | null
+          multiplicador: number | null
+          numero: number | null
+          observacoes: string | null
+          prazo_entrega: string | null
+          qtd_itens: number | null
+          raiz_id: number | null
+          status: Database["public"]["Enums"]["status_orcamento"] | null
+          telefone: string | null
+          total: number | null
+          validade_dias: number | null
+          vendedor_id: string | null
+          vendedor_nome_perfil: string | null
+          versao: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orcamentos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orcamentos_raiz_id_fkey"
+            columns: ["raiz_id"]
+            isOneToOne: false
+            referencedRelation: "orcamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orcamentos_raiz_id_fkey"
+            columns: ["raiz_id"]
+            isOneToOne: false
+            referencedRelation: "orcamentos_resumo"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       precos_vigentes: {
         Row: {
           aplicacao: string | null
@@ -751,7 +1124,9 @@ export type Database = {
           ncm: string | null
           peso: number | null
           preco_com_ipi: number | null
+          preco_com_ipi_esgoto: number | null
           preco_sem_ipi: number | null
+          preco_sem_ipi_esgoto: number | null
           tabela_id: number | null
           unidade: string | null
           usina: string | null
@@ -844,6 +1219,37 @@ export type Database = {
       }
     }
     Functions: {
+      buscar_clientes: {
+        Args: { termo: string }
+        Returns: {
+          atualizado_em: string
+          bairro: string | null
+          celular: string | null
+          cep: string | null
+          cidade: string | null
+          codigo_legado: string | null
+          contato: string | null
+          criado_em: string
+          criado_por: string | null
+          documento: string | null
+          email: string | null
+          endereco: string | null
+          excluido_em: string | null
+          fantasia: string | null
+          id: number
+          ie: string | null
+          razao_social: string
+          telefone: string | null
+          uf: string | null
+          vendedor_legado: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "clientes"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       buscar_estoque: {
         Args: { categoria_filtro?: number; filtro?: string; termo?: string }
         Returns: {
@@ -897,7 +1303,9 @@ export type Database = {
           ncm: string | null
           peso: number | null
           preco_com_ipi: number | null
+          preco_com_ipi_esgoto: number | null
           preco_sem_ipi: number | null
+          preco_sem_ipi_esgoto: number | null
           tabela_id: number | null
           unidade: string | null
           usina: string | null
@@ -934,6 +1342,16 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      criar_orcamento: { Args: { cliente?: number }; Returns: number }
+      dados_vendedor_proposta: {
+        Args: { vendedor: string }
+        Returns: {
+          celular: string
+          email: string
+          modelo: string
+          nome: string
+        }[]
       }
       dia_cuiaba: { Args: { t: string }; Returns: string }
       diferencas_inventario: {
@@ -1020,12 +1438,19 @@ export type Database = {
         }[]
       }
       normalizar: { Args: { texto: string }; Returns: string }
+      nova_versao_orcamento: { Args: { orc: number }; Returns: number }
+      orcamento_editavel: { Args: { orc: number }; Returns: boolean }
       papel_atual: {
         Args: never
         Returns: Database["public"]["Enums"]["papel"]
       }
+      proximo_numero_proposta: { Args: { vendedor: string }; Returns: number }
       resumo_diferencas_tabela: { Args: { tabela: number }; Returns: Json }
       resumo_estoque: { Args: never; Returns: Json }
+      salvar_meus_dados_proposta: {
+        Args: { celular: string; email: string; modelo: string; nome: string }
+        Returns: undefined
+      }
       sinal_movimento: {
         Args: { t: Database["public"]["Enums"]["tipo_movimento"] }
         Returns: number
@@ -1044,6 +1469,13 @@ export type Database = {
         }
         Returns: string
       }
+      vendedores: {
+        Args: never
+        Returns: {
+          id: string
+          nome: string
+        }[]
+      }
     }
     Enums: {
       modalidade_preco: "CIF" | "FOB"
@@ -1056,6 +1488,12 @@ export type Database = {
         | "logistica"
         | "leitura"
       status_inventario: "ABERTO" | "FINALIZADO" | "CANCELADO"
+      status_orcamento:
+        | "RASCUNHO"
+        | "ENVIADO"
+        | "APROVADO"
+        | "PERDIDO"
+        | "CANCELADO"
       tipo_movimento:
         | "INICIAL"
         | "ENTRADA"
@@ -1202,6 +1640,13 @@ export const Constants = {
         "leitura",
       ],
       status_inventario: ["ABERTO", "FINALIZADO", "CANCELADO"],
+      status_orcamento: [
+        "RASCUNHO",
+        "ENVIADO",
+        "APROVADO",
+        "PERDIDO",
+        "CANCELADO",
+      ],
       tipo_movimento: [
         "INICIAL",
         "ENTRADA",

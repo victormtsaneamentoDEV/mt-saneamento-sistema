@@ -1,0 +1,105 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { formatarNumeroProposta, nomeRegistroOrcamento } from "@mt-saneamento/regras";
+import { Aviso, Cartao, Titulo, cx } from "@/components/ui";
+import { moeda } from "@/lib/formato";
+import { carregarOrcamento, COR_STATUS, NOME_STATUS } from "@/lib/orcamentos";
+import { calcularLinhas, nomeArquivo, montarDadosPropostaSeguro } from "./util";
+import { veCusto } from "@/lib/papeis";
+import { exigirSessaoAtiva } from "@/lib/sessao";
+import { AcoesOrcamento } from "./acoes-ui";
+import { AdicionarItem } from "./adicionar";
+import { Cabecalho } from "./cabecalho";
+import { ListaItens } from "./itens";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  return { title: `Orçamento ${(await params).id}` };
+}
+
+export default async function Orcamento({ params }: { params: Promise<{ id: string }> }) {
+  const id = Number((await params).id);
+  const s = await exigirSessaoAtiva();
+  if (!veCusto(s.papel)) redirect("/");
+  const dados = await carregarOrcamento(id);
+  if (!dados) notFound();
+  const { orc, itens, vendedor, versoes } = dados;
+  const editavel = orc.atual && (orc.status === "RASCUNHO" || orc.status === "ENVIADO") && s.papel !== "leitura";
+  const proposta = montarDadosPropostaSeguro(orc, itens, vendedor);
+  const { total } = calcularLinhas(proposta.itens);
+  const custoTotal = itens.reduce((a, i) => a + Number(i.custo_com_ipi) * Number(i.quantidade), 0);
+  const registro = nomeRegistroOrcamento(orc.cliente_nome || "SEM CLIENTE", new Date(`${orc.emitido_em}T12:00:00Z`));
+
+  return (
+    <>
+      <Titulo voltar="/orcamentos">
+        Nº {formatarNumeroProposta(orc.numero)}
+        {orc.versao > 1 ? <span className="text-texto-suave"> · v{orc.versao}</span> : null}
+      </Titulo>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <span className={cx("rounded-full px-2.5 py-1 text-xs font-semibold", COR_STATUS[orc.status])}>{NOME_STATUS[orc.status]}</span>
+        <span className="truncate text-sm text-texto-suave">{registro}</span>
+        <span className="text-sm text-texto-suave">· {vendedor.nome}</span>
+      </div>
+
+      {!orc.atual ? (
+        <div className="mb-4">
+          <Aviso>Esta é uma versão antiga (histórico). A atual é a v{versoes.find((v) => v.atual)?.versao}.</Aviso>
+        </div>
+      ) : null}
+
+      <Cartao className="mb-4 grid grid-cols-3 gap-2 p-4 text-center">
+        <div>
+          <p className="text-xs text-texto-suave">Total (c/ IPI)</p>
+          <p className="num text-lg font-bold">{moeda(total)}</p>
+        </div>
+        <div>
+          <p className="text-xs text-texto-suave">Custo</p>
+          <p className="num text-lg font-semibold text-texto-suave">{moeda(Math.round(custoTotal * 100) / 100)}</p>
+        </div>
+        <div>
+          <p className="text-xs text-texto-suave">Margem</p>
+          <p className="num text-lg font-semibold text-ok">{custoTotal > 0 ? `${(((total - custoTotal) / custoTotal) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%` : "—"}</p>
+        </div>
+      </Cartao>
+
+      <AcoesOrcamento
+        id={orc.id}
+        status={orc.status}
+        atual={orc.atual}
+        podeEditar={s.papel !== "leitura"}
+        nomeArquivo={nomeArquivo(proposta)}
+        celularCliente={orc.celular ?? orc.telefone ?? ""}
+        totalTexto={moeda(total)}
+        numeroTexto={formatarNumeroProposta(orc.numero)}
+        temItens={itens.length > 0}
+      />
+
+      <h2 className="mb-2 mt-6 font-semibold">Itens ({itens.length})</h2>
+      {editavel ? <AdicionarItem orcamentoId={orc.id} modalidade={orc.modalidade_custo} /> : null}
+      <ListaItens itens={itens} editavel={editavel} orcamentoId={orc.id} />
+
+      <h2 className="mb-2 mt-6 font-semibold">Cliente, entrega e condições</h2>
+      <Cabecalho orc={orc} editavel={editavel} />
+
+      {versoes.length > 1 ? (
+        <>
+          <h2 className="mb-2 mt-6 font-semibold">Versões</h2>
+          <Cartao className="divide-y divide-borda">
+            {versoes.map((v) => (
+              <Link key={v.id} href={`/orcamentos/${v.id}`} className={cx("flex items-center justify-between px-4 py-2.5 text-sm hover:bg-superficie-2", v.id === orc.id && "font-semibold")}>
+                <span>
+                  v{v.versao} · {v.emitido_em.split("-").reverse().join("/")}
+                  {v.atual ? " · atual" : ""}
+                </span>
+                <span className={cx("rounded-full px-2 py-0.5 text-[11px] font-semibold", COR_STATUS[v.status])}>{NOME_STATUS[v.status]}</span>
+              </Link>
+            ))}
+          </Cartao>
+        </>
+      ) : null}
+    </>
+  );
+}

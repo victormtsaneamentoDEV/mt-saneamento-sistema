@@ -23,8 +23,14 @@ export async function salvarUsuario(_: ResultadoUsuario, form: FormData): Promis
     return { erro: "Você não pode tirar o seu próprio acesso de Admin." };
   }
 
+  const numeroInicial = Number(form.get("numero_inicial") ?? 0);
+  if (!Number.isInteger(numeroInicial) || numeroInicial < 0) return { erro: "Número inicial da proposta inválido." };
   const supabase = await clienteServidor();
-  const { data, error } = await supabase.from("perfis").update({ papel, ativo }).eq("id", id).select("id");
+  const { data, error } = await supabase
+    .from("perfis")
+    .update({ papel, ativo, proposta_numero_inicial: numeroInicial })
+    .eq("id", id)
+    .select("id");
   if (error || !data?.length) return { erro: "Não foi possível salvar. Tente de novo." };
   revalidatePath("/mais/usuarios");
   return { ok: "Salvo." };

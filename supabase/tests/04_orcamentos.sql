@@ -1,0 +1,142 @@
+-- Fase 3: Angolini água/esgoto, clientes, dados do vendedor, numeração, preço no banco, versões e permissões.
+\set ON_ERROR_STOP 1
+\set QUIET 1
+create or replace function pg_temp.checar(ok boolean, msg text) returns void language plpgsql as $$
+begin
+  if not coalesce(ok, false) then raise exception 'FALHOU: %', msg; end if;
+  raise notice 'ok - %', msg;
+end $$;
+
+-- Usuário de vendas extra (para numeração por vendedor).
+insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000f1', 'marco@teste', '{"nome":"Marco"}');
+update perfis set ativo = true, papel = 'vendas', proposta_numero_inicial = 2206 where email = 'marco@teste';
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';  -- vendas ("Vendedor")
+
+-- Angolini com preço de esgoto.
+select importar_tabela_preco('{"marca":"ANGOLINI","modalidade":"FOB","emitida_em":"2026-09-01"}',
+  '[{"codigo":"1.02","descricao":"ADAPTADOR FD PB JGS/PVC DN 65/DE 75","unidade":"UN","ipi":0.0325,
+     "preco_sem_ipi":73.924,"preco_com_ipi":76.3265,"preco_sem_ipi_esgoto":77.6202,"preco_com_ipi_esgoto":80.1429}]');
+select pg_temp.checar((select preco_com_ipi_esgoto = 80.1429 and marca = 'ANGOLINI' from precos_vigentes where codigo = '1.02'),
+  'Angolini guarda preço de água e de esgoto');
+select pg_temp.checar((select count(*) = 1 from buscar_precos('adaptador 65')), 'busca de preço continua funcionando');
+
+-- Clientes.
+insert into clientes (razao_social, documento, cidade, uf, contato) values
+  ('CONSTRUTORA BRASIL INFRAESTRUTURA LTDA', '26475981000117', 'CUIABÁ', 'MT', 'Brasil Infra'),
+  ('MVP ENGENHARIA', '41157888000158', 'CUIABÁ', 'MT', null);
+select pg_temp.checar((select count(*) = 1 from buscar_clientes('brasil infra')), 'busca cliente por nome');
+select pg_temp.checar((select count(*) = 1 from buscar_clientes('26.475.981')), 'busca cliente pelo CNPJ com pontos');
+select pg_temp.checar((select count(*) = 2 from buscar_clientes('cuiaba')), 'busca cliente pela cidade (sem acento)');
+do $$ begin
+  begin
+    insert into clientes (razao_social, documento) values ('DUPLICADO', '26475981000117');
+    raise exception 'FALHOU: CNPJ duplicado';
+  exception when unique_violation then raise notice 'ok - não deixa cadastrar o mesmo CNPJ duas vezes';
+  end;
+end $$;
+
+-- Dados do vendedor na proposta.
+select salvar_meus_dados_proposta('Victor Monteiro', '(65) 98408-6505', 'vendas3@mtsaneamento.com.br', 'MT_COMPLETO');
+select pg_temp.checar((select proposta_email = 'vendas3@mtsaneamento.com.br' from perfis where id = auth.uid()), 'vendedor salva os próprios dados da proposta');
+select pg_temp.checar((select count(*) >= 2 from vendedores()), 'lista de vendedores (nomes)');
+
+-- Numeração por vendedor.
+select criar_orcamento((select id from clientes where documento = '26475981000117'));
+select criar_orcamento(null);
+select pg_temp.checar((select array_agg(numero order by numero) = '{1,2}' from orcamentos where vendedor_id = auth.uid()), 'vendedor começa no 1 e segue a sequência');
+select pg_temp.checar((select cliente_nome = 'CONSTRUTORA BRASIL INFRAESTRUTURA LTDA' and entrega_cidade = 'CUIABÁ' and multiplicador = 1.6
+                       from orcamentos where numero = 1 and vendedor_id = auth.uid()), 'orçamento copia os dados do cliente e o multiplicador padrão');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000f1';  -- Marco
+select criar_orcamento(null);
+select pg_temp.checar((select numero = 2207 from orcamentos where vendedor_id = auth.uid()), 'outro vendedor continua do ponto definido pelo Admin (2.206 → 2.207)');
+reset role;
+
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+-- Itens: o banco confere a regra do preço.
+insert into orcamento_itens (orcamento_id, ordem, origem, marca, codigo_fornecedor, descricao, unidade, quantidade, custo_com_ipi, aliquota_ipi, multiplicador, preco_com_ipi)
+select id, 1, 'TABELA', 'PAM', 'E344605-02', 'TUBO TK10JGSAZ 80 6000', 'M', 12, 294.4277, 0.0325, 1.6, 472
+from orcamentos where numero = 1 and vendedor_id = auth.uid();
+do $$ begin
+  begin
+    insert into orcamento_itens (orcamento_id, ordem, origem, descricao, unidade, quantidade, custo_com_ipi, aliquota_ipi, multiplicador, preco_com_ipi)
+    select id, 2, 'AVULSO', 'PREÇO ERRADO', 'UN', 1, 100, 0.0325, 1.6, 150 from orcamentos where numero = 1 and vendedor_id = auth.uid();
+    raise exception 'FALHOU: aceitou preço fora da regra';
+  exception when check_violation then raise notice 'ok - banco recusa preço fora da regra (custo × multiplicador, para cima)';
+  end;
+  begin
+    insert into orcamento_itens (orcamento_id, ordem, origem, descricao, unidade, quantidade, custo_com_ipi, aliquota_ipi, multiplicador, preco_com_ipi)
+    select id, 2, 'AVULSO', 'FRAÇÃO EM UN', 'UN', 1.5, 100, 0.0325, 1.6, 160 from orcamentos where numero = 1 and vendedor_id = auth.uid();
+    raise exception 'FALHOU: UN fracionado';
+  exception when check_violation then raise notice 'ok - item em UN não aceita fração';
+  end;
+end $$;
+insert into orcamento_itens (orcamento_id, ordem, origem, descricao, unidade, quantidade, custo_com_ipi, aliquota_ipi, multiplicador, preco_com_ipi)
+select id, 2, 'AVULSO', 'DESCONTO 1,45', 'UN', 3, 100, 0.0325, 1.45, 145 from orcamentos where numero = 1 and vendedor_id = auth.uid();
+select pg_temp.checar((select total = 472 * 12 + 145 * 3 and qtd_itens = 2 from orcamentos_resumo where numero = 1 and vendedor_id = auth.uid()),
+  'total do orçamento = soma de preço × quantidade');
+
+-- Versões.
+select nova_versao_orcamento((select id from orcamentos where numero = 1 and vendedor_id = auth.uid() and atual));
+select pg_temp.checar((select count(*) = 2 and count(*) filter (where atual) = 1 and max(versao) = 2 from orcamentos where numero = 1 and vendedor_id = auth.uid()),
+  'nova versão: anterior fica no histórico, só uma é a atual');
+select pg_temp.checar((select qtd_itens = 2 and total = 472 * 12 + 145 * 3 from orcamentos_resumo where numero = 1 and versao = 2 and vendedor_id = auth.uid()),
+  'nova versão copia os itens');
+select pg_temp.checar((select bool_and(raiz_id = (select id from orcamentos where numero = 1 and versao = 1 and vendedor_id = auth.uid()))
+                       from orcamentos where numero = 1 and vendedor_id = auth.uid()), 'versões ligadas à mesma proposta (raiz)');
+update orcamento_itens set quantidade = 99
+where orcamento_id = (select id from orcamentos where numero = 1 and versao = 1 and vendedor_id = auth.uid());
+select pg_temp.checar((select bool_and(quantidade <> 99) from orcamento_itens
+                       where orcamento_id = (select id from orcamentos where numero = 1 and versao = 1 and vendedor_id = auth.uid())),
+  'versão antiga não pode ter itens alterados');
+do $$ begin
+  begin
+    perform nova_versao_orcamento((select id from orcamentos where numero = 1 and versao = 1 and vendedor_id = auth.uid()));
+    raise exception 'FALHOU: revisou versão antiga';
+  exception when invalid_parameter_value then raise notice 'ok - só a versão atual pode ser revisada';
+  end;
+end $$;
+select pg_temp.checar((select count(*) >= 4 from orcamentos), 'vendas vê os orçamentos de todos os vendedores');
+reset role;
+
+-- Estoque não vê orçamentos nem cria; não altera clientes.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+select pg_temp.checar((select count(*) = 0 from orcamentos) and (select count(*) = 0 from orcamento_itens), 'estoque não vê orçamentos');
+select pg_temp.checar((select count(*) = 2 from clientes), 'estoque vê clientes (endereço de entrega)');
+update clientes set contato = 'hack';
+select pg_temp.checar((select bool_and(coalesce(contato, '') <> 'hack') from clientes), 'estoque não altera clientes');
+do $$ begin
+  begin
+    perform criar_orcamento(null);
+    raise exception 'FALHOU: estoque criou orçamento';
+  exception when insufficient_privilege then raise notice 'ok - estoque não cria orçamento';
+  end;
+  begin
+    perform salvar_meus_dados_proposta('x', 'x', 'x', 'MT_COMPLETO');
+    raise exception 'FALHOU: estoque salvou dados de proposta';
+  exception when insufficient_privilege then raise notice 'ok - só quem vende tem dados de proposta';
+  end;
+end $$;
+reset role;
+
+-- Dados do vendedor para o PDF (migração 9)
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000f1';  -- Marco vê dados do outro vendedor
+select pg_temp.checar((select email = 'vendas3@mtsaneamento.com.br' and modelo = 'MT_COMPLETO'
+                       from dados_vendedor_proposta('00000000-0000-0000-0000-00000000000b')), 'vendas vê os dados de proposta de outro vendedor (para o PDF)');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+do $$ begin
+  begin
+    perform * from dados_vendedor_proposta('00000000-0000-0000-0000-00000000000b');
+    raise exception 'FALHOU: estoque leu dados de vendedor';
+  exception when insufficient_privilege then raise notice 'ok - estoque não lê dados de proposta de vendedor';
+  end;
+end $$;
+reset role;

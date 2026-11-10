@@ -15,7 +15,7 @@ export default async function Usuarios() {
   const supabase = await clienteServidor();
   const { data } = await supabase
     .from("perfis")
-    .select("id, nome, email, celular, papel, ativo, criado_em")
+    .select("id, nome, email, celular, papel, ativo, criado_em, proposta_numero_inicial")
     .order("ativo")
     .order("criado_em", { ascending: false });
   const usuarios = data ?? [];

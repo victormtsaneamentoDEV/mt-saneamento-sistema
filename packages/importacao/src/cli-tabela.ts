@@ -2,11 +2,13 @@
  * Gera o SQL de carga de uma tabela de preços da PAM (idempotente: a mesma tabela não entra duas vezes).
  *
  *   npm run tabela -w @mt-saneamento/importacao -- --arquivo TP_GOMES...CIF-MT.xlsx --saida ../../dados/saida
+ *   Angolini: --fornecedor ANGOLINI --arquivo aba.json [--emitida 2026-05-28]
  *   (abas antigas sem cabeçalho)  --arquivo linhas.json --emitida 2025-06-13 --modalidade CIF --nome "PAM - 13.06.25 - CIF"
  */
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { lerLinhasXlsx } from "./ler-linhas";
+import { lerTabelaAngolini } from "./tabela-angolini";
 import { lerTabelaPam, type Modalidade } from "./tabela-pam";
 
 const arg = (n: string) => {
@@ -28,7 +30,9 @@ async function main() {
   const linhas = arquivo.endsWith(".json")
     ? (JSON.parse(await readFile(arquivo, "utf8")) as unknown[][])
     : await lerLinhasXlsx(arquivo, arg("aba"));
-  const r = lerTabelaPam(linhas, {
+  const fornecedor = (arg("fornecedor") ?? "PAM").toUpperCase();
+  const ler = fornecedor === "ANGOLINI" ? lerTabelaAngolini : lerTabelaPam;
+  const r = ler(linhas, {
     arquivo: arg("nome") ?? nome,
     emitidaEm: arg("emitida"),
     modalidade: arg("modalidade") as Modalidade | undefined,

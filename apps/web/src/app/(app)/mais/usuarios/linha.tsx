@@ -13,6 +13,7 @@ export interface UsuarioLinha {
   papel: Papel;
   ativo: boolean;
   criado_em: string;
+  proposta_numero_inicial: number;
 }
 
 export function LinhaUsuario({ u, euMesmo }: { u: UsuarioLinha; euMesmo: boolean }) {
@@ -30,6 +31,15 @@ export function LinhaUsuario({ u, euMesmo }: { u: UsuarioLinha; euMesmo: boolean
         </div>
         {!u.ativo ? <span className="shrink-0 rounded-full bg-alerta-fundo px-2 py-0.5 text-xs font-semibold text-alerta">Aguardando</span> : null}
       </div>
+      <label className="flex items-center gap-2 text-sm">
+        <span className="text-texto-suave">Propostas começam depois do nº</span>
+        <input
+          name="numero_inicial"
+          inputMode="numeric"
+          defaultValue={u.proposta_numero_inicial}
+          className="num min-h-9 w-24 rounded-lg border border-borda bg-superficie px-2 text-right"
+        />
+      </label>
       <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-center">
         <label className="block">
           <span className="sr-only">Papel</span>
@@ -47,7 +57,7 @@ export function LinhaUsuario({ u, euMesmo }: { u: UsuarioLinha; euMesmo: boolean
           Acesso liberado
           {euMesmo ? <input type="hidden" name="ativo" value="on" /> : null}
         </label>
-        <Botao type="submit" variante="secundario" disabled={salvando || euMesmo}>
+        <Botao type="submit" variante="secundario" disabled={salvando}>
           {salvando ? "Salvando…" : "Salvar"}
         </Botao>
       </div>

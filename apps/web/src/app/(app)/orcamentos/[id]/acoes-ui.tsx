@@ -1,0 +1,111 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { CopyPlus, FileDown, Share2 } from "lucide-react";
+import { Aviso, Botao, cx } from "@/components/ui";
+import type { StatusOrcamento } from "@/lib/orcamentos";
+import { mudarStatus, novaVersao } from "../acoes";
+
+const PROXIMOS: Record<StatusOrcamento, Array<{ status: StatusOrcamento; rotulo: string; cor?: string }>> = {
+  RASCUNHO: [{ status: "ENVIADO", rotulo: "Marcar como enviado" }],
+  ENVIADO: [
+    { status: "APROVADO", rotulo: "Aprovado (vendeu)", cor: "text-ok" },
+    { status: "PERDIDO", rotulo: "Perdido", cor: "text-perigo" },
+    { status: "RASCUNHO", rotulo: "Voltar para rascunho" },
+  ],
+  APROVADO: [],
+  PERDIDO: [{ status: "ENVIADO", rotulo: "Reabrir (enviado)" }],
+  CANCELADO: [],
+};
+
+export function AcoesOrcamento(p: {
+  id: number;
+  status: StatusOrcamento;
+  atual: boolean;
+  podeEditar: boolean;
+  nomeArquivo: string;
+  celularCliente: string;
+  totalTexto: string;
+  numeroTexto: string;
+  temItens: boolean;
+}) {
+  const [erro, setErro] = useState<string | null>(null);
+  const [ocupado, iniciar] = useTransition();
+  const urlPdf = `/orcamentos/${p.id}/pdf`;
+
+  /** Celular: abre o menu do aparelho (WhatsApp, e-mail…) já com o PDF anexado. Computador: baixa o PDF. */
+  function compartilhar() {
+    setErro(null);
+    iniciar(async () => {
+      try {
+        const r = await fetch(urlPdf);
+        if (!r.ok) throw new Error();
+        const arquivo = new File([await r.blob()], p.nomeArquivo, { type: "application/pdf" });
+        const texto = `Segue a proposta nº ${p.numeroTexto} da MT Saneamento (total ${p.totalTexto}).`;
+        if (navigator.canShare?.({ files: [arquivo] })) {
+          await navigator.share({ files: [arquivo], title: p.nomeArquivo, text: texto });
+        } else {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(arquivo);
+          a.download = p.nomeArquivo;
+          a.click();
+          URL.revokeObjectURL(a.href);
+          const cel = p.celularCliente.replace(/\D/g, "");
+          if (cel.length >= 10) window.open(`https://wa.me/55${cel}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
+        }
+      } catch (e) {
+        if ((e as Error).name !== "AbortError") setErro("Não foi possível gerar/compartilhar o PDF.");
+      }
+    });
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-2">
+        <a
+          href={urlPdf}
+          target="_blank"
+          rel="noopener"
+          aria-disabled={!p.temItens}
+          className={cx(
+            "flex min-h-12 items-center justify-center gap-2 rounded-xl border border-borda bg-superficie text-sm font-semibold",
+            !p.temItens && "pointer-events-none opacity-50",
+          )}
+        >
+          <FileDown className="size-4" aria-hidden /> Ver PDF
+        </a>
+        <Botao type="button" onClick={compartilhar} disabled={ocupado || !p.temItens}>
+          <Share2 className="size-4" aria-hidden /> {ocupado ? "Gerando…" : "Enviar (WhatsApp)"}
+        </Botao>
+      </div>
+
+      {p.podeEditar && p.atual ? (
+        <div className="flex flex-wrap gap-2">
+          {PROXIMOS[p.status].map((x) => (
+            <button
+              key={x.status}
+              type="button"
+              disabled={ocupado}
+              onClick={() => iniciar(async () => setErro((await mudarStatus(p.id, x.status as never)).erro ?? null))}
+              className={cx("rounded-full border border-borda bg-superficie px-3 py-1.5 text-sm font-medium", x.cor)}
+            >
+              {x.rotulo}
+            </button>
+          ))}
+          <button
+            type="button"
+            disabled={ocupado}
+            onClick={() => {
+              if (confirm("Criar uma nova versão desta proposta? A atual fica guardada no histórico.")) iniciar(async () => setErro((await novaVersao(p.id))?.erro ?? null));
+            }}
+            className="inline-flex items-center gap-1 rounded-full border border-borda bg-superficie px-3 py-1.5 text-sm font-medium"
+          >
+            <CopyPlus className="size-4" aria-hidden /> Nova versão
+          </button>
+        </div>
+      ) : null}
+      {p.status === "APROVADO" ? <Aviso tipo="ok">Aprovado. Na Fase 4, aprovar vai reservar o estoque e abrir o pedido automaticamente.</Aviso> : null}
+      {erro ? <Aviso tipo="erro">{erro}</Aviso> : null}
+    </div>
+  );
+}

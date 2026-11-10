@@ -8,7 +8,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "importar": "tsx src/cli.ts",
-    "tabela": "tsx src/cli-tabela.ts"
+    "tabela": "tsx src/cli-tabela.ts",
+    "clientes": "tsx src/cli-clientes.ts"
   },
   "dependencies": {
     "@mt-saneamento/regras": "*",

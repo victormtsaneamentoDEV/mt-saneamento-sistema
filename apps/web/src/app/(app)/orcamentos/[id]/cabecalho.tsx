@@ -1,0 +1,107 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { Aviso, Botao, Campo, Cartao } from "@/components/ui";
+import type { Orcamento } from "@/lib/orcamentos";
+import { salvarCabecalho } from "../acoes";
+
+const PAGAMENTOS = ["à vista", "boleto 30 dias (sujeito a análise de crédito)", "entrada + 3 parcelas", "entrada + 6 parcelas", "a combinar"];
+const FRETES = ["CIF, posto obra, descarga por conta do cliente", "FOB, para retirada"];
+
+export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean }) {
+  const [estado, acao, salvando] = useActionState(salvarCabecalho, {});
+  const [pagamento, setPagamento] = useState(orc.condicao_pagamento);
+  const [frete, setFrete] = useState(orc.frete);
+  const doc = orc.cliente_documento ?? "";
+  const c = (nome: keyof Orcamento, rotulo: string, extra: Partial<React.ComponentProps<"input">> = {}) => (
+    <Campo rotulo={rotulo} name={nome} defaultValue={(orc[nome] as string | null) ?? ""} disabled={!editavel} {...extra} />
+  );
+  return (
+    <Cartao className="p-4">
+      <form action={acao} className="space-y-4">
+        <input type="hidden" name="id" value={orc.id} />
+        <fieldset className="space-y-3" disabled={!editavel}>
+          <legend className="mb-1 text-sm font-semibold text-texto-suave">Cliente</legend>
+          {c("cliente_nome", "Razão social")}
+          <div className="grid grid-cols-2 gap-3">
+            <Campo rotulo="CNPJ / CPF" name="cliente_documento" defaultValue={doc} inputMode="numeric" disabled={!editavel} />
+            <div>
+              {c("cliente_ie", "Inscrição estadual")}
+              {editavel ? (
+                <div className="mt-1 flex flex-wrap gap-x-3 text-xs">
+                  <a className="font-medium text-marca" href={`http://www.sintegra.gov.br/`} target="_blank" rel="noopener">
+                    Consultar Sintegra ↗
+                  </a>
+                </div>
+              ) : null}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {c("contato", "Contato")}
+            {c("email", "E-mail", { type: "email", inputMode: "email" })}
+            {c("telefone", "Telefone", { inputMode: "tel" })}
+            {c("celular", "Celular (WhatsApp)", { inputMode: "tel" })}
+          </div>
+        </fieldset>
+
+        <fieldset className="space-y-3" disabled={!editavel}>
+          <legend className="mb-1 text-sm font-semibold text-texto-suave">Entrega</legend>
+          {c("entrega_local", "Local de entrega (sai em “ENTREGA”)", { placeholder: "ex.: CUIABÁ ou nome da obra" })}
+          {c("entrega_endereco", "Endereço")}
+          <div className="grid grid-cols-[1fr_5rem] gap-3">
+            {c("entrega_cidade", "Cidade")}
+            {c("entrega_uf", "UF", { maxLength: 2 })}
+          </div>
+        </fieldset>
+
+        <fieldset className="space-y-3" disabled={!editavel}>
+          <legend className="mb-1 text-sm font-semibold text-texto-suave">Condições (rodapé da proposta)</legend>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block">
+              <span className="mb-1 block text-sm font-medium">Custo PAM</span>
+              <select name="modalidade_custo" defaultValue={orc.modalidade_custo} className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-2">
+                <option value="CIF">CIF (entregue em Cuiabá)</option>
+                <option value="FOB">FOB</option>
+              </select>
+            </label>
+            {c("validade_dias", "Validade (dias)", { inputMode: "numeric", defaultValue: String(orc.validade_dias) })}
+          </div>
+          {c("prazo_entrega", "Prazo de entrega")}
+          <div>
+            <Campo rotulo="Condição de pagamento" name="condicao_pagamento" value={pagamento} onChange={(e) => setPagamento(e.target.value)} disabled={!editavel} />
+            {editavel ? (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {PAGAMENTOS.map((p) => (
+                  <button key={p} type="button" onClick={() => setPagamento(p)} className="rounded-full border border-borda bg-superficie px-2.5 py-1 text-xs">
+                    {p}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+          <div>
+            <Campo rotulo="Frete" name="frete" value={frete} onChange={(e) => setFrete(e.target.value)} disabled={!editavel} />
+            {editavel ? (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {FRETES.map((p) => (
+                  <button key={p} type="button" onClick={() => setFrete(p)} className="rounded-full border border-borda bg-superficie px-2.5 py-1 text-xs">
+                    {p.split(",")[0]}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+          {c("observacoes", "Anotação interna (não sai no PDF)")}
+        </fieldset>
+
+        {estado.erro ? <Aviso tipo="erro">{estado.erro}</Aviso> : null}
+        {estado.ok ? <Aviso tipo="ok">✅ {estado.ok} Dados que faltavam no cadastro do cliente foram completados.</Aviso> : null}
+        {editavel ? (
+          <Botao type="submit" className="w-full" disabled={salvando}>
+            {salvando ? "Salvando…" : "Salvar cliente e condições"}
+          </Botao>
+        ) : null}
+      </form>
+    </Cartao>
+  );
+}
