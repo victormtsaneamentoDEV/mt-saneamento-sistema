@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, ListTodo, LogOut, Users } from "lucide-react";
+import { ChevronRight, ListTodo, LogOut, Tags, Users } from "lucide-react";
 import { Cartao, Titulo } from "@/components/ui";
-import { ehAdmin, NOME_PAPEL } from "@/lib/papeis";
+import { ehAdmin, NOME_PAPEL, veCusto } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { sair } from "../../(publico)/acoes";
 
@@ -12,6 +12,7 @@ export default async function Mais() {
   const s = await exigirSessaoAtiva();
   const itens = [
     { href: "/mais/pendencias", rotulo: "Pendências do cadastro", icone: ListTodo },
+    ...(veCusto(s.papel) ? [{ href: "/mais/tabelas", rotulo: "Tabelas de preço (PAM)", icone: Tags }] : []),
     ...(ehAdmin(s.papel) ? [{ href: "/mais/usuarios", rotulo: "Usuários e permissões", icone: Users }] : []),
   ];
   return (

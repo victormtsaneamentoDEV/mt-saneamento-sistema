@@ -505,6 +505,128 @@ export type Database = {
           },
         ]
       }
+      tabelas_preco: {
+        Row: {
+          arquivo: string | null
+          condicao_entrega: string | null
+          condicao_pagamento: string | null
+          emitida_em: string
+          id: number
+          importada_em: string
+          importada_por: string | null
+          itens: number
+          marca_id: number
+          modalidade: Database["public"]["Enums"]["modalidade_preco"]
+          registro: string
+          validade: string | null
+        }
+        Insert: {
+          arquivo?: string | null
+          condicao_entrega?: string | null
+          condicao_pagamento?: string | null
+          emitida_em: string
+          id?: never
+          importada_em?: string
+          importada_por?: string | null
+          itens?: number
+          marca_id: number
+          modalidade: Database["public"]["Enums"]["modalidade_preco"]
+          registro?: string
+          validade?: string | null
+        }
+        Update: {
+          arquivo?: string | null
+          condicao_entrega?: string | null
+          condicao_pagamento?: string | null
+          emitida_em?: string
+          id?: never
+          importada_em?: string
+          importada_por?: string | null
+          itens?: number
+          marca_id?: number
+          modalidade?: Database["public"]["Enums"]["modalidade_preco"]
+          registro?: string
+          validade?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tabelas_preco_marca_id_fkey"
+            columns: ["marca_id"]
+            isOneToOne: false
+            referencedRelation: "marcas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tabelas_preco_itens: {
+        Row: {
+          aplicacao: string | null
+          codigo: string
+          descricao: string
+          figura: string | null
+          grupo: string | null
+          icms: number | null
+          ipi: number
+          item_tabela: number | null
+          ncm: string | null
+          peso: number | null
+          preco_com_ipi: number
+          preco_sem_ipi: number
+          tabela_id: number
+          unidade: string
+          usina: string | null
+        }
+        Insert: {
+          aplicacao?: string | null
+          codigo: string
+          descricao: string
+          figura?: string | null
+          grupo?: string | null
+          icms?: number | null
+          ipi: number
+          item_tabela?: number | null
+          ncm?: string | null
+          peso?: number | null
+          preco_com_ipi: number
+          preco_sem_ipi: number
+          tabela_id: number
+          unidade: string
+          usina?: string | null
+        }
+        Update: {
+          aplicacao?: string | null
+          codigo?: string
+          descricao?: string
+          figura?: string | null
+          grupo?: string | null
+          icms?: number | null
+          ipi?: number
+          item_tabela?: number | null
+          ncm?: string | null
+          peso?: number | null
+          preco_com_ipi?: number
+          preco_sem_ipi?: number
+          tabela_id?: number
+          unidade?: string
+          usina?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tabelas_preco_itens_tabela_id_fkey"
+            columns: ["tabela_id"]
+            isOneToOne: false
+            referencedRelation: "tabelas_preco"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tabelas_preco_itens_tabela_id_fkey"
+            columns: ["tabela_id"]
+            isOneToOne: false
+            referencedRelation: "tabelas_vigentes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       custos_vigentes: {
@@ -612,6 +734,52 @@ export type Database = {
           },
         ]
       }
+      precos_vigentes: {
+        Row: {
+          aplicacao: string | null
+          codigo: string | null
+          descricao: string | null
+          emitida_em: string | null
+          figura: string | null
+          grupo: string | null
+          icms: number | null
+          ipi: number | null
+          item_tabela: number | null
+          marca: string | null
+          marca_id: number | null
+          modalidade: Database["public"]["Enums"]["modalidade_preco"] | null
+          ncm: string | null
+          peso: number | null
+          preco_com_ipi: number | null
+          preco_sem_ipi: number | null
+          tabela_id: number | null
+          unidade: string | null
+          usina: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tabelas_preco_itens_tabela_id_fkey"
+            columns: ["tabela_id"]
+            isOneToOne: false
+            referencedRelation: "tabelas_preco"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tabelas_preco_itens_tabela_id_fkey"
+            columns: ["tabela_id"]
+            isOneToOne: false
+            referencedRelation: "tabelas_vigentes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tabelas_preco_marca_id_fkey"
+            columns: ["marca_id"]
+            isOneToOne: false
+            referencedRelation: "marcas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       saldos_marca: {
         Row: {
           marca_id: number | null
@@ -649,6 +817,31 @@ export type Database = {
           },
         ]
       }
+      tabelas_vigentes: {
+        Row: {
+          arquivo: string | null
+          condicao_entrega: string | null
+          condicao_pagamento: string | null
+          emitida_em: string | null
+          id: number | null
+          importada_em: string | null
+          importada_por: string | null
+          itens: number | null
+          marca_id: number | null
+          modalidade: Database["public"]["Enums"]["modalidade_preco"] | null
+          registro: string | null
+          validade: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tabelas_preco_marca_id_fkey"
+            columns: ["marca_id"]
+            isOneToOne: false
+            referencedRelation: "marcas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       buscar_estoque: {
@@ -679,6 +872,39 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "estoque_valorizado"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      buscar_precos: {
+        Args: {
+          modalidade_filtro?: Database["public"]["Enums"]["modalidade_preco"]
+          termo: string
+        }
+        Returns: {
+          aplicacao: string | null
+          codigo: string | null
+          descricao: string | null
+          emitida_em: string | null
+          figura: string | null
+          grupo: string | null
+          icms: number | null
+          ipi: number | null
+          item_tabela: number | null
+          marca: string | null
+          marca_id: number | null
+          modalidade: Database["public"]["Enums"]["modalidade_preco"] | null
+          ncm: string | null
+          peso: number | null
+          preco_com_ipi: number | null
+          preco_sem_ipi: number | null
+          tabela_id: number | null
+          unidade: string | null
+          usina: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "precos_vigentes"
           isOneToOne: false
           isSetofReturn: true
         }
@@ -724,7 +950,29 @@ export type Database = {
           unidade: string
         }[]
       }
+      diferencas_tabela: {
+        Args: { tabela: number }
+        Returns: {
+          codigo: string
+          descricao: string
+          preco_anterior: number
+          preco_novo: number
+          situacao: string
+          unidade: string
+          variacao: number
+        }[]
+      }
       finalizar_inventario: { Args: { inv: number }; Returns: Json }
+      historico_preco: {
+        Args: { codigo_item: string; marca_nome?: string }
+        Returns: {
+          emitida_em: string
+          modalidade: Database["public"]["Enums"]["modalidade_preco"]
+          preco_com_ipi: number
+          preco_sem_ipi: number
+          tabela_id: number
+        }[]
+      }
       historico_produto: {
         Args: { limite?: number; produto: string }
         Returns: {
@@ -738,6 +986,10 @@ export type Database = {
           quantidade: number
           tipo: Database["public"]["Enums"]["tipo_movimento"]
         }[]
+      }
+      importar_tabela_preco: {
+        Args: { itens: Json; meta: Json }
+        Returns: number
       }
       inventario_aberto: { Args: { inv: number }; Returns: boolean }
       lancar_movimentos: {
@@ -772,6 +1024,7 @@ export type Database = {
         Args: never
         Returns: Database["public"]["Enums"]["papel"]
       }
+      resumo_diferencas_tabela: { Args: { tabela: number }; Returns: Json }
       resumo_estoque: { Args: never; Returns: Json }
       sinal_movimento: {
         Args: { t: Database["public"]["Enums"]["tipo_movimento"] }
@@ -793,6 +1046,7 @@ export type Database = {
       }
     }
     Enums: {
+      modalidade_preco: "CIF" | "FOB"
       papel:
         | "admin"
         | "gerente"
@@ -937,6 +1191,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      modalidade_preco: ["CIF", "FOB"],
       papel: [
         "admin",
         "gerente",
