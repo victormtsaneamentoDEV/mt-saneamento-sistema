@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- script Node (CommonJS) que usa o Playwright já instalado na máquina */
 /**
  * Teste de ponta a ponta no navegador (celular), contra o Supabase de verdade.
  * Precisa de dois usuários de teste já liberados (um Vendas, um Estoque) com a mesma senha:
