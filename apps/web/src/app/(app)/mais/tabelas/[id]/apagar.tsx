@@ -1,16 +1,26 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
+import { useConfirmar } from "@/components/feedback";
 import { Aviso } from "@/components/ui";
 import { apagarTabela } from "../acoes";
 
 export function ApagarTabela({ id }: { id: number }) {
   const [estado, acao, enviando] = useActionState(apagarTabela, {});
+  const confirmar = useConfirmar();
   return (
     <form
       action={acao}
-      onSubmit={(e) => {
-        if (!confirm("Apagar esta tabela importada? Use só se ela foi importada por engano.")) e.preventDefault();
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        const ok = await confirmar({
+          titulo: "Apagar esta tabela importada?",
+          texto: "Use só se ela foi importada por engano. Os preços voltam a ser os da tabela anterior.",
+          botao: "Apagar tabela",
+          perigo: true,
+        });
+        if (ok) startTransition(() => acao(fd));
       }}
       className="mt-6"
     >

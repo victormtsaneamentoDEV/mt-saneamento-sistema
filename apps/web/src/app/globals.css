@@ -1,25 +1,30 @@
 @import "tailwindcss";
 
-/* Cores da marca MT Saneamento (logo: azul-claro → azul-escuro). */
+/* Paleta MT Saneamento (protótipo aprovado em 10/11/2026): azul MT, fundo claro, texto azul-escuro. */
 :root {
   --fundo: #f4f6fa;
   --superficie: #ffffff;
-  --superficie-2: #eef2f8;
-  --borda: #dbe2ec;
-  --texto: #0f1b2d;
-  --texto-suave: #55627a;
-  --marca: #1a4596;
-  --marca-forte: #13307f;
+  --superficie-2: #eef1f6;
+  --borda: #e3e8f0;
+  --borda-forte: #d5dce8;
+  --texto: #0f1b33;
+  --texto-suave: #5b6b85;
+  --marca: #13307f;
+  --marca-forte: #0e2566;
+  --marca-suave: #e8eefb;
   --marca-clara: #2aa0c8;
   --sobre-marca: #ffffff;
-  --ok: #157f3b;
-  --ok-fundo: #e3f5ea;
-  --alerta: #9a5b00;
-  --alerta-fundo: #fff2d6;
+  --ok: #1f7a4d;
+  --ok-fundo: #e5f4ec;
+  --alerta: #8a5a00;
+  --alerta-fundo: #fff3d6;
   --perigo: #b42318;
-  --perigo-fundo: #fde7e5;
+  --perigo-fundo: #fdecea;
   --neutro: #4a5568;
-  --neutro-fundo: #e9edf3;
+  --neutro-fundo: #edf0f4;
+  --toast: #0f1b33;
+  --sobre-toast: #ffffff;
+  --sombra: 0 10px 24px rgb(15 27 51 / 0.12);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -28,10 +33,12 @@
     --superficie: #111a2c;
     --superficie-2: #17223a;
     --borda: #24324f;
+    --borda-forte: #2f3f61;
     --texto: #e7edf7;
     --texto-suave: #9aa8c2;
-    --marca: #4f8ff0;
-    --marca-forte: #7aaaf5;
+    --marca: #6f9cf2;
+    --marca-forte: #94b6f6;
+    --marca-suave: #1a2747;
     --marca-clara: #46b8dc;
     --sobre-marca: #08101f;
     --ok: #58d38a;
@@ -42,6 +49,9 @@
     --perigo-fundo: #3b1512;
     --neutro: #b4bfd3;
     --neutro-fundo: #222d45;
+    --toast: #e7edf7;
+    --sobre-toast: #0b1220;
+    --sombra: 0 10px 24px rgb(0 0 0 / 0.45);
   }
 }
 
@@ -55,6 +65,10 @@
   --color-marca: var(--marca);
   --color-marca-forte: var(--marca-forte);
   --color-marca-clara: var(--marca-clara);
+  --color-marca-suave: var(--marca-suave);
+  --color-borda-forte: var(--borda-forte);
+  --color-toast: var(--toast);
+  --color-sobre-toast: var(--sobre-toast);
   --color-sobre-marca: var(--sobre-marca);
   --color-ok: var(--ok);
   --color-ok-fundo: var(--ok-fundo);
@@ -80,4 +94,24 @@ body {
 /* Números alinhados nas listas. */
 .num {
   font-variant-numeric: tabular-nums;
+}
+
+/* Janela de confirmação (elemento <dialog> nativo: foco preso e Esc fecham sozinhos). */
+dialog.janela::backdrop {
+  background: rgb(15 27 51 / 0.45);
+}
+dialog.janela[open] {
+  animation: janela-entra 0.14s ease-out;
+}
+@keyframes janela-entra {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+@keyframes toast-entra {
+  from { opacity: 0; transform: translateY(12px); }
+}
+.toast-entra {
+  animation: toast-entra 0.18s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.janela[open], .toast-entra { animation: none; }
 }

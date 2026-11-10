@@ -7,6 +7,7 @@ import { COR_ETAPA, ETAPAS, NOME_ETAPA, type Etapa } from "@/lib/pedidos";
 import { veCusto } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
+import { ResumoPedido } from "./resumo";
 
 export const metadata: Metadata = { title: "Pedidos" };
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ const FILTROS = [
   { chave: "encerrados", rotulo: "Entregues e cancelados" },
 ] as const;
 
-export default async function Pedidos({ searchParams }: { searchParams: Promise<{ f?: string; q?: string }> }) {
+export default async function Pedidos({ searchParams }: { searchParams: Promise<{ f?: string; q?: string; ver?: string }> }) {
   const sp = await searchParams;
   const filtro = FILTROS.some((f) => f.chave === sp.f) ? sp.f! : "abertos";
   const s = await exigirSessaoAtiva();
@@ -46,6 +47,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
   const lista = data ?? [];
   const colunas: Etapa[] = filtro === "encerrados" ? ["ENTREGUE", "CANCELADO"] : ETAPAS.filter((e) => e !== "ENTREGUE");
   const hoje = new Date().toISOString().slice(0, 10);
+  const selecionado = lista.find((p) => String(p.id) === sp.ver)?.id ?? lista[0]?.id ?? null;
 
   return (
     <>
@@ -88,7 +90,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
           {termo ? "Nenhum pedido encontrado." : "Nenhum pedido aqui. O pedido nasce quando um orçamento é marcado como “Aprovado (vendeu)”."}
         </Cartao>
       ) : (
-        <div className="space-y-5 md:flex md:gap-3 md:space-y-0 md:overflow-x-auto md:pb-2">
+        <div className="space-y-5 md:hidden">
           {colunas.map((etapa) => {
             const doGrupo = lista.filter((p) => p.etapa === etapa);
             return (
@@ -129,6 +131,54 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
           })}
         </div>
       )}
+      {lista.length ? (
+        <div className="hidden gap-4 md:flex md:items-start">
+          <div className="min-w-0 flex-[3] overflow-x-auto rounded-2xl border border-borda bg-superficie">
+            <table className="w-full border-collapse text-sm">
+              <thead>
+                <tr className="text-left text-xs text-texto-suave">
+                  <th className="px-4 py-3 font-semibold">Nº</th>
+                  <th className="px-2 py-3 font-semibold">Cliente</th>
+                  <th className="px-2 py-3 font-semibold">Etapa</th>
+                  <th className="px-2 py-3 font-semibold">Entrega</th>
+                  {mostraValor ? <th className="px-4 py-3 text-right font-semibold">Total</th> : null}
+                </tr>
+              </thead>
+              <tbody>
+                {lista.map((p) => {
+                  const atrasado = p.prazo_entrega && p.prazo_entrega < hoje && !["ENVIADO", "ENTREGUE", "CANCELADO"].includes(p.etapa);
+                  const sel = p.id === selecionado;
+                  const q = new URLSearchParams({ f: filtro, ...(termo ? { q: termo } : {}), ver: String(p.id) });
+                  return (
+                    <tr key={p.id} className={cx("border-t border-borda", sel ? "bg-marca-suave/60" : "hover:bg-superficie-2")}>
+                      <td className={cx("num px-4 py-3 font-bold", sel && "shadow-[inset_3px_0_0_var(--marca)]")}>
+                        <Link href={`/pedidos?${q}`} replace scroll={false}>
+                          {p.numero}
+                        </Link>
+                      </td>
+                      <td className="px-2 py-3">
+                        <Link href={`/pedidos?${q}`} replace scroll={false} className="block font-semibold hover:text-marca">
+                          {p.cliente_nome || "Sem cliente"}
+                        </Link>
+                        <span className="text-xs text-texto-suave">{nomes.get(p.vendedor_id) ?? "—"}</span>
+                      </td>
+                      <td className="px-2 py-3">
+                        <span className={cx("rounded-full px-2 py-0.5 text-xs font-semibold", COR_ETAPA[p.etapa])}>{NOME_ETAPA[p.etapa]}</span>
+                      </td>
+                      <td className={cx("num px-2 py-3", atrasado ? "font-semibold text-perigo" : "text-texto-suave")}>
+                        {p.prazo_entrega ? p.prazo_entrega.split("-").reverse().slice(0, 2).join("/") : "—"}
+                        {atrasado ? " · atrasado" : ""}
+                      </td>
+                      {mostraValor ? <td className="num px-4 py-3 text-right font-semibold">{moeda(p.total)}</td> : null}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <div className="min-w-0 flex-[2]">{selecionado ? <ResumoPedido id={selecionado} papel={s.papel} mostraValor={mostraValor} /> : null}</div>
+        </div>
+      ) : null}
     </>
   );
 }

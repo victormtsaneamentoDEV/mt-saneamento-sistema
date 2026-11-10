@@ -27,11 +27,19 @@ const COR: Record<SituacaoItem, string> = {
 type Disp = Awaited<ReturnType<typeof disponibilidadeProduto>>;
 
 export function ItensPedido({ pedidoId, itens, editavel }: { pedidoId: number; itens: Item[]; editavel: boolean }) {
-  const [aberto, setAberto] = useState<number | null>(null);
+  // Itens pendentes já abrem com as opções (é o que falta fazer); os outros abrem em "Alterar".
+  const [abertos, setAbertos] = useState<Set<number>>(() => new Set(editavel ? itens.filter((i) => i.situacao === "PENDENTE").map((i) => i.id) : []));
+  const abrir = (id: number, sim: boolean) =>
+    setAbertos((a) => {
+      const n = new Set(a);
+      if (sim) n.add(id);
+      else n.delete(id);
+      return n;
+    });
   return (
     <Cartao className="divide-y divide-borda">
       {itens.map((i) => (
-        <div key={i.id} className="px-4 py-3">
+        <div key={i.id} className={cx("px-4 py-3.5", editavel && i.situacao === "PENDENTE" && "bg-alerta-fundo/40")}>
           <div className="flex items-start gap-2">
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">{i.descricao}</p>
@@ -45,10 +53,10 @@ export function ItensPedido({ pedidoId, itens, editavel }: { pedidoId: number; i
             <span className={cx("shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold", COR[i.situacao])}>{NOME_SITUACAO[i.situacao]}</span>
           </div>
           {editavel ? (
-            aberto === i.id ? (
-              <Definir pedidoId={pedidoId} item={i} fechar={() => setAberto(null)} />
+            abertos.has(i.id) ? (
+              <Definir pedidoId={pedidoId} item={i} fechar={() => abrir(i.id, false)} />
             ) : (
-              <button type="button" onClick={() => setAberto(i.id)} className="mt-1 text-sm font-medium text-marca">
+              <button type="button" onClick={() => abrir(i.id, true)} className="mt-1 text-sm font-medium text-marca">
                 {i.situacao === "PENDENTE" ? "Definir de onde sai" : "Alterar"}
               </button>
             )

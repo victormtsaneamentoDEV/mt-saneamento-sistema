@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, FileBarChart, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileBarChart } from "lucide-react";
 import { BarrasHorizontais, BarrasVerticais } from "@/components/graficos";
 import { Cartao, cx } from "@/components/ui";
 import { inteiro, moeda } from "@/lib/formato";
 import { ETAPAS, NOME_ETAPA, type Etapa } from "@/lib/pedidos";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
+import { InicioTopo } from "./inicio-topo";
 
 export const dynamic = "force-dynamic";
 
@@ -200,15 +201,9 @@ export default async function Inicio({
 
   return (
     <>
-      <Link
-        href="/busca"
-        className="mb-4 flex min-h-12 items-center gap-3 rounded-xl border border-borda bg-superficie px-3 text-texto-suave md:hidden"
-      >
-        <Search className="size-5" aria-hidden /> Buscar produto, orçamento, pedido, cliente…
-      </Link>
-      <p className="text-sm text-texto-suave">Olá, {s.nome.split(" ")[0]} 👋</p>
+      <InicioTopo nome={s.nome} papel={s.papel} />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold tracking-tight">Painel</h1>
+        <h2 className="text-lg font-bold tracking-tight">Resumo do mês</h2>
         {p.ve_vendas ? (
           <nav
             aria-label="Mês do painel"
@@ -242,7 +237,7 @@ export default async function Inicio({
       {/* Destaques */}
       <div className="grid gap-3 md:grid-cols-2">
         {p.vendido_mes !== undefined ? (
-          <Cartao className="bg-gradient-to-br from-marca to-marca-forte p-5 text-sobre-marca">
+          <Cartao className="bg-marca p-5 text-sobre-marca">
             <p className="text-sm opacity-90">Vendido em {mesLongo(p.mes)}</p>
             <p className="num mt-1 text-3xl font-bold">
               {moeda(p.vendido_mes)}
@@ -258,7 +253,7 @@ export default async function Inicio({
             className={cx(
               "p-5",
               p.vendido_mes === undefined &&
-                "bg-gradient-to-br from-marca to-marca-forte text-sobre-marca",
+                "bg-marca text-sobre-marca",
             )}
           >
             <p className="text-sm opacity-90">

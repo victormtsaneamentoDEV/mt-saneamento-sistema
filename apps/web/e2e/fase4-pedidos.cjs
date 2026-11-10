@@ -44,6 +44,7 @@ async function main() {
   await v.goto(`${URL_BASE}/orcamentos?q=990001`);
   await v.getByRole("link", { name: /ZZ CLIENTE TESTE E2E/ }).first().click();
   await v.getByRole("button", { name: "Aprovado (vendeu)" }).click();
+  await v.getByRole("dialog").getByRole("button", { name: "Confirmar venda" }).click();
   await v.waitForURL(/\/pedidos\/\d+\?novo=1/);
   const pedidoUrl = v.url().replace(/\?.*$/, "");
   await v.getByText(/Venda registrada/).waitFor();
@@ -71,7 +72,7 @@ async function main() {
   assert.ok(await v.getByRole("button", { name: "Avançar para Confirmado" }).isDisabled());
   await v.getByText(/Falta definir 1 item/).waitFor();
   ok("confirmado bloqueado com item pendente");
-  await v.getByRole("button", { name: "Definir de onde sai" }).click();
+  // O item pendente já aparece com as opções abertas.
   await v.getByRole("button", { name: "Encomendar" }).click();
   await v.getByText("Encomendar").first().waitFor();
   await v.getByRole("button", { name: "Avançar para Confirmado" }).click();
@@ -80,6 +81,7 @@ async function main() {
 
   // 4) Pagamento: entrada + 3 parcelas; Pago só depois da entrada recebida.
   assert.ok(await v.getByRole("button", { name: "Avançar para Pago" }).isDisabled());
+  await v.getByRole("link", { name: "Pagamento" }).click();
   await v.getByLabel("Entrada (R$)").fill("100,00");
   await v.getByLabel("Parcelas").selectOption("3");
   await v.getByLabel("1º vencimento").fill("2026-12-10");
@@ -103,9 +105,11 @@ async function main() {
   await print(v, "02-envio");
   await v.getByRole("button", { name: "Confirmar envio e baixar estoque" }).click();
   await v.getByRole("button", { name: "Avançar para Entregue" }).waitFor();
+  await v.getByRole("link", { name: "Itens" }).click();
   await v.getByText(/baixado 3 PAM/).waitFor();
-  assert.equal(await v.getByRole("button", { name: /Voltar para/ }).count(), 0);
-  assert.equal(await v.getByRole("button", { name: "Cancelar pedido" }).count(), 0);
+  assert.equal(await v.getByLabel("Mais ações do pedido").count(), 0); // sem voltar nem cancelar
+  await v.getByRole("link", { name: "Entrega" }).click();
+  await v.getByLabel("Nota fiscal").waitFor();
   assert.equal(await v.getByLabel("Nota fiscal").inputValue(), "12345");
   ok("enviado baixa a reserva, grava a NF e não deixa voltar nem cancelar");
 
@@ -116,10 +120,11 @@ async function main() {
 
   // 6) Entregue + comentário + avisos.
   await v.getByRole("button", { name: "Avançar para Entregue" }).click();
-  await v.getByText("Pedido entregue. ✅").waitFor();
+  await v.getByText("Entregue · pedido concluído").waitFor();
+  await v.getByRole("link", { name: "Histórico" }).click();
   await v.getByPlaceholder("Escrever um comentário…").fill("Cliente recebeu tudo certo");
-  await v.getByRole("button", { name: "Enviar" }).click();
-  await v.getByText("💬 Cliente recebeu tudo certo").waitFor();
+  await v.getByRole("button", { name: "Enviar", exact: true }).click();
+  await v.getByText("Cliente recebeu tudo certo", { exact: true }).waitFor();
   await v.getByText("ZZ ITEM AVULSO E2E → Encomendar").waitFor();
   await print(v, "03-entregue");
   ok("entregue e comentário no histórico");
@@ -129,7 +134,7 @@ async function main() {
   ok("estoque é avisado do envio");
 
   await v.goto(`${URL_BASE}/pedidos?f=encerrados`);
-  await v.getByText("ZZ CLIENTE TESTE E2E").waitFor();
+  await v.getByText("ZZ CLIENTE TESTE E2E").locator("visible=true").first().waitFor();
   ok("pedido aparece em Entregues e cancelados");
 
   await v.goto(`${URL_BASE}/orcamentos?q=990001`);

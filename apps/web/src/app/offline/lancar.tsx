@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CloudOff, RefreshCw, Trash2, Wifi } from "lucide-react";
+import { useConfirmar } from "@/components/feedback";
 import { LeitorCodigo } from "@/components/leitor-codigo";
 import { Aviso, Botao, Campo, Cartao, cx } from "@/components/ui";
 import {
@@ -38,6 +39,7 @@ export function LancarSemInternet() {
   const [documento, setDocumento] = useState("");
   const [msg, setMsg] = useState<{ tipo: "ok" | "erro" | "info"; texto: string } | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const confirmar = useConfirmar();
 
   const recarregarFila = useCallback(async () => setFila((await lerFila()).sort((a, b) => a.ocorridoEm.localeCompare(b.ocorridoEm))), []);
 
@@ -271,7 +273,7 @@ export function LancarSemInternet() {
                 aria-label="Apagar este lançamento da fila"
                 className="p-1 text-perigo"
                 onClick={async () => {
-                  if (confirm("Apagar este lançamento? Ele não será enviado.")) {
+                  if (await confirmar({ titulo: "Apagar este lançamento?", texto: "Ele sai da fila e não será enviado ao sistema.", botao: "Apagar", perigo: true })) {
                     await tirarDaFila(l.chave);
                     avisarMudanca();
                   }

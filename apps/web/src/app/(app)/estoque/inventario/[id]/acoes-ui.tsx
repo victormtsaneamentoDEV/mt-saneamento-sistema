@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useConfirmar } from "@/components/feedback";
 import { SeletorProduto } from "@/components/seletor-produto";
 import { Aviso, Botao } from "@/components/ui";
 import { cancelarInventario, finalizarInventario } from "../acoes";
@@ -40,11 +41,21 @@ export function Finalizar({ inventarioId, ajustes }: { inventarioId: number; aju
 
 export function Cancelar({ inventarioId }: { inventarioId: number }) {
   const [estado, acao, enviando] = useActionState(cancelarInventario, {});
+  const confirmar = useConfirmar();
   return (
     <form
       action={acao}
-      onSubmit={(e) => {
-        if (!confirm("Cancelar este inventário? As contagens ficam guardadas, mas nenhum ajuste será gerado.")) e.preventDefault();
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        const ok = await confirmar({
+          titulo: "Cancelar este inventário?",
+          texto: "As contagens ficam guardadas, mas nenhum ajuste será lançado no estoque.",
+          botao: "Cancelar inventário",
+          cancelar: "Continuar contando",
+          perigo: true,
+        });
+        if (ok) startTransition(() => acao(fd));
       }}
     >
       <input type="hidden" name="id" value={inventarioId} />

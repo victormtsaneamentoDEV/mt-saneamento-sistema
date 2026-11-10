@@ -46,7 +46,7 @@ async function main() {
     await page.getByLabel("Quantidade (UN)").fill("10");
     await print(page, "f2-01-lancar-entrada");
     await page.getByRole("button", { name: "Confirmar", exact: true }).click(); toques++;
-    await page.getByText("Entrada de 10 UN lançada.").waitFor();
+    await page.getByText("Entrada de 10 UN lançada.").locator("visible=true").waitFor();
     assert.equal(await saldoFicha(page), "10");
     ok(`entrada de 10 em ${toques} toques + digitar (PAM sugerida automaticamente)`);
     await print(page, "f2-02-ficha-depois");
@@ -55,7 +55,7 @@ async function main() {
     await page.getByRole("link", { name: "Saída" }).click();
     await page.getByLabel("Quantidade (UN)").fill("3");
     await page.getByRole("button", { name: "Confirmar", exact: true }).click();
-    await page.getByText("Saída de 3 UN lançada.").waitFor();
+    await page.getByText("Saída de 3 UN lançada.").locator("visible=true").waitFor();
     assert.equal(await saldoFicha(page), "7");
     ok("saída de 3 (saldo 7)");
 
@@ -63,13 +63,13 @@ async function main() {
     await page.getByRole("link", { name: "Saída" }).click();
     await page.getByLabel("Quantidade (UN)").fill("1,5");
     await page.getByRole("button", { name: "Confirmar", exact: true }).click();
-    await page.getByText(/não aceitam quantidade fracionada/).waitFor();
+    await page.getByText(/não aceitam quantidade fracionada/).locator("visible=true").waitFor();
     ok("UN não aceita 1,5");
 
     // Saída que deixa negativo: pede confirmação; ao mudar a quantidade, pede de novo.
     await page.getByLabel("Quantidade (UN)").fill("20");
     await page.getByRole("button", { name: "Confirmar", exact: true }).click();
-    await page.getByText(/PAM tem 7 UN\. Depois deste lançamento ficará com -13/).waitFor();
+    await page.getByText(/PAM tem 7 UN\. Depois deste lançamento ficará com -13/).locator("visible=true").waitFor();
     await print(page, "f2-03-confirmar-negativo");
     await page.getByLabel("Quantidade (UN)").fill("21");
     assert.equal(await page.getByRole("button", { name: "Confirmar mesmo com saldo negativo" }).count(), 0);
@@ -77,9 +77,9 @@ async function main() {
     // Voltou para o mesmo valor do aviso: a confirmação já vale para ele.
     await page.getByLabel("Quantidade (UN)").fill("20");
     await page.getByRole("button", { name: "Confirmar mesmo com saldo negativo" }).click();
-    await page.getByText("Saída de 20 UN lançada.").waitFor();
+    await page.getByText("Saída de 20 UN lançada.").locator("visible=true").waitFor();
     assert.equal(await saldoFicha(page), "-13");
-    await page.getByText("Negativo", { exact: true }).first().waitFor();
+    await page.getByText("Negativo", { exact: true }).locator("visible=true").first().waitFor();
     ok("saída que deixa negativo exige confirmação e aparece como NEGATIVO");
 
     // Ajuste + exige motivo (chip rápido).
@@ -87,10 +87,10 @@ async function main() {
     await page.getByRole("button", { name: /^Ajuste \+/ }).click();
     await page.getByLabel("Quantidade (UN)").fill("13");
     await page.getByRole("button", { name: "Confirmar", exact: true }).click();
-    await page.getByText("Informe o motivo.").waitFor();
+    await page.getByText("Informe o motivo.").locator("visible=true").waitFor();
     await page.getByRole("button", { name: "Contagem física" }).click();
     await page.getByRole("button", { name: "Confirmar", exact: true }).click();
-    await page.getByText("Ajuste (+) de 13 UN lançada.").waitFor();
+    await page.getByText("Ajuste (+) de 13 UN lançada.").locator("visible=true").waitFor();
     assert.equal(await saldoFicha(page), "0");
     ok("ajuste exige motivo; com motivo zera o negativo");
 
@@ -98,7 +98,7 @@ async function main() {
     await page.getByRole("link", { name: "Entrada" }).click();
     await page.getByLabel("Quantidade (UN)").fill("5");
     await page.getByRole("button", { name: "Confirmar", exact: true }).click();
-    await page.getByText("Entrada de 5 UN lançada.").waitFor();
+    await page.getByText("Entrada de 5 UN lançada.").locator("visible=true").waitFor();
     await page.getByRole("link", { name: "Ajuste" }).click();
     await page.getByRole("button", { name: "Transferir marca" }).click();
     await page.getByRole("group", { name: "Entra na marca" }).getByRole("button", { name: /SEM MARCA/ }).click();
@@ -106,9 +106,9 @@ async function main() {
     await page.getByRole("button", { name: "Etiqueta/marca conferida" }).click();
     await print(page, "f2-04-transferir");
     await page.getByRole("button", { name: "Confirmar", exact: true }).click();
-    await page.getByText("Transferência de 2 UN lançada.").waitFor();
+    await page.getByText("Transferência de 2 UN lançada.").locator("visible=true").waitFor();
     assert.equal(await saldoFicha(page), "5");
-    await page.getByText(/^PAM$/).waitFor();
+    await page.getByText(/^PAM$/).locator("visible=true").waitFor();
     const linhaSem = page.locator("div", { hasText: /^SEM MARCA2$/ });
     assert.equal(await linhaSem.count() > 0, true);
     ok("transferência PAM → SEM MARCA (total continua 5)");
@@ -121,18 +121,18 @@ async function main() {
     await page.getByLabel("Quantidade").fill("1");
     await print(page, "f2-05-lote");
     await page.getByRole("button", { name: "Lançar 1 item" }).click();
-    await page.getByText("1 item lançado (NF E2E-1).").waitFor();
+    await page.getByText("1 item lançado (NF E2E-1).").locator("visible=true").waitFor();
     ok("lote com nota fiscal (baixa)");
 
     // Conferência do dia: hoje lista os lançamentos; confere um dia vazio de teste.
     await page.goto(`${URL_BASE}/estoque/dia`);
-    await page.getByText("ZZ PRODUTO DE TESTE E2E").first().waitFor();
+    await page.getByText("ZZ PRODUTO DE TESTE E2E").locator("visible=true").first().waitFor();
     await print(page, "f2-06-dia");
     ok("conferência do dia lista os lançamentos de hoje com quem lançou");
     await page.goto(`${URL_BASE}/estoque/dia?data=${DIA_VAZIO}`);
-    await page.getByText("Nenhum lançamento neste dia.").waitFor();
+    await page.getByText("Nenhum lançamento neste dia.").locator("visible=true").waitFor();
     await page.getByRole("button", { name: "Conferi tudo — fechar o dia" }).click();
-    await page.getByText(/Conferido por Teste Estoque/).waitFor();
+    await page.getByText(/Conferido por Teste Estoque/).locator("visible=true").waitFor();
     ok("conferir o dia registra quem conferiu");
 
     // Inventário: conta PAM 6 (sistema 2) → ajuste +4.
@@ -144,17 +144,17 @@ async function main() {
     await page.getByRole("button", { name: /ZZ PRODUTO DE TESTE E2E/ }).click();
     await page.getByLabel("Contado PAM").fill("6");
     await page.getByRole("button", { name: "Salvar" }).click();
-    await page.getByText("Salvo").waitFor();
+    await page.getByText("Salvo").locator("visible=true").waitFor();
     await page.reload();
-    await page.getByText(/sistema 2 → contado 6/).waitFor();
+    await page.getByText(/sistema 2 → contado 6/).locator("visible=true").waitFor();
     await print(page, "f2-07-inventario");
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Finalizar inventário" }).click();
-    await page.getByText("Inventário finalizado. Os ajustes já estão no estoque.").waitFor();
+    await page.getByText("Inventário finalizado. Os ajustes já estão no estoque.").locator("visible=true").waitFor();
     await page.goto(ficha);
     // PAM 6 (contado) + SEM MARCA 2 (não contada, fica como está) = 8.
     assert.equal(await saldoFicha(page), "8");
-    await page.getByText(/Inventário #\d+: E2E inventário/).first().waitFor();
+    await page.getByText(/Inventário #\d+: E2E inventário/).locator("visible=true").first().waitFor();
     ok("inventário: diferença +4 na PAM gerou ajuste com motivo (total 8; marca não contada fica como está)");
     await ctx.close();
   }
@@ -164,13 +164,13 @@ async function main() {
     const page = await ctx.newPage();
     await entrar(page, VENDAS);
     await page.goto(`${URL_BASE}/estoque/${CODIGO}`);
-    await page.getByText("Saldo por marca").waitFor();
+    await page.getByText("Saldo por marca").locator("visible=true").waitFor();
     assert.equal(await page.getByRole("link", { name: "Entrada" }).count(), 0);
     await page.goto(`${URL_BASE}/estoque/lancar?codigo=${CODIGO}`);
     await page.waitForURL(/\/estoque$/);
     ok("vendas não vê os botões de lançar e não abre a tela de lançamento");
     await page.goto(`${URL_BASE}/estoque/dia?data=${DIA_VAZIO}`);
-    await page.getByText(/Conferido por Teste Estoque/).waitFor();
+    await page.getByText(/Conferido por Teste Estoque/).locator("visible=true").waitFor();
     assert.equal(await page.getByRole("button", { name: /Conferi/ }).count(), 0);
     ok("vendas vê quem conferiu, mas não confere");
     await ctx.close();

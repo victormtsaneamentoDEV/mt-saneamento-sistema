@@ -9,6 +9,7 @@ import { Titulo } from "@/components/ui";
 import { buscarEstoque, lerFiltro, listarCategorias, NOME_FILTRO, type Filtro } from "@/lib/estoque";
 import { lancaEstoque, veCusto } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
+import { clienteServidor } from "@/lib/supabase/servidor";
 
 export const metadata: Metadata = { title: "Estoque" };
 export const dynamic = "force-dynamic";
@@ -25,6 +26,13 @@ export default async function Estoque({ searchParams }: { searchParams: Promise<
     buscarEstoque({ termo: sp.q, filtro, categoria, pagina: Number(sp.p) || 1 }),
     listarCategorias(),
   ]);
+  // Reservado para pedidos (só dos produtos desta página).
+  const ids = r.itens.map((i) => i.id).filter((x): x is string => Boolean(x));
+  const { data: disp } = ids.length
+    ? await (await clienteServidor()).from("disponibilidade").select("produto_id, reservado").in("produto_id", ids).gt("reservado", 0)
+    : { data: [] };
+  const reservados: Record<string, number> = {};
+  for (const d of disp ?? []) reservados[d.produto_id!] = (reservados[d.produto_id!] ?? 0) + Number(d.reservado);
   const chips: Filtro[] = custo ? ["NEGATIVO", "REPOR", "ZERADO", "OK", "SEM_VALOR"] : ["NEGATIVO", "REPOR", "ZERADO", "OK"];
 
   const href = (p: number) => {
@@ -72,7 +80,7 @@ export default async function Estoque({ searchParams }: { searchParams: Promise<
       <Suspense>
         <BuscaEstoque filtros={chips.map((f) => ({ valor: f, rotulo: NOME_FILTRO[f] }))} categorias={categorias} />
       </Suspense>
-      <ListaEstoque itens={r.itens} veCusto={custo} />
+      <ListaEstoque itens={r.itens} veCusto={custo} reservados={reservados} />
       <Paginacao pagina={r.pagina} paginas={r.paginas} total={r.total} href={href} />
     </>
   );

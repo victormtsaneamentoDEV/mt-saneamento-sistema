@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useAvisar, useConfirmar } from "@/components/feedback";
 import { Aviso, Botao, Campo, Cartao, cx } from "@/components/ui";
 import { moeda } from "@/lib/formato";
 import { apagarPagamentos, gerarPagamentos, marcarRecebido } from "../acoes";
@@ -19,6 +20,8 @@ const br = (iso: string | null) => (iso ? iso.split("-").reverse().join("/") : "
 export function Pagamentos({ pedidoId, total, pagamentos, podeEditar }: { pedidoId: number; total: number; pagamentos: Pag[]; podeEditar: boolean }) {
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
+  const confirmar = useConfirmar();
+  const avisar = useAvisar();
   const [forma, setForma] = useState<"A_VISTA" | "ENTRADA_PARCELAS">("ENTRADA_PARCELAS");
   const [entrada, setEntrada] = useState("");
   const [parcelas, setParcelas] = useState("3");
@@ -105,7 +108,14 @@ export function Pagamentos({ pedidoId, total, pagamentos, podeEditar }: { pedido
               className="size-5 accent-[var(--color-marca)]"
               checked={Boolean(x.recebidoEm)}
               disabled={!podeEditar || ocupado}
-              onChange={(e) => rodar(() => marcarRecebido({ pagamentoId: x.id, pedidoId, recebido: e.target.checked }))}
+              onChange={(e) => {
+                const recebido = e.target.checked;
+                rodar(async () => {
+                  const r = await marcarRecebido({ pagamentoId: x.id, pedidoId, recebido });
+                  if (!r.erro) avisar(recebido ? `${x.tipo === "PARCELA" ? `Parcela ${x.numero}` : x.tipo === "ENTRADA" ? "Entrada" : "Pagamento"} marcado como recebido` : "Recebimento desmarcado");
+                  return r;
+                });
+              }}
             />
             Recebido
           </label>
@@ -120,8 +130,9 @@ export function Pagamentos({ pedidoId, total, pagamentos, podeEditar }: { pedido
             type="button"
             disabled={ocupado}
             className="text-sm font-medium text-perigo"
-            onClick={() => {
-              if (confirm("Apagar os pagamentos lançados para lançar de novo?")) rodar(() => apagarPagamentos(pedidoId));
+            onClick={async () => {
+              if (await confirmar({ titulo: "Refazer o pagamento?", texto: "Apaga a entrada e as parcelas lançadas (nenhuma foi recebida ainda) para lançar de novo.", botao: "Apagar e refazer", perigo: true }))
+                rodar(() => apagarPagamentos(pedidoId));
             }}
           >
             Refazer pagamento

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Trash2 } from "lucide-react";
 import { desmembrarIpi, totalItem } from "@mt-saneamento/regras";
+import { useAvisar, useConfirmar } from "@/components/feedback";
 import { Aviso, Botao, Cartao, cx } from "@/components/ui";
 import { moeda, qtd } from "@/lib/formato";
 import type { ItemOrcamento } from "@/lib/orcamentos";
@@ -23,6 +24,8 @@ function LinhaItem({ i, editavel, n }: { i: ItemOrcamento; editavel: boolean; n:
   const [aberto, setAberto] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
+  const confirmar = useConfirmar();
+  const avisar = useAvisar();
   const mudou = JSON.stringify(v) !== JSON.stringify(inicial);
   const preco = Number(i.preco_com_ipi);
   const { precoSemIpi, ipiUnitario } = desmembrarIpi(preco, Number(i.aliquota_ipi));
@@ -88,8 +91,13 @@ function LinhaItem({ i, editavel, n }: { i: ItemOrcamento; editavel: boolean; n:
               type="button"
               aria-label="Remover item"
               disabled={ocupado}
-              onClick={() => {
-                if (confirm("Remover este item?")) iniciar(async () => setErro((await removerItem(i.id)).erro ?? null));
+              onClick={async () => {
+                if (!(await confirmar({ titulo: "Remover este item?", texto: i.descricao, botao: "Remover", perigo: true }))) return;
+                iniciar(async () => {
+                  const r = await removerItem(i.id);
+                  setErro(r.erro ?? null);
+                  if (!r.erro) avisar("Item removido do orçamento");
+                });
               }}
               className="rounded-lg p-2 text-perigo hover:bg-perigo-fundo"
             >

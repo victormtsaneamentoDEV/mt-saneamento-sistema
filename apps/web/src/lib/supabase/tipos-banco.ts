@@ -1870,6 +1870,18 @@ export type Database = {
         }
         Returns: string[]
       }
+      minhas_pendencias: {
+        Args: never
+        Returns: {
+          detalhe: string
+          href: string
+          prioridade: number
+          rotulo: string
+          tipo: string
+          titulo: string
+          tom: string
+        }[]
+      }
       movimentos_do_dia: {
         Args: { dia: string }
         Returns: {

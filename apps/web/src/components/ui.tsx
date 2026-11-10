@@ -11,7 +11,7 @@ export function Cartao({ className, ...p }: ComponentProps<"div">) {
 
 const estilosBotao = {
   primario: "bg-marca text-sobre-marca hover:bg-marca-forte",
-  secundario: "border border-borda bg-superficie text-texto hover:bg-superficie-2",
+  secundario: "border border-borda-forte bg-superficie text-texto hover:bg-superficie-2",
   perigo: "bg-perigo text-white hover:opacity-90",
 };
 
@@ -23,7 +23,7 @@ export function Botao({
   return (
     <button
       className={cx(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition active:scale-[0.98]",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca disabled:opacity-60",
         estilosBotao[variante],
         className,
@@ -50,7 +50,7 @@ export function Campo({
         className={cx(
           "min-h-11 w-full rounded-xl border bg-superficie px-3 text-base outline-none transition",
           "focus:border-marca focus:ring-2 focus:ring-marca/25",
-          erro ? "border-perigo" : "border-borda",
+          erro ? "border-perigo" : "border-borda-forte",
           className,
         )}
         aria-invalid={erro ? true : undefined}

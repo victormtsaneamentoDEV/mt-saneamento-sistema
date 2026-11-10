@@ -131,8 +131,8 @@ async function main() {
     // Status e nova versão.
     await page.getByRole("button", { name: "Marcar como enviado" }).click();
     await page.getByText("Enviado", { exact: true }).first().waitFor();
-    page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Nova versão" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Criar nova versão" }).click();
     await page.waitForURL((u) => u.pathname !== `/orcamentos/${id}`);
     await page.getByText("· v2").waitFor();
     await page.getByText(/R\$ 6\.756,00/).first().waitFor();

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { CopyPlus, FileDown, Share2, Trash2, Truck, Users } from "lucide-react";
+import { useConfirmar } from "@/components/feedback";
 import { Aviso, Botao, cx } from "@/components/ui";
 import type { StatusOrcamento } from "@/lib/orcamentos";
 import { apagarOrcamento, aprovarOrcamento, mudarStatus, novaVersao } from "../acoes";
@@ -33,6 +34,7 @@ export function AcoesOrcamento(p: {
 }) {
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
+  const confirmar = useConfirmar();
   const urlPdf = `/orcamentos/${p.id}/pdf`;
 
   /** Celular: abre o menu do aparelho (WhatsApp, e-mail…) já com o PDF anexado. Computador: baixa o PDF. */
@@ -112,17 +114,21 @@ export function AcoesOrcamento(p: {
       </button>
       {aviso ? <Aviso>{aviso}</Aviso> : null}
 
-      {p.podeEditar && p.atual ? (
+      {p.podeEditar && p.atual && p.status !== "APROVADO" ? (
         <div className="flex flex-wrap gap-2">
           {PROXIMOS[p.status].map((x) => (
             <button
               key={x.status}
               type="button"
               disabled={ocupado}
-              onClick={() => {
+              onClick={async () => {
                 if (x.status === "APROVADO") {
-                  if (confirm("Confirmar a venda? Será aberto o pedido e os itens do estoque ficam reservados para este cliente."))
-                    iniciar(async () => setErro((await aprovarOrcamento(p.id))?.erro ?? null));
+                  const ok = await confirmar({
+                    titulo: "Confirmar a venda?",
+                    texto: `Abre o pedido do orçamento nº ${p.numeroTexto} (${p.totalTexto}) e reserva para este cliente os itens que saem do estoque.`,
+                    botao: "Confirmar venda",
+                  });
+                  if (ok) iniciar(async () => setErro((await aprovarOrcamento(p.id))?.erro ?? null));
                 } else iniciar(async () => setErro((await mudarStatus(p.id, x.status as never)).erro ?? null));
               }}
               className={cx("rounded-full border border-borda bg-superficie px-3 py-1.5 text-sm font-medium", x.cor)}
@@ -133,8 +139,9 @@ export function AcoesOrcamento(p: {
           <button
             type="button"
             disabled={ocupado}
-            onClick={() => {
-              if (confirm("Criar uma nova versão desta proposta? A atual fica guardada no histórico.")) iniciar(async () => setErro((await novaVersao(p.id))?.erro ?? null));
+            onClick={async () => {
+              const ok = await confirmar({ titulo: "Criar uma nova versão?", texto: "A versão atual fica guardada no histórico, e você edita a nova.", botao: "Criar nova versão" });
+              if (ok) iniciar(async () => setErro((await novaVersao(p.id))?.erro ?? null));
             }}
             className="inline-flex items-center gap-1 rounded-full border border-borda bg-superficie px-3 py-1.5 text-sm font-medium"
           >
@@ -146,9 +153,14 @@ export function AcoesOrcamento(p: {
         <button
           type="button"
           disabled={ocupado}
-          onClick={() => {
-            if (confirm("Apagar este orçamento (todas as versões)? Use só para orçamento feito errado. Fica registrado no histórico de alterações."))
-              iniciar(async () => setErro((await apagarOrcamento(p.id))?.erro ?? null));
+          onClick={async () => {
+            const ok = await confirmar({
+              titulo: "Apagar este orçamento?",
+              texto: "Apaga todas as versões. Use só para orçamento feito errado. Fica registrado no histórico de alterações.",
+              botao: "Apagar orçamento",
+              perigo: true,
+            });
+            if (ok) iniciar(async () => setErro((await apagarOrcamento(p.id))?.erro ?? null));
           }}
           className="inline-flex items-center gap-1 text-sm font-medium text-perigo"
         >

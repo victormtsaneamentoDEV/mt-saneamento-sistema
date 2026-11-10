@@ -81,8 +81,8 @@ async function main() {
   ok("PDF no modelo único: OBRA, TEL/CEL, IMEDIATO, tubo fabricado e dados do vendedor logado");
 
   // Apagar orçamento feito errado.
-  page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Apagar orçamento feito errado" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Apagar orçamento" }).click();
   await page.waitForURL(/\/orcamentos\?apagado=1/);
   await page.getByText("✅ Orçamento apagado.").waitFor();
   const r2 = await page.request.get(`${URL_BASE}/orcamentos/${id}`);

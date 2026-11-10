@@ -52,7 +52,7 @@ async function main() {
     const ctx = await navegador.newContext({ ...devices["iPhone 13"] });
     const page = await ctx.newPage();
     await entrar(page, VENDAS);
-    await page.getByRole("heading", { name: "Painel" }).waitFor();
+    await page.getByRole("heading", { name: "Resumo do mês" }).waitFor();
     await page.getByText(/Vendido em /).waitFor();
     await page.getByText("Vendas — últimos 12 meses").waitFor();
     await page.getByText("Taxa de aprovação (90 dias)").waitFor();
