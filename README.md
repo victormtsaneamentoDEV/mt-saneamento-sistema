@@ -8,7 +8,7 @@ Estoque, orçamentos e pedidos da **MT Saneamento** (V E Gomes Araújo Ltda., Cu
 |---|---|
 | 0 — Planejamento | ✅ aprovado ([plano](docs/fase-0-planejamento.md), [decisões](docs/decisoes.md)) |
 | Regras de negócio | ✅ `packages/regras`, 75 testes (inclui a proposta real Brasil Infra, centavo a centavo) |
-| 1 — Base (login, papéis, catálogo, importação) | ⏳ próxima |
+| 1 — Base (login, papéis, catálogo, importação) | 🔨 em andamento: banco + permissões ✅, importação do estoque ✅, telas ⏳ |
 
 ## Estrutura
 
@@ -16,16 +16,33 @@ Estoque, orçamentos e pedidos da **MT Saneamento** (V E Gomes Araújo Ltda., Cu
 |---|---|
 | `docs/` | Plano, decisões e pendências |
 | `packages/regras/` | Regras de negócio em TypeScript: preço, IPI, arredondamento, numeração por vendedor, nomes de PDF, tubos fabricados, consumo da fabricação, parcelas, K7→K9, CNPJ, saldo por marca |
+| `supabase/migrations/` | Banco de dados: tabelas, permissões por papel (RLS), saldo por marca, auditoria |
+| `supabase/tests/` | Testes do banco (32 verificações de permissão e regra) |
+| `packages/importacao/` | Importador idempotente da planilha do AppSheet + relatório de migração |
+| `docs/migracao/` | Relatório da migração do estoque |
 | `dados/` | Conferências dos dados de origem (ex.: tubos fabricados × tabela PAM) |
 | `assets/` | Logotipos |
 
 ## Rodar os testes
 
 ```bash
-cd packages/regras
 npm install
 npm test
 ```
+
+Testes do banco (precisa de um PostgreSQL 16 local):
+
+```bash
+PGHOST=localhost PGUSER=postgres npm run test:banco
+```
+
+## Importar o estoque da planilha do AppSheet
+
+```bash
+npm run importar -w @mt-saneamento/importacao -- --estoque /caminho/ESTOQUE_MODELO_APPSHEET.xlsx --saida dados/saida
+```
+
+Gera `dados/saida/carga-estoque.sql` (pode rodar várias vezes sem duplicar) e `relatorio-migracao.md`.
 
 ## Contas que o Victor precisa criar (Fase 1)
 
