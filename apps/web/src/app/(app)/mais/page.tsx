@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, IdCard, ListTodo, LogOut, Tags, Users } from "lucide-react";
+import { ChevronRight, FileBarChart, IdCard, ListTodo, LogOut, Tags, Users } from "lucide-react";
 import { Cartao, Titulo } from "@/components/ui";
 import { ehAdmin, NOME_PAPEL, veCusto } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
@@ -11,6 +11,7 @@ export const metadata: Metadata = { title: "Mais" };
 export default async function Mais() {
   const s = await exigirSessaoAtiva();
   const itens = [
+    { href: "/mais/relatorios", rotulo: "Relatórios (PDF e Excel)", icone: FileBarChart },
     { href: "/mais/pendencias", rotulo: "Pendências do cadastro", icone: ListTodo },
     ...(veCusto(s.papel) ? [{ href: "/mais/tabelas", rotulo: "Tabelas de preço (PAM e Angolini)", icone: Tags }] : []),
     ...(["admin", "gerente", "vendas"].includes(s.papel) ? [{ href: "/mais/meus-dados", rotulo: "Meus dados da proposta", icone: IdCard }] : []),

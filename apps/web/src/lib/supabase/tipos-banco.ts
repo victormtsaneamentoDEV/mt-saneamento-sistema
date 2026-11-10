@@ -1854,6 +1854,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      nome_etapa: {
+        Args: { e: Database["public"]["Enums"]["etapa_pedido"] }
+        Returns: string
+      }
+      nomes_usuarios: {
+        Args: never
+        Returns: {
+          id: string
+          nome: string
+        }[]
+      }
       normalizar: { Args: { texto: string }; Returns: string }
       notificar: {
         Args: { ped: number; tambem_estoque?: boolean; txt: string }
@@ -1861,6 +1872,7 @@ export type Database = {
       }
       nova_versao_orcamento: { Args: { orc: number }; Returns: number }
       orcamento_editavel: { Args: { orc: number }; Returns: boolean }
+      painel: { Args: { mes?: string }; Returns: Json }
       papel_atual: {
         Args: never
         Returns: Database["public"]["Enums"]["papel"]

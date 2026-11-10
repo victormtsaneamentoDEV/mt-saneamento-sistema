@@ -39,7 +39,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
   }
   const [{ data }, { data: vendedores }, { count: avisos }] = await Promise.all([
     q,
-    supabase.from("perfis").select("id, nome"),
+    supabase.rpc("nomes_usuarios"),
     supabase.from("notificacoes").select("id", { count: "exact", head: true }).eq("usuario_id", s.usuarioId).is("lida_em", null),
   ]);
   const nomes = new Map((vendedores ?? []).map((v) => [v.id, v.nome.split(" ")[0]]));

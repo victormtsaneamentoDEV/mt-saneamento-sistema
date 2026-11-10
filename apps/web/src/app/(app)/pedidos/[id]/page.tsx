@@ -36,7 +36,7 @@ export default async function Pedido({ params, searchParams }: { params: Promise
     supabase.from("reservas").select("id, pedido_item_id, marca_id, quantidade, status, pedido_itens!inner(pedido_id)").eq("pedido_itens.pedido_id", id).in("status", ["ATIVA", "BAIXADA"]),
     supabase.from("pedido_eventos").select("*").eq("pedido_id", id).order("criado_em", { ascending: false }).limit(200),
     vePag ? supabase.from("pedido_pagamentos").select("*").eq("pedido_id", id).order("tipo").order("numero") : Promise.resolve({ data: null }),
-    supabase.from("perfis").select("id, nome"),
+    supabase.rpc("nomes_usuarios"),
     supabase.from("orcamentos").select("id, numero, versao").eq("id", p.orcamento_id).maybeSingle(),
     supabase.from("marcas").select("id, nome"),
   ]);
