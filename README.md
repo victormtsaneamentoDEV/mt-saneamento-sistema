@@ -58,7 +58,7 @@ Crie as duas contas com o e-mail da empresa. Assim você fica como dono.
 
 ## Banco no Supabase
 
-- Projeto: `bztivlxwleyxmiwrnbuc` (região us-west-2).
+- Projeto: `azkduneeqffzofbqwiki` (região **sa-east-1, São Paulo**). O projeto antigo `bztivlxwleyxmiwrnbuc` (us-west-2) foi substituído e pode ser apagado.
 - Migrações aplicadas: `20261110000001_base` e `20261110000002_endurecer_funcoes`.
 - Carga do estoque: 538 produtos, 293 movimentos e 327 custos. A carga foi rodada 2 vezes sem duplicar nada.
 - Conferido no Supabase:
