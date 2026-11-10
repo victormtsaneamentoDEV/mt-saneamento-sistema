@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { CalendarCheck, ClipboardCheck, Layers, Plus } from "lucide-react";
+import { CalendarCheck, ClipboardCheck, Layers, Plus, Tag } from "lucide-react";
+import { LerEAbrir } from "@/components/ler-e-abrir";
 import { BuscaEstoque } from "@/components/busca-estoque";
 import { ListaEstoque, Paginacao } from "@/components/lista-estoque";
 import { Titulo } from "@/components/ui";
@@ -36,23 +37,27 @@ export default async function Estoque({ searchParams }: { searchParams: Promise<
     <>
       <Titulo
         acao={
-          lancaEstoque(s.papel) ? (
-            <Link
-              href="/estoque/lancar"
-              className="inline-flex min-h-10 items-center gap-1 rounded-xl bg-marca px-3 text-sm font-semibold text-sobre-marca"
-            >
-              <Plus className="size-4" aria-hidden /> Lançar
-            </Link>
-          ) : null
+          <div className="flex gap-2">
+            <LerEAbrir rotulo="" />
+            {lancaEstoque(s.papel) ? (
+              <Link
+                href="/estoque/lancar"
+                className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-marca px-3 text-sm font-semibold text-sobre-marca"
+              >
+                <Plus className="size-4" aria-hidden /> Lançar
+              </Link>
+            ) : null}
+          </div>
         }
       >
         Estoque
       </Titulo>
-      <nav aria-label="Atalhos do estoque" className="mb-4 grid grid-cols-3 gap-2">
+      <nav aria-label="Atalhos do estoque" className="mb-4 grid grid-cols-4 gap-2">
         {[
           ...(lancaEstoque(s.papel) ? [{ href: "/estoque/lote", rotulo: "Em lote", icone: Layers }] : []),
           { href: "/estoque/dia", rotulo: "Conferência do dia", icone: CalendarCheck },
           { href: "/estoque/inventario", rotulo: "Inventário", icone: ClipboardCheck },
+          { href: "/estoque/etiquetas", rotulo: "Etiquetas", icone: Tag },
         ].map(({ href, rotulo, icone: Icone }) => (
           <Link
             key={href}

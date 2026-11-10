@@ -467,6 +467,7 @@ export type Database = {
           id: number
           lida_em: string | null
           pedido_id: number | null
+          push_em: string | null
           texto: string
           usuario_id: string
         }
@@ -475,6 +476,7 @@ export type Database = {
           id?: never
           lida_em?: string | null
           pedido_id?: number | null
+          push_em?: string | null
           texto: string
           usuario_id: string
         }
@@ -483,6 +485,7 @@ export type Database = {
           id?: never
           lida_em?: string | null
           pedido_id?: number | null
+          push_em?: string | null
           texto?: string
           usuario_id?: string
         }
@@ -1072,6 +1075,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      push_inscricoes: {
+        Row: {
+          aparelho: string | null
+          auth: string
+          criado_em: string
+          endpoint: string
+          id: number
+          p256dh: string
+          usuario_id: string
+        }
+        Insert: {
+          aparelho?: string | null
+          auth: string
+          criado_em?: string
+          endpoint: string
+          id?: never
+          p256dh: string
+          usuario_id?: string
+        }
+        Update: {
+          aparelho?: string | null
+          auth?: string
+          criado_em?: string
+          endpoint?: string
+          id?: never
+          p256dh?: string
+          usuario_id?: string
+        }
+        Relationships: []
       }
       reservas: {
         Row: {
@@ -1826,6 +1859,17 @@ export type Database = {
         }
         Returns: string[]
       }
+      lancar_offline: {
+        Args: {
+          chave: string
+          documento?: string
+          itens: Json
+          motivo?: string
+          ocorrido_em?: string
+          tipo: Database["public"]["Enums"]["tipo_movimento"]
+        }
+        Returns: string[]
+      }
       movimentos_do_dia: {
         Args: { dia: string }
         Returns: {
@@ -1877,7 +1921,19 @@ export type Database = {
         Args: never
         Returns: Database["public"]["Enums"]["papel"]
       }
+      pegar_pushes_pendentes: {
+        Args: never
+        Returns: {
+          auth: string
+          endpoint: string
+          notificacao_id: number
+          p256dh: string
+          pedido_id: number
+          texto: string
+        }[]
+      }
       proximo_numero_proposta: { Args: { vendedor: string }; Returns: number }
+      remover_inscricao_push: { Args: { ep: string }; Returns: undefined }
       reservar: {
         Args: {
           item: number
@@ -2122,4 +2178,3 @@ export const Constants = {
     },
   },
 } as const
-

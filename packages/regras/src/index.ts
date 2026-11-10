@@ -10,3 +10,4 @@ export * from "./cnpj";
 export * from "./estoque";
 export * from "./fabricacao";
 export * from "./pagamento";
+export * from "./codigo-barras";

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowDownToLine, ArrowUpFromLine, SlidersHorizontal } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, SlidersHorizontal, Tag } from "lucide-react";
 import { SeloStatus } from "@/components/selo-status";
 import { Aviso, Cartao, Titulo } from "@/components/ui";
 import { dataHora, moeda, qtd } from "@/lib/formato";
@@ -105,6 +105,14 @@ export default async function Produto({
           </Link>
         </div>
       ) : null}
+      <a
+        href={`/estoque/etiquetas/pdf?codigos=${encodeURIComponent(p.codigo!)}&copias=1`}
+        target="_blank"
+        rel="noopener"
+        className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-marca"
+      >
+        <Tag className="size-4" aria-hidden /> Imprimir etiqueta com código de barras
+      </a>
 
       {p.tem_marca_negativa ? (
         <div className="mb-4">

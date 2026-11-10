@@ -7,5 +7,5 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   // Tudo, menos arquivos estáticos e ícones.
-  matcher: ["/((?!_next/static|_next/image|logo.png|icone.png|manifest.webmanifest|.*\\.(?:png|jpg|svg|ico)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|logo.png|icone.png|sw.js|manifest.webmanifest|.*\\.(?:png|jpg|svg|ico)$).*)"],
 };

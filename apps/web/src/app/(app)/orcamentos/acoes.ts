@@ -1,5 +1,7 @@
 "use server";
 
+import { enviarPushesPendentes } from "@/lib/push";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
@@ -405,6 +407,7 @@ export async function aprovarOrcamento(orcamentoId: number): Promise<{ erro?: st
   const supabase = await clienteServidor();
   const { data, error } = await supabase.rpc("aprovar_orcamento", { orc: orcamentoId });
   if (error || !data) return { erro: error?.message.replace(/\s*\(SQLSTATE.*$/, "") || "Não foi possível aprovar." };
+  await enviarPushesPendentes();
   revalidatePath(`/orcamentos/${orcamentoId}`);
   revalidatePath("/orcamentos");
   revalidatePath("/pedidos");

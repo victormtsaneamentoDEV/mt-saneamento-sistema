@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, FileBarChart } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileBarChart, Search } from "lucide-react";
 import { BarrasHorizontais, BarrasVerticais } from "@/components/graficos";
 import { Cartao, cx } from "@/components/ui";
 import { inteiro, moeda } from "@/lib/formato";
@@ -200,6 +200,12 @@ export default async function Inicio({
 
   return (
     <>
+      <Link
+        href="/busca"
+        className="mb-4 flex min-h-12 items-center gap-3 rounded-xl border border-borda bg-superficie px-3 text-texto-suave md:hidden"
+      >
+        <Search className="size-5" aria-hidden /> Buscar produto, orçamento, pedido, cliente…
+      </Link>
       <p className="text-sm text-texto-suave">Olá, {s.nome.split(" ")[0]} 👋</p>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold tracking-tight">Painel</h1>

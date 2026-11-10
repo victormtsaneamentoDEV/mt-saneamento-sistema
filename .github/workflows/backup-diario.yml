@@ -1,0 +1,52 @@
+# Cópia diária do banco (Supabase) — guardada 30 dias em Actions → "Backup diário" → artefato.
+# Precisa do segredo SUPABASE_DB_URL (Settings → Secrets and variables → Actions):
+#   no Supabase: Connect → "Session pooler" → URI, com a senha do banco no lugar de [YOUR-PASSWORD].
+name: Backup diário
+
+on:
+  schedule:
+    - cron: "17 7 * * *" # 03:17 em Cuiabá
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Conferir segredo
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Falta o segredo SUPABASE_DB_URL (veja docs/guia-administrador.md)."
+            exit 1
+          fi
+
+      - name: Instalar cliente do Postgres 17
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+
+      - name: Copiar o banco
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          DIA=$(TZ=America/Cuiaba date +%Y-%m-%d)
+          mkdir backup
+          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" --format=custom --no-owner --no-privileges \
+            --schema=public --schema=auth --schema=supabase_migrations --file "backup/mt-saneamento-$DIA.dump"
+          /usr/lib/postgresql/17/bin/pg_restore --list "backup/mt-saneamento-$DIA.dump" | grep -c "TABLE DATA" | xargs -I{} echo "Tabelas com dados: {}"
+          ls -lh backup
+
+      - name: Guardar por 30 dias
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-mt-saneamento
+          path: backup/
+          retention-days: 30
+          if-no-files-found: error

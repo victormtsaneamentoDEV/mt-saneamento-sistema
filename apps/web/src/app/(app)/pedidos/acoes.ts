@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { dividirParcelas } from "@mt-saneamento/regras";
 import { conduzPedidos, type Etapa, type SituacaoItem } from "@/lib/pedidos";
 import { hojeCuiaba } from "@/lib/datas";
+import { enviarPushesPendentes } from "@/lib/push";
 import { lerQuantidade } from "@/lib/quantidade";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
@@ -37,6 +38,7 @@ export async function mudarEtapa(d: { pedidoId: number; para: Etapa; texto?: str
     codigo_rastreio: d.rastreio || undefined,
   });
   if (error) return { erro: limpar(error.message) };
+  await enviarPushesPendentes();
   revalidatePath(`/pedidos/${d.pedidoId}`);
   revalidatePath("/pedidos");
   revalidatePath("/estoque");
