@@ -8,7 +8,7 @@ Estoque, orçamentos e pedidos da **MT Saneamento** (V E Gomes Araújo Ltda., Cu
 |---|---|
 | 0 — Planejamento | ✅ aprovado ([plano](docs/fase-0-planejamento.md), [decisões](docs/decisoes.md)) |
 | Regras de negócio | ✅ `packages/regras`, 75 testes (inclui a proposta real Brasil Infra, centavo a centavo) |
-| 1 — Base (login, papéis, catálogo, importação) | 🔨 em andamento: banco + permissões ✅, importação do estoque ✅, telas ⏳ |
+| 1 — Base (login, papéis, catálogo, importação) | 🔨 banco no Supabase ✅, permissões ✅, estoque importado e conferido ✅, telas ⏳ |
 
 ## Estrutura
 
@@ -55,3 +55,17 @@ Crie as duas contas com o e-mail da empresa. Assim você fica como dono.
 2. **Vercel** (hospedagem do site): https://vercel.com
    1. Faça login com o mesmo GitHub, plano Hobby (gratuito).
    2. Ainda não precisa importar o projeto.
+
+## Banco no Supabase
+
+- Projeto: `bztivlxwleyxmiwrnbuc` (região us-west-2).
+- Migrações aplicadas: `20261110000001_base` e `20261110000002_endurecer_funcoes`.
+- Carga do estoque: 538 produtos, 293 movimentos e 327 custos. A carga foi rodada 2 vezes sem duplicar nada.
+- Conferido no Supabase:
+  - estoque inicial = 17.296 un., igual ao painel do AppSheet;
+  - saldo real = 18.653 un. e R$ 2.651.604,98.
+- O verificador de segurança do Supabase mostra só 2 avisos, e eles são intencionais:
+  - `papel_atual()` e `tem_papel()` precisam ser chamáveis por usuário logado, porque as permissões (RLS) dependem delas;
+  - cada uma devolve só o papel de quem chamou.
+
+Para rodar SQL ou aplicar migrações, use `scripts/supabase-sql.sh` (veja o cabeçalho do script).
