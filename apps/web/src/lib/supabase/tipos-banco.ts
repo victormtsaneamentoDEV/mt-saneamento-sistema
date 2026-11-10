@@ -468,6 +468,7 @@ export type Database = {
           codigo_fornecedor: string | null
           custo_com_ipi: number
           descricao: string
+          entrega: string | null
           id: number
           marca: string | null
           material: string
@@ -487,6 +488,7 @@ export type Database = {
           codigo_fornecedor?: string | null
           custo_com_ipi: number
           descricao: string
+          entrega?: string | null
           id?: never
           marca?: string | null
           material?: string
@@ -506,6 +508,7 @@ export type Database = {
           codigo_fornecedor?: string | null
           custo_com_ipi?: number
           descricao?: string
+          entrega?: string | null
           id?: never
           marca?: string | null
           material?: string
@@ -582,6 +585,7 @@ export type Database = {
           modalidade_custo: Database["public"]["Enums"]["modalidade_preco"]
           multiplicador: number
           numero: number
+          obra: string | null
           observacoes: string | null
           prazo_entrega: string
           raiz_id: number | null
@@ -615,6 +619,7 @@ export type Database = {
           modalidade_custo?: Database["public"]["Enums"]["modalidade_preco"]
           multiplicador?: number
           numero: number
+          obra?: string | null
           observacoes?: string | null
           prazo_entrega?: string
           raiz_id?: number | null
@@ -648,6 +653,7 @@ export type Database = {
           modalidade_custo?: Database["public"]["Enums"]["modalidade_preco"]
           multiplicador?: number
           numero?: number
+          obra?: string | null
           observacoes?: string | null
           prazo_entrega?: string
           raiz_id?: number | null
@@ -1219,6 +1225,7 @@ export type Database = {
       }
     }
     Functions: {
+      apagar_orcamento: { Args: { orc: number }; Returns: number }
       buscar_clientes: {
         Args: { termo: string }
         Returns: {

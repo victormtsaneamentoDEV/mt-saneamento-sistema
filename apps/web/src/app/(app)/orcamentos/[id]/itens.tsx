@@ -6,7 +6,7 @@ import { desmembrarIpi, totalItem } from "@mt-saneamento/regras";
 import { Aviso, Botao, Cartao, cx } from "@/components/ui";
 import { moeda, qtd } from "@/lib/formato";
 import type { ItemOrcamento } from "@/lib/orcamentos";
-import { atualizarItem, prazoParaTodos, removerItem } from "../acoes";
+import { atualizarItem, entregaParaTodos, removerItem } from "../acoes";
 
 const br = (n: number) => String(n).replace(".", ",");
 
@@ -15,7 +15,8 @@ function LinhaItem({ i, editavel, n }: { i: ItemOrcamento; editavel: boolean; n:
     quantidade: br(Number(i.quantidade)),
     multiplicador: br(Number(i.multiplicador)),
     aplicacao: i.aplicacao as "ÁGUA" | "ESGOTO",
-    prazo: i.prazo_entrega_dias === null ? "" : String(i.prazo_entrega_dias),
+    entrega: i.entrega ?? "",
+    material: i.material,
     descricao: i.descricao,
   };
   const [v, setV] = useState(inicial);
@@ -34,7 +35,7 @@ function LinhaItem({ i, editavel, n }: { i: ItemOrcamento; editavel: boolean; n:
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-medium leading-snug">{i.descricao}</span>
           <span className="block text-xs text-texto-suave">
-            {[i.marca ?? i.origem.toLowerCase(), i.codigo_fornecedor && `cód. ${i.codigo_fornecedor}`, i.aplicacao.toLowerCase()].filter(Boolean).join(" · ")}
+            {[i.marca ?? (i.origem === "FABRICADO" ? "tubo fabricado" : i.origem.toLowerCase()), i.codigo_fornecedor && `cód. ${i.codigo_fornecedor}`, i.material, i.aplicacao.toLowerCase()].filter(Boolean).join(" · ")}
           </span>
           <span className="num block text-xs text-texto-suave">
             {qtd(Number(i.quantidade))} {i.unidade} × {moeda(preco)} · s/IPI {moeda(precoSemIpi)} · IPI {moeda(ipiUnitario)}
@@ -44,7 +45,7 @@ function LinhaItem({ i, editavel, n }: { i: ItemOrcamento; editavel: boolean; n:
             <span className={cx("ml-1 font-semibold", margem < 0 ? "text-perigo" : margem < 30 ? "text-alerta" : "text-ok")}>
               ({margem.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%)
             </span>
-            {i.prazo_entrega_dias !== null ? ` · entrega ${i.prazo_entrega_dias} dias` : ""}
+            {i.entrega ? ` · entrega ${/^\d/.test(i.entrega) ? `${i.entrega} dias` : i.entrega.toLowerCase()}` : ""}
           </span>
         </span>
         <span className="num text-sm font-bold">{moeda(totalItem(preco, Number(i.quantidade)))}</span>
@@ -56,7 +57,7 @@ function LinhaItem({ i, editavel, n }: { i: ItemOrcamento; editavel: boolean; n:
             Descrição na proposta
             <input value={v.descricao} onChange={(e) => setV({ ...v, descricao: e.target.value })} className="mt-1 min-h-10 w-full rounded-lg border border-borda bg-superficie px-2 text-sm" />
           </label>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
             <label className="block text-xs font-medium">
               Quantidade ({i.unidade})
               <input inputMode="decimal" value={v.quantidade} onChange={(e) => setV({ ...v, quantidade: e.target.value })} className="num mt-1 min-h-10 w-full rounded-lg border border-borda bg-superficie px-2 text-right" />
@@ -73,8 +74,12 @@ function LinhaItem({ i, editavel, n }: { i: ItemOrcamento; editavel: boolean; n:
               </select>
             </label>
             <label className="block text-xs font-medium">
-              Entrega (dias)
-              <input inputMode="numeric" value={v.prazo} onChange={(e) => setV({ ...v, prazo: e.target.value })} className="num mt-1 min-h-10 w-full rounded-lg border border-borda bg-superficie px-2 text-right" />
+              Material
+              <input value={v.material} onChange={(e) => setV({ ...v, material: e.target.value })} list="materiais" className="mt-1 min-h-10 w-full rounded-lg border border-borda bg-superficie px-2 text-sm uppercase" />
+            </label>
+            <label className="block text-xs font-medium">
+              Entrega
+              <input value={v.entrega} onChange={(e) => setV({ ...v, entrega: e.target.value })} list="entregas" placeholder="dias ou IMEDIATO" className="mt-1 min-h-10 w-full rounded-lg border border-borda bg-superficie px-2 text-sm" />
             </label>
           </div>
           {erro ? <Aviso tipo="erro">{erro}</Aviso> : null}
@@ -114,7 +119,7 @@ function LinhaItem({ i, editavel, n }: { i: ItemOrcamento; editavel: boolean; n:
 }
 
 export function ListaItens({ itens, editavel, orcamentoId }: { itens: ItemOrcamento[]; editavel: boolean; orcamentoId: number }) {
-  const [prazo, setPrazo] = useState("");
+  const [entrega, setEntrega] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
   if (!itens.length) return <p className="rounded-2xl border border-dashed border-borda p-6 text-center text-sm text-texto-suave">Nenhum item ainda.</p>;
@@ -122,20 +127,40 @@ export function ListaItens({ itens, editavel, orcamentoId }: { itens: ItemOrcame
     <>
       <Cartao className="divide-y divide-borda">
         {itens.map((i, k) => (
-          <LinhaItem key={`${i.id}-${i.preco_com_ipi}-${i.quantidade}-${i.aplicacao}-${i.prazo_entrega_dias}-${i.descricao}`} i={i} editavel={editavel} n={k + 1} />
+          <LinhaItem key={`${i.id}-${i.preco_com_ipi}-${i.quantidade}-${i.aplicacao}-${i.entrega}-${i.material}-${i.descricao}`} i={i} editavel={editavel} n={k + 1} />
         ))}
       </Cartao>
+      <datalist id="materiais">
+        <option value="FFD" />
+        <option value="FF" />
+        <option value="AÇO" />
+        <option value="PVC" />
+      </datalist>
+      <datalist id="entregas">
+        <option value="IMEDIATO" />
+        <option value="10" />
+        <option value="15" />
+        <option value="30" />
+      </datalist>
       {editavel ? (
-        <div className="mt-2 flex items-center gap-2 text-sm">
-          <span className="text-texto-suave">Entrega para todos os itens:</span>
-          <input inputMode="numeric" value={prazo} onChange={(e) => setPrazo(e.target.value)} placeholder="dias" className="num min-h-9 w-16 rounded-lg border border-borda bg-superficie px-2 text-right" />
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-texto-suave">Entrega para todos:</span>
+          <input value={entrega} onChange={(e) => setEntrega(e.target.value)} list="entregas" placeholder="dias ou IMEDIATO" className="min-h-9 w-36 rounded-lg border border-borda bg-superficie px-2" />
           <button
             type="button"
-            disabled={!prazo || ocupado}
-            onClick={() => iniciar(async () => setErro((await prazoParaTodos(orcamentoId, prazo)).erro ?? null))}
+            disabled={!entrega || ocupado}
+            onClick={() => iniciar(async () => setErro((await entregaParaTodos(orcamentoId, entrega)).erro ?? null))}
             className="rounded-lg border border-borda bg-superficie px-3 py-1.5 font-medium disabled:opacity-50"
           >
             Aplicar
+          </button>
+          <button
+            type="button"
+            disabled={ocupado}
+            onClick={() => iniciar(async () => setErro((await entregaParaTodos(orcamentoId, "IMEDIATO")).erro ?? null))}
+            className="rounded-lg border border-borda bg-superficie px-3 py-1.5 font-medium"
+          >
+            Todos IMEDIATO
           </button>
           {erro ? <span className="text-perigo">{erro}</span> : null}
         </div>

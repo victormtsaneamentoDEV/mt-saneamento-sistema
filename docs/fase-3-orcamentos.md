@@ -6,7 +6,7 @@
 3. **Ajuste cada item** tocando nele: quantidade, **multiplicador** (desconto), água/esgoto, prazo de entrega e descrição.
 4. **Preencha cliente, entrega e condições.** O que faltava no cadastro do cliente é completado automaticamente.
 5. **Ver PDF** ou **Enviar (WhatsApp)**. No celular, abre o menu de compartilhar já com o PDF anexado. No computador, baixa o PDF e abre o WhatsApp do cliente.
-6. **Acompanhe a situação:** Rascunho → Enviado → Aprovado/Perdido. **Nova versão** guarda a anterior no histórico.
+6. **Acompanhe a situação:** Rascunho → Enviado → Aprovado/Perdido. **Nova versão** guarda a anterior no histórico. **Apagar** remove um orçamento feito errado.
 
 ## Regras garantidas
 - **Preço com IPI = ARRED.PARA.CIMA(custo com IPI × multiplicador)**, em reais inteiros.
@@ -23,10 +23,38 @@
   - Leitura só consulta.
   - Estoque, Logística e Financeiro não veem orçamentos.
 
-## Modelos do PDF (cada vendedor escolhe em Mais → Meus dados da proposta)
-- **MT completo:** reproduz o PDF da Brasil Infra, com as **medidas tiradas do original** (A4 paisagem, colunas, margens e rodapé com as 5 observações).
-  - Teste automático: os 26 itens dão exatamente R$ 61.040,00, e cada coluna (sem IPI, IPI, com IPI, total) bate.
-- **MT simples:** reproduz a aba PROPOSTA da planilha do Marco. Falta um **PDF real do Marco** para acertar os detalhes.
+## Modelo do PDF (único para todos)
+Segue a planilha Google **"Modelo Proposta MT Saneamento" → aba "Modelo de Proposta"**, que tem a mesma base do PDF da Brasil Infra:
+- cabeçalho da tabela em **#3b3737**;
+- dados da empresa em negrito;
+- cliente com os campos **CLIENTE / CNPJ / IE · ENTREGA / ENDEREÇO / CIDADE · OBRA / TEL-CEL / ESTADO · CONTATO / E-MAIL**;
+- coluna de entrega em **dias ou "IMEDIATO"**.
+
+O que muda de um vendedor para outro é só **VENDEDOR / CELULAR / E-MAIL**, que vêm do login (Mais → Meus dados da proposta).
+
+## Tubo fabricado (aba "Tubo fabricado" no orçamento)
+Mesma regra da aba **Consulta** da planilha da MT:
+- **custo** = (tubo base R$/m × L + (flange avulso + solda) × nº de flanges + adicional) × 1,05;
+- **tubo base:** TK9JGSAZ para água, TUBINTK9 para esgoto (barra de 6 m; 7 m do DN700 para cima);
+- **flange:** FA.10/16/25/40 até o DN150, FA.10, FA.16 ou FA.25 acima disso;
+- **solda:** 3,14 × DN × R$ 0,285;
+- **nº de flanges:** flange-flange 2, flange-ponta/bolsa 1, +1 com aba de vedação;
+- **adicional:** R$ 100 no flange-bolsa e no ponta-bolsa com aba; R$ 50 no flange-ponta sem aba e no ponta-ponta com aba;
+- **comprimento:** 150 a 6.000 mm (DN700 até 7.000 mm);
+- **descrição** no padrão da PAM: `TUBO TFL.10 600 500`, `TUBO TFPAV.16 300 1000`, `TUBO TCL 200 2000`.
+- Os preços saem da **tabela PAM vigente** (na modalidade CIF/FOB do orçamento). Conferido: TFP DN80 de 350 mm = R$ 328,24, igual à planilha.
+
+## Importar lista de itens (aba "Importar planilha")
+- `.xlsx` ou `.csv` com **DESCRIÇÃO** e **QTD** (obrigatórias). Opcionais: UN, CUSTO (com IPI), CÓDIGO, IPI, APLICAÇÃO.
+- **Código** (ou descrição idêntica) da tabela PAM/Angolini vigente → usa o custo da tabela.
+- Senão, usa o **CUSTO** da planilha (item avulso).
+- Sem nenhum dos dois → a linha não entra, e o motivo aparece na tela.
+
+## Apagar orçamento feito errado
+- Apaga a proposta inteira (todas as versões).
+- Não vale para orçamento **aprovado**: nesse caso, marque como cancelado.
+- Só quem fez o orçamento, o Gerente ou o Admin apagam.
+- Fica registrado na auditoria (o que era e quem apagou).
 
 ## Dados carregados
 - **284 clientes** da planilha comercial (229 com CNPJ/CPF válido). Relatório em `dados/saida/relatorio-clientes.md` (não versionado).

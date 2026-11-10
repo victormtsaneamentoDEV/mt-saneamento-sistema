@@ -24,6 +24,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./tabela-pam": "./src/tabela-pam.ts",
-    "./ler-linhas": "./src/ler-linhas.ts"
+    "./ler-linhas": "./src/ler-linhas.ts",
+    "./lista-itens": "./src/lista-itens.ts"
   }
 }

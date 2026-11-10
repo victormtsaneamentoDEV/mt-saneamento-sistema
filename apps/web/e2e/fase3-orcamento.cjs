@@ -100,7 +100,7 @@ async function main() {
     await page.reload();
 
     // Prazo para todos + dados do cliente (completa o cadastro).
-    await page.getByPlaceholder("dias").fill("10");
+    await page.getByPlaceholder("dias ou IMEDIATO").fill("10");
     await page.getByRole("button", { name: "Aplicar" }).click();
     await page.getByText(/entrega 10 dias/).first().waitFor();
     await page.getByLabel("Contato").fill("Fulano Teste");

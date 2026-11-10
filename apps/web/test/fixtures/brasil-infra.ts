@@ -31,7 +31,6 @@ const ITENS: Array<[string, number, number]> = [
 ];
 
 export const BRASIL_INFRA: DadosProposta = {
-  modelo: "MT_COMPLETO",
   numero: 2,
   versao: 1,
   emitidoEm: "2026-10-22",
@@ -42,6 +41,7 @@ export const BRASIL_INFRA: DadosProposta = {
     documento: "26.475.981/0001-17",
     ie: "",
     entregaLocal: "CUIABÁ",
+    obra: "",
     endereco: "R Joaquim Esposel",
     cidade: "CUIABÁ",
     uf: "MT",
@@ -58,7 +58,7 @@ export const BRASIL_INFRA: DadosProposta = {
     unidade: "UN",
     aliquotaIpi: 0.0325,
     precoComIpi,
-    prazoEntregaDias: 10,
+    entrega: "10",
   })),
   prazoEntrega: "conforme orçamento",
   condicaoPagamento: "boleto 30 dias (sujeito a análise de crédito)",

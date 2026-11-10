@@ -66,13 +66,19 @@ describe.skipIf(!temPdftotext())("PDF gerado", () => {
     expect(t).not.toMatch(/CUSTO|MARGEM/i);
   }, 30000);
 
-  it("modelo simples (Marco) também fecha o total", async () => {
-    const pdf = await gerarPdfProposta({ ...BRASIL_INFRA, modelo: "MT_SIMPLES", numero: 2207, vendedor: { nome: "Marco Antônio", celular: "(65) 99938-4628", email: "marco@mtsaneamento.com.br" } });
+  it("vendedor muda pelo login; entrega IMEDIATO e IPI zero aparecem como no modelo", async () => {
+    const pdf = await gerarPdfProposta({
+      ...BRASIL_INFRA,
+      numero: 2174,
+      vendedor: { nome: "Marco Antônio", celular: "(65) 99938-4628", email: "marco@mtsaneamento.com.br" },
+      cliente: { ...BRASIL_INFRA.cliente, obra: "ETA PETRÓPOLIS", celular: "(81) 99999-0000" },
+      itens: [{ ...BRASIL_INFRA.itens[0]!, aliquotaIpi: 0, entrega: "IMEDIATO", material: "FF" }],
+    });
     const dir = mkdtempSync(join(tmpdir(), "proposta-"));
     const arq = join(dir, "p.pdf");
     writeFileSync(arq, pdf);
     const t = execFileSync("pdftotext", ["-layout", arq, "-"]).toString();
-    for (const esperado of ["PROPOSTA COMERCIAL", "2.207", "MARCO ANTÔNIO", "R$ 61.040,00", "P. UNIT + IPI", "SUB-TOTAL"]) {
+    for (const esperado of ["2.174", "Marco Antônio", "marco@mtsaneamento.com.br", "OBRA:", "ETA PETRÓPOLIS", "TEL/CEL:", "(21)9981-7618 / (81) 99999-0000", "IMEDIATO", "FF"]) {
       expect(t, `faltou "${esperado}"`).toContain(esperado);
     }
   }, 30000);

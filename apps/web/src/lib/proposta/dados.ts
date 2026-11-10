@@ -13,7 +13,8 @@ export const EMPRESA = {
   email: "contato@mtsaneamento.com.br",
 } as const;
 
-export type ModeloProposta = "MT_COMPLETO" | "MT_SIMPLES";
+/** Modelo único da MT (o vendedor muda pelo login). Mantido como tipo para compatibilidade com o banco. */
+export type ModeloProposta = "MT_COMPLETO";
 
 export interface ItemProposta {
   descricao: string;
@@ -24,11 +25,11 @@ export interface ItemProposta {
   aliquotaIpi: number;
   /** Preço unitário com IPI (reais inteiros, regra da MT). */
   precoComIpi: number;
-  prazoEntregaDias: number | null;
+  /** Coluna ENTREGA (DIAS): "10", "15", "IMEDIATO"… */
+  entrega: string | null;
 }
 
 export interface DadosProposta {
-  modelo: ModeloProposta;
   numero: number;
   versao: number;
   /** AAAA-MM-DD */
@@ -40,6 +41,7 @@ export interface DadosProposta {
     documento: string;
     ie: string;
     entregaLocal: string;
+    obra: string;
     endereco: string;
     cidade: string;
     uf: string;

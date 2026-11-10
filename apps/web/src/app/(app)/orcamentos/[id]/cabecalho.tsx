@@ -46,7 +46,8 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
 
         <fieldset className="space-y-3" disabled={!editavel}>
           <legend className="mb-1 text-sm font-semibold text-texto-suave">Entrega</legend>
-          {c("entrega_local", "Local de entrega (sai em “ENTREGA”)", { placeholder: "ex.: CUIABÁ ou nome da obra" })}
+          {c("entrega_local", "Local de entrega (sai em “ENTREGA”)", { placeholder: "ex.: CUIABÁ ou endereço da obra" })}
+          {c("obra", "Obra (sai em “OBRA”)", { placeholder: "ex.: ETA Petrópolis — ID 352" })}
           {c("entrega_endereco", "Endereço")}
           <div className="grid grid-cols-[1fr_5rem] gap-3">
             {c("entrega_cidade", "Cidade")}

@@ -140,3 +140,38 @@ do $$ begin
   end;
 end $$;
 reset role;
+
+-- Migração 10: OBRA, entrega em texto, versão copia, apagar.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+update orcamentos set obra = 'ETA Petrópolis' where numero = 2 and vendedor_id = auth.uid();
+insert into orcamento_itens (orcamento_id, ordem, origem, descricao, unidade, quantidade, custo_com_ipi, aliquota_ipi, multiplicador, preco_com_ipi, entrega, material)
+select id, 1, 'AVULSO', 'CURVA C45FF.10 600', 'UN', 2, 100, 0, 1.6, 160, 'IMEDIATO', 'FF' from orcamentos where numero = 2 and vendedor_id = auth.uid();
+select nova_versao_orcamento((select id from orcamentos where numero = 2 and vendedor_id = auth.uid() and atual));
+select pg_temp.checar((select o.obra = 'ETA Petrópolis' and i.entrega = 'IMEDIATO' and i.material = 'FF'
+                       from orcamentos o join orcamento_itens i on i.orcamento_id = o.id where o.numero = 2 and o.versao = 2 and o.vendedor_id = auth.uid()),
+  'nova versão copia OBRA, entrega "IMEDIATO" e material');
+select pg_temp.checar((select apagar_orcamento((select id from orcamentos where numero = 2 and versao = 2 and vendedor_id = auth.uid()))) = 2,
+  'apagar orçamento apaga todas as versões');
+select pg_temp.checar((select count(*) = 0 from orcamentos where numero = 2 and vendedor_id = auth.uid()) and
+                      (select count(*) = 0 from orcamento_itens where descricao = 'CURVA C45FF.10 600'), 'versões e itens apagados');
+update orcamentos set status = 'APROVADO' where numero = 1 and vendedor_id = auth.uid() and atual;
+do $$ begin
+  begin
+    perform apagar_orcamento((select id from orcamentos where numero = 1 and vendedor_id = auth.uid() and atual));
+    raise exception 'FALHOU: apagou aprovado';
+  exception when invalid_parameter_value then raise notice 'ok - orçamento aprovado não pode ser apagado';
+  end;
+  begin
+    perform apagar_orcamento((select id from orcamentos where vendedor_id = '00000000-0000-0000-0000-0000000000f1' limit 1));
+    raise exception 'FALHOU: apagou de outro vendedor';
+  exception when insufficient_privilege then raise notice 'ok - vendedor não apaga orçamento de outro vendedor';
+  end;
+end $$;
+reset role;
+select pg_temp.checar((select count(*) = 2 from auditoria where tabela = 'orcamentos' and acao = 'DELETE'), 'auditoria guarda as 2 versões apagadas');
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';  -- admin apaga de qualquer vendedor
+select pg_temp.checar((select apagar_orcamento((select id from orcamentos where vendedor_id = '00000000-0000-0000-0000-0000000000f1' limit 1))) = 1,
+  'admin apaga orçamento de qualquer vendedor');
+reset role;

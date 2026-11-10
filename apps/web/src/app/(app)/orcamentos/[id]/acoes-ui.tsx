@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CopyPlus, FileDown, Share2 } from "lucide-react";
+import { CopyPlus, FileDown, Share2, Trash2 } from "lucide-react";
 import { Aviso, Botao, cx } from "@/components/ui";
 import type { StatusOrcamento } from "@/lib/orcamentos";
-import { mudarStatus, novaVersao } from "../acoes";
+import { apagarOrcamento, mudarStatus, novaVersao } from "../acoes";
 
 const PROXIMOS: Record<StatusOrcamento, Array<{ status: StatusOrcamento; rotulo: string; cor?: string }>> = {
   RASCUNHO: [{ status: "ENVIADO", rotulo: "Marcar como enviado" }],
@@ -103,6 +103,19 @@ export function AcoesOrcamento(p: {
             <CopyPlus className="size-4" aria-hidden /> Nova versão
           </button>
         </div>
+      ) : null}
+      {p.podeEditar && p.status !== "APROVADO" ? (
+        <button
+          type="button"
+          disabled={ocupado}
+          onClick={() => {
+            if (confirm("Apagar este orçamento (todas as versões)? Use só para orçamento feito errado. Fica registrado no histórico de alterações."))
+              iniciar(async () => setErro((await apagarOrcamento(p.id))?.erro ?? null));
+          }}
+          className="inline-flex items-center gap-1 text-sm font-medium text-perigo"
+        >
+          <Trash2 className="size-4" aria-hidden /> Apagar orçamento feito errado
+        </button>
       ) : null}
       {p.status === "APROVADO" ? <Aviso tipo="ok">Aprovado. Na Fase 4, aprovar vai reservar o estoque e abrir o pedido automaticamente.</Aviso> : null}
       {erro ? <Aviso tipo="erro">{erro}</Aviso> : null}

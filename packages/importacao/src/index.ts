@@ -6,3 +6,4 @@ export * from "./relatorio";
 export * from "./tabela-pam";
 export * from "./tabela-angolini";
 export * from "./clientes";
+export * from "./lista-itens";

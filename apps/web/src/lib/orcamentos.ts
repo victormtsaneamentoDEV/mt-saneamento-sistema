@@ -1,7 +1,7 @@
 import "server-only";
 import { clienteServidor } from "./supabase/servidor";
 import type { Database } from "./supabase/tipos-banco";
-import type { DadosProposta, ModeloProposta } from "./proposta/dados";
+import type { DadosProposta } from "./proposta/dados";
 
 export type Orcamento = Database["public"]["Tables"]["orcamentos"]["Row"];
 export type ItemOrcamento = Database["public"]["Tables"]["orcamento_itens"]["Row"];
@@ -28,7 +28,6 @@ export interface Vendedor {
   nome: string;
   celular: string;
   email: string;
-  modelo: ModeloProposta;
 }
 
 export async function carregarOrcamento(id: number) {
@@ -39,7 +38,7 @@ export async function carregarOrcamento(id: number) {
   ]);
   if (!orc) return null;
   const [{ data: perfil }, { data: versoes }] = await Promise.all([
-    supabase.from("perfis").select("id, nome, email, celular, proposta_nome, proposta_celular, proposta_email, proposta_modelo").eq("id", orc.vendedor_id).maybeSingle(),
+    supabase.from("perfis").select("id, nome, email, celular, proposta_nome, proposta_celular, proposta_email").eq("id", orc.vendedor_id).maybeSingle(),
     supabase.from("orcamentos").select("id, versao, atual, status, emitido_em").eq("raiz_id", orc.raiz_id ?? orc.id).order("versao", { ascending: false }),
   ]);
   // Perfis de outros vendedores não são visíveis (RLS); para eles usamos a lista pública de nomes.
@@ -50,7 +49,6 @@ export async function carregarOrcamento(id: number) {
       nome: perfil.proposta_nome ?? perfil.nome,
       celular: perfil.proposta_celular ?? perfil.celular ?? "",
       email: perfil.proposta_email ?? perfil.email ?? "",
-      modelo: (perfil.proposta_modelo as ModeloProposta) ?? "MT_COMPLETO",
     };
   } else {
     const { data: dv } = await supabase.rpc("dados_vendedor_proposta", { vendedor: orc.vendedor_id });
@@ -60,7 +58,6 @@ export async function carregarOrcamento(id: number) {
       nome: v?.nome ?? "—",
       celular: v?.celular ?? "",
       email: v?.email ?? "",
-      modelo: (v?.modelo as ModeloProposta) ?? "MT_COMPLETO",
     };
   }
   return { orc, itens: itens ?? [], vendedor, versoes: versoes ?? [] };
@@ -75,7 +72,6 @@ export function montarDadosProposta(orc: Orcamento, itens: ItemOrcamento[], vend
         ? doc.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4")
         : doc;
   return {
-    modelo: vendedor.modelo,
     numero: orc.numero,
     versao: orc.versao,
     emitidoEm: orc.emitido_em,
@@ -86,6 +82,7 @@ export function montarDadosProposta(orc: Orcamento, itens: ItemOrcamento[], vend
       documento: docFmt,
       ie: orc.cliente_ie ?? "",
       entregaLocal: orc.entrega_local ?? orc.entrega_cidade ?? "",
+      obra: orc.obra ?? "",
       endereco: orc.entrega_endereco ?? "",
       cidade: orc.entrega_cidade ?? "",
       uf: orc.entrega_uf ?? "",
@@ -102,7 +99,7 @@ export function montarDadosProposta(orc: Orcamento, itens: ItemOrcamento[], vend
       unidade: i.unidade,
       aliquotaIpi: Number(i.aliquota_ipi),
       precoComIpi: Number(i.preco_com_ipi),
-      prazoEntregaDias: i.prazo_entrega_dias,
+      entrega: i.entrega ?? (i.prazo_entrega_dias === null ? null : String(i.prazo_entrega_dias)),
     })),
     prazoEntrega: orc.prazo_entrega,
     condicaoPagamento: orc.condicao_pagamento,

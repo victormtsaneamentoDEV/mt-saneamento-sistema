@@ -2,7 +2,22 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { aplicarRegraK7paraK9, calcularPrecoItem, validarCnpj } from "@mt-saneamento/regras";
+import {
+  aplicarRegraK7paraK9,
+  calcularPrecoItem,
+  custoTuboConfigurado,
+  descricaoTuboFabricado,
+  DNS_FABRICADO,
+  flangeAvulsoPam,
+  qtdFlanges,
+  tuboBasePam,
+  validarCnpj,
+  validarComprimento,
+  type Extremidades,
+  type PN,
+} from "@mt-saneamento/regras";
+import { lerLinhasXlsx } from "@mt-saneamento/importacao/ler-linhas";
+import { lerCsv, lerListaItens } from "@mt-saneamento/importacao/lista-itens";
 import { lerQuantidade } from "@/lib/quantidade";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
@@ -76,6 +91,7 @@ const CAMPOS_TEXTO = [
   "entrega_endereco",
   "entrega_cidade",
   "entrega_uf",
+  "obra",
   "contato",
   "telefone",
   "celular",
@@ -271,7 +287,7 @@ export async function adicionarItem(n: NovoItem): Promise<{ erro?: string; aviso
     aliquota_ipi: item.ipi,
     multiplicador: mult,
     preco_com_ipi: preco.precoComIpi,
-    prazo_entrega_dias: null,
+    entrega: null,
   });
   if (error) return { erro: "Não foi possível adicionar o item." };
   revalidatePath(`/orcamentos/${orc.id}`);
@@ -283,7 +299,8 @@ export async function atualizarItem(d: {
   quantidade: string;
   multiplicador: string;
   aplicacao: "ÁGUA" | "ESGOTO";
-  prazo: string;
+  entrega: string;
+  material: string;
   descricao: string;
 }): Promise<{ erro?: string }> {
   try {
@@ -299,8 +316,10 @@ export async function atualizarItem(d: {
   if (qtd === null || qtd <= 0) return { erro: "Quantidade inválida." };
   if (it.unidade === "UN" && !Number.isInteger(qtd)) return { erro: "Item em UN não aceita fração." };
   if (mult === null || mult <= 0 || mult > 10) return { erro: "Multiplicador inválido (ex.: 1,6 ou 1,45)." };
-  const prazo = d.prazo.trim() === "" ? null : Number(d.prazo);
-  if (prazo !== null && !(Number.isInteger(prazo) && prazo >= 0)) return { erro: "Prazo de entrega em dias (número inteiro)." };
+  const entrega = normalizarEntrega(d.entrega);
+  if (entrega === false) return { erro: 'Entrega: número de dias (ex.: 15) ou "IMEDIATO".' };
+  const material = d.material.trim().toUpperCase();
+  if (!material || material.length > 10) return { erro: "Material (ex.: FFD, FF)." };
   if (!d.descricao.trim()) return { erro: "A descrição não pode ficar vazia." };
 
   // Mudou a aplicação de um item Angolini? O custo muda (água × esgoto).
@@ -316,7 +335,8 @@ export async function atualizarItem(d: {
       quantidade: qtd,
       multiplicador: mult,
       aplicacao: d.aplicacao,
-      prazo_entrega_dias: prazo,
+      entrega,
+      material,
       descricao: d.descricao.trim(),
       custo_com_ipi: custo,
       preco_com_ipi: preco.precoComIpi,
@@ -345,13 +365,23 @@ export async function removerItem(itemId: number): Promise<{ erro?: string }> {
   return {};
 }
 
-/** Prazo de entrega igual para todos os itens (o mais comum). */
-export async function prazoParaTodos(orcamentoId: number, prazo: string): Promise<{ erro?: string }> {
+/** "15" → "15"; "imediato" → "IMEDIATO"; vazio → null; outra coisa → false (inválido). */
+function normalizarEntrega(v: string): string | null | false {
+  const t = v.trim().toUpperCase();
+  if (!t) return null;
+  if (/^\d{1,3}$/.test(t)) return String(Number(t));
+  if (t === "IMEDIATO" || t === "IMEDIATA") return "IMEDIATO";
+  if (/^\d{1,3}\s*(A|-)\s*\d{1,3}$/.test(t)) return t.replace(/\s+/g, " ");
+  return false;
+}
+
+/** Entrega igual para todos os itens ("15" ou "IMEDIATO"). */
+export async function entregaParaTodos(orcamentoId: number, valor: string): Promise<{ erro?: string }> {
   await exigirVendas();
-  const dias = Number(prazo);
-  if (!(Number.isInteger(dias) && dias >= 0)) return { erro: "Prazo em dias (número inteiro)." };
+  const entrega = normalizarEntrega(valor);
+  if (!entrega) return { erro: 'Dias (ex.: 15) ou "IMEDIATO".' };
   const supabase = await clienteServidor();
-  const { error } = await supabase.from("orcamento_itens").update({ prazo_entrega_dias: dias }).eq("orcamento_id", orcamentoId);
+  const { error } = await supabase.from("orcamento_itens").update({ entrega }).eq("orcamento_id", orcamentoId);
   if (error) return { erro: "Não foi possível salvar." };
   revalidatePath(`/orcamentos/${orcamentoId}`);
   return {};
@@ -375,4 +405,227 @@ export async function novaVersao(orcamentoId: number): Promise<{ erro?: string }
   const { data, error } = await supabase.rpc("nova_versao_orcamento", { orc: orcamentoId });
   if (error || !data) return { erro: "Não foi possível criar a nova versão." };
   redirect(`/orcamentos/${data}`);
+}
+
+/** Apaga um orçamento feito errado (todas as versões). Não apaga aprovado. Fica registrado na auditoria. */
+export async function apagarOrcamento(orcamentoId: number): Promise<{ erro?: string }> {
+  await exigirVendas();
+  const supabase = await clienteServidor();
+  const { error } = await supabase.rpc("apagar_orcamento", { orc: orcamentoId });
+  if (error) {
+    if (/aprovado/i.test(error.message)) return { erro: "Orçamento aprovado não pode ser apagado. Marque como cancelado." };
+    if (/quem fez/i.test(error.message)) return { erro: "Só quem fez o orçamento (ou Gerente/Admin) pode apagar." };
+    return { erro: "Não foi possível apagar." };
+  }
+  revalidatePath("/orcamentos");
+  redirect("/orcamentos?apagado=1");
+}
+
+/* ------------------------------------------------ Tubo fabricado ------------------------------------------------ */
+
+export interface PedidoTubo {
+  orcamentoId: number;
+  dn: number;
+  extremidades: Extremidades;
+  aba: boolean;
+  pn: PN;
+  comprimentoMm: number;
+  aplicacao: "ÁGUA" | "ESGOTO";
+  quantidade?: string;
+}
+
+export interface PreviaTubo {
+  erro?: string;
+  descricao?: string;
+  custo?: number;
+  preco?: number;
+  detalhe?: string;
+}
+
+/** Calcula o tubo fabricado com os preços PAM vigentes (tubo base + flange avulso + solda + adicional) × 1,05. */
+async function calcularTubo(p: PedidoTubo): Promise<PreviaTubo & { multiplicador?: number }> {
+  const supabase = await clienteServidor();
+  const { data: orc } = await supabase.from("orcamentos").select("multiplicador, modalidade_custo").eq("id", p.orcamentoId).maybeSingle();
+  if (!orc) return { erro: "Orçamento não encontrado." };
+  if (!DNS_FABRICADO.includes(p.dn as (typeof DNS_FABRICADO)[number])) return { erro: "DN não fabricado." };
+  const erroL = validarComprimento(p.dn, p.comprimentoMm);
+  if (erroL) return { erro: erroL };
+  const config = { dn: p.dn, extremidades: p.extremidades, aba: p.aba, pn: p.pn, comprimentoMm: p.comprimentoMm };
+  const modalidade = orc.modalidade_custo;
+  const { data: tubo } = await supabase
+    .from("precos_vigentes")
+    .select("preco_com_ipi")
+    .eq("marca", "PAM")
+    .eq("modalidade", modalidade)
+    .eq("descricao", tuboBasePam(p.dn, p.aplicacao))
+    .maybeSingle();
+  if (!tubo) return { erro: `Tubo base ${tuboBasePam(p.dn, p.aplicacao)} não está na tabela PAM ${modalidade} vigente.` };
+  let flange: number | null = null;
+  if (qtdFlanges(config) > 0) {
+    const { data: fl } = await supabase
+      .from("precos_vigentes")
+      .select("descricao, preco_com_ipi")
+      .eq("marca", "PAM")
+      .eq("modalidade", modalidade)
+      .in("descricao", flangeAvulsoPam(p.dn, p.pn));
+    const ordem = flangeAvulsoPam(p.dn, p.pn);
+    const achado = (fl ?? []).sort((a, b) => ordem.indexOf(a.descricao!) - ordem.indexOf(b.descricao!))[0];
+    if (!achado) return { erro: `Flange PN${p.pn} DN${p.dn} não está na tabela PAM ${modalidade} vigente.` };
+    flange = Number(achado.preco_com_ipi);
+  }
+  try {
+    const r = custoTuboConfigurado(config, { tuboPorMetro: Number(tubo.preco_com_ipi), flangeAvulso: flange });
+    const mult = Number(orc.multiplicador);
+    const preco = calcularPrecoItem({ custoComIpi: r.custo, multiplicador: mult, aliquotaIpi: 0.0325 }).precoComIpi;
+    const partes = [`tubo ${p.comprimentoMm} mm`];
+    if (r.qtdFlanges) partes.push(`${r.qtdFlanges} flange(s) c/ solda`);
+    if (r.adicional) partes.push(`adicional R$ ${r.adicional}`);
+    return { descricao: descricaoTuboFabricado(config), custo: r.custo, preco, multiplicador: mult, detalhe: `${partes.join(" + ")} + 5% (PAM ${modalidade})` };
+  } catch (e) {
+    return { erro: (e as Error).message };
+  }
+}
+
+export async function previaTuboFabricado(p: PedidoTubo): Promise<PreviaTubo> {
+  await exigirVendas();
+  const r = await calcularTubo(p);
+  return { erro: r.erro, descricao: r.descricao, custo: r.custo, preco: r.preco, detalhe: r.detalhe };
+}
+
+export async function adicionarTuboFabricado(p: PedidoTubo): Promise<{ erro?: string }> {
+  try {
+    await exigirVendas();
+  } catch (e) {
+    return { erro: (e as Error).message };
+  }
+  const qtd = lerQuantidade(p.quantidade ?? "");
+  if (qtd === null || qtd <= 0 || !Number.isInteger(qtd)) return { erro: "Quantidade de tubos (número inteiro)." };
+  const r = await calcularTubo(p);
+  if (r.erro || r.custo === undefined) return { erro: r.erro ?? "Não foi possível calcular." };
+  const supabase = await clienteServidor();
+  const { data: orc } = await supabase.from("orcamentos").select("id, atual, status").eq("id", p.orcamentoId).maybeSingle();
+  if (!orc || !orc.atual || !["RASCUNHO", "ENVIADO"].includes(orc.status)) return { erro: "Este orçamento não pode mais ser alterado." };
+  const { data: ult } = await supabase.from("orcamento_itens").select("ordem").eq("orcamento_id", orc.id).order("ordem", { ascending: false }).limit(1).maybeSingle();
+  const { error } = await supabase.from("orcamento_itens").insert({
+    orcamento_id: orc.id,
+    ordem: (ult?.ordem ?? 0) + 1,
+    origem: "FABRICADO",
+    marca: "MT",
+    descricao: r.descricao!,
+    material: qtdFlanges(p) > 0 ? "FF" : "FFD",
+    aplicacao: p.aplicacao,
+    unidade: "UN",
+    quantidade: qtd,
+    custo_com_ipi: r.custo,
+    aliquota_ipi: 0.0325,
+    multiplicador: r.multiplicador!,
+    preco_com_ipi: r.preco!,
+  });
+  if (error) return { erro: "Não foi possível adicionar o tubo." };
+  revalidatePath(`/orcamentos/${orc.id}`);
+  return {};
+}
+
+/* ------------------------------------------------ Importar lista (planilha) ------------------------------------------------ */
+
+export interface ResultadoImportacaoItens {
+  erro?: string;
+  adicionados?: number;
+  daTabela?: number;
+  rejeitadas?: Array<{ linha: number; motivo: string }>;
+}
+
+/**
+ * Importa uma lista de itens (xlsx ou csv). Para cada linha:
+ *  - CÓDIGO que existe na tabela vigente → custo e descrição da tabela;
+ *  - senão, descrição igual à de um item da tabela vigente → custo da tabela;
+ *  - senão, usa o CUSTO (com IPI) informado na planilha (item avulso);
+ *  - sem nada disso → recusada, com o motivo.
+ */
+export async function importarItensPlanilha(_: ResultadoImportacaoItens, form: FormData): Promise<ResultadoImportacaoItens> {
+  try {
+    await exigirVendas();
+  } catch (e) {
+    return { erro: (e as Error).message };
+  }
+  const orcamentoId = Number(form.get("orcamento_id"));
+  const arquivo = form.get("arquivo");
+  if (!(arquivo instanceof File) || !arquivo.size) return { erro: "Escolha a planilha (.xlsx ou .csv)." };
+  if (arquivo.size > 5 * 1024 * 1024) return { erro: "Arquivo grande demais (máx. 5 MB)." };
+
+  let lista;
+  try {
+    const linhas = /\.csv$/i.test(arquivo.name) ? lerCsv(await arquivo.text()) : await lerLinhasXlsx(Buffer.from(await arquivo.arrayBuffer()));
+    lista = lerListaItens(linhas);
+  } catch (e) {
+    return { erro: (e as Error).message };
+  }
+  if (!lista.itens.length) return { erro: "Nenhum item válido na planilha.", rejeitadas: lista.rejeitadas };
+
+  const supabase = await clienteServidor();
+  const { data: orc } = await supabase.from("orcamentos").select("id, multiplicador, modalidade_custo, atual, status").eq("id", orcamentoId).maybeSingle();
+  if (!orc || !orc.atual || !["RASCUNHO", "ENVIADO"].includes(orc.status)) return { erro: "Este orçamento não pode mais ser alterado." };
+
+  // Busca de uma vez os itens das tabelas vigentes por código e por descrição.
+  const codigos = [...new Set(lista.itens.map((i) => i.codigo).filter(Boolean))] as string[];
+  const descricoes = [...new Set(lista.itens.map((i) => i.descricao.toUpperCase()))];
+  const [{ data: porCodigo }, { data: porDescricao }] = await Promise.all([
+    codigos.length ? supabase.from("precos_vigentes").select("*").in("codigo", codigos) : Promise.resolve({ data: [] }),
+    supabase.from("precos_vigentes").select("*").in("descricao", descricoes),
+  ]);
+  const vale = (p: { marca: string | null; modalidade: string | null }) => p.marca !== "PAM" || p.modalidade === orc.modalidade_custo;
+  const mapaCodigo = new Map((porCodigo ?? []).filter(vale).map((p) => [p.codigo, p]));
+  const mapaDesc = new Map((porDescricao ?? []).filter(vale).map((p) => [p.descricao, p]));
+
+  const rejeitadas = [...lista.rejeitadas];
+  const mult = Number(orc.multiplicador);
+  const { data: ult } = await supabase.from("orcamento_itens").select("ordem").eq("orcamento_id", orc.id).order("ordem", { ascending: false }).limit(1).maybeSingle();
+  let ordem = ult?.ordem ?? 0;
+  let daTabela = 0;
+  const novos = [];
+  for (const i of lista.itens) {
+    const aplicacao = i.aplicacao ?? "ÁGUA";
+    const t = (i.codigo && mapaCodigo.get(i.codigo)) || mapaDesc.get(i.descricao.toUpperCase());
+    let custo: number;
+    let ipi: number;
+    let descricao = i.descricao;
+    let marca: string | null = null;
+    let codigo: string | null = null;
+    if (t) {
+      custo = Number(aplicacao === "ESGOTO" && t.preco_com_ipi_esgoto !== null ? t.preco_com_ipi_esgoto : t.preco_com_ipi);
+      ipi = Number(t.ipi);
+      descricao = t.descricao!;
+      marca = t.marca;
+      codigo = t.codigo;
+      daTabela++;
+    } else if (i.custo !== null) {
+      custo = i.custo;
+      ipi = i.ipi ?? 0.0325;
+    } else {
+      rejeitadas.push({ linha: i.linha, motivo: `"${i.descricao}": sem custo na planilha e não achado nas tabelas vigentes` });
+      continue;
+    }
+    const preco = calcularPrecoItem({ custoComIpi: custo, multiplicador: mult, aliquotaIpi: ipi }).precoComIpi;
+    novos.push({
+      orcamento_id: orc.id,
+      ordem: ++ordem,
+      origem: t ? "TABELA" : "AVULSO",
+      marca,
+      codigo_fornecedor: codigo,
+      descricao,
+      aplicacao,
+      unidade: t ? (t.unidade === "M" ? "M" : i.unidade) : i.unidade,
+      quantidade: i.quantidade,
+      custo_com_ipi: custo,
+      aliquota_ipi: ipi,
+      multiplicador: mult,
+      preco_com_ipi: preco,
+    });
+  }
+  if (novos.length) {
+    const { error } = await supabase.from("orcamento_itens").insert(novos);
+    if (error) return { erro: "Não foi possível gravar os itens.", rejeitadas };
+  }
+  revalidatePath(`/orcamentos/${orc.id}`);
+  return { adicionados: novos.length, daTabela, rejeitadas };
 }

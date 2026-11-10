@@ -5,6 +5,16 @@ import { Search } from "lucide-react";
 import { Aviso, Botao, Campo, Cartao, cx } from "@/components/ui";
 import { moeda } from "@/lib/formato";
 import { adicionarItem, buscarItensOrcamento, type OpcaoItem } from "../acoes";
+import { ImportarPlanilha } from "./importar-planilha";
+import { TuboFabricado } from "./tubo-fabricado";
+
+type Modo = "TABELA" | "TUBO" | "AVULSO" | "PLANILHA";
+const MODOS: Array<[Modo, string]> = [
+  ["TABELA", "Tabelas/estoque"],
+  ["TUBO", "Tubo fabricado"],
+  ["AVULSO", "Item avulso"],
+  ["PLANILHA", "Importar planilha"],
+];
 
 /** Buscar item (tabelas PAM/Angolini vigentes + estoque) ou lançar avulso; escolher água/esgoto e quantidade. */
 export function AdicionarItem({ orcamentoId, modalidade }: { orcamentoId: number; modalidade: "CIF" | "FOB" }) {
@@ -13,7 +23,8 @@ export function AdicionarItem({ orcamentoId, modalidade }: { orcamentoId: number
   const [escolhido, setEscolhido] = useState<OpcaoItem | null>(null);
   const [aplicacao, setAplicacao] = useState<"ÁGUA" | "ESGOTO">("ÁGUA");
   const [quantidade, setQuantidade] = useState("");
-  const [avulso, setAvulso] = useState(false);
+  const [modo, setModo] = useState<Modo>("TABELA");
+  const avulso = modo === "AVULSO";
   const [av, setAv] = useState({ descricao: "", unidade: "UN", custo: "", ipi: "3,25" });
   const [msg, setMsg] = useState<{ erro?: string; aviso?: string }>({});
   const [ocupado, iniciar] = useTransition();
@@ -57,23 +68,25 @@ export function AdicionarItem({ orcamentoId, modalidade }: { orcamentoId: number
 
   return (
     <Cartao className="mb-3 space-y-3 p-3">
-      <div className="flex gap-2">
-        {(["Tabelas/estoque", "Item avulso"] as const).map((r, i) => (
+      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        {MODOS.map(([m, r]) => (
           <button
-            key={r}
+            key={m}
             type="button"
             onClick={() => {
-              setAvulso(i === 1);
+              setModo(m);
               setMsg({});
             }}
-            className={cx("rounded-full border px-3 py-1 text-xs font-medium", avulso === (i === 1) ? "border-marca bg-marca text-sobre-marca" : "border-borda")}
+            className={cx("shrink-0 rounded-full border px-3 py-1 text-xs font-medium", modo === m ? "border-marca bg-marca text-sobre-marca" : "border-borda")}
           >
             {r}
           </button>
         ))}
       </div>
 
-      {!avulso ? (
+      {modo === "TUBO" ? <TuboFabricado orcamentoId={orcamentoId} /> : null}
+      {modo === "PLANILHA" ? <ImportarPlanilha orcamentoId={orcamentoId} /> : null}
+      {modo === "TUBO" || modo === "PLANILHA" ? null : !avulso ? (
         escolhido ? (
           <div className="rounded-xl bg-superficie-2 p-3">
             <p className="text-sm font-semibold leading-snug">{escolhido.descricao}</p>
@@ -136,7 +149,7 @@ export function AdicionarItem({ orcamentoId, modalidade }: { orcamentoId: number
         </div>
       )}
 
-      {avulso || escolhido ? (
+      {(modo === "TABELA" && escolhido) || avulso ? (
         <div className="grid grid-cols-[1fr_1fr] gap-2">
           <label className="block">
             <span className="mb-1 block text-sm font-medium">Aplicação</span>
@@ -162,9 +175,9 @@ export function AdicionarItem({ orcamentoId, modalidade }: { orcamentoId: number
         </div>
       ) : null}
 
-      {msg.erro ? <Aviso tipo="erro">{msg.erro}</Aviso> : null}
+      {modo === "TABELA" || avulso ? (msg.erro ? <Aviso tipo="erro">{msg.erro}</Aviso> : null) : null}
       {msg.aviso ? <Aviso>{msg.aviso}</Aviso> : null}
-      {avulso || escolhido ? (
+      {(modo === "TABELA" && escolhido) || avulso ? (
         <Botao type="button" className="w-full" onClick={adicionar} disabled={ocupado || !quantidade}>
           {ocupado ? "Adicionando…" : "Adicionar ao orçamento"}
         </Botao>

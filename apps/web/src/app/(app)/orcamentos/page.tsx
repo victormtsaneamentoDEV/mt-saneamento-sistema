@@ -14,7 +14,7 @@ import { BuscaOrcamentos } from "./busca";
 export const metadata: Metadata = { title: "Orçamentos" };
 export const dynamic = "force-dynamic";
 
-export default async function Orcamentos({ searchParams }: { searchParams: Promise<{ q?: string; todos?: string }> }) {
+export default async function Orcamentos({ searchParams }: { searchParams: Promise<{ q?: string; todos?: string; apagado?: string }> }) {
   const sp = await searchParams;
   const s = await exigirSessaoAtiva();
   if (!veCusto(s.papel)) redirect("/");
@@ -43,6 +43,11 @@ export default async function Orcamentos({ searchParams }: { searchParams: Promi
       >
         Orçamentos
       </Titulo>
+      {sp.apagado ? (
+        <div className="mb-3 rounded-xl bg-ok-fundo px-3 py-2 text-sm text-ok" role="status">
+          ✅ Orçamento apagado.
+        </div>
+      ) : null}
       <BuscaOrcamentos />
       <div className="mb-3 flex gap-2">
         {[

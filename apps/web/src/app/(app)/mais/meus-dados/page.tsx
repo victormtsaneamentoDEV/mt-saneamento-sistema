@@ -21,13 +21,12 @@ export default async function MeusDados() {
     <>
       <Titulo voltar="/mais">Meus dados da proposta</Titulo>
       <p className="mb-4 text-sm text-texto-suave">
-        Saem no PDF em “VENDEDOR / CELULAR / E-MAIL”. Sua numeração começa depois do nº {p?.proposta_numero_inicial ?? 0} (o Admin ajusta em Usuários).
+        Todos usam o mesmo modelo de proposta; o que muda são estes dados, que saem no PDF em “VENDEDOR / CELULAR / E-MAIL”. Sua numeração começa depois do nº {p?.proposta_numero_inicial ?? 0} (o Admin ajusta em Usuários).
       </p>
       <FormMeusDados
         nome={p?.proposta_nome ?? p?.nome ?? ""}
         celular={p?.proposta_celular ?? p?.celular ?? ""}
         email={p?.proposta_email ?? ""}
-        modelo={p?.proposta_modelo ?? "MT_COMPLETO"}
       />
     </>
   );
