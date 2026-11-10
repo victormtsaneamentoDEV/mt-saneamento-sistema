@@ -1,10 +1,16 @@
 {
   "name": "mt-saneamento-sistema",
   "private": true,
-  "workspaces": ["packages/*"],
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test:banco": "supabase/tests/rodar.sh"
+    "test:banco": "supabase/tests/rodar.sh",
+    "dev": "npm run dev -w @mt-saneamento/web",
+    "build": "npm run build -w @mt-saneamento/web",
+    "lint": "npm run lint --workspaces --if-present"
   }
 }

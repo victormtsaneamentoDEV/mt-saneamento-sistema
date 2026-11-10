@@ -1,0 +1,121 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { SeloStatus } from "@/components/selo-status";
+import { Aviso, Cartao, Titulo } from "@/components/ui";
+import { dataHora, moeda, qtd } from "@/lib/formato";
+import { veCusto } from "@/lib/papeis";
+import { exigirSessaoAtiva } from "@/lib/sessao";
+import { clienteServidor } from "@/lib/supabase/servidor";
+
+export const dynamic = "force-dynamic";
+
+const NOME_TIPO: Record<string, string> = {
+  INICIAL: "Estoque inicial",
+  ENTRADA: "Entrada",
+  SAIDA: "Saída",
+  AJUSTE_ENTRADA: "Ajuste (+)",
+  AJUSTE_SAIDA: "Ajuste (−)",
+  TRANSF_ENTRADA: "Transferência (+)",
+  TRANSF_SAIDA: "Transferência (−)",
+};
+const SAI = new Set(["SAIDA", "AJUSTE_SAIDA", "TRANSF_SAIDA"]);
+
+export async function generateMetadata({ params }: { params: Promise<{ codigo: string }> }): Promise<Metadata> {
+  return { title: decodeURIComponent((await params).codigo) };
+}
+
+export default async function Produto({ params }: { params: Promise<{ codigo: string }> }) {
+  const codigo = decodeURIComponent((await params).codigo);
+  const s = await exigirSessaoAtiva();
+  const supabase = await clienteServidor();
+  const { data: p } = await supabase.from("estoque_valorizado").select("*").eq("codigo", codigo).maybeSingle();
+  if (!p?.id) notFound();
+  const { data: hist } = await supabase.rpc("historico_produto", { produto: p.id, limite: 100 });
+  const marcas = Object.entries((p.por_marca ?? {}) as Record<string, number>);
+  const custo = veCusto(s.papel);
+
+  return (
+    <>
+      <Titulo voltar="/estoque">Produto</Titulo>
+      <Cartao className="mb-4 p-4">
+        <p className="text-xs text-texto-suave">
+          {p.categoria} · {p.codigo}
+        </p>
+        <h2 className="mt-1 text-lg font-bold leading-snug">{p.descricao}</h2>
+        <div className="mt-3 flex items-end justify-between">
+          <div>
+            <p className="num text-3xl font-bold">{qtd(p.saldo)}</p>
+            <p className="text-sm text-texto-suave">
+              {p.unidade} · mínimo {qtd(p.estoque_minimo)}
+            </p>
+          </div>
+          <SeloStatus status={p.status} className="text-sm" />
+        </div>
+        {custo ? (
+          <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-borda pt-3 text-sm">
+            <div>
+              <dt className="text-texto-suave">Valor unitário (c/ IPI)</dt>
+              <dd className="num font-semibold">{p.valor_unitario === null ? "Sem valor" : moeda(p.valor_unitario)}</dd>
+            </div>
+            <div>
+              <dt className="text-texto-suave">Valor total</dt>
+              <dd className="num font-semibold">{moeda(p.valor_total)}</dd>
+            </div>
+          </dl>
+        ) : null}
+      </Cartao>
+
+      {p.tem_marca_negativa ? (
+        <div className="mb-4">
+          <Aviso tipo="erro">Uma das marcas está com saldo negativo. Confira as saídas ou faça um ajuste com motivo.</Aviso>
+        </div>
+      ) : null}
+      {p.em_revisao ? (
+        <div className="mb-4">
+          <Aviso>Em revisão: {p.obs_revisao}</Aviso>
+        </div>
+      ) : null}
+
+      <h3 className="mb-2 text-sm font-semibold text-texto-suave">Saldo por marca</h3>
+      <Cartao className="mb-6 divide-y divide-borda">
+        {marcas.length ? (
+          marcas.map(([m, q]) => (
+            <div key={m} className="flex items-center justify-between px-4 py-3 text-sm">
+              <span>{m}</span>
+              <span className={`num font-semibold ${q < 0 ? "text-perigo" : ""}`}>{qtd(q)}</span>
+            </div>
+          ))
+        ) : (
+          <p className="px-4 py-3 text-sm text-texto-suave">Sem saldo em nenhuma marca.</p>
+        )}
+      </Cartao>
+
+      <h3 className="mb-2 text-sm font-semibold text-texto-suave">Histórico</h3>
+      <Cartao className="divide-y divide-borda">
+        {hist?.length ? (
+          hist.map((m) => (
+            <div key={m.id} className="flex items-start gap-3 px-4 py-3 text-sm">
+              <div className="min-w-0 flex-1">
+                <p className="font-medium">
+                  {NOME_TIPO[m.tipo] ?? m.tipo} · {m.marca}
+                </p>
+                <p className="text-xs text-texto-suave">
+                  {dataHora(m.ocorrido_em)} · {m.autor}
+                </p>
+                {m.motivo || m.documento || m.observacoes ? (
+                  <p className="mt-0.5 text-xs text-texto-suave">{[m.motivo, m.documento, m.observacoes].filter(Boolean).join(" · ")}</p>
+                ) : null}
+              </div>
+              <span className={`num font-semibold ${SAI.has(m.tipo) ? "text-perigo" : "text-ok"}`}>
+                {SAI.has(m.tipo) ? "−" : "+"}
+                {qtd(m.quantidade)}
+              </span>
+            </div>
+          ))
+        ) : (
+          <p className="px-4 py-3 text-sm text-texto-suave">Nenhuma movimentação.</p>
+        )}
+      </Cartao>
+    </>
+  );
+}

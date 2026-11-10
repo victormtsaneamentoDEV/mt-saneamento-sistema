@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ChevronRight, ListTodo, LogOut, Users } from "lucide-react";
+import { Cartao, Titulo } from "@/components/ui";
+import { ehAdmin, NOME_PAPEL } from "@/lib/papeis";
+import { exigirSessaoAtiva } from "@/lib/sessao";
+import { sair } from "../../(publico)/acoes";
+
+export const metadata: Metadata = { title: "Mais" };
+
+export default async function Mais() {
+  const s = await exigirSessaoAtiva();
+  const itens = [
+    { href: "/mais/pendencias", rotulo: "Pendências do cadastro", icone: ListTodo },
+    ...(ehAdmin(s.papel) ? [{ href: "/mais/usuarios", rotulo: "Usuários e permissões", icone: Users }] : []),
+  ];
+  return (
+    <>
+      <Titulo>Mais</Titulo>
+      <Cartao className="mb-4 p-4">
+        <p className="font-semibold">{s.nome}</p>
+        <p className="text-sm text-texto-suave">
+          {s.email} · {NOME_PAPEL[s.papel]}
+        </p>
+      </Cartao>
+      <Cartao className="mb-4 divide-y divide-borda">
+        {itens.map(({ href, rotulo, icone: Icone }) => (
+          <Link key={href} href={href} className="flex min-h-14 items-center gap-3 px-4 hover:bg-superficie-2">
+            <Icone className="size-5 text-marca" aria-hidden />
+            <span className="flex-1 text-sm font-medium">{rotulo}</span>
+            <ChevronRight className="size-4 text-texto-suave" aria-hidden />
+          </Link>
+        ))}
+      </Cartao>
+      <form action={sair}>
+        <button className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-borda bg-superficie text-sm font-semibold text-perigo">
+          <LogOut className="size-4" aria-hidden /> Sair
+        </button>
+      </form>
+    </>
+  );
+}

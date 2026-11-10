@@ -161,4 +161,42 @@ update perfis set papel = 'admin' where email = 'vendas@teste';
 reset role;
 select pg_temp.checar((select papel = 'vendas' from perfis where email = 'vendas@teste'), 'vendas: não consegue virar admin');
 
+
+-- Consultas das telas (migração 3) -------------------------------------------------------
+insert into produtos (codigo, categoria_id, descricao, unidade, em_revisao, obs_revisao) values ('VAL-1', 1, 'VÁLVULA GAVETA DN 100', 'UN', true, 'conferir DN');
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select pg_temp.checar((select count(*) = 1 from buscar_estoque('valvula')), 'busca ignora acento ("valvula" acha "VÁLVULA")');
+select pg_temp.checar((select count(*) = 1 from buscar_estoque('gaveta 100')), 'busca com várias palavras');
+select pg_temp.checar((select count(*) = 0 from buscar_estoque('gaveta 150')), 'busca exige todas as palavras');
+select pg_temp.checar((select count(*) = 3 from buscar_estoque('jdta')), 'busca pela categoria');
+select pg_temp.checar((select count(*) = 1 from buscar_estoque(null, 'NEGATIVO')), 'filtro NEGATIVO inclui marca negativa');
+select pg_temp.checar((select count(*) = 1 from buscar_estoque(null, 'REVISAO')), 'filtro REVISAO');
+select pg_temp.checar((select count(*) = 2 from buscar_estoque(null, 'SEM_VALOR')), 'filtro SEM_VALOR (vendas vê custo)');
+select pg_temp.checar((select (r ->> 'valor')::numeric = 15432.94 and (r ->> 've_custo')::boolean from resumo_estoque() r), 'resumo: vendas vê o valor');
+select pg_temp.checar((select count(*) = 3 from historico_produto((select id from produtos where codigo = 'JDTA-0001'))), 'histórico do produto');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+select pg_temp.checar((select r -> 'valor' = 'null'::jsonb and not (r ->> 've_custo')::boolean from resumo_estoque() r), 'resumo: estoque NÃO vê valor (nulo, não zero)');
+select pg_temp.checar((select bool_and(valor_total is null) from buscar_estoque()), 'estoque: valor total vem nulo na busca');
+select pg_temp.checar((select autor = 'Estoquista' from historico_produto((select id from produtos where codigo = 'JDTA-0002')) limit 1),
+  'histórico mostra o nome de quem lançou');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
+update perfis set ativo = false where email = 'novo@teste';
+reset role;
+update perfis set ativo = false where email = 'novo@teste';
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
+do $$ begin
+  begin
+    perform * from historico_produto((select id from produtos limit 1));
+    raise exception 'FALHOU: inativo leu histórico';
+  exception when insufficient_privilege then raise notice 'ok - usuário inativo não lê histórico';
+  end;
+end $$;
+reset role;
+
 \echo 'TODOS OS TESTES DO BANCO PASSARAM'

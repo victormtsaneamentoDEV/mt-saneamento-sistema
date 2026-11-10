@@ -8,7 +8,7 @@ Estoque, orçamentos e pedidos da **MT Saneamento** (V E Gomes Araújo Ltda., Cu
 |---|---|
 | 0 — Planejamento | ✅ aprovado ([plano](docs/fase-0-planejamento.md), [decisões](docs/decisoes.md)) |
 | Regras de negócio | ✅ `packages/regras`, 75 testes (inclui a proposta real Brasil Infra, centavo a centavo) |
-| 1 — Base (login, papéis, catálogo, importação) | 🔨 banco no Supabase ✅, permissões ✅, estoque importado e conferido ✅, telas ⏳ |
+| 1 — Base (login, papéis, catálogo, importação) | ✅ banco no Supabase, permissões, estoque importado e telas (falta publicar na Vercel) |
 
 ## Estrutura
 
@@ -16,8 +16,9 @@ Estoque, orçamentos e pedidos da **MT Saneamento** (V E Gomes Araújo Ltda., Cu
 |---|---|
 | `docs/` | Plano, decisões e pendências |
 | `packages/regras/` | Regras de negócio em TypeScript: preço, IPI, arredondamento, numeração por vendedor, nomes de PDF, tubos fabricados, consumo da fabricação, parcelas, K7→K9, CNPJ, saldo por marca |
+| `apps/web/` | Aplicativo (Next.js): cadastro, login, início, estoque, ficha do produto, pendências, usuários |
 | `supabase/migrations/` | Banco de dados: tabelas, permissões por papel (RLS), saldo por marca, auditoria |
-| `supabase/tests/` | Testes do banco (32 verificações de permissão e regra) |
+| `supabase/tests/` | Testes do banco (45 verificações de permissão, regra e busca) |
 | `packages/importacao/` | Importador idempotente da planilha do AppSheet + relatório de migração |
 | `docs/migracao/` | Relatório da migração do estoque |
 | `dados/` | Conferências dos dados de origem (ex.: tubos fabricados × tabela PAM) |
@@ -43,6 +44,20 @@ npm run importar -w @mt-saneamento/importacao -- --estoque /caminho/ESTOQUE_MODE
 ```
 
 Gera `dados/saida/carga-estoque.sql` (pode rodar várias vezes sem duplicar) e `relatorio-migracao.md`.
+
+## Rodar o aplicativo no computador
+
+```bash
+cp apps/web/.env.example apps/web/.env.local   # preencha com a URL e a chave pública do Supabase
+npm run dev                                      # abre em http://localhost:3000
+```
+
+Teste no navegador, com dois usuários de teste já liberados (um Vendas e um Estoque):
+
+```bash
+cd apps/web
+E2E_SENHA=... E2E_VENDAS=... E2E_ESTOQUE=... node e2e/fluxo.cjs
+```
 
 ## Contas que o Victor precisa criar (Fase 1)
 
