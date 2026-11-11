@@ -6,7 +6,11 @@ import {
   ArrowUpFromLine,
   SlidersHorizontal,
 } from "lucide-react";
-import { calcularPrecoItem } from "@mt-saneamento/regras";
+import {
+  calcularPrecoItem,
+  formatarMultiplicador,
+  MULTIPLICADOR_PADRAO,
+} from "@mt-saneamento/regras";
 import { SeloStatus } from "@/components/selo-status";
 import { Aviso, Cartao, Titulo } from "@/components/ui";
 import { dataHora, moeda, qtd } from "@/lib/formato";
@@ -70,7 +74,7 @@ export default async function Produto({
   const marcas = Object.entries((p.por_marca ?? {}) as Record<string, number>);
   const custo = veCusto(s.papel);
   const editaCadastro = ["admin", "gerente", "vendas"].includes(s.papel);
-  // Preço de venda (com IPI) = custo × multiplicador do produto (ou o padrão 1,6), arredondado para cima.
+  // Preço de venda (com IPI) = custo × multiplicador do produto (ou o padrão ÷ 0,60), arredondado para cima.
   const { data: cad } = custo
     ? await supabase
         .from("produtos")
@@ -79,7 +83,9 @@ export default async function Produto({
         .maybeSingle()
     : { data: null };
   const multVenda =
-    cad?.multiplicador == null ? 1.6 : Number(cad.multiplicador);
+    cad?.multiplicador == null
+      ? MULTIPLICADOR_PADRAO
+      : Number(cad.multiplicador);
   const ipiVenda =
     cad?.aliquota_ipi == null ? 0.0325 : Number(cad.aliquota_ipi);
   const venda =
@@ -130,7 +136,7 @@ export default async function Produto({
             </div>
             <div className="col-span-2">
               <dt className="text-texto-suave">
-                Preço de venda (custo × {String(multVenda).replace(".", ",")},
+                Preço de venda (custo × {formatarMultiplicador(multVenda)},
                 arredondado para cima)
               </dt>
               <dd className="num font-semibold">

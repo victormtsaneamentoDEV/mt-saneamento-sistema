@@ -1,7 +1,32 @@
-import { arredondar2, arredondarParaCimaReais, paraCentavos, paraReais } from "./dinheiro";
+import {
+  arredondar2,
+  arredondarParaCimaReais,
+  paraCentavos,
+  paraReais,
+} from "./dinheiro";
 
-/** Multiplicador padrão (configurável em Configurações). */
-export const MULTIPLICADOR_PADRAO = 1.6;
+/**
+ * Multiplicador padrão (configurável em Configurações): custo ÷ 0,60 = × 1,66666667.
+ * Confirmado pelo Victor em 11/11/2026 conferindo a proposta RIO+ item a item.
+ */
+export const MULTIPLICADOR_PADRAO = 1.66666667;
+
+/**
+ * Multiplicador digitado com até 4 casas que equivale a "custo ÷ 0,xx" (ex.: 1,6667 = ÷ 0,60) vira o valor
+ * exato com 8 casas — senão 432 × 1,6667 = 720,01 → R$ 721, quando ÷ 0,60 dá R$ 720.
+ */
+export function normalizarMultiplicador(m: number): number {
+  for (let divisor = 50; divisor <= 99; divisor++) {
+    const exato = Math.round((100 / divisor) * 1e8) / 1e8;
+    if (Math.abs(m - exato) < 0.00005) return exato;
+  }
+  return m;
+}
+
+/** Mostra o multiplicador com até 4 casas, vírgula decimal (1,66666667 → "1,6667"). */
+export function formatarMultiplicador(m: number): string {
+  return String(Math.round(m * 1e4) / 1e4).replace(".", ",");
+}
 
 /** IPI padrão de tubos e conexões quando o item não traz alíquota própria. */
 export const IPI_PADRAO = 0.0325;
@@ -26,7 +51,9 @@ export function resolverMultiplicador(f: FontesMultiplicador): number {
     (m): m is number => typeof m === "number" && Number.isFinite(m),
   );
   if (escolhido === undefined || escolhido <= 0) {
-    throw new Error("Multiplicador inválido: precisa ser um número maior que zero.");
+    throw new Error(
+      "Multiplicador inválido: precisa ser um número maior que zero.",
+    );
   }
   return escolhido;
 }
@@ -60,10 +87,14 @@ export interface PrecoItem {
  * Assim "sem IPI + IPI" sempre fecha exatamente no preço com IPI.
  */
 export function desmembrarIpi(precoComIpi: number, aliquotaIpi: number) {
-  if (aliquotaIpi < 0) throw new Error("Alíquota de IPI não pode ser negativa.");
+  if (aliquotaIpi < 0)
+    throw new Error("Alíquota de IPI não pode ser negativa.");
   const comCent = paraCentavos(precoComIpi);
   const semCent = paraCentavos(arredondar2(precoComIpi / (1 + aliquotaIpi)));
-  return { precoSemIpi: paraReais(semCent), ipiUnitario: paraReais(comCent - semCent) };
+  return {
+    precoSemIpi: paraReais(semCent),
+    ipiUnitario: paraReais(comCent - semCent),
+  };
 }
 
 /**
@@ -71,9 +102,14 @@ export function desmembrarIpi(precoComIpi: number, aliquotaIpi: number) {
  *   preço com IPI = ARRED.PARA.CIMA(custo com IPI × multiplicador) em reais inteiros
  *   preço sem IPI = preço com IPI ÷ (1 + alíquota de IPI)
  */
-export function calcularPrecoItem({ custoComIpi, multiplicador, aliquotaIpi }: EntradaPreco): PrecoItem {
+export function calcularPrecoItem({
+  custoComIpi,
+  multiplicador,
+  aliquotaIpi,
+}: EntradaPreco): PrecoItem {
   if (!(custoComIpi >= 0)) throw new Error("Custo inválido.");
-  if (!(multiplicador > 0)) throw new Error("Multiplicador inválido: precisa ser maior que zero.");
+  if (!(multiplicador > 0))
+    throw new Error("Multiplicador inválido: precisa ser maior que zero.");
   const precoComIpi = arredondarParaCimaReais(custoComIpi * multiplicador);
   const { precoSemIpi, ipiUnitario } = desmembrarIpi(precoComIpi, aliquotaIpi);
   const margemUnitaria = arredondar2(precoComIpi - custoComIpi);

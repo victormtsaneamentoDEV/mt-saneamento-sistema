@@ -20,10 +20,11 @@ export function arredondar2(valor: number): number {
 
 /**
  * Arredonda PARA CIMA em reais inteiros (regra da MT: preço nunca quebrado).
- * Limpa o ruído de float antes (ex.: 100 × 1,1 = 110,00000000000001 → 110, não 111).
+ * Limpa o ruído antes, na 4ª casa (ex.: 100 × 1,1 = 110,00000000000001 → 110, não 111;
+ * 432 × 1,66666667 = 720,0000014 → 720, igual a 432 ÷ 0,60). Igual ao banco: ceil(round(x, 4)).
  */
 export function arredondarParaCimaReais(valor: number): number {
-  const limpo = Math.round(valor * 1e6) / 1e6;
+  const limpo = Math.round(valor * 1e4) / 1e4;
   return Math.ceil(limpo);
 }
 

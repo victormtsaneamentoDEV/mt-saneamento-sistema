@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { normalizarMultiplicador } from "@mt-saneamento/regras";
 import { lerQuantidade } from "@/lib/quantidade";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
@@ -51,15 +52,17 @@ export async function salvarCadastro(d: {
     return { erro: "Unidade inválida." };
   if (d.unidade === "UN" && !Number.isInteger(minimo))
     return { erro: "Em UN o mínimo é um número inteiro." };
-  const multiplicador = d.multiplicador.trim()
+  const multDigitado = d.multiplicador.trim()
     ? lerQuantidade(d.multiplicador)
     : null;
+  const multiplicador =
+    multDigitado === null ? null : normalizarMultiplicador(multDigitado);
   if (
     d.multiplicador.trim() &&
     (multiplicador === null || multiplicador <= 0 || multiplicador > 10)
   ) {
     return {
-      erro: "Multiplicador inválido (ex.: 2 ou 1,6). Vazio = usa o do orçamento.",
+      erro: "Multiplicador inválido (ex.: 2 ou 1,6667). Vazio = usa o do orçamento.",
     };
   }
   const ipiPct = d.ipi.trim() ? lerQuantidade(d.ipi.replace("%", "")) : null;
@@ -129,13 +132,11 @@ export async function novoValor(d: {
       erro: "Diga de onde veio o valor (ex.: tabela PAM 09/2026, orçamento CBI 5642).",
     };
   const supabase = await clienteServidor();
-  const { error } = await supabase
-    .from("custos")
-    .insert({
-      produto_id: d.produtoId,
-      custo_com_ipi: Math.round(valor * 100) / 100,
-      fonte: `${motivo.slice(0, 200)} — alterado por ${s.nome}`,
-    });
+  const { error } = await supabase.from("custos").insert({
+    produto_id: d.produtoId,
+    custo_com_ipi: Math.round(valor * 100) / 100,
+    fonte: `${motivo.slice(0, 200)} — alterado por ${s.nome}`,
+  });
   if (error) return { erro: "Não foi possível salvar o valor." };
   revalidar(d.codigo);
   return { ok: "Valor atualizado." };

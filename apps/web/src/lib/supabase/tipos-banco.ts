@@ -1487,6 +1487,7 @@ export type Database = {
             | null
           multiplicador: number | null
           numero: number | null
+          obra: string | null
           observacoes: string | null
           prazo_entrega: string | null
           qtd_itens: number | null

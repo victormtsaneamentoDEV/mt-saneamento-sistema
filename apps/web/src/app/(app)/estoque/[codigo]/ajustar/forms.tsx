@@ -149,7 +149,7 @@ export function FormCadastro({
           value={v.multiplicador}
           onChange={set("multiplicador")}
           inputMode="decimal"
-          placeholder="vazio = o do orçamento (1,6)"
+          placeholder="vazio = o do orçamento (÷ 0,60 = 1,6667)"
           ajuda="Preço de venda = custo × multiplicador, arredondado para cima. Ex.: anel ABF = 2."
         />
         <Campo

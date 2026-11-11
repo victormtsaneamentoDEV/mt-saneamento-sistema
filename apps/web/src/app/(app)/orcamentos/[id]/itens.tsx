@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Trash2 } from "lucide-react";
-import { desmembrarIpi, totalItem } from "@mt-saneamento/regras";
+import { desmembrarIpi, formatarMultiplicador, totalItem } from "@mt-saneamento/regras";
 import { useAvisar, useConfirmar } from "@/components/feedback";
 import { Aviso, Botao, Cartao, cx } from "@/components/ui";
 import { moeda, qtd } from "@/lib/formato";
@@ -14,7 +14,7 @@ const br = (n: number) => String(n).replace(".", ",");
 function LinhaItem({ i, editavel, n }: { i: ItemOrcamento; editavel: boolean; n: number }) {
   const inicial = {
     quantidade: br(Number(i.quantidade)),
-    multiplicador: br(Number(i.multiplicador)),
+    multiplicador: formatarMultiplicador(Number(i.multiplicador)),
     aplicacao: i.aplicacao as "ÁGUA" | "ESGOTO",
     entrega: i.entrega ?? "",
     material: i.material,
@@ -44,7 +44,7 @@ function LinhaItem({ i, editavel, n }: { i: ItemOrcamento; editavel: boolean; n:
             {qtd(Number(i.quantidade))} {i.unidade} × {moeda(preco)} · s/IPI {moeda(precoSemIpi)} · IPI {moeda(ipiUnitario)}
           </span>
           <span className="num block text-xs">
-            custo {moeda(Number(i.custo_com_ipi))} × {br(Number(i.multiplicador))}
+            custo {moeda(Number(i.custo_com_ipi))} × {formatarMultiplicador(Number(i.multiplicador))}
             <span className={cx("ml-1 font-semibold", margem < 0 ? "text-perigo" : margem < 30 ? "text-alerta" : "text-ok")}>
               ({margem.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%)
             </span>

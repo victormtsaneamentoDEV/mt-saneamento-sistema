@@ -17,6 +17,7 @@ import {
   validarComprimento,
   type Extremidades,
   type PN,
+  normalizarMultiplicador,
   resolverMultiplicador,
 } from "@mt-saneamento/regras";
 import { lerLinhasXlsx } from "@mt-saneamento/importacao/ler-linhas";
@@ -492,12 +493,14 @@ export async function atualizarItem(d: {
     .maybeSingle();
   if (!it) return { erro: "Item não encontrado." };
   const qtd = lerQuantidade(d.quantidade);
-  const mult = lerQuantidade(d.multiplicador);
+  const multDigitado = lerQuantidade(d.multiplicador);
+  const mult =
+    multDigitado === null ? null : normalizarMultiplicador(multDigitado);
   if (qtd === null || qtd <= 0) return { erro: "Quantidade inválida." };
   if (it.unidade === "UN" && !Number.isInteger(qtd))
     return { erro: "Item em UN não aceita fração." };
   if (mult === null || mult <= 0 || mult > 10)
-    return { erro: "Multiplicador inválido (ex.: 1,6 ou 1,45)." };
+    return { erro: "Multiplicador inválido (ex.: 1,6667 ou 1,45)." };
   const entrega = normalizarEntrega(d.entrega);
   if (entrega === false)
     return { erro: 'Entrega: número de dias (ex.: 15) ou "IMEDIATO".' };

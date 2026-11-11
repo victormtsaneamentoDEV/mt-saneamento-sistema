@@ -1,3 +1,4 @@
+import { formatarMultiplicador } from "@mt-saneamento/regras";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -124,7 +125,7 @@ export default async function Ajustar({
                 multiplicador:
                   p.multiplicador == null
                     ? ""
-                    : String(p.multiplicador).replace(".", ","),
+                    : formatarMultiplicador(Number(p.multiplicador)),
                 ipi: String(
                   Math.round(Number(p.aliquota_ipi ?? 0.0325) * 10000) / 100,
                 ).replace(".", ","),

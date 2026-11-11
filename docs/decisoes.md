@@ -7,6 +7,7 @@ Legenda: ✅ decidido · ⚠️ decidido, mas os dados mostram algo diferente (c
   - **Conferida centavo a centavo** contra a proposta real nº 2 (Brasil Infra, 22/10/26, total R$ 61.040,00) em `regras/test/proposta-real.test.ts`.
 - ✅ **Multiplicador editável no item** (desconto). O sistema avisa quando o preço fica abaixo do custo.
 - ✅ Arredondamento no **preço unitário**. Total do item = unitário × quantidade.
+- ✅ **11/11/2026 — Regra de preço é custo ÷ 0,60** (= × 1,66666667, margem de 40% sobre a venda), arredondado para cima. Conferido item a item na proposta RIO+ (15/10/2026, tabela PAM CIF 09/2026). Substitui o "× 1,6" do prompt inicial. Multiplicador com 8 casas e arredondamento `ceil(round(x, 4))` para "÷ 0,60" sair exato (432 → 720). Produtos com multiplicador próprio (anéis × 2) não mudam.
 - ⚠️ **Base do 1,6:** a aba `Configuracoes` do AppSheet diz *"ROUNDUP(custo **sem** IPI × multiplicador)"*, mas a resposta e o prompt dizem custo **com** IPI. Sigo **com IPI**.
 - ⚠️ **IPI.** A resposta foi "uma só para tudo", mas:
   - a tabela PAM traz IPI por item: 3,25% (6.515 itens), 0% (532), 6,5% (130), 5,2% (67), 9,75% (4);

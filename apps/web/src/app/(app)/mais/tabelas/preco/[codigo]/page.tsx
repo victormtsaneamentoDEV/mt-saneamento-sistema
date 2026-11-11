@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { calcularPrecoItem, MULTIPLICADOR_PADRAO } from "@mt-saneamento/regras";
+import {
+  calcularPrecoItem,
+  formatarMultiplicador,
+  MULTIPLICADOR_PADRAO,
+} from "@mt-saneamento/regras";
 import { Cartao, Titulo } from "@/components/ui";
 import { moeda } from "@/lib/formato";
 import { veCusto } from "@/lib/papeis";
@@ -70,7 +74,7 @@ export default async function Preco({
                   {moeda(v.preco_com_ipi)}
                 </dd>
                 <dt className="text-texto-suave">
-                  Venda (× {mult.toLocaleString("pt-BR")})
+                  Venda (× {formatarMultiplicador(mult)})
                 </dt>
                 <dd className="text-right font-bold text-marca">
                   {moeda(p.precoComIpi)}
