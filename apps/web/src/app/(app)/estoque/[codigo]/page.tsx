@@ -46,6 +46,7 @@ export default async function Produto({
   const reservadoPorMarca = new Map((disp ?? []).filter((d) => Number(d.reservado) > 0).map((d) => [d.marca!, { reservado: Number(d.reservado), disponivel: Number(d.disponivel) }]));
   const marcas = Object.entries((p.por_marca ?? {}) as Record<string, number>);
   const custo = veCusto(s.papel);
+  const editaCadastro = ["admin", "gerente", "vendas"].includes(s.papel);
 
   return (
     <>
@@ -98,12 +99,19 @@ export default async function Produto({
             <ArrowUpFromLine className="size-5" aria-hidden /> Saída
           </Link>
           <Link
-            href={`/estoque/lancar?codigo=${encodeURIComponent(p.codigo!)}&tipo=AJUSTE_SAIDA`}
+            href={`/estoque/${encodeURIComponent(p.codigo!)}/ajustar`}
             className="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl bg-superficie-2 text-sm font-semibold"
           >
             <SlidersHorizontal className="size-5" aria-hidden /> Ajuste
           </Link>
         </div>
+      ) : editaCadastro ? (
+        <Link
+          href={`/estoque/${encodeURIComponent(p.codigo!)}/ajustar`}
+          className="mb-4 flex min-h-12 items-center justify-center gap-2 rounded-xl border border-borda-forte bg-superficie text-sm font-semibold"
+        >
+          <SlidersHorizontal className="size-5" aria-hidden /> Ajuste: editar nome, valor e cadastro
+        </Link>
       ) : null}
 
       {p.tem_marca_negativa ? (

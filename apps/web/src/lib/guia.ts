@@ -31,6 +31,7 @@ export const GUIA: SecaoGuia[] = [
       "Cliente fechou? “Aprovado (vendeu)”: abre o pedido e reserva o que tem no estoque.",
       "No pedido: Conferência (de onde sai cada item) → Confirmado → lance a entrada e marque “Recebido” → Pago → Enviado (NF e transportadora; o estoque é baixado sozinho) → Entregue.",
       "Errou o orçamento? “Apagar orçamento feito errado”. Precisa mudar um enviado? “Nova versão”.",
+      "Nome, DN, categoria, mínimo ou valor de um produto errado? Estoque → produto → Ajuste → Cadastro / Valor (o valor antigo fica no histórico).",
     ],
   },
   {
@@ -41,6 +42,7 @@ export const GUIA: SecaoGuia[] = [
       "Estoque → Lançar (ou Entrada/Saída no Início) → produto → marca → quantidade → confirmar.",
       "Chegou mercadoria de vários itens? Estoque → Em lote.",
       "Fim do dia: Estoque → Conferência do dia → confira os lançamentos e marque como conferido.",
+      "Corrigir quantidade de um produto: Estoque → produto → Ajuste → Ajuste (+), Ajuste (−) ou Trocar marca (sempre com motivo).",
       "Contagem geral: Estoque → Inventário → conte por produto e marca → finalize (o sistema lança os ajustes).",
       "Pedidos vendidos já aparecem como “reservado” na ficha do produto; a saída é lançada sozinha quando o vendedor marca “Enviado”.",
       "Sem internet: abra “Lançar sem internet” (aparece na faixa amarela ou em /offline). Os lançamentos ficam guardados e vão sozinhos quando a internet voltar.",

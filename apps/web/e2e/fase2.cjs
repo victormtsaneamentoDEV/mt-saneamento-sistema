@@ -83,8 +83,9 @@ async function main() {
     ok("saída que deixa negativo exige confirmação e aparece como NEGATIVO");
 
     // Ajuste + exige motivo (chip rápido).
-    await page.getByRole("link", { name: "Ajuste" }).click();
-    await page.getByRole("button", { name: /^Ajuste \+/ }).click();
+    await page.getByRole("link", { name: "Ajuste", exact: true }).click();
+    await page.getByRole("link", { name: /Ajuste \(\+\)/ }).click(); // tela "Ajustar produto" → lançamento de ajuste (+)
+    await page.waitForURL(/tipo=AJUSTE_ENTRADA/);
     await page.getByLabel("Quantidade (UN)").fill("13");
     await page.getByRole("button", { name: "Confirmar", exact: true }).click();
     await page.getByText("Informe o motivo.").locator("visible=true").waitFor();
@@ -99,8 +100,9 @@ async function main() {
     await page.getByLabel("Quantidade (UN)").fill("5");
     await page.getByRole("button", { name: "Confirmar", exact: true }).click();
     await page.getByText("Entrada de 5 UN lançada.").locator("visible=true").waitFor();
-    await page.getByRole("link", { name: "Ajuste" }).click();
-    await page.getByRole("button", { name: "Transferir marca" }).click();
+    await page.getByRole("link", { name: "Ajuste", exact: true }).click();
+    await page.getByRole("link", { name: /Trocar marca/ }).click();
+    await page.waitForURL(/tipo=TRANSFERENCIA/);
     await page.getByRole("group", { name: "Entra na marca" }).getByRole("button", { name: /SEM MARCA/ }).click();
     await page.getByLabel("Quantidade (UN)").fill("2");
     await page.getByRole("button", { name: "Etiqueta/marca conferida" }).click();
