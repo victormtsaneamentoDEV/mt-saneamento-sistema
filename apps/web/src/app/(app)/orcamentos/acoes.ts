@@ -221,6 +221,12 @@ export interface OpcaoItem {
   detalhe: string;
 }
 
+/**
+ * Itens da tabela com código XP ou SP (ex.: TJGSXP, TFF.16_SP, C45JGS_NG_XP, RFF.10/16XPMI) não aparecem
+ * na busca do orçamento — pedido do Victor em 11/11/2026. Continuam em Mais → Tabelas.
+ */
+const CODIGO_XP_SP = "(xp|sp)(mi)?(_|[[:space:]]|$)";
+
 /** Busca itens para orçar: tabelas vigentes (PAM na modalidade do orçamento + Angolini) e produtos do estoque com custo. */
 export async function buscarItensOrcamento(
   termo: string,
@@ -230,7 +236,10 @@ export async function buscarItensOrcamento(
   if (termo.trim().length < 2) return [];
   const supabase = await clienteServidor();
   const [{ data: tab }, { data: est }] = await Promise.all([
-    supabase.rpc("buscar_precos", { termo }).range(0, 59),
+    supabase
+      .rpc("buscar_precos", { termo })
+      .not("descricao", "imatch", CODIGO_XP_SP)
+      .range(0, 59),
     supabase
       .rpc("buscar_estoque", { termo })
       .not("valor_unitario", "is", null)
