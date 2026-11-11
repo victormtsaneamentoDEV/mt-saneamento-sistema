@@ -73,6 +73,9 @@ const { E2E_SENHA: SENHA, E2E_VENDAS: VENDAS } = process.env;
   // anéis e parafusos mantêm × 2.
   await page.getByLabel("Multiplicador para todos:").fill("1,35");
   await page.getByRole("button", { name: "Aplicar multiplicador" }).click();
+  // Itens com multiplicador diferente: o sistema pergunta antes de trocar.
+  await page.getByText(/Trocar o multiplicador de \d+ item\(ns\) para 1,35\?/).waitFor();
+  await page.getByRole("button", { name: "Trocar multiplicador" }).click();
   await page.getByText(/Multiplicador aplicado/).waitFor();
   await page.getByText(/12 M × R\$ 383,00/).waitFor();
   await page.getByText(/10 UN × R\$ 6,00/).waitFor();

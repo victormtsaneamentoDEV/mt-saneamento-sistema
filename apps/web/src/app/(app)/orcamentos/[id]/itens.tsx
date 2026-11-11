@@ -165,6 +165,7 @@ export function ListaItens({
   const [multTodos, setMultTodos] = useState(formatarMultiplicador(multiplicador));
   const [descTodos, setDescTodos] = useState("0");
   const avisar = useAvisar();
+  const confirmar = useConfirmar();
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
   if (!itens.length) return <p className="rounded-2xl border border-dashed border-borda p-6 text-center text-sm text-texto-suave">Nenhum item ainda.</p>;
@@ -226,13 +227,26 @@ export function ListaItens({
           <button
             type="button"
             disabled={ocupado}
-            onClick={() =>
+            onClick={async () => {
+              // Itens com multiplicador diferente do digitado (ex.: × 1,45 negociado) vão mudar: pergunta antes.
+              const novo = Number(multTodos.replace(",", "."));
+              const diferentes = itens.filter((i) => Math.abs(Number(i.multiplicador) - novo) > 0.00005).length;
+              if (
+                diferentes &&
+                !(await confirmar({
+                  titulo: `Trocar o multiplicador de ${diferentes} item(ns) para ${multTodos}?`,
+                  texto:
+                    "Os preços negociados item a item vão mudar (anéis e parafusos mantêm × 2). Para só dar desconto, use \"Aplicar desconto\": ele mantém o multiplicador de cada item.",
+                  botao: "Trocar multiplicador",
+                }))
+              )
+                return;
               iniciar(async () => {
                 const r = await multiplicadorParaTodos(orcamentoId, multTodos);
                 setErro(r.erro ?? null);
                 if (r.ok) avisar(r.ok);
-              })
-            }
+              });
+            }}
             className="rounded-lg border border-borda bg-superficie px-3 py-1.5 font-medium disabled:opacity-50"
           >
             Aplicar multiplicador
