@@ -40,13 +40,13 @@ async function main() {
   await page.getByLabel("Extremidades").selectOption("FLANGE_PONTA");
   await page.getByLabel("Comprimento (mm)").fill("350");
   await page.getByText("TUBO TFP.10/16 80 350").waitFor();
-  await page.getByText(/Custo R\$ 328,24 → preço R\$ 526,00/).waitFor();
+  await page.getByText(/Custo R\$ 328,24 → preço R\$ 548,00/).waitFor();
   await print(page, "f3-20-tubo");
-  ok("prévia do tubo fabricado: TFP DN80 350 mm, custo R$ 328,24 (igual à planilha) → R$ 526,00");
+  ok("prévia do tubo fabricado: TFP DN80 350 mm, custo R$ 328,24 (igual à planilha) → R$ 548,00 (÷ 0,60)");
   await page.getByLabel("Quantidade de peças").fill("2");
   await page.getByRole("button", { name: "Adicionar", exact: true }).click();
   await page.getByText("TUBO TFP.10/16 80 350 adicionado.").waitFor();
-  await page.getByText(/2 UN × R\$ 526,00/).waitFor();
+  await page.getByText(/2 UN × R\$ 548,00/).waitFor();
   ok("tubo fabricado entra no orçamento (material FF, tubo fabricado)");
 
   // Importar planilha: 2 entram (1 pela tabela PAM), 1 recusada com motivo.
@@ -56,7 +56,7 @@ async function main() {
   await page.getByText("✅ 2 item(ns) adicionado(s) (1 com custo da tabela).").waitFor();
   await page.getByText(/sem custo na planilha e não achado nas tabelas vigentes/).waitFor();
   await page.getByText("TUBO TK9JGSAZ 100 6000").first().waitFor();
-  await page.getByText(/9 UN × R\$ 61,00/).waitFor();
+  await page.getByText(/9 UN × R\$ 64,00/).waitFor();
   await print(page, "f3-21-importar");
   ok("importar planilha: código da PAM vira item da tabela; custo da planilha vira avulso; sem custo é recusado");
 
@@ -75,10 +75,11 @@ async function main() {
   writeFileSync(join(dir, "p.pdf"), await r.body());
   if (PRINTS) writeFileSync(`${PRINTS}/proposta-extras.pdf`, await r.body());
   const t = execFileSync("pdftotext", ["-layout", join(dir, "p.pdf"), "-"]).toString();
-  for (const v of ["TUBO TFP.10/16 80 350", "IMEDIATO", "OBRA:", "ETA Teste", "TEL/CEL:", "Teste Vendedor", "vendas3@mtsaneamento.com.br", "526,00", "FF"]) {
+  for (const v of ["TUBO TFP.10/16 80 350", "IMEDIATO", "OBRA:", "ETA Teste", "TELEFONE:", "CELULAR:", "Teste Vendedor", "vendas3@mtsaneamento.com.br", "548,00", "FF"]) {
     assert.ok(t.includes(v), `PDF sem "${v}"`);
   }
-  ok("PDF no modelo único: OBRA, TEL/CEL, IMEDIATO, tubo fabricado e dados do vendedor logado");
+  assert.match(execFileSync("pdfinfo", [join(dir, "p.pdf")]).toString(), /Pages:\s+1\n/, "a proposta tem que ter 1 página só");
+  ok("PDF no modelo RIO+ (1 página): OBRA junto da entrega, TELEFONE/CELULAR, IMEDIATO, tubo fabricado e vendedor logado");
 
   // Apagar orçamento feito errado.
   await page.getByRole("button", { name: "Apagar orçamento feito errado" }).click();

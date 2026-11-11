@@ -64,25 +64,25 @@ async function main() {
     await page.getByText(/ZZ CLIENTE TESTE E2E - \d\d\.\d\d\.\d\d/).waitFor();
     ok(`orçamento nº 1 do vendedor, registro "CLIENTE - DD.MM.AA" (id ${id})`);
 
-    // Item da tabela PAM CIF: TK9JGSAZ 100 → custo 298,44 × 1,6 = 477,51 → R$ 478.
+    // Item da tabela PAM CIF: TK9JGSAZ 100 → custo 298,44 ÷ 0,60 = 497,41 → R$ 498.
     await adicionar(page, "TK9JGSAZ 100 6000", "TUBO TK9JGSAZ 100 6000", "12");
     await page.getByText("TUBO TK9JGSAZ 100 6000").first().waitFor();
-    await page.getByText(/12 M × R\$ 478,00/).waitFor();
-    ok("item da tabela PAM (CIF): preço = custo × 1,6 arredondado para cima (R$ 478,00/m)");
+    await page.getByText(/12 M × R\$ 498,00/).waitFor();
+    ok("item da tabela PAM (CIF): preço = custo ÷ 0,60 arredondado para cima (R$ 498,00/m)");
 
-    // Angolini esgoto: 80,14 × 1,6 = 128,23 → R$ 129.
+    // Angolini esgoto: 80,14 ÷ 0,60 = 133,57 → R$ 134.
     await adicionar(page, "ADAPTADOR FD PB JGS PVC 65", "ADAPTADOR FD PB JGS/PVC DN 65/DE 75", "4", "ESGOTO");
-    await page.getByText(/4 UN × R\$ 129,00/).waitFor();
-    ok("item Angolini com preço de ESGOTO (R$ 129,00)");
+    await page.getByText(/4 UN × R\$ 134,00/).waitFor();
+    ok("item Angolini com preço de ESGOTO (R$ 134,00)");
 
-    // Avulso igual à linha 1 da proposta Brasil Infra: custo 38 → R$ 61 (s/IPI 59,08, IPI 1,92).
+    // Avulso: custo 38 ÷ 0,60 = 63,33 → R$ 64 (s/IPI 61,99, IPI 2,01).
     await page.getByRole("button", { name: "Item avulso" }).click();
     await page.getByLabel("Descrição (como sai na proposta)").fill("Joelho 45 graus ø 50 mm");
     await page.getByLabel("Custo c/ IPI").fill("38");
     await page.getByLabel(/^Quantidade/).fill("9");
     await page.getByRole("button", { name: "Adicionar ao orçamento" }).click();
-    await page.getByText(/9 UN × R\$ 61,00 · s\/IPI R\$ 59,08 · IPI R\$ 1,92/).waitFor();
-    ok("item avulso: 38 → R$ 61,00 (s/IPI 59,08 · IPI 1,92), igual à proposta real");
+    await page.getByText(/9 UN × R\$ 64,00 · s\/IPI R\$ 61,99 · IPI R\$ 2,01/).waitFor();
+    ok("item avulso: 38 → R$ 64,00 (s/IPI 61,99 · IPI 2,01)");
 
     // Desconto: multiplicador 1,45 no avulso → 38 × 1,45 = 55,1 → R$ 56.
     await page.getByRole("button", { name: /Joelho 45 graus ø 50 mm/ }).click();
@@ -122,11 +122,11 @@ async function main() {
     writeFileSync(join(dir, "p.pdf"), await r.body());
     if (PRINTS) writeFileSync(`${PRINTS}/proposta-e2e.pdf`, await r.body());
     const texto = execFileSync("pdftotext", ["-layout", join(dir, "p.pdf"), "-"]).toString();
-    for (const v of ["Teste Vendedor", "vendas3@mtsaneamento.com.br", "ZZ CLIENTE TESTE E2E", "Fulano Teste", "478,00", "129,00", "56,00", "5.736,00", "R$ 6.756,00"]) {
+    for (const v of ["Teste Vendedor", "vendas3@mtsaneamento.com.br", "ZZ CLIENTE TESTE E2E", "Fulano Teste", "498,00", "134,00", "56,00", "5.976,00", "R$ 7.016,00"]) {
       assert.ok(texto.includes(v), `PDF sem "${v}"`);
     }
     assert.ok(!/CUSTO|MARGEM/i.test(texto), "PDF não pode ter custo/margem");
-    ok(`PDF: "${disp}", valores certos (total R$ 6.756,00) e sem custo`);
+    ok(`PDF: "${disp}", valores certos (total R$ 7.016,00) e sem custo`);
 
     // Status e nova versão.
     await page.getByRole("button", { name: "Marcar como enviado" }).click();
@@ -135,7 +135,7 @@ async function main() {
     await page.getByRole("dialog").getByRole("button", { name: "Criar nova versão" }).click();
     await page.waitForURL((u) => u.pathname !== `/orcamentos/${id}`);
     await page.getByText("· v2").waitFor();
-    await page.getByText(/R\$ 6\.756,00/).first().waitFor();
+    await page.getByText(/R\$ 7\.016,00/).first().waitFor();
     ok("nova versão (v2) com os mesmos itens; v1 fica no histórico");
     await page.goto(`${URL_BASE}/orcamentos/${id}`);
     await page.getByText(/Esta é uma versão antiga/).waitFor();
