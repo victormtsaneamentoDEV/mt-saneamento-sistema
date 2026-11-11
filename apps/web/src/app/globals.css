@@ -27,8 +27,10 @@
   --sombra: 0 10px 24px rgb(15 27 51 / 0.12);
 }
 
+/* Tema escuro: pelo botão de tema (data-tema="escuro") ou, sem escolha, seguindo o aparelho.
+   data-tema="claro" força o claro mesmo com o aparelho no escuro. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-tema="claro"]) {
     --fundo: #0b1220;
     --superficie: #111a2c;
     --superficie-2: #17223a;
@@ -53,6 +55,48 @@
     --sobre-toast: #0b1220;
     --sombra: 0 10px 24px rgb(0 0 0 / 0.45);
   }
+}
+:root[data-tema="escuro"] {
+  --fundo: #0b1220;
+  --superficie: #111a2c;
+  --superficie-2: #17223a;
+  --borda: #24324f;
+  --borda-forte: #2f3f61;
+  --texto: #e7edf7;
+  --texto-suave: #9aa8c2;
+  --marca: #6f9cf2;
+  --marca-forte: #94b6f6;
+  --marca-suave: #1a2747;
+  --marca-clara: #46b8dc;
+  --sobre-marca: #08101f;
+  --ok: #58d38a;
+  --ok-fundo: #12321f;
+  --alerta: #f3b94d;
+  --alerta-fundo: #3a2a0c;
+  --perigo: #ff8a80;
+  --perigo-fundo: #3b1512;
+  --neutro: #b4bfd3;
+  --neutro-fundo: #222d45;
+  --toast: #e7edf7;
+  --sobre-toast: #0b1220;
+  --sombra: 0 10px 24px rgb(0 0 0 / 0.45);
+  }
+
+:root { color-scheme: light; }
+:root[data-tema="escuro"] { color-scheme: dark; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) { color-scheme: dark; } }
+
+/* Logo colorida que fica branca no tema escuro (menu lateral). */
+:root[data-tema="escuro"] .logo-tema { filter: brightness(0) invert(1); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .logo-tema { filter: brightness(0) invert(1); } }
+
+/* Botão de tema: mostra a lua no claro e o sol no escuro. */
+.icone-sol { display: none; }
+:root[data-tema="escuro"] .icone-sol { display: block; }
+:root[data-tema="escuro"] .icone-lua { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .icone-sol { display: block; }
+  :root:not([data-tema="claro"]) .icone-lua { display: none; }
 }
 
 @theme inline {

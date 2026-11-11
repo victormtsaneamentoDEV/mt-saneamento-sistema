@@ -25,9 +25,16 @@ export const viewport: Viewport = {
   ],
 };
 
+/** Aplica o tema escolhido no botão (claro/escuro) antes de desenhar a tela. */
+const TEMA_SALVO = `try{var t=localStorage.getItem("tema");if(t==="claro"||t==="escuro")document.documentElement.dataset.tema=t}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={inter.variable}>
+    // suppressHydrationWarning: o script abaixo põe data-tema no <html> antes da tela aparecer (sem piscar).
+    <html lang="pt-BR" className={inter.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: TEMA_SALVO }} />
+      </head>
       <body className="min-h-dvh antialiased">
         <RegistrarSW />
         <Feedback>{children}</Feedback>

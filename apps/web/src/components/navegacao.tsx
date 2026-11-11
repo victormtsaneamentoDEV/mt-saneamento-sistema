@@ -1,5 +1,6 @@
 "use client";
 
+import { BotaoTema } from "@/components/botao-tema";
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -45,7 +46,7 @@ function Selo({ n, className }: { n: number; className?: string }) {
 
 function Marca({ className }: { className?: string }) {
   return (
-    <span className={cx("inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-marca", className)} aria-hidden>
+    <span className={cx("inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[#13307f]", className)} aria-hidden>
       {/* Símbolo M/T da MT Saneamento (branco) no quadrado azul da marca. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/marca-branca.png" alt="" width={22} height={22} className="size-[22px]" />
@@ -56,11 +57,12 @@ function Marca({ className }: { className?: string }) {
 /** Barra de topo (celular): marca, busca, avisos e você. */
 export function BarraTopo({ nome, avisos }: { nome: string; avisos: number }) {
   return (
-    <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-borda bg-superficie/95 px-3 py-2 backdrop-blur md:hidden">
-      <Link href="/" className="flex min-h-11 flex-1 items-center gap-2.5" aria-label="Início">
+    <header className="sticky top-0 z-20 flex items-center gap-1 border-b border-borda bg-superficie/95 px-3 py-2 backdrop-blur md:hidden">
+      <Link href="/" className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5" aria-label="Início">
         <Marca />
-        <span className="text-[15px] font-bold tracking-tight">MT Saneamento</span>
+        <span className="truncate whitespace-nowrap text-[15px] font-bold tracking-tight max-[359px]:hidden">MT Saneamento</span>
       </Link>
+      <BotaoTema />
       <Link href="/busca" aria-label="Buscar" className="inline-flex size-11 items-center justify-center rounded-full hover:bg-superficie-2">
         <Search className="size-5" aria-hidden />
       </Link>
@@ -120,11 +122,14 @@ export function Navegacao({ veOrcamentos = true, avisos = 0, nome = "", papel = 
       </nav>
 
       <nav aria-label="Principal" className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-borda bg-superficie px-3 py-5 md:flex">
-        <Link href="/" className="mb-5 flex items-center px-2" aria-label="MT Saneamento — Início">
-          {/* Logo completa da MT (no tema escuro fica clara). */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="MT Saneamento" className="h-9 w-auto dark:brightness-0 dark:invert" />
-        </Link>
+        <div className="mb-5 flex items-center justify-between gap-2 pl-2">
+          <Link href="/" className="flex items-center" aria-label="MT Saneamento — Início">
+            {/* Logo completa da MT (no tema escuro fica clara). */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="MT Saneamento" className="logo-tema h-9 w-auto" />
+          </Link>
+          <BotaoTema className="size-9" />
+        </div>
         <Link
           href="/busca"
           className={cx(
