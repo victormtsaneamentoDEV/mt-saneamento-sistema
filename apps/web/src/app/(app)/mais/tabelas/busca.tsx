@@ -13,14 +13,28 @@ export function BuscaPreco() {
   const [carregando, iniciar] = useTransition();
   useEffect(() => {
     if (termo === (params.get("q") ?? "")) return;
-    const t = setTimeout(() => iniciar(() => router.replace(termo.trim() ? `${caminho}?q=${encodeURIComponent(termo.trim())}` : caminho, { scroll: false })), 350);
+    const t = setTimeout(
+      () =>
+        iniciar(() =>
+          router.replace(
+            termo.trim()
+              ? `${caminho}?q=${encodeURIComponent(termo.trim())}`
+              : caminho,
+            { scroll: false },
+          ),
+        ),
+      350,
+    );
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [termo]);
   return (
     <label className="relative block">
       <span className="sr-only">Buscar preço</span>
-      <Search className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-texto-suave" aria-hidden />
+      <Search
+        className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-texto-suave"
+        aria-hidden
+      />
       <input
         type="search"
         value={termo}

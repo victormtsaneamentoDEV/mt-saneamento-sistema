@@ -16,7 +16,8 @@ export function ApagarTabela({ id }: { id: number }) {
         const fd = new FormData(e.currentTarget);
         const ok = await confirmar({
           titulo: "Apagar esta tabela importada?",
-          texto: "Use só se ela foi importada por engano. Os preços voltam a ser os da tabela anterior.",
+          texto:
+            "Use só se ela foi importada por engano. Os preços voltam a ser os da tabela anterior.",
           botao: "Apagar tabela",
           perigo: true,
         });
@@ -26,7 +27,11 @@ export function ApagarTabela({ id }: { id: number }) {
     >
       <input type="hidden" name="id" value={id} />
       {estado.erro ? <Aviso tipo="erro">{estado.erro}</Aviso> : null}
-      <button type="submit" disabled={enviando} className="w-full py-3 text-sm font-medium text-perigo">
+      <button
+        type="submit"
+        disabled={enviando}
+        className="w-full py-3 text-sm font-medium text-perigo"
+      >
         Apagar tabela (importada por engano)
       </button>
     </form>
