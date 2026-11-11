@@ -6,11 +6,13 @@ import { Aviso, Botao, Campo, Cartao, cx } from "@/components/ui";
 import { moeda } from "@/lib/formato";
 import { adicionarItem, buscarItensOrcamento, type OpcaoItem } from "../acoes";
 import { ImportarPlanilha } from "./importar-planilha";
+import { MontarComIa } from "./montar-ia";
 import { TuboFabricado } from "./tubo-fabricado";
 
-type Modo = "TABELA" | "TUBO" | "AVULSO" | "PLANILHA";
+type Modo = "TABELA" | "IA" | "TUBO" | "AVULSO" | "PLANILHA";
 const MODOS: Array<[Modo, string]> = [
   ["TABELA", "Tabelas/estoque"],
+  ["IA", "Montar com IA ✨"],
   ["TUBO", "Tubo fabricado"],
   ["AVULSO", "Item avulso"],
   ["PLANILHA", "Importar planilha"],
@@ -86,7 +88,8 @@ export function AdicionarItem({ orcamentoId, modalidade }: { orcamentoId: number
 
       {modo === "TUBO" ? <TuboFabricado orcamentoId={orcamentoId} /> : null}
       {modo === "PLANILHA" ? <ImportarPlanilha orcamentoId={orcamentoId} /> : null}
-      {modo === "TUBO" || modo === "PLANILHA" ? null : !avulso ? (
+      {modo === "IA" ? <MontarComIa orcamentoId={orcamentoId} /> : null}
+      {modo === "TUBO" || modo === "PLANILHA" || modo === "IA" ? null : !avulso ? (
         escolhido ? (
           <div className="rounded-xl bg-superficie-2 p-3">
             <p className="text-sm font-semibold leading-snug">{escolhido.descricao}</p>

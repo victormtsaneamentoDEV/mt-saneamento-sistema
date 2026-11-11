@@ -15,6 +15,8 @@ import { Cabecalho } from "./cabecalho";
 import { ListaItens } from "./itens";
 
 export const dynamic = "force-dynamic";
+// "Montar com IA" (ação deste orçamento) pode levar 1–2 minutos num pedido grande.
+export const maxDuration = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   return { title: `Orçamento ${(await params).id}` };
