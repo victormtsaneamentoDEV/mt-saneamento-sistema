@@ -35,6 +35,11 @@ export function FormCadastro() {
           Entrar
         </Link>
       </p>
+      <p className="text-center text-xs text-texto-suave">
+        <Link href="/privacidade" className="underline underline-offset-2 hover:text-texto">
+          Como tratamos seus dados (privacidade)
+        </Link>
+      </p>
     </form>
   );
 }

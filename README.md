@@ -19,7 +19,7 @@ Estoque, orçamentos e pedidos da **MT Saneamento** (V E Gomes Araújo Ltda., Cu
 
 | Pasta | O que é |
 |---|---|
-| `docs/` | Plano, decisões e pendências |
+| `docs/` | Documentação ([índice](docs/README.md)): plano, decisões, [segurança](docs/seguranca.md) e [LGPD](docs/lgpd.md) |
 | `packages/regras/` | Regras de negócio em TypeScript: preço, IPI, arredondamento, numeração por vendedor, nomes de PDF, tubos fabricados, consumo da fabricação, parcelas, K7→K9, CNPJ, saldo por marca |
 | `apps/web/` | Aplicativo (Next.js): cadastro, login, início, estoque, ficha do produto, pendências, usuários |
 | `supabase/migrations/` | Banco de dados: tabelas, permissões por papel (RLS), saldo por marca, auditoria |
