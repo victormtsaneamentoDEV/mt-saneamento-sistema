@@ -1957,6 +1957,7 @@ export type Database = {
           texto: string
         }[]
       }
+      pode_mexer_orcamento: { Args: { orc: number }; Returns: boolean }
       proximo_numero_proposta: { Args: { vendedor: string }; Returns: number }
       remover_inscricao_push: { Args: { ep: string }; Returns: undefined }
       reservar: {

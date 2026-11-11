@@ -73,6 +73,45 @@ select criar_orcamento(null);
 select pg_temp.checar((select numero = 2207 from orcamentos where vendedor_id = auth.uid()), 'outro vendedor continua do ponto definido pelo Admin (2.206 → 2.207)');
 reset role;
 
+-- Orçamento só do dono: outro vendedor VÊ, mas não altera; Gerente e Admin alteram qualquer um.
+insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000f2', 'chefe@teste', '{"nome":"Chefe"}');
+update perfis set ativo = true, papel = 'gerente' where email = 'chefe@teste';
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';  -- outro vendedor
+select pg_temp.checar((select count(*) = 1 from orcamentos where vendedor_id = '00000000-0000-0000-0000-0000000000f1'), 'vendedor VÊ o orçamento de outro vendedor');
+with u as (update orcamentos set obra = 'invasão' where vendedor_id = '00000000-0000-0000-0000-0000000000f1' returning 1)
+select pg_temp.checar((select count(*) = 0 from u), 'vendedor NÃO altera o orçamento de outro vendedor');
+do $$ begin
+  begin
+    insert into orcamento_itens (orcamento_id, ordem, origem, descricao, unidade, quantidade, custo_com_ipi, aliquota_ipi, multiplicador, preco_com_ipi)
+    select id, 1, 'AVULSO', 'INTRUSO', 'UN', 1, 100, 0, 1.5, 150 from orcamentos where vendedor_id = '00000000-0000-0000-0000-0000000000f1';
+    raise exception 'FALHOU: vendedor pôs item no orçamento de outro';
+  exception when insufficient_privilege then raise notice 'ok - vendedor NÃO põe item no orçamento de outro vendedor';
+  end;
+  begin
+    perform nova_versao_orcamento((select id from orcamentos where vendedor_id = '00000000-0000-0000-0000-0000000000f1'));
+    raise exception 'FALHOU: vendedor fez nova versão do orçamento de outro';
+  exception when insufficient_privilege then raise notice 'ok - vendedor NÃO faz nova versão do orçamento de outro vendedor';
+  end;
+end $$;
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000f2';  -- gerente
+with u as (update orcamentos set obra = 'ETA Chefe' where vendedor_id = '00000000-0000-0000-0000-0000000000f1' returning 1)
+select pg_temp.checar((select count(*) = 1 from u), 'gerente altera o orçamento de qualquer vendedor');
+insert into orcamento_itens (orcamento_id, ordem, origem, descricao, unidade, quantidade, custo_com_ipi, aliquota_ipi, multiplicador, preco_com_ipi)
+select id, 1, 'AVULSO', 'ITEM DO CHEFE', 'UN', 1, 100, 0, 1.5, 150 from orcamentos where vendedor_id = '00000000-0000-0000-0000-0000000000f1';
+select pg_temp.checar(exists (select 1 from orcamento_itens where descricao = 'ITEM DO CHEFE'), 'gerente põe item no orçamento de qualquer vendedor');
+delete from orcamento_itens where descricao = 'ITEM DO CHEFE';
+update orcamentos set obra = null where vendedor_id = '00000000-0000-0000-0000-0000000000f1';
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';  -- admin
+with u as (update orcamentos set obra = obra where vendedor_id = '00000000-0000-0000-0000-0000000000f1' returning 1)
+select pg_temp.checar((select count(*) = 1 from u), 'admin altera o orçamento de qualquer vendedor');
+reset role;
+update perfis set ativo = false where email = 'chefe@teste';  -- não interfere nos avisos dos testes seguintes
+
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 -- Itens: o banco confere a regra do preço.

@@ -37,11 +37,13 @@ export async function lerPedidoComIa(
   const supabase = await clienteServidor();
   const { data: orc } = await supabase
     .from("orcamentos")
-    .select("id, modalidade_custo, atual, status")
+    .select("id, modalidade_custo, atual, status, vendedor_id")
     .eq("id", orcamentoId)
     .maybeSingle();
   if (!orc || !orc.atual || !["RASCUNHO", "ENVIADO"].includes(orc.status))
     return { erro: "Este orçamento não pode mais ser alterado." };
+  if (s.papel === "vendas" && orc.vendedor_id !== s.usuarioId)
+    return { erro: "Só quem fez o orçamento (ou Gerente/Admin) pode alterá-lo." };
 
   const texto = String(fd.get("texto") ?? "").slice(0, 20000);
   const arquivo = fd.get("arquivo");

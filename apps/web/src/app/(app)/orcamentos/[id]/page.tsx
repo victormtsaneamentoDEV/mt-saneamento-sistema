@@ -30,7 +30,9 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
   const { data: pedido } = await (await clienteServidor()).from("pedidos").select("id, numero").eq("orcamento_id", id).maybeSingle();
   if (!dados) notFound();
   const { orc, itens, vendedor, versoes } = dados;
-  const editavel = orc.atual && (orc.status === "RASCUNHO" || orc.status === "ENVIADO") && s.papel !== "leitura";
+  // Vendedor só mexe no próprio orçamento (vê os outros); Gerente e Admin mexem em todos — mesma regra do banco.
+  const dono = s.papel === "admin" || s.papel === "gerente" || (s.papel === "vendas" && orc.vendedor_id === s.usuarioId);
+  const editavel = dono && orc.atual && (orc.status === "RASCUNHO" || orc.status === "ENVIADO");
   const proposta = montarDadosPropostaSeguro(orc, itens, vendedor);
   const { total } = calcularLinhas(proposta.itens);
   const custoTotal = itens.reduce((a, i) => a + Number(i.custo_com_ipi) * Number(i.quantidade), 0);
@@ -47,6 +49,12 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
         <span className="truncate text-sm text-texto-suave">{registro}</span>
         <span className="text-sm text-texto-suave">· {vendedor.nome}</span>
       </div>
+
+      {!dono && s.papel === "vendas" ? (
+        <div className="mb-4">
+          <Aviso>Orçamento de {vendedor.nome}: você pode ver e baixar o PDF; só {vendedor.nome}, o Gerente e o Admin alteram.</Aviso>
+        </div>
+      ) : null}
 
       {!orc.atual ? (
         <div className="mb-4">
@@ -73,7 +81,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
         id={orc.id}
         status={orc.status}
         atual={orc.atual}
-        podeEditar={s.papel !== "leitura"}
+        podeEditar={dono}
         nomeArquivo={nomeArquivo(proposta)}
         celularCliente={orc.celular ?? orc.telefone ?? ""}
         totalTexto={moeda(total)}
