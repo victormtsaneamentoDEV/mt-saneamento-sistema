@@ -505,6 +505,7 @@ export type Database = {
           aplicacao: string
           codigo_fornecedor: string | null
           custo_com_ipi: number
+          desconto: number
           descricao: string
           entrega: string | null
           id: number
@@ -525,6 +526,7 @@ export type Database = {
           aplicacao?: string
           codigo_fornecedor?: string | null
           custo_com_ipi: number
+          desconto?: number
           descricao: string
           entrega?: string | null
           id?: never
@@ -545,6 +547,7 @@ export type Database = {
           aplicacao?: string
           codigo_fornecedor?: string | null
           custo_com_ipi?: number
+          desconto?: number
           descricao?: string
           entrega?: string | null
           id?: never

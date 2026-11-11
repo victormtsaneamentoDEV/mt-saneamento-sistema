@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   calcularPrecoItem,
   formatarMultiplicador,
+  DESCONTO_MAXIMO,
   MULTIPLICADOR_FABRICADO,
   MULTIPLICADOR_PADRAO,
   normalizarMultiplicador,
@@ -60,5 +61,23 @@ describe("regra padrão: × 1,5 e tubo fabricado × 1,4 (proposta URBAN)", () =>
   });
   it("ANEL ABF 150: 4,10 × 2 → R$ 9", () => {
     expect(preco(4.1, 2).precoComIpi).toBe(9);
+  });
+});
+
+describe("desconto por item (máximo 5%)", () => {
+  const preco = (custo: number, m: number, desconto: number) =>
+    calcularPrecoItem({ custoComIpi: custo, multiplicador: m, aliquotaIpi: 0.0325, desconto }).precoComIpi;
+  it("curva 404,3373 × 1,5: sem desconto 607; 1% → 601; 5% → 577", () => {
+    expect(preco(404.3373, 1.5, 0)).toBe(607);
+    expect(preco(404.3373, 1.5, 0.01)).toBe(601); // 606,51 × 0,99 = 600,44 → 601
+    expect(preco(404.3373, 1.5, 0.05)).toBe(577); // 576,18 → 577
+  });
+  it("não aceita mais de 5%", () => {
+    expect(DESCONTO_MAXIMO).toBe(0.05);
+    expect(() => preco(100, 1.5, 0.06)).toThrow(/5%/);
+  });
+  it("parafuso × 2 arredondado para cima: 12,66 → 26; 12,48 → 25", () => {
+    expect(preco(12.66, 2, 0)).toBe(26);
+    expect(preco(12.48, 2, 0)).toBe(25);
   });
 });

@@ -17,6 +17,7 @@ import {
   validarComprimento,
   type Extremidades,
   type PN,
+  DESCONTO_MAXIMO,
   MULTIPLICADOR_FABRICADO,
   normalizarMultiplicador,
   resolverMultiplicador,
@@ -476,6 +477,8 @@ export async function atualizarItem(d: {
   itemId: number;
   quantidade: string;
   multiplicador: string;
+  /** Desconto em % ("0" a "5"). */
+  desconto: string;
   aplicacao: "ÁGUA" | "ESGOTO";
   entrega: string;
   material: string;
@@ -502,6 +505,8 @@ export async function atualizarItem(d: {
     return { erro: "Item em UN não aceita fração." };
   if (mult === null || mult <= 0 || mult > 10)
     return { erro: "Multiplicador inválido (ex.: 1,5 ou 1,45)." };
+  const desconto = lerDesconto(d.desconto);
+  if (desconto === null) return { erro: "Desconto de 0% a 5%." };
   const entrega = normalizarEntrega(d.entrega);
   if (entrega === false)
     return { erro: 'Entrega: número de dias (ex.: 15) ou "IMEDIATO".' };
@@ -531,12 +536,14 @@ export async function atualizarItem(d: {
     custoComIpi: custo,
     multiplicador: mult,
     aliquotaIpi: Number(it.aliquota_ipi),
+    desconto,
   });
   const { error, data } = await supabase
     .from("orcamento_itens")
     .update({
       quantidade: qtd,
       multiplicador: mult,
+      desconto,
       aplicacao: d.aplicacao,
       entrega,
       material,
@@ -552,6 +559,74 @@ export async function atualizarItem(d: {
     };
   revalidatePath(`/orcamentos/${it.orcamento_id}`);
   return {};
+}
+
+/** "3" ou "3%" → 0,03; só 0% a 5% (inteiros, como na lista). */
+function lerDesconto(v: string): number | null {
+  const n = Number(String(v ?? "0").replace("%", "").replace(",", ".").trim() || "0");
+  if (!Number.isInteger(n) || n < 0 || n > DESCONTO_MAXIMO * 100) return null;
+  return n / 100;
+}
+
+/**
+ * Multiplicador (e desconto) para TODOS os itens do orçamento de uma vez (ex.: × 1,35 num pedido grande).
+ * Itens de produto com multiplicador próprio (anéis e parafusos × 2) mantêm o deles; o desconto vale para todos.
+ * O multiplicador do orçamento também muda (os próximos itens já entram com ele).
+ */
+export async function multiplicadorParaTodos(
+  orcamentoId: number,
+  multiplicador: string,
+  descontoPct: string,
+): Promise<{ erro?: string; ok?: string }> {
+  try {
+    await exigirVendas();
+  } catch (e) {
+    return { erro: (e as Error).message };
+  }
+  const lido = lerQuantidade(multiplicador);
+  const mult = lido === null ? null : normalizarMultiplicador(lido);
+  if (mult === null || mult <= 0 || mult > 10)
+    return { erro: "Multiplicador inválido (ex.: 1,5 ou 1,35)." };
+  const desconto = lerDesconto(descontoPct);
+  if (desconto === null) return { erro: "Desconto de 0% a 5%." };
+  const supabase = await clienteServidor();
+  const { data: itens } = await supabase
+    .from("orcamento_itens")
+    .select("id, produto_id, custo_com_ipi, aliquota_ipi, multiplicador")
+    .eq("orcamento_id", orcamentoId);
+  if (!itens) return { erro: "Orçamento não encontrado." };
+  const ids = [...new Set(itens.map((i) => i.produto_id).filter((x): x is string => !!x))];
+  const { data: proprios } = ids.length
+    ? await supabase.from("produtos").select("id, multiplicador").in("id", ids).not("multiplicador", "is", null)
+    : { data: [] as { id: string; multiplicador: number | null }[] };
+  const multProduto = new Map((proprios ?? []).map((p) => [p.id, Number(p.multiplicador)]));
+  const { error: e1 } = await supabase
+    .from("orcamentos")
+    .update({ multiplicador: mult })
+    .eq("id", orcamentoId)
+    .select("id")
+    .single();
+  if (e1) return { erro: "Não foi possível alterar (o orçamento ainda pode ser alterado?)." };
+  let mantidos = 0;
+  for (const i of itens) {
+    const proprio = i.produto_id ? multProduto.get(i.produto_id) : undefined;
+    if (proprio !== undefined) mantidos++;
+    const m = proprio ?? mult;
+    const preco = calcularPrecoItem({
+      custoComIpi: Number(i.custo_com_ipi),
+      multiplicador: m,
+      aliquotaIpi: Number(i.aliquota_ipi),
+      desconto,
+    }).precoComIpi;
+    const { error } = await supabase
+      .from("orcamento_itens")
+      .update({ multiplicador: m, desconto, preco_com_ipi: preco })
+      .eq("id", i.id);
+    if (error) return { erro: "Não foi possível recalcular todos os itens." };
+  }
+  revalidatePath(`/orcamentos/${orcamentoId}`);
+  const extra = mantidos ? ` (${mantidos} com multiplicador próprio, como anéis e parafusos, mantiveram o deles)` : "";
+  return { ok: `${itens.length} item(ns) recalculado(s)${extra}.` };
 }
 
 export async function removerItem(itemId: number): Promise<{ erro?: string }> {

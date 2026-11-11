@@ -2,19 +2,34 @@
 
 import { useState, useTransition } from "react";
 import { Trash2 } from "lucide-react";
-import { desmembrarIpi, formatarMultiplicador, totalItem } from "@mt-saneamento/regras";
+import { desmembrarIpi, formatarMultiplicador, OPCOES_DESCONTO, totalItem } from "@mt-saneamento/regras";
 import { useAvisar, useConfirmar } from "@/components/feedback";
 import { Aviso, Botao, Cartao, cx } from "@/components/ui";
 import { moeda, qtd } from "@/lib/formato";
 import type { ItemOrcamento } from "@/lib/orcamentos";
-import { atualizarItem, entregaParaTodos, removerItem } from "../acoes";
+import { atualizarItem, entregaParaTodos, multiplicadorParaTodos, removerItem } from "../acoes";
 
 const br = (n: number) => String(n).replace(".", ",");
+/** 0,03 → "3" (a lista de desconto trabalha em % inteiro). */
+const pct = (d: number) => String(Math.round(d * 100));
+
+function SelectDesconto({ valor, onChange, className, id }: { valor: string; onChange: (v: string) => void; className?: string; id?: string }) {
+  return (
+    <select id={id} value={valor} onChange={(e) => onChange(e.target.value)} className={className}>
+      {OPCOES_DESCONTO.map((d) => (
+        <option key={d} value={pct(d)}>
+          {d === 0 ? "Sem desconto" : `${pct(d)}%`}
+        </option>
+      ))}
+    </select>
+  );
+}
 
 function LinhaItem({ i, editavel, n }: { i: ItemOrcamento; editavel: boolean; n: number }) {
   const inicial = {
     quantidade: br(Number(i.quantidade)),
     multiplicador: formatarMultiplicador(Number(i.multiplicador)),
+    desconto: pct(Number(i.desconto)),
     aplicacao: i.aplicacao as "ÁGUA" | "ESGOTO",
     entrega: i.entrega ?? "",
     material: i.material,
@@ -45,6 +60,7 @@ function LinhaItem({ i, editavel, n }: { i: ItemOrcamento; editavel: boolean; n:
           </span>
           <span className="num block text-xs">
             custo {moeda(Number(i.custo_com_ipi))} × {formatarMultiplicador(Number(i.multiplicador))}
+            {Number(i.desconto) > 0 ? <span className="font-semibold text-alerta"> − {pct(Number(i.desconto))}%</span> : null}
             <span className={cx("ml-1 font-semibold", margem < 0 ? "text-perigo" : margem < 30 ? "text-alerta" : "text-ok")}>
               ({margem.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%)
             </span>
@@ -60,7 +76,7 @@ function LinhaItem({ i, editavel, n }: { i: ItemOrcamento; editavel: boolean; n:
             Descrição na proposta
             <input value={v.descricao} onChange={(e) => setV({ ...v, descricao: e.target.value })} className="mt-1 min-h-10 w-full rounded-lg border border-borda bg-superficie px-2 text-sm" />
           </label>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-6">
             <label className="block text-xs font-medium">
               Quantidade ({i.unidade})
               <input inputMode="decimal" value={v.quantidade} onChange={(e) => setV({ ...v, quantidade: e.target.value })} className="num mt-1 min-h-10 w-full rounded-lg border border-borda bg-superficie px-2 text-right" />
@@ -68,6 +84,14 @@ function LinhaItem({ i, editavel, n }: { i: ItemOrcamento; editavel: boolean; n:
             <label className="block text-xs font-medium">
               Multiplicador
               <input inputMode="decimal" value={v.multiplicador} onChange={(e) => setV({ ...v, multiplicador: e.target.value })} className="num mt-1 min-h-10 w-full rounded-lg border border-borda bg-superficie px-2 text-right" />
+            </label>
+            <label className="block text-xs font-medium">
+              Desconto (máx. 5%)
+              <SelectDesconto
+                valor={v.desconto}
+                onChange={(d) => setV({ ...v, desconto: d })}
+                className="mt-1 min-h-10 w-full rounded-lg border border-borda bg-superficie px-2 text-sm"
+              />
             </label>
             <label className="block text-xs font-medium">
               Aplicação
@@ -126,8 +150,21 @@ function LinhaItem({ i, editavel, n }: { i: ItemOrcamento; editavel: boolean; n:
   );
 }
 
-export function ListaItens({ itens, editavel, orcamentoId }: { itens: ItemOrcamento[]; editavel: boolean; orcamentoId: number }) {
+export function ListaItens({
+  itens,
+  editavel,
+  orcamentoId,
+  multiplicador,
+}: {
+  itens: ItemOrcamento[];
+  editavel: boolean;
+  orcamentoId: number;
+  multiplicador: number;
+}) {
   const [entrega, setEntrega] = useState("");
+  const [multTodos, setMultTodos] = useState(formatarMultiplicador(multiplicador));
+  const [descTodos, setDescTodos] = useState("0");
+  const avisar = useAvisar();
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
   if (!itens.length) return <p className="rounded-2xl border border-dashed border-borda p-6 text-center text-sm text-texto-suave">Nenhum item ainda.</p>;
@@ -135,7 +172,7 @@ export function ListaItens({ itens, editavel, orcamentoId }: { itens: ItemOrcame
     <>
       <Cartao className="divide-y divide-borda">
         {itens.map((i, k) => (
-          <LinhaItem key={`${i.id}-${i.preco_com_ipi}-${i.quantidade}-${i.aplicacao}-${i.entrega}-${i.material}-${i.descricao}`} i={i} editavel={editavel} n={k + 1} />
+          <LinhaItem key={`${i.id}-${i.desconto}-${i.multiplicador}-${i.preco_com_ipi}-${i.quantidade}-${i.aplicacao}-${i.entrega}-${i.material}-${i.descricao}`} i={i} editavel={editavel} n={k + 1} />
         ))}
       </Cartao>
       <datalist id="materiais">
@@ -171,6 +208,45 @@ export function ListaItens({ itens, editavel, orcamentoId }: { itens: ItemOrcame
             Todos IMEDIATO
           </button>
           {erro ? <span className="text-perigo">{erro}</span> : null}
+        </div>
+      ) : null}
+      {editavel ? (
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+          <label htmlFor="mult-todos" className="text-texto-suave">
+            Multiplicador para todos:
+          </label>
+          <input
+            id="mult-todos"
+            inputMode="decimal"
+            value={multTodos}
+            onChange={(e) => setMultTodos(e.target.value)}
+            list="multiplicadores"
+            className="num min-h-9 w-20 rounded-lg border border-borda bg-superficie px-2 text-right"
+          />
+          <label htmlFor="desc-todos" className="text-texto-suave">
+            Desconto:
+          </label>
+          <SelectDesconto id="desc-todos" valor={descTodos} onChange={setDescTodos} className="min-h-9 rounded-lg border border-borda bg-superficie px-2" />
+          <button
+            type="button"
+            disabled={ocupado}
+            onClick={() =>
+              iniciar(async () => {
+                const r = await multiplicadorParaTodos(orcamentoId, multTodos, descTodos);
+                setErro(r.erro ?? null);
+                if (r.ok) avisar(r.ok);
+              })
+            }
+            className="rounded-lg border border-borda bg-superficie px-3 py-1.5 font-medium disabled:opacity-50"
+          >
+            Aplicar em todos
+          </button>
+          <datalist id="multiplicadores">
+            <option value="1,5" />
+            <option value="1,45" />
+            <option value="1,4" />
+            <option value="1,35" />
+          </datalist>
         </div>
       ) : null}
     </>

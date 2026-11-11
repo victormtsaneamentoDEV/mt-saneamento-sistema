@@ -86,7 +86,7 @@ async function main() {
 
     // Desconto: multiplicador 1,45 no avulso → 38 × 1,45 = 55,1 → R$ 56.
     await page.getByRole("button", { name: /Joelho 45 graus ø 50 mm/ }).click();
-    await page.getByLabel("Multiplicador").fill("1,45");
+    await page.getByLabel("Multiplicador", { exact: true }).fill("1,45");
     await page.getByRole("button", { name: "Salvar item" }).click();
     await page.getByText(/9 UN × R\$ 56,00/).waitFor();
     ok("desconto pelo multiplicador (1,45 → R$ 56,00) e margem recalculada");
@@ -101,7 +101,7 @@ async function main() {
 
     // Prazo para todos + dados do cliente (completa o cadastro).
     await page.getByPlaceholder("dias ou IMEDIATO").fill("10");
-    await page.getByRole("button", { name: "Aplicar" }).click();
+    await page.getByRole("button", { name: "Aplicar", exact: true }).click();
     await page.getByText(/entrega 10 dias/).first().waitFor();
     await page.getByLabel("Contato").fill("Fulano Teste");
     await page.getByLabel("E-mail").fill("compras@teste.invalid");

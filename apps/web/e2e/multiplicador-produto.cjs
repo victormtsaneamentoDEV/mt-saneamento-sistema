@@ -42,8 +42,38 @@ const { E2E_SENHA: SENHA, E2E_VENDAS: VENDAS } = process.env;
   const texto = await page.locator("main").innerText();
   assert.match(texto, /× 1,5\b/, "os outros itens continuam com × 1,5");
   console.log("ok - itens que não são anel continuam com o multiplicador do orçamento (× 1,5)");
+
+  // PARAFUSO 16/80: custo 12,48 × 2 = 24,96 → R$ 25 (parafusos × 2, como os anéis).
+  await page.getByPlaceholder(/Buscar item/).fill("parafuso galvanizado 16/80");
+  await page.getByRole("button", { name: /^PARAFUSO SEXTAVADO .*16\/80/ }).first().click();
+  await page.getByLabel(/^Quantidade/).fill("7");
+  await page.getByRole("button", { name: "Adicionar ao orçamento" }).click();
+  await page.getByText(/7 UN × R\$ 25,00/).waitFor();
+  console.log("ok - parafuso 16/80: 12,48 × 2 = 24,96 → R$ 25,00");
+
+  // Desconto de 5% no tubo: 298,4441 × 1,5 × 0,95 = 425,28 → R$ 426.
+  await page.getByRole("button", { name: /TUBO TK9JGSAZ 100 6000/ }).first().click();
+  const opcoes = await page.getByLabel("Desconto (máx. 5%)").locator("option").allInnerTexts();
+  assert.deepEqual(opcoes, ["Sem desconto", "1%", "2%", "3%", "4%", "5%"], "desconto só até 5%");
+  await page.getByLabel("Desconto (máx. 5%)").selectOption("5");
+  await page.getByRole("button", { name: "Salvar item" }).click();
+  await page.getByText(/12 M × R\$ 426,00/).waitFor();
+  await page.getByText("− 5%").first().waitFor();
+  console.log("ok - desconto 5% no item (lista de 0% a 5%): R$ 448 → R$ 426");
+
+  // Multiplicador 1,35 para todos, sem desconto: tubo 298,4441 × 1,35 = 402,9 → R$ 403; anéis e parafusos mantêm × 2.
+  await page.getByLabel("Multiplicador para todos:").fill("1,35");
+  await page.getByLabel("Desconto:").selectOption("0");
+  await page.getByRole("button", { name: "Aplicar em todos" }).click();
+  await page.getByText(/recalculado/).waitFor();
+  await page.getByText(/12 M × R\$ 403,00/).waitFor();
+  await page.getByText(/10 UN × R\$ 6,00/).waitFor();
+  await page.getByText(/7 UN × R\$ 25,00/).waitFor();
+  assert.equal(await page.getByText("− 5%").count(), 0, "desconto zerado em todos");
+  console.log("ok - multiplicador 1,35 para todos (R$ 403,00/m); anéis e parafusos mantêm × 2");
+
   await b.close();
-  console.log("\n3 verificações ok");
+  console.log("\n6 verificações ok");
 })().catch((e) => {
   console.error(e);
   process.exit(1);

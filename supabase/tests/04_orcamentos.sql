@@ -53,6 +53,19 @@ insert into orcamento_itens (orcamento_id, ordem, origem, descricao, unidade, qu
 select id, 90, 'AVULSO', 'RSGV R23FC_GTW_R08.10/16 80', 'UN', 1, 432, 0, 1.66666667, 720 from orcamentos where numero = 1 and vendedor_id = auth.uid();
 select pg_temp.checar(exists (select 1 from orcamento_itens where ordem = 90 and preco_com_ipi = 720), 'banco aceita custo ÷ 0,60 exato (432 → 720)');
 delete from orcamento_itens where ordem = 90;
+-- Desconto por item: até 5% (preço = ceil(custo × mult × (1 − desconto))).
+insert into orcamento_itens (orcamento_id, ordem, origem, descricao, unidade, quantidade, custo_com_ipi, aliquota_ipi, multiplicador, desconto, preco_com_ipi)
+select id, 91, 'AVULSO', 'CURVA C22FF.10/16 150', 'UN', 1, 404.3373, 0.0325, 1.5, 0.05, 577 from orcamentos where numero = 1 and vendedor_id = auth.uid();
+select pg_temp.checar(exists (select 1 from orcamento_itens where ordem = 91 and preco_com_ipi = 577), 'desconto de 5%: 404,34 × 1,5 × 0,95 → 577');
+do $$ begin
+  begin
+    insert into orcamento_itens (orcamento_id, ordem, origem, descricao, unidade, quantidade, custo_com_ipi, aliquota_ipi, multiplicador, desconto, preco_com_ipi)
+    select id, 92, 'AVULSO', 'DESCONTO DEMAIS', 'UN', 1, 100, 0.0325, 1.5, 0.06, 141 from orcamentos where numero = 1 and vendedor_id = auth.uid();
+    raise exception 'FALHOU: aceitou desconto de 6%%';
+  exception when check_violation then raise notice 'ok - banco recusa desconto acima de 5%%';
+  end;
+end $$;
+delete from orcamento_itens where ordem = 91;
 reset role;
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000f1';  -- Marco
@@ -150,12 +163,15 @@ reset role;
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 update orcamentos set obra = 'ETA Petrópolis' where numero = 2 and vendedor_id = auth.uid();
-insert into orcamento_itens (orcamento_id, ordem, origem, descricao, unidade, quantidade, custo_com_ipi, aliquota_ipi, multiplicador, preco_com_ipi, entrega, material)
-select id, 1, 'AVULSO', 'CURVA C45FF.10 600', 'UN', 2, 100, 0, 1.6, 160, 'IMEDIATO', 'FF' from orcamentos where numero = 2 and vendedor_id = auth.uid();
+insert into orcamento_itens (orcamento_id, ordem, origem, descricao, unidade, quantidade, custo_com_ipi, aliquota_ipi, multiplicador, desconto, preco_com_ipi, entrega, material)
+select id, 1, 'AVULSO', 'CURVA C45FF.10 600', 'UN', 2, 100, 0, 1.6, 0.03, 156, 'IMEDIATO', 'FF' from orcamentos where numero = 2 and vendedor_id = auth.uid();
 select nova_versao_orcamento((select id from orcamentos where numero = 2 and vendedor_id = auth.uid() and atual));
 select pg_temp.checar((select o.obra = 'ETA Petrópolis' and i.entrega = 'IMEDIATO' and i.material = 'FF'
                        from orcamentos o join orcamento_itens i on i.orcamento_id = o.id where o.numero = 2 and o.versao = 2 and o.vendedor_id = auth.uid()),
   'nova versão copia OBRA, entrega "IMEDIATO" e material');
+select pg_temp.checar((select i.desconto = 0.03 and i.preco_com_ipi = 156
+                       from orcamentos o join orcamento_itens i on i.orcamento_id = o.id where o.numero = 2 and o.versao = 2 and o.vendedor_id = auth.uid()),
+  'nova versão copia o desconto do item (3%: 100 × 1,6 × 0,97 → 156)');
 select pg_temp.checar((select apagar_orcamento((select id from orcamentos where numero = 2 and versao = 2 and vendedor_id = auth.uid()))) = 2,
   'apagar orçamento apaga todas as versões');
 select pg_temp.checar((select count(*) = 0 from orcamentos where numero = 2 and vendedor_id = auth.uid()) and

@@ -67,7 +67,14 @@ export interface EntradaPreco {
   multiplicador: number;
   /** Alíquota de IPI em fração (0,0325 = 3,25%). */
   aliquotaIpi: number;
+  /** Desconto do item em fração (0 a 0,05 = no máximo 5%). */
+  desconto?: number;
 }
+
+/** Desconto máximo por item (Victor, 11/11/2026): 5%. */
+export const DESCONTO_MAXIMO = 0.05;
+/** Opções da lista de desconto: 0%, 1%, … 5%. */
+export const OPCOES_DESCONTO = [0, 0.01, 0.02, 0.03, 0.04, 0.05] as const;
 
 export interface PrecoItem {
   /** Preço unitário de venda COM IPI — sempre reais inteiros. */
@@ -101,19 +108,25 @@ export function desmembrarIpi(precoComIpi: number, aliquotaIpi: number) {
 }
 
 /**
- * Regra de preço da MT Saneamento (confirmada pelo Victor em 10/11/2026):
- *   preço com IPI = ARRED.PARA.CIMA(custo com IPI × multiplicador) em reais inteiros
+ * Regra de preço da MT Saneamento (confirmada pelo Victor em 10/11/2026; desconto em 11/11/2026):
+ *   preço com IPI = ARRED.PARA.CIMA(custo com IPI × multiplicador × (1 − desconto)) em reais inteiros
  *   preço sem IPI = preço com IPI ÷ (1 + alíquota de IPI)
  */
 export function calcularPrecoItem({
   custoComIpi,
   multiplicador,
   aliquotaIpi,
+  desconto = 0,
 }: EntradaPreco): PrecoItem {
   if (!(custoComIpi >= 0)) throw new Error("Custo inválido.");
   if (!(multiplicador > 0))
     throw new Error("Multiplicador inválido: precisa ser maior que zero.");
-  const precoComIpi = arredondarParaCimaReais(custoComIpi * multiplicador);
+  if (!(desconto >= 0 && desconto <= DESCONTO_MAXIMO + 1e-9))
+    throw new Error("Desconto máximo por item é 5%.");
+  // Igual ao banco: ceil(round(custo × multiplicador × (1 − desconto), 4)).
+  const precoComIpi = arredondarParaCimaReais(
+    custoComIpi * multiplicador * (1 - desconto),
+  );
   const { precoSemIpi, ipiUnitario } = desmembrarIpi(precoComIpi, aliquotaIpi);
   const margemUnitaria = arredondar2(precoComIpi - custoComIpi);
   return {
