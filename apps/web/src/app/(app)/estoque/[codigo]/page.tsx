@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowDownToLine, ArrowUpFromLine, SlidersHorizontal } from "lucide-react";
+import { calcularPrecoItem } from "@mt-saneamento/regras";
 import { SeloStatus } from "@/components/selo-status";
 import { Aviso, Cartao, Titulo } from "@/components/ui";
 import { dataHora, moeda, qtd } from "@/lib/formato";
@@ -47,6 +48,10 @@ export default async function Produto({
   const marcas = Object.entries((p.por_marca ?? {}) as Record<string, number>);
   const custo = veCusto(s.papel);
   const editaCadastro = ["admin", "gerente", "vendas"].includes(s.papel);
+  // Preço de venda (com IPI) = custo × multiplicador do produto (ou o padrão 1,6), arredondado para cima.
+  const { data: cad } = custo ? await supabase.from("produtos").select("multiplicador").eq("id", p.id).maybeSingle() : { data: null };
+  const multVenda = cad?.multiplicador == null ? 1.6 : Number(cad.multiplicador);
+  const precoVenda = p.valor_unitario == null ? null : calcularPrecoItem({ custoComIpi: Number(p.valor_unitario), multiplicador: multVenda, aliquotaIpi: 0.0325 }).precoComIpi;
 
   return (
     <>
@@ -79,6 +84,10 @@ export default async function Produto({
             <div>
               <dt className="text-texto-suave">Valor total</dt>
               <dd className="num font-semibold">{moeda(p.valor_total)}</dd>
+            </div>
+            <div className="col-span-2">
+              <dt className="text-texto-suave">Preço de venda (custo × {String(multVenda).replace(".", ",")}, arredondado para cima)</dt>
+              <dd className="num font-semibold">{precoVenda === null ? "—" : moeda(precoVenda)}</dd>
             </div>
           </dl>
         ) : null}

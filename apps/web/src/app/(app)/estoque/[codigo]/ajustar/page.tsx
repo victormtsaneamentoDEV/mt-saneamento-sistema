@@ -19,7 +19,7 @@ export default async function Ajustar({ params }: { params: Promise<{ codigo: st
   const supabase = await clienteServidor();
   const { data: p } = await supabase
     .from("produtos")
-    .select("id, codigo, descricao, categoria_id, dn, medida, unidade, estoque_minimo, codigo_sap, ativo")
+    .select("id, codigo, descricao, categoria_id, dn, medida, unidade, estoque_minimo, codigo_sap, multiplicador, ativo")
     .eq("codigo", codigo)
     .maybeSingle();
   if (!p) notFound();
@@ -81,6 +81,7 @@ export default async function Ajustar({ params }: { params: Promise<{ codigo: st
                 unidade: p.unidade,
                 estoqueMinimo: String(p.estoque_minimo).replace(".", ","),
                 codigoSap: p.codigo_sap ?? "",
+                multiplicador: p.multiplicador == null ? "" : String(p.multiplicador).replace(".", ","),
                 ativo: p.ativo,
               }}
               categorias={categorias ?? []}

@@ -28,6 +28,7 @@ export async function salvarCadastro(d: {
   unidade: string;
   estoqueMinimo: string;
   codigoSap: string;
+  multiplicador: string;
   ativo: boolean;
 }): Promise<R> {
   const s = await exigirSessaoAtiva();
@@ -41,6 +42,10 @@ export async function salvarCadastro(d: {
   if (minimo === null || minimo < 0) return { erro: "Estoque mínimo inválido." };
   if (!["UN", "M", "MM"].includes(d.unidade)) return { erro: "Unidade inválida." };
   if (d.unidade === "UN" && !Number.isInteger(minimo)) return { erro: "Em UN o mínimo é um número inteiro." };
+  const multiplicador = d.multiplicador.trim() ? lerQuantidade(d.multiplicador) : null;
+  if (d.multiplicador.trim() && (multiplicador === null || multiplicador <= 0 || multiplicador > 10)) {
+    return { erro: "Multiplicador inválido (ex.: 2 ou 1,6). Vazio = usa o do orçamento." };
+  }
   const categoriaId = Number(d.categoriaId);
   if (!Number.isInteger(categoriaId) || categoriaId <= 0) return { erro: "Escolha a categoria." };
 
@@ -62,6 +67,7 @@ export async function salvarCadastro(d: {
       unidade: d.unidade,
       estoque_minimo: minimo,
       codigo_sap: d.codigoSap.trim() || null,
+      multiplicador,
       ativo: d.ativo,
     })
     .eq("id", d.produtoId)
