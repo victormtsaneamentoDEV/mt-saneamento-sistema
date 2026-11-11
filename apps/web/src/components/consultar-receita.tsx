@@ -12,7 +12,8 @@ export const URL_RECEITA_CNPJ = "https://solucoes.receita.fazenda.gov.br/Servico
 export function ConsultarReceita({ campo }: { campo: string }) {
   const [aviso, setAviso] = useState("");
   return (
-    <span className="mt-1 flex flex-wrap items-center gap-x-2 text-xs">
+    // Mesmo visual do "Consultar Sintegra ↗" da inscrição estadual.
+    <div className="mt-1 flex flex-wrap gap-x-3 text-xs">
       <a
         className="font-medium text-marca"
         href={URL_RECEITA_CNPJ}
@@ -34,6 +35,6 @@ export function ConsultarReceita({ campo }: { campo: string }) {
         Consultar CNPJ na Receita ↗
       </a>
       {aviso ? <span className="text-texto-suave">{aviso}</span> : null}
-    </span>
+    </div>
   );
 }
