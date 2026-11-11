@@ -10,6 +10,9 @@ const fs = require("node:fs");
 
 const URL_BASE = process.env.E2E_URL ?? "http://localhost:3000";
 const { E2E_SENHA: SENHA, E2E_VENDAS: VENDAS, MOCK_LOG } = process.env;
+// Modelo/esforço esperados (o padrão é Haiku 5.5 no esforço máximo; troque com E2E_IA_MODELO / E2E_IA_ESFORCO).
+const MODELO = process.env.E2E_IA_MODELO ?? "claude-haiku-5-5";
+const ESFORCO = process.env.E2E_IA_ESFORCO ?? "max";
 
 (async () => {
   const b = await chromium.launch();
@@ -60,15 +63,27 @@ const { E2E_SENHA: SENHA, E2E_VENDAS: VENDAS, MOCK_LOG } = process.env;
 
   const reqs = fs.readFileSync(MOCK_LOG, "utf8").trim().split("\n").map((l) => JSON.parse(l));
   const r0 = reqs[0];
-  assert.equal(r0.body.model, "claude-opus-5-5");
+  assert.equal(r0.body.model, MODELO);
+  assert.equal(r0.body.output_config.effort, ESFORCO);
   assert.deepEqual(r0.body.tools.map((t) => t.name).sort(), ["buscar_itens", "calcular_tubo_fabricado", "propor_itens"]);
-  assert.equal(r0.body.fallbacks, "default");
-  assert.match(r0.headers.beta ?? "", /server-side-fallback-2026-07-01/);
+  if (MODELO === "claude-haiku-5-5") {
+    assert.equal(r0.body.fallbacks, undefined, "Haiku 5.5 não tem fallback de recusa");
+  } else {
+    assert.equal(r0.body.fallbacks, "default");
+    assert.match(r0.headers.beta ?? "", /server-side-fallback-2026-07-01/);
+  }
   assert.equal(r0.headers.key, "presente");
   assert.match(r0.body.system[0].text, /orçamentista da MT Saneamento/);
   assert.match(JSON.stringify(r0.body.messages), /3 curvas 90 bolsa DN 200/);
   assert.ok(reqs.length >= 4, `voltas da IA: ${reqs.length}`);
-  ok(`chamada certa à API: modelo claude-opus-5-5, 3 ferramentas, fallback ligado, ${reqs.length} voltas`);
+  ok(`chamada certa à API: modelo ${MODELO}, esforço ${ESFORCO}, 3 ferramentas, ${reqs.length} voltas`);
+
+  await page.goto(`${URL_BASE}/mais`);
+  await page.getByText("Meus dados da proposta").waitFor();
+  assert.equal(await page.getByText("Inteligência artificial").count(), 0);
+  await page.goto(`${URL_BASE}/mais/ia`);
+  await page.waitForURL(`${URL_BASE}/mais`);
+  ok("só o admin vê e muda a configuração da IA");
 
   await b.close();
   console.log(`\n${n} verificações ok`);

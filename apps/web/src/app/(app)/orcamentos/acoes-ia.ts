@@ -1,6 +1,7 @@
 "use server";
 
 import Anthropic from "@anthropic-ai/sdk";
+import { lerConfigIa } from "@/lib/ia/opcoes";
 import { lerPedido, type Anexo, type ItemProposto } from "@/lib/ia/orcamentista";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
@@ -53,6 +54,10 @@ export async function lerPedidoComIa(
   }
   if (!anexo && texto.trim().length < 5) return { erro: "Cole o pedido do cliente ou anexe o arquivo." };
 
+  const { data: cfgs } = await supabase.from("configuracoes").select("chave, valor").in("chave", ["ia_modelo", "ia_esforco"]);
+  const cfgMap = new Map((cfgs ?? []).map((c) => [c.chave, c.valor]));
+  const cfg = lerConfigIa(cfgMap.get("ia_modelo"), cfgMap.get("ia_esforco"));
+
   const unidades = new Map<string, string>();
   const tubosOk = new Set<string>();
   const chaveTubo = (t: { dn: number; extremidades: string; comprimento_mm: number; aba: boolean; pn: number; aplicacao?: string }) =>
@@ -78,7 +83,7 @@ export async function lerPedidoComIa(
         if (!p.erro) tubosOk.add(chaveTubo(t));
         return p;
       },
-    });
+    }, cfg);
     console.info("IA orçamento", { orcamentoId, usuario: s.usuarioId, itens: r.itens.length, ...r.uso });
     const itens: ItemRascunho[] = r.itens.map((i, k) => {
       const valido =

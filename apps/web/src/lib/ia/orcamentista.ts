@@ -9,7 +9,9 @@ import { z } from "zod";
  * Ele NÃO grava nada: devolve a proposta de itens, e o vendedor escolhe o que entra no orçamento.
  */
 
-export const MODELO_IA = "claude-opus-5-5";
+import { ESFORCO_PADRAO, MODELO_PADRAO, MODELOS_IA, type EsforcoIa, type ModeloIa } from "./opcoes";
+
+export { ESFORCOS_IA, lerConfigIa, MODELOS_IA } from "./opcoes";
 
 const Extremidades = z.enum(["FLANGE_FLANGE", "FLANGE_PONTA", "FLANGE_BOLSA", "PONTA_PONTA", "PONTA_BOLSA"]);
 const Aplicacao = z.enum(["ÁGUA", "ESGOTO"]);
@@ -76,7 +78,12 @@ export interface ResultadoLeitura {
 }
 
 /** Roda o agente. Lança erro amigável se a chave da API não estiver configurada ou a API recusar. */
-export async function lerPedido(texto: string, anexo: Anexo | null, f: FerramentasOrcamento): Promise<ResultadoLeitura> {
+export async function lerPedido(
+  texto: string,
+  anexo: Anexo | null,
+  f: FerramentasOrcamento,
+  cfg: { modelo: ModeloIa; esforco: EsforcoIa } = { modelo: MODELO_PADRAO, esforco: ESFORCO_PADRAO },
+): Promise<ResultadoLeitura> {
   if (!process.env.ANTHROPIC_API_KEY) {
     throw new Error("A IA ainda não está configurada: falta a chave ANTHROPIC_API_KEY nas variáveis da Vercel.");
   }
@@ -130,15 +137,19 @@ export async function lerPedido(texto: string, anexo: Anexo | null, f: Ferrament
   }
   conteudo.push({ type: "text", text: `Pedido do cliente:\n\n${texto.trim() || "(veja o arquivo anexo)"}` });
 
+  // Opus/Sonnet: se a IA recusar, a API tenta outro modelo sozinha (fallback). O Haiku 5.5 não tem esse recurso.
+  const fallback = MODELOS_IA[cfg.modelo].fallback
+    ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }
+    : {};
   const final = await client.beta.messages.toolRunner({
-    model: MODELO_IA,
+    model: cfg.modelo,
+    // 16 mil é o teto sem streaming (acima disso o SDK exige streaming); sobra para o rascunho de um pedido.
     max_tokens: 16000,
     max_iterations: 60,
     // Histórico completo a cada volta (sem "message thread"): mais simples e previsível.
     thread: false,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    output_config: { effort: "medium" },
+    ...fallback,
+    output_config: { effort: cfg.esforco },
     system: [{ type: "text", text: SISTEMA, cache_control: { type: "ephemeral" } }],
     tools: [buscar, tubo, propor],
     messages: [{ role: "user", content: conteudo }],
