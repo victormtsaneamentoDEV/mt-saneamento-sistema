@@ -4,6 +4,7 @@ import { BarrasHorizontais, BarrasVerticais } from "@/components/graficos";
 import { Cartao, cx } from "@/components/ui";
 import { inteiro, moeda } from "@/lib/formato";
 import { ETAPAS, NOME_ETAPA, type Etapa } from "@/lib/pedidos";
+import { NumeroContando } from "@/components/numero-contando";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { InicioTopo } from "./inicio-topo";
@@ -113,7 +114,7 @@ function Indicador({
           tom === "ok" && "text-ok",
         )}
       >
-        {valor}
+        <NumeroContando texto={valor} />
       </p>
       {detalhe ? (
         <p className="mt-0.5 text-xs text-texto-suave">{detalhe}</p>
@@ -237,10 +238,10 @@ export default async function Inicio({
       {/* Destaques */}
       <div className="grid gap-3 md:grid-cols-2">
         {p.vendido_mes !== undefined ? (
-          <Cartao className="bg-marca p-5 text-sobre-marca">
+          <Cartao className="brilho bg-marca p-5 text-sobre-marca">
             <p className="text-sm opacity-90">Vendido em {mesLongo(p.mes)}</p>
             <p className="num mt-1 text-3xl font-bold">
-              {moeda(p.vendido_mes)}
+              <NumeroContando texto={moeda(p.vendido_mes)} />
             </p>
             <p className="num mt-1 text-sm opacity-90">
               {inteiro(p.pedidos_mes)}{" "}
@@ -251,7 +252,7 @@ export default async function Inicio({
         {p.ve_custo ? (
           <Cartao
             className={cx(
-              "p-5",
+              "brilho p-5",
               p.vendido_mes === undefined &&
                 "bg-marca text-sobre-marca",
             )}
@@ -259,15 +260,19 @@ export default async function Inicio({
             <p className="text-sm opacity-90">
               Valor em estoque (custo com IPI)
             </p>
-            <p className="num mt-1 text-3xl font-bold">{moeda(e.valor)}</p>
+            <p className="num mt-1 text-3xl font-bold">
+              <NumeroContando texto={moeda(e.valor)} />
+            </p>
             <p className="num mt-1 text-sm opacity-80">
               {inteiro(e.unidades)} unidades
             </p>
           </Cartao>
         ) : (
-          <Cartao className="p-5">
+          <Cartao className="brilho p-5">
             <p className="text-sm text-texto-suave">Unidades em estoque</p>
-            <p className="num mt-1 text-3xl font-bold">{inteiro(e.unidades)}</p>
+            <p className="num mt-1 text-3xl font-bold">
+              <NumeroContando texto={inteiro(e.unidades)} />
+            </p>
           </Cartao>
         )}
       </div>

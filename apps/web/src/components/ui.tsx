@@ -6,7 +6,9 @@ export function cx(...c: Array<string | false | null | undefined>) {
 }
 
 export function Cartao({ className, ...p }: ComponentProps<"div">) {
-  return <div className={cx("rounded-2xl border border-borda bg-superficie", className)} {...p} />;
+  // Fundo branco só quando não veio outra cor (senão "bg-superficie" ganha de "bg-marca" e o cartão azul some).
+  const temFundo = /(^|\s)bg-/.test(className ?? "");
+  return <div className={cx("rounded-2xl border border-borda", !temFundo && "bg-superficie", className)} {...p} />;
 }
 
 const estilosBotao = {

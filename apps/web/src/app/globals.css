@@ -127,3 +127,80 @@ dialog.janela[open] {
 @media (prefers-reduced-motion: reduce) {
   .barra-progresso { animation: none; width: 100%; opacity: 0.6; }
 }
+
+/* ------------------------------------------------------------------------------------------------
+ * Visual da marca MT (11/11/2026) — efeitos leves em CSS (estilo Spell UI, sem biblioteca extra).
+ * Tudo desliga com "reduzir movimento" do aparelho.
+ * ---------------------------------------------------------------------------------------------- */
+
+/* 1) Tela de entrar: fundo azul da marca em gradiente que se move devagar + logo e frase entrando. */
+@keyframes gradiente-marca {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.fundo-marca-animado {
+  background: linear-gradient(125deg, #0e2566, #13307f 30%, #1d4fae 55%, #2aa0c8 80%, #13307f);
+  background-size: 300% 300%;
+  animation: gradiente-marca 18s ease-in-out infinite;
+}
+@keyframes logo-entra {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); filter: blur(4px); }
+}
+.logo-entra {
+  animation: logo-entra 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes revela {
+  from { opacity: 0; transform: translateY(0.4em); filter: blur(6px); }
+}
+.revela {
+  display: inline-block;
+  animation: revela 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* 3) Início: brilho que passa uma vez pelos cartões de destaque. */
+.brilho {
+  position: relative;
+  overflow: hidden;
+}
+.brilho::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.28) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: brilho-passa 1.4s ease-out 0.25s 1 both;
+  pointer-events: none;
+}
+@keyframes brilho-passa {
+  to { transform: translateX(120%); }
+}
+
+/* 4) Abertura do app instalado: logo da MT na tela azul e some sozinha (só no app instalado). */
+.abertura {
+  display: none;
+}
+@media (display-mode: standalone) {
+  .abertura {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    background: #13307f;
+    pointer-events: none;
+    animation: abertura-sai 0.45s ease-in 0.8s forwards;
+  }
+}
+@keyframes abertura-sai {
+  to { opacity: 0; visibility: hidden; }
+}
+
+/* 5) Reduzir movimento: sem gradiente andando, sem brilho, sem entradas e sem a tela de abertura. */
+@media (prefers-reduced-motion: reduce) {
+  .fundo-marca-animado { animation: none; background-position: 0% 50%; }
+  .logo-entra, .revela { animation: none; }
+  .brilho::after { display: none; }
+  .abertura { display: none !important; }
+}

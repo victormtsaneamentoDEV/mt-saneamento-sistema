@@ -13,6 +13,11 @@ export default async function LayoutApp({
   const s = await exigirSessaoAtiva();
   return (
     <div className="md:flex">
+      {/* Abertura do app instalado: logo da MT na tela azul por menos de 1 segundo (só no app instalado; CSS em globals.css). */}
+      <div className="abertura" aria-hidden>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.png" alt="" className="logo-entra h-16 w-auto brightness-0 invert" />
+      </div>
       <Suspense>
         <BarraProgresso />
       </Suspense>

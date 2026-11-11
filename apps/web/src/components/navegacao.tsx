@@ -45,8 +45,10 @@ function Selo({ n, className }: { n: number; className?: string }) {
 
 function Marca({ className }: { className?: string }) {
   return (
-    <span className={cx("inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-marca text-[13px] font-bold tracking-wide text-sobre-marca", className)} aria-hidden>
-      MT
+    <span className={cx("inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-marca", className)} aria-hidden>
+      {/* Símbolo M/T da MT Saneamento (branco) no quadrado azul da marca. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/marca-branca.png" alt="" width={22} height={22} className="size-[22px]" />
     </span>
   );
 }
@@ -118,9 +120,10 @@ export function Navegacao({ veOrcamentos = true, avisos = 0, nome = "", papel = 
       </nav>
 
       <nav aria-label="Principal" className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-borda bg-superficie px-3 py-5 md:flex">
-        <Link href="/" className="mb-5 flex items-center gap-2.5 px-2">
-          <Marca />
-          <span className="text-[15px] font-bold tracking-tight">MT Saneamento</span>
+        <Link href="/" className="mb-5 flex items-center px-2" aria-label="MT Saneamento — Início">
+          {/* Logo completa da MT (no tema escuro fica clara). */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="MT Saneamento" className="h-9 w-auto dark:brightness-0 dark:invert" />
         </Link>
         <Link
           href="/busca"
