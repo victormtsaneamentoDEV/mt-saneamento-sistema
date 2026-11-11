@@ -1,12 +1,12 @@
 /**
- * PDF da proposta (A4 paisagem, SEMPRE 1 página), gerado no servidor — igual à proposta RIO+ de 15/10/2026
+ * PDF da proposta (A4 EM PÉ / retrato, SEMPRE 1 página), gerado no servidor — modelo da proposta RIO+ de 15/10/2026
  * (planilha "BASE DE ORÇAMENTO", mesmo modelo da MVP Engenharia): cabeçalho da tabela cinza, "VALOR TOTAL=" escuro,
  * linhas pretas sob o nº da proposta e entre os dados da empresa e do cliente.
  * O que muda de um vendedor para outro são os dados do VENDEDOR (vêm do login).
  * Nenhuma coluna interna (custo, margem) sai no PDF.
  *
- * Medidas em pt (página 842 × 595), tiradas da RIO+: conteúdo de x=40,5 a 801,5; tabela começa em y≈263;
- * linhas de 14,5 pt. Com muitos itens tudo encolhe na mesma proporção (fator `s`) para não passar de 1 página.
+ * Medidas em pt (página 595 × 842, pedido do Victor em 11/11/2026): margens de 28 pt iguais nos dois lados (conteúdo de
+ * 539 pt), linhas de 13 pt. Com muitos itens tudo encolhe na mesma proporção (fator `s`) para não passar de 1 página.
  */
 import { Document, Font, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import { calcularLinhas, dataCurta, EMPRESA, fmt, type DadosProposta, type LinhaCalculada } from "./dados";
@@ -18,50 +18,54 @@ Font.registerHyphenationCallback((palavra) => [palavra]);
 const CINZA = "#7f7f7f";
 const ESCURO = "#383838";
 const PRETO = "#000000";
-const ALTURA_PAGINA = 595;
-const MARGEM_X = 40.5;
-const LARGURA = 842 - 2 * MARGEM_X; // 761
+const ALTURA_PAGINA = 842;
+const MARGEM_X = 28;
+const MARGEM_BAIXO = 24;
+const LARGURA = 595 - 2 * MARGEM_X; // 539
 
-/** Colunas da tabela (larguras em pt medidas na RIO+; somam 761). */
+/** Colunas da tabela (somam 539 = largura útil, alinhadas às margens). */
 const COLS: Array<{ titulo: string; w: number; alinhar: "left" | "center" | "right"; negrito?: boolean }> = [
-  { titulo: "ITEM", w: 53.5, alinhar: "center" },
-  { titulo: "DESCRIÇÃO", w: 251.5, alinhar: "left" },
-  { titulo: "MAT.", w: 43, alinhar: "center" },
-  { titulo: "APLIC.", w: 57.5, alinhar: "center" },
-  { titulo: "QTD.", w: 36.5, alinhar: "center" },
-  { titulo: "UN.", w: 27, alinhar: "center" },
-  { titulo: "VALOR UNIT.\nSEM IPI", w: 59, alinhar: "right" },
-  { titulo: "IPI UNIT.\n(R$)", w: 57.5, alinhar: "right" },
-  { titulo: "VALOR\nUNIT.\nCOM IPI", w: 49, alinhar: "right" },
-  { titulo: "TOTAL ITEM", w: 68, alinhar: "right", negrito: true },
-  { titulo: "ENTREGA\n(DIAS)", w: 58.5, alinhar: "center" },
+  { titulo: "ITEM", w: 24, alinhar: "center" },
+  { titulo: "DESCRIÇÃO", w: 175, alinhar: "left" },
+  { titulo: "MAT.", w: 28, alinhar: "center" },
+  { titulo: "APLIC.", w: 38, alinhar: "center" },
+  { titulo: "QTD.", w: 26, alinhar: "center" },
+  { titulo: "UN.", w: 20, alinhar: "center" },
+  { titulo: "VALOR UNIT.\nSEM IPI", w: 46, alinhar: "right" },
+  { titulo: "IPI UNIT.\n(R$)", w: 38, alinhar: "right" },
+  { titulo: "VALOR\nUNIT.\nCOM IPI", w: 44, alinhar: "right" },
+  { titulo: "TOTAL ITEM", w: 54, alinhar: "right", negrito: true },
+  { titulo: "ENTREGA\n(DIAS)", w: 46, alinhar: "center" },
 ];
-const X_TOTAL = COLS.slice(0, 7).reduce((s, c) => s + c.w, 0); // início de "VALOR TOTAL="
+const soma = (de: number, ate: number) => COLS.slice(de, ate).reduce((t, c) => t + c.w, 0);
+const X_TOTAL = soma(0, 6); // "VALOR TOTAL=" ocupa as 3 colunas de valor unitário…
+const L_TOTAL_ROTULO = soma(6, 9);
+const L_TOTAL_VALOR = soma(9, 11); // …e o valor ocupa TOTAL ITEM + ENTREGA (cabe R$ 9.999.999,99)
 
-/** Blocos de rótulo/valor (3 por linha): rótulos alinhados à direita terminando em 53, 404,5 e 633,5 pt do conteúdo. */
+/** Blocos de rótulo/valor (3 por linha, somam 539): [largura do rótulo, largura do valor]. */
 const CAMPOS: Array<[number, number]> = [
-  [53, 271.5],
-  [80, 119],
-  [110, 127.5],
+  [48, 156],
+  [60, 98],
+  [72, 105], // e-mail do vendedor cabe sem passar da margem
 ];
 
 /** Medidas-base (fator 1 = RIO+). */
 const B = {
-  topo: 22,
-  logoL: 240,
-  logoA: 63,
-  propostaA: 20,
-  campoEmpresa: 16.3,
-  campoCliente: 18.7,
-  cab: 38.5,
-  linha: 14.5,
-  total: 30,
-  obsTitulo: 22,
-  obsLinha: 14.6,
-  fonte: 8,
-  fonteRotulo: 8.2,
-  fonteTitulo: 11,
-  fonteTotal: 9,
+  topo: 26,
+  logoL: 210,
+  logoA: 55,
+  propostaA: 18,
+  campoEmpresa: 14,
+  campoCliente: 15.5,
+  cab: 30,
+  linha: 13,
+  total: 24,
+  obsTitulo: 20,
+  obsLinha: 13,
+  fonte: 6.8,
+  fonteRotulo: 7,
+  fonteTitulo: 10,
+  fonteTotal: 8,
 };
 
 /** Quantas linhas de texto a descrição ocupa (estimativa folgada: letra maiúscula média ≈ 0,64 da fonte). */
@@ -78,18 +82,19 @@ function alturaLinha(l: LinhaCalculada, s: number): number {
 /** Fator de escala para tudo caber numa folha (1 = tamanho da RIO+). */
 export function fatorEscala(linhas: LinhaCalculada[]): number {
   const fixo = (s: number) =>
-    (B.topo + B.logoA + 4 + B.propostaA + 1.5 + 5 * B.campoEmpresa + 1.5 + 4 * B.campoCliente + B.cab + 2 + B.total + B.obsTitulo + 5 * B.obsLinha + 10) * s;
+    (B.topo + B.logoA + 4 + B.propostaA + 1.5 + 5 * B.campoEmpresa + 1.5 + 4 * B.campoCliente + B.cab + 2 + B.total + B.obsTitulo + 5 * B.obsLinha) * s + MARGEM_BAIXO;
   const precisa = (s: number) => fixo(s) + linhas.reduce((t, l) => t + alturaLinha(l, s), 0);
   let s = 1;
   // Encolhe aos poucos até caber (a descrição quebra menos com letra menor).
-  while (s > 0.3 && precisa(s) > ALTURA_PAGINA) s = Math.round((s - 0.01) * 100) / 100;
+  // Folga de 8%: bordas, quebras de linha e o espaçamento real do texto ocupam um pouco mais que a estimativa.
+  while (s > 0.3 && precisa(s) > ALTURA_PAGINA * 0.92) s = Math.round((s - 0.01) * 100) / 100;
   return s;
 }
 
 function estilos(s: number) {
   const n = (v: number) => Math.round(v * s * 100) / 100;
   return StyleSheet.create({
-    pagina: { paddingTop: n(B.topo), paddingBottom: 0, paddingHorizontal: MARGEM_X, fontFamily: "Helvetica", fontSize: n(B.fonte), color: PRETO },
+    pagina: { paddingTop: n(B.topo), paddingBottom: MARGEM_BAIXO, paddingHorizontal: MARGEM_X, fontFamily: "Helvetica", fontSize: n(B.fonte), color: PRETO },
     b: { fontFamily: "Helvetica-Bold" },
     logo: { width: n(B.logoL), height: n(B.logoA), alignSelf: "center", marginBottom: n(4), objectFit: "contain" },
     topo: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", height: n(B.propostaA), borderBottomWidth: 1.5, borderColor: PRETO },
@@ -115,7 +120,7 @@ function estilos(s: number) {
       paddingHorizontal: 1,
     },
     linha: { flexDirection: "row", borderTopWidth: 0.6, borderColor: PRETO },
-    cel: { borderRightWidth: 0.6, borderColor: PRETO, minHeight: n(B.linha), paddingHorizontal: 3, justifyContent: "center" },
+    cel: { borderRightWidth: 0.6, borderColor: PRETO, minHeight: n(B.linha), paddingHorizontal: 2.5, justifyContent: "center" },
     celTexto: { fontSize: n(B.fonte) },
     totalLinha: { flexDirection: "row", height: n(B.total) },
     totalRotulo: { backgroundColor: ESCURO, borderWidth: 1.2, borderColor: PRETO, justifyContent: "center", alignItems: "center" },
@@ -199,17 +204,18 @@ function Proposta({ d }: { d: DadosProposta }) {
   const ce = n(B.campoEmpresa);
   const cc = n(B.campoCliente);
   return (
-    // wrap={false}: a proposta nunca vira 2 páginas (o fator s já encolhe tudo para caber).
-    <Page size="A4" orientation="landscape" style={C.pagina} wrap={false}>
+    // A4 em pé fixo. Sem wrap={false} (ele faz a página crescer conforme o conteúdo): o fator s já encolhe tudo
+    // para caber numa folha, com folga na estimativa.
+    <Page size="A4" orientation="portrait" style={C.pagina}>
       {/* eslint-disable-next-line jsx-a11y/alt-text */}
       <Image src={LOGO_PNG} style={C.logo} />
       <View style={C.topo}>
         <Text style={C.topoRotulo}>PROPOSTA Nº:</Text>
-        <View style={[C.topoCaixa, { width: 48, marginRight: 34 }]}>
+        <View style={[C.topoCaixa, { width: 40, marginRight: 24 }]}>
           <Text style={C.topoTexto}>{numero}</Text>
         </View>
         <Text style={C.topoRotulo}>DATA:</Text>
-        <View style={[C.topoCaixa, { width: 57.5 }]}>
+        <View style={[C.topoCaixa, { width: 50 }]}>
           <Text style={C.topoTexto}>{dataCurta(d.emitidoEm)}</Text>
         </View>
       </View>
@@ -250,10 +256,10 @@ function Proposta({ d }: { d: DadosProposta }) {
       </View>
       <View style={C.totalLinha}>
         <View style={{ width: X_TOTAL }} />
-        <View style={[C.totalRotulo, { width: COLS[7]!.w + COLS[8]!.w }]}>
+        <View style={[C.totalRotulo, { width: L_TOTAL_ROTULO }]}>
           <Text style={C.totalRotuloTexto}>VALOR TOTAL=</Text>
         </View>
-        <View style={[C.totalValor, { width: COLS[9]!.w }]}>
+        <View style={[C.totalValor, { width: L_TOTAL_VALOR }]}>
           <Text style={C.totalValorTexto}>{fmt.moeda(total)}</Text>
         </View>
       </View>

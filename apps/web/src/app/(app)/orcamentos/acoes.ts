@@ -271,7 +271,10 @@ export async function buscarItensOrcamento(
     custoEsgoto: null,
     detalhe: `Estoque · ${p.codigo} · saldo ${Number(p.saldo).toLocaleString("pt-BR")}`,
   }));
-  return [...daTabela, ...doEstoque];
+  // Ordem alfanumérica (pedido do Victor): números em ordem natural (DN 80 antes de DN 100).
+  return [...daTabela, ...doEstoque].sort((a, b) =>
+    a.descricao.localeCompare(b.descricao, "pt-BR", { numeric: true, sensitivity: "base" }),
+  );
 }
 
 interface NovoItem {

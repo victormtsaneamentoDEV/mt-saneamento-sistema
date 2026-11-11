@@ -6,7 +6,16 @@ import { Aviso, Botao, Campo, Cartao } from "@/components/ui";
 import type { Orcamento } from "@/lib/orcamentos";
 import { salvarCabecalho } from "../acoes";
 
-const PAGAMENTOS = ["à vista", "boleto 30 dias (sujeito a análise de crédito)", "entrada + 3 parcelas", "entrada + 6 parcelas", "a combinar"];
+const PAGAMENTOS = [
+  "à vista",
+  "boleto 30 dias (sujeito a análise de crédito)",
+  "entrada + 30/60 dias",
+  "entrada + 30/60/90 dias",
+  "30/60/90 dias (sujeito a análise de crédito)",
+  "entrada + 3 parcelas",
+  "entrada + 6 parcelas",
+  "a combinar",
+];
 const FRETES = ["CIF, posto obra, descarga por conta do cliente", "FOB, para retirada"];
 
 export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean }) {

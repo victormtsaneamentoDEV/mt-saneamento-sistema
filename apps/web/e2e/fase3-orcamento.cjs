@@ -127,6 +127,24 @@ async function main() {
     }
     assert.ok(!/CUSTO|MARGEM/i.test(texto), "PDF não pode ter custo/margem");
     ok(`PDF: "${disp}", valores certos (total R$ 6.364,00) e sem custo`);
+    const info = execFileSync("pdfinfo", [join(dir, "p.pdf")]).toString();
+    assert.match(info, /Pages:\s+1\n/, "proposta em 1 página");
+    assert.match(info, /Page size:\s+595\.28 x 841\.89/, "A4 em pé (vertical)");
+    await page.getByRole("link", { name: "Baixar PDF" }).waitFor();
+    assert.equal(await page.getByRole("button", { name: /WhatsApp do cliente|grupo ou outro contato/ }).count(), 0);
+    await page.getByRole("button", { name: "entrada + 30/60 dias" }).waitFor();
+    await page.getByRole("button", { name: "entrada + 30/60/90 dias" }).waitFor();
+    ok("PDF A4 em pé e em 1 página; botão Baixar PDF (sem os de WhatsApp); condições entrada + 30/60 e 30/60/90");
+
+    // Busca em ordem alfanumérica (DN em ordem natural).
+    await page.getByPlaceholder(/Buscar item/).fill("C90JGS");
+    await page.getByRole("button", { name: /CURVA-BOL C90JGS/ }).first().waitFor();
+    const nomes = (await page.locator("ul button span.block.text-sm, ul button .font-medium").allInnerTexts()).filter((t) => /C90JGS/.test(t));
+    const ordenado = [...nomes].sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true, sensitivity: "base" }));
+    assert.ok(nomes.length > 3, `resultados: ${nomes.length}`);
+    assert.deepEqual(nomes, ordenado, "busca em ordem alfanumérica");
+    await page.getByPlaceholder(/Buscar item/).fill("");
+    ok(`busca de itens em ordem alfanumérica (${nomes.length} curvas C90JGS, DN em ordem natural)`);
 
     // Status e nova versão.
     await page.getByRole("button", { name: "Marcar como enviado" }).click();
