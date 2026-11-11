@@ -7,7 +7,7 @@ import { useAvisar, useConfirmar } from "@/components/feedback";
 import { Aviso, Botao, Cartao, cx } from "@/components/ui";
 import { moeda, qtd } from "@/lib/formato";
 import type { ItemOrcamento } from "@/lib/orcamentos";
-import { atualizarItem, entregaParaTodos, multiplicadorParaTodos, removerItem } from "../acoes";
+import { atualizarItem, descontoParaTodos, entregaParaTodos, multiplicadorParaTodos, removerItem } from "../acoes";
 
 const br = (n: number) => String(n).replace(".", ",");
 /** 0,03 → "3" (a lista de desconto trabalha em % inteiro). */
@@ -223,23 +223,19 @@ export function ListaItens({
             list="multiplicadores"
             className="num min-h-9 w-20 rounded-lg border border-borda bg-superficie px-2 text-right"
           />
-          <label htmlFor="desc-todos" className="text-texto-suave">
-            Desconto:
-          </label>
-          <SelectDesconto id="desc-todos" valor={descTodos} onChange={setDescTodos} className="min-h-9 rounded-lg border border-borda bg-superficie px-2" />
           <button
             type="button"
             disabled={ocupado}
             onClick={() =>
               iniciar(async () => {
-                const r = await multiplicadorParaTodos(orcamentoId, multTodos, descTodos);
+                const r = await multiplicadorParaTodos(orcamentoId, multTodos);
                 setErro(r.erro ?? null);
                 if (r.ok) avisar(r.ok);
               })
             }
             className="rounded-lg border border-borda bg-superficie px-3 py-1.5 font-medium disabled:opacity-50"
           >
-            Aplicar em todos
+            Aplicar multiplicador
           </button>
           <datalist id="multiplicadores">
             <option value="1,5" />
@@ -247,6 +243,29 @@ export function ListaItens({
             <option value="1,4" />
             <option value="1,35" />
           </datalist>
+        </div>
+      ) : null}
+      {editavel ? (
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+          <label htmlFor="desc-todos" className="text-texto-suave">
+            Desconto para todos:
+          </label>
+          <SelectDesconto id="desc-todos" valor={descTodos} onChange={setDescTodos} className="min-h-9 rounded-lg border border-borda bg-superficie px-2" />
+          <button
+            type="button"
+            disabled={ocupado}
+            onClick={() =>
+              iniciar(async () => {
+                const r = await descontoParaTodos(orcamentoId, descTodos);
+                setErro(r.erro ?? null);
+                if (r.ok) avisar(r.ok);
+              })
+            }
+            className="rounded-lg border border-borda bg-superficie px-3 py-1.5 font-medium disabled:opacity-50"
+          >
+            Aplicar desconto
+          </button>
+          <span className="text-xs text-texto-suave">cada item mantém o seu multiplicador</span>
         </div>
       ) : null}
     </>

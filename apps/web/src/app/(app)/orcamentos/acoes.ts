@@ -19,6 +19,7 @@ import {
   type PN,
   DESCONTO_MAXIMO,
   MULTIPLICADOR_FABRICADO,
+  formatarMultiplicador,
   normalizarMultiplicador,
   resolverMultiplicador,
 } from "@mt-saneamento/regras";
@@ -501,8 +502,15 @@ export async function atualizarItem(d: {
   if (!it) return { erro: "Item não encontrado." };
   const qtd = lerQuantidade(d.quantidade);
   const multDigitado = lerQuantidade(d.multiplicador);
-  const mult =
-    multDigitado === null ? null : normalizarMultiplicador(multDigitado);
+  // Campo do multiplicador sem mudança (a tela mostra 4 casas): mantém o valor exato do item (ex.: 1,32822964),
+  // para mexer só no desconto não alterar o preço base.
+  const multIgual =
+    d.multiplicador.trim() === formatarMultiplicador(Number(it.multiplicador));
+  const mult = multIgual
+    ? Number(it.multiplicador)
+    : multDigitado === null
+      ? null
+      : normalizarMultiplicador(multDigitado);
   if (qtd === null || qtd <= 0) return { erro: "Quantidade inválida." };
   if (it.unidade === "UN" && !Number.isInteger(qtd))
     return { erro: "Item em UN não aceita fração." };
@@ -572,14 +580,13 @@ function lerDesconto(v: string): number | null {
 }
 
 /**
- * Multiplicador (e desconto) para TODOS os itens do orçamento de uma vez (ex.: × 1,35 num pedido grande).
- * Itens de produto com multiplicador próprio (anéis e parafusos × 2) mantêm o deles; o desconto vale para todos.
+ * Multiplicador para TODOS os itens do orçamento de uma vez (ex.: × 1,35 num pedido grande).
+ * Itens de produto com multiplicador próprio (anéis e parafusos × 2) mantêm o deles. O desconto de cada item fica como está.
  * O multiplicador do orçamento também muda (os próximos itens já entram com ele).
  */
 export async function multiplicadorParaTodos(
   orcamentoId: number,
   multiplicador: string,
-  descontoPct: string,
 ): Promise<{ erro?: string; ok?: string }> {
   try {
     await exigirVendas();
@@ -590,12 +597,10 @@ export async function multiplicadorParaTodos(
   const mult = lido === null ? null : normalizarMultiplicador(lido);
   if (mult === null || mult <= 0 || mult > 10)
     return { erro: "Multiplicador inválido (ex.: 1,5 ou 1,35)." };
-  const desconto = lerDesconto(descontoPct);
-  if (desconto === null) return { erro: "Desconto de 0% a 5%." };
   const supabase = await clienteServidor();
   const { data: itens } = await supabase
     .from("orcamento_itens")
-    .select("id, produto_id, custo_com_ipi, aliquota_ipi, multiplicador")
+    .select("id, produto_id, custo_com_ipi, aliquota_ipi, desconto")
     .eq("orcamento_id", orcamentoId);
   if (!itens) return { erro: "Orçamento não encontrado." };
   const ids = [...new Set(itens.map((i) => i.produto_id).filter((x): x is string => !!x))];
@@ -619,17 +624,59 @@ export async function multiplicadorParaTodos(
       custoComIpi: Number(i.custo_com_ipi),
       multiplicador: m,
       aliquotaIpi: Number(i.aliquota_ipi),
-      desconto,
+      desconto: Number(i.desconto),
     }).precoComIpi;
     const { error } = await supabase
       .from("orcamento_itens")
-      .update({ multiplicador: m, desconto, preco_com_ipi: preco })
+      .update({ multiplicador: m, preco_com_ipi: preco })
       .eq("id", i.id);
     if (error) return { erro: "Não foi possível recalcular todos os itens." };
   }
   revalidatePath(`/orcamentos/${orcamentoId}`);
   const extra = mantidos ? ` (${mantidos} com multiplicador próprio, como anéis e parafusos, mantiveram o deles)` : "";
-  return { ok: `${itens.length} item(ns) recalculado(s)${extra}.` };
+  return { ok: `Multiplicador aplicado: ${itens.length} item(ns) recalculado(s)${extra}.` };
+}
+
+/**
+ * Desconto (0% a 5%) para TODOS os itens. Cada item mantém o PRÓPRIO multiplicador: o desconto só abaixa o preço.
+ * (Antes o desconto ia junto com o multiplicador para todos e voltava itens com × 1,45 / × 1,33 para × 1,5.)
+ */
+export async function descontoParaTodos(
+  orcamentoId: number,
+  descontoPct: string,
+): Promise<{ erro?: string; ok?: string }> {
+  try {
+    await exigirVendas();
+  } catch (e) {
+    return { erro: (e as Error).message };
+  }
+  const desconto = lerDesconto(descontoPct);
+  if (desconto === null) return { erro: "Desconto de 0% a 5%." };
+  const supabase = await clienteServidor();
+  const { data: itens } = await supabase
+    .from("orcamento_itens")
+    .select("id, custo_com_ipi, aliquota_ipi, multiplicador")
+    .eq("orcamento_id", orcamentoId);
+  if (!itens) return { erro: "Orçamento não encontrado." };
+  for (const i of itens) {
+    const preco = calcularPrecoItem({
+      custoComIpi: Number(i.custo_com_ipi),
+      multiplicador: Number(i.multiplicador),
+      aliquotaIpi: Number(i.aliquota_ipi),
+      desconto,
+    }).precoComIpi;
+    const { error } = await supabase
+      .from("orcamento_itens")
+      .update({ desconto, preco_com_ipi: preco })
+      .eq("id", i.id);
+    if (error) return { erro: "Não foi possível aplicar o desconto (o orçamento ainda pode ser alterado?)." };
+  }
+  revalidatePath(`/orcamentos/${orcamentoId}`);
+  return {
+    ok: desconto
+      ? `Desconto de ${Math.round(desconto * 100)}% aplicado em ${itens.length} item(ns), cada um com o seu multiplicador.`
+      : `Desconto tirado de ${itens.length} item(ns).`,
+  };
 }
 
 export async function removerItem(itemId: number): Promise<{ erro?: string }> {

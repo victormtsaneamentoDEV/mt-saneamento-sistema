@@ -69,19 +69,43 @@ const { E2E_SENHA: SENHA, E2E_VENDAS: VENDAS } = process.env;
   await page.getByText("− 5%").first().waitFor();
   console.log("ok - desconto 5% no item (lista de 0% a 5%): R$ 448 → R$ 426");
 
-  // Multiplicador 1,35 para todos, sem desconto: tubo 298,4441 × 1,35 = 402,9 → R$ 403; anéis e parafusos mantêm × 2.
+  // Multiplicador 1,35 para todos: cada item mantém o seu desconto (tubo com 5%: 298,4441 × 1,35 × 0,95 = 382,75 → R$ 383);
+  // anéis e parafusos mantêm × 2.
   await page.getByLabel("Multiplicador para todos:").fill("1,35");
-  await page.getByLabel("Desconto:").selectOption("0");
-  await page.getByRole("button", { name: "Aplicar em todos" }).click();
-  await page.getByText(/recalculado/).waitFor();
-  await page.getByText(/12 M × R\$ 403,00/).waitFor();
+  await page.getByRole("button", { name: "Aplicar multiplicador" }).click();
+  await page.getByText(/Multiplicador aplicado/).waitFor();
+  await page.getByText(/12 M × R\$ 383,00/).waitFor();
   await page.getByText(/10 UN × R\$ 6,00/).waitFor();
   await page.getByText(/7 UN × R\$ 14,00/).waitFor();
+  await page.getByText("− 5%").first().waitFor();
+  console.log("ok - multiplicador 1,35 para todos mantém o desconto de cada item (tubo R$ 383); anéis e parafusos mantêm × 2");
+
+  // Caso da proposta Ceres: item com multiplicador próprio (tubo × 1,45, sem desconto) + desconto de 5% para todos.
+  // O desconto tem que ABAIXAR o preço e manter o × 1,45 do item: 298,4441 × 1,45 = 432,74 → R$ 433; com 5% = 411,10 → R$ 412.
+  await page.getByRole("button", { name: /TUBO TK9JGSAZ 100 6000/ }).first().click();
+  await page.getByLabel("Multiplicador", { exact: true }).fill("1,45");
+  await page.getByLabel("Desconto (máx. 5%)").selectOption("0");
+  await page.getByRole("button", { name: "Salvar item" }).click();
+  await page.getByText(/12 M × R\$ 433,00/).waitFor();
+  await page.getByLabel("Desconto para todos:").selectOption("5");
+  await page.getByRole("button", { name: "Aplicar desconto" }).click();
+  await page.getByText(/Desconto de 5% aplicado/).waitFor();
+  await page.getByText(/12 M × R\$ 412,00/).waitFor();
+  await page.getByText(/custo R\$ 298,44 × 1,45\b/).waitFor();
+  await page.getByText(/10 UN × R\$ 6,00/).waitFor(); // anel: 3 × 2 × 0,95 = 5,70 → R$ 6
+  await page.getByText(/7 UN × R\$ 14,00/).waitFor(); // parafuso: 7 × 2 × 0,95 = 13,30 → R$ 14
+  console.log("ok - desconto 5% para todos abaixa o preço e mantém o multiplicador de cada item (tubo × 1,45: R$ 433 → R$ 412)");
+
+  // Tirar o desconto de todos volta ao preço sem desconto, ainda com × 1,45 no tubo.
+  await page.getByLabel("Desconto para todos:").selectOption("0");
+  await page.getByRole("button", { name: "Aplicar desconto" }).click();
+  await page.getByText(/Desconto tirado/).waitFor();
+  await page.getByText(/12 M × R\$ 433,00/).waitFor();
   assert.equal(await page.getByText("− 5%").count(), 0, "desconto zerado em todos");
-  console.log("ok - multiplicador 1,35 para todos (R$ 403,00/m); anéis e parafusos mantêm × 2");
+  console.log("ok - desconto 0% para todos volta ao preço cheio, mantendo × 1,45 no tubo");
 
   await b.close();
-  console.log("\n7 verificações ok");
+  console.log("\n9 verificações ok");
 })().catch((e) => {
   console.error(e);
   process.exit(1);
