@@ -62,7 +62,7 @@ export async function salvarCadastro(d: {
     (multiplicador === null || multiplicador <= 0 || multiplicador > 10)
   ) {
     return {
-      erro: "Multiplicador inválido (ex.: 2 ou 1,6667). Vazio = usa o do orçamento.",
+      erro: "Multiplicador inválido (ex.: 2 ou 1,5). Vazio = usa o do orçamento.",
     };
   }
   const ipiPct = d.ipi.trim() ? lerQuantidade(d.ipi.replace("%", "")) : null;

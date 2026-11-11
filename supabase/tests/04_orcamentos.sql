@@ -46,8 +46,8 @@ select pg_temp.checar((select count(*) >= 2 from vendedores()), 'lista de vended
 select criar_orcamento((select id from clientes where documento = '26475981000117'));
 select criar_orcamento(null);
 select pg_temp.checar((select array_agg(numero order by numero) = '{1,2}' from orcamentos where vendedor_id = auth.uid()), 'vendedor começa no 1 e segue a sequência');
-select pg_temp.checar((select cliente_nome = 'CONSTRUTORA BRASIL INFRAESTRUTURA LTDA' and entrega_cidade = 'CUIABÁ' and multiplicador = 1.66666667
-                       from orcamentos where numero = 1 and vendedor_id = auth.uid()), 'orçamento copia os dados do cliente e o multiplicador padrão (÷ 0,60)');
+select pg_temp.checar((select cliente_nome = 'CONSTRUTORA BRASIL INFRAESTRUTURA LTDA' and entrega_cidade = 'CUIABÁ' and multiplicador = 1.5
+                       from orcamentos where numero = 1 and vendedor_id = auth.uid()), 'orçamento copia os dados do cliente e o multiplicador padrão (× 1,5)');
 -- Regra ÷ 0,60 exata (proposta RIO+): 432 × 1,66666667 = 720 (não 721).
 insert into orcamento_itens (orcamento_id, ordem, origem, descricao, unidade, quantidade, custo_com_ipi, aliquota_ipi, multiplicador, preco_com_ipi)
 select id, 90, 'AVULSO', 'RSGV R23FC_GTW_R08.10/16 80', 'UN', 1, 432, 0, 1.66666667, 720 from orcamentos where numero = 1 and vendedor_id = auth.uid();
@@ -180,3 +180,6 @@ set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';  -- admin ap
 select pg_temp.checar((select apagar_orcamento((select id from orcamentos where vendedor_id = '00000000-0000-0000-0000-0000000000f1' limit 1))) = 1,
   'admin apaga orçamento de qualquer vendedor');
 reset role;
+
+reset role;
+select pg_temp.checar((select (valor #>> '{}')::numeric = 1.4 from configuracoes where chave = 'multiplicador_fabricado'), 'tubo fabricado usa × 1,4 (configuração)');

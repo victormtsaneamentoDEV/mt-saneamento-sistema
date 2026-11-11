@@ -74,7 +74,7 @@ export default async function Produto({
   const marcas = Object.entries((p.por_marca ?? {}) as Record<string, number>);
   const custo = veCusto(s.papel);
   const editaCadastro = ["admin", "gerente", "vendas"].includes(s.papel);
-  // Preço de venda (com IPI) = custo × multiplicador do produto (ou o padrão ÷ 0,60), arredondado para cima.
+  // Preço de venda (com IPI) = custo × multiplicador do produto (ou o padrão × 1,5), arredondado para cima.
   const { data: cad } = custo
     ? await supabase
         .from("produtos")

@@ -6,10 +6,13 @@ import {
 } from "./dinheiro";
 
 /**
- * Multiplicador padrão (configurável em Configurações): custo ÷ 0,60 = × 1,66666667.
- * Confirmado pelo Victor em 11/11/2026 conferindo a proposta RIO+ item a item.
+ * Multiplicador padrão (configurável em Configurações): custo × 1,5.
+ * Definido pelo Victor em 11/11/2026 conferindo a proposta URBAN item a item.
  */
-export const MULTIPLICADOR_PADRAO = 1.66666667;
+export const MULTIPLICADOR_PADRAO = 1.5;
+
+/** Multiplicador do tubo fabricado (configuração `multiplicador_fabricado`): custo × 1,4. */
+export const MULTIPLICADOR_FABRICADO = 1.4;
 
 /**
  * Multiplicador digitado com até 4 casas que equivale a "custo ÷ 0,xx" (ex.: 1,6667 = ÷ 0,60) vira o valor

@@ -17,6 +17,7 @@ import {
   validarComprimento,
   type Extremidades,
   type PN,
+  MULTIPLICADOR_FABRICADO,
   normalizarMultiplicador,
   resolverMultiplicador,
 } from "@mt-saneamento/regras";
@@ -500,7 +501,7 @@ export async function atualizarItem(d: {
   if (it.unidade === "UN" && !Number.isInteger(qtd))
     return { erro: "Item em UN não aceita fração." };
   if (mult === null || mult <= 0 || mult > 10)
-    return { erro: "Multiplicador inválido (ex.: 1,6667 ou 1,45)." };
+    return { erro: "Multiplicador inválido (ex.: 1,5 ou 1,45)." };
   const entrega = normalizarEntrega(d.entrega);
   if (entrega === false)
     return { erro: 'Entrega: número de dias (ex.: 15) ou "IMEDIATO".' };
@@ -768,7 +769,13 @@ async function calcularTubo(
       tuboPorMetro: Number(tubo.preco_com_ipi),
       flangeAvulso: flange,
     });
-    const mult = Number(orc.multiplicador);
+    // Tubo fabricado tem multiplicador próprio (configuração; padrão × 1,4 — proposta URBAN).
+    const { data: cfgFab } = await supabase
+      .from("configuracoes")
+      .select("valor")
+      .eq("chave", "multiplicador_fabricado")
+      .maybeSingle();
+    const mult = Number(cfgFab?.valor ?? MULTIPLICADOR_FABRICADO);
     const preco = calcularPrecoItem({
       custoComIpi: r.custo,
       multiplicador: mult,
