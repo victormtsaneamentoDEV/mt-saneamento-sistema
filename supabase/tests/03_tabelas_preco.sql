@@ -8,7 +8,7 @@ begin
 end $$;
 
 set role authenticated;
-set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';  -- vendas
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';  -- admin (só o Admin importa tabela — migração 24)
 select importar_tabela_preco(
   '{"marca":"PAM","modalidade":"CIF","emitida_em":"2026-04-10","registro":"001-001"}',
   '[{"codigo":"A1","descricao":"TUBO K9 100","unidade":"M","ipi":0.0325,"preco_sem_ipi":100,"preco_com_ipi":103.25},
@@ -23,7 +23,7 @@ select importar_tabela_preco(
   '{"marca":"PAM","modalidade":"FOB","emitida_em":"2026-09-01","registro":"001-001"}',
   '[{"codigo":"A1","descricao":"TUBO K9 100","unidade":"M","ipi":0.0325,"preco_sem_ipi":95,"preco_com_ipi":98.0875}]');
 
-select pg_temp.checar((select count(*) = 3 and sum(itens) = 7 from tabelas_preco), 'vendas importa tabelas (contagem de itens gravada)');
+select pg_temp.checar((select count(*) = 3 and sum(itens) = 7 from tabelas_preco), 'admin importa tabelas (contagem de itens gravada)');
 select pg_temp.checar((select count(*) = 4 from precos_vigentes), 'vigente = só a tabela mais recente de cada modalidade (3 CIF + 1 FOB)');
 select pg_temp.checar((select preco_com_ipi = 113.575 from precos_vigentes where codigo = 'A1' and modalidade = 'CIF'), 'preço vigente CIF é o de 01/09');
 select pg_temp.checar((select count(*) = 0 from precos_vigentes where codigo = 'C3'), 'item que saiu da tabela não fica vigente');
@@ -58,6 +58,17 @@ do $$ begin
   end;
 end $$;
 select pg_temp.checar((select count(*) = 0 from tabelas_preco where emitida_em = '2027-01-01'), 'nada da importação com erro ficou gravado');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';  -- vendas
+do $$ begin
+  begin
+    perform importar_tabela_preco('{"marca":"PAM","modalidade":"CIF","emitida_em":"2027-03-01"}',
+                                  '[{"codigo":"X","descricao":"x","unidade":"UN","ipi":0,"preco_sem_ipi":1,"preco_com_ipi":1}]');
+    raise exception 'FALHOU: vendas importou tabela';
+  exception when insufficient_privilege then raise notice 'ok - vendas NÃO importa tabela (só o Admin)';
+  end;
+end $$;
 delete from tabelas_preco where registro = '001-001' and modalidade = 'FOB';
 select pg_temp.checar((select count(*) = 3 from tabelas_preco), 'vendas não apaga tabela (só Admin)');
 reset role;

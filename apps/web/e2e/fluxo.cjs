@@ -58,7 +58,7 @@ async function main() {
     await entrar(page, VENDAS, SENHA);
     await page.getByText("Resumo do mês").locator("visible=true").waitFor();
     const valor = await page.getByText("Valor em estoque (custo com IPI)").locator("xpath=following-sibling::p[1]").textContent();
-    assert.equal(valor?.trim(), "R$ 2.651.604,98");
+    assert.match(valor?.trim() ?? "", /^R\$ [\d.]+,\d\d$/); // o valor muda com o estoque; aqui só se confere que aparece
     ok(`vendas vê o valor em estoque (${valor?.trim()})`);
     await print(page, "03-inicio-vendas");
 
@@ -71,11 +71,12 @@ async function main() {
     ok(`busca sem acento e com várias palavras (${contagem})`);
     await print(page, "04-busca");
 
+    // Desde 11/11/2026 não há saldo negativo (a curva C45 FF DN 80 teve a marca corrigida).
     await page.goto(`${URL_BASE}/estoque?filtro=NEGATIVO`);
-    await page.getByText("CURVA C45 FF- DN 80").locator("visible=true").waitFor();
-    await page.getByText("Marca negativa").locator("visible=true").first().waitFor();
-    ok("filtro Negativo mostra a curva com PAM −2");
-    await page.getByText("CURVA C45 FF- DN 80").locator("visible=true").click();
+    await page.getByText(/^0 produtos?$/).locator("visible=true").waitFor();
+    ok("filtro Negativo: nenhum produto negativo");
+    await page.goto(`${URL_BASE}/estoque?q=curva c45 ff 80`);
+    await page.getByText("CURVA C45 FF- DN 80").locator("visible=true").first().click();
     await page.getByText("Saldo por marca").locator("visible=true").waitFor();
     await page.getByText("Valor unitário (c/ IPI)").locator("visible=true").waitFor();
     await page.getByText("Histórico").locator("visible=true").waitFor();
@@ -84,8 +85,8 @@ async function main() {
     await print(page, "05-ficha-vendas");
 
     await page.goto(`${URL_BASE}/mais/pendencias`);
-    await page.getByText("211 produtos").locator("visible=true").waitFor();
-    ok("pendências: 211 sem valor");
+    await page.waitForURL(/\/mais$/);
+    ok("vendas não abre Pendências do cadastro (só Admin e Estoque)");
     await page.goto(`${URL_BASE}/mais/usuarios`);
     assert.match(page.url(), /\/mais$/);
     ok("vendas não abre a tela de usuários (só Admin)");

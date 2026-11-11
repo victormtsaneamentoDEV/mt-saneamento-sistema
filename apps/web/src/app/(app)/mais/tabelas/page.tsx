@@ -90,7 +90,7 @@ export default async function Tabelas({
         <div className="mb-6" />
       )}
 
-      {s.papel !== "leitura" ? (
+      {s.papel === "admin" ? (
         <>
           <h2 className="mb-2 text-sm font-semibold text-texto-suave">
             Chegou tabela nova da PAM?

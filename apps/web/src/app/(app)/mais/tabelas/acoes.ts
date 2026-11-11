@@ -11,7 +11,8 @@ export interface EstadoImportacao {
   erro?: string;
 }
 
-const PODE_IMPORTAR = new Set(["admin", "gerente", "vendas"]);
+/** Importar tabela muda o custo de tudo: só o Admin (mesma regra do banco, migração 24). */
+const PODE_IMPORTAR = new Set(["admin"]);
 
 /** Recebe o .xlsx que a PAM manda, lê e grava tudo de uma vez (tudo ou nada). */
 export async function importarTabela(
@@ -20,7 +21,7 @@ export async function importarTabela(
 ): Promise<EstadoImportacao> {
   const s = await exigirSessaoAtiva();
   if (!PODE_IMPORTAR.has(s.papel))
-    return { erro: "Só Admin, Gerente e Vendas importam tabelas de preço." };
+    return { erro: "Só o Admin importa tabelas de preço." };
 
   const arquivo = form.get("arquivo");
   if (!(arquivo instanceof File) || arquivo.size === 0)

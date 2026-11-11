@@ -14,7 +14,8 @@ export default async function Mais() {
     { href: "/mais/ajuda", rotulo: "Guia rápido", icone: LifeBuoy },
     { href: "/mais/relatorios", rotulo: "Relatórios (PDF e Excel)", icone: FileBarChart },
     { href: "/mais/notificacoes", rotulo: "Notificações no celular", icone: Bell },
-    { href: "/mais/pendencias", rotulo: "Pendências do cadastro", icone: ListTodo },
+    // Acertos de cadastro: Admin e Estoque (Leandro).
+    ...(["admin", "estoque"].includes(s.papel) ? [{ href: "/mais/pendencias", rotulo: "Pendências do cadastro", icone: ListTodo }] : []),
     ...(veCusto(s.papel) ? [{ href: "/mais/tabelas", rotulo: "Tabelas de preço (PAM e Angolini)", icone: Tags }] : []),
     ...(["admin", "gerente", "vendas"].includes(s.papel) ? [{ href: "/mais/meus-dados", rotulo: "Meus dados da proposta", icone: IdCard }] : []),
     ...(ehAdmin(s.papel) ? [{ href: "/mais/usuarios", rotulo: "Usuários e permissões", icone: Users }] : []),

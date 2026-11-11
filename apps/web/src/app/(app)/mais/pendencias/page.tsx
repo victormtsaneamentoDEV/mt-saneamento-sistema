@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ListaEstoque, Paginacao } from "@/components/lista-estoque";
@@ -18,6 +19,7 @@ const EXPLICACAO: Partial<Record<Filtro, string>> = {
 export default async function Pendencias({ searchParams }: { searchParams: Promise<{ filtro?: string; p?: string }> }) {
   const sp = await searchParams;
   const s = await exigirSessaoAtiva();
+  if (!["admin", "estoque"].includes(s.papel)) redirect("/mais");
   const custo = veCusto(s.papel);
   const abas: Filtro[] = custo ? ["SEM_VALOR", "REVISAO", "NEGATIVO"] : ["REVISAO", "NEGATIVO"];
   const pedido = lerFiltro(sp.filtro);

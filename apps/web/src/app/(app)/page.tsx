@@ -457,24 +457,27 @@ export default async function Inicio({
         ) : null}
       </Secao>
 
-      <Secao titulo="Pendências do cadastro">
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {e.sem_valor !== null ? (
+      {/* Acertos de cadastro: só Admin e Estoque (mesma regra do menu Mais). */}
+      {["admin", "estoque"].includes(s.papel) ? (
+        <Secao titulo="Pendências do cadastro">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {e.sem_valor !== null ? (
+              <Indicador
+                rotulo="Sem valor unitário"
+                valor={inteiro(e.sem_valor)}
+                href="/mais/pendencias?filtro=SEM_VALOR"
+                tom="alerta"
+              />
+            ) : null}
             <Indicador
-              rotulo="Sem valor unitário"
-              valor={inteiro(e.sem_valor)}
-              href="/mais/pendencias?filtro=SEM_VALOR"
+              rotulo="Em revisão"
+              valor={inteiro(e.em_revisao)}
+              href="/mais/pendencias?filtro=REVISAO"
               tom="alerta"
             />
-          ) : null}
-          <Indicador
-            rotulo="Em revisão"
-            valor={inteiro(e.em_revisao)}
-            href="/mais/pendencias?filtro=REVISAO"
-            tom="alerta"
-          />
-        </div>
-      </Secao>
+          </div>
+        </Secao>
+      ) : null}
 
       <Link
         href="/mais/relatorios"

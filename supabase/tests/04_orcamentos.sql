@@ -12,7 +12,7 @@ insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-00
 update perfis set ativo = true, papel = 'vendas', proposta_numero_inicial = 2206 where email = 'marco@teste';
 
 set role authenticated;
-set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';  -- vendas ("Vendedor")
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';  -- admin importa a tabela (só o Admin importa)
 
 -- Angolini com preço de esgoto.
 select importar_tabela_preco('{"marca":"ANGOLINI","modalidade":"FOB","emitida_em":"2026-09-01"}',
@@ -21,6 +21,9 @@ select importar_tabela_preco('{"marca":"ANGOLINI","modalidade":"FOB","emitida_em
 select pg_temp.checar((select preco_com_ipi_esgoto = 80.1429 and marca = 'ANGOLINI' from precos_vigentes where codigo = '1.02'),
   'Angolini guarda preço de água e de esgoto');
 select pg_temp.checar((select count(*) = 1 from buscar_precos('adaptador 65')), 'busca de preço continua funcionando');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';  -- vendas ("Vendedor")
 
 -- Clientes.
 insert into clientes (razao_social, documento, cidade, uf, contato) values
