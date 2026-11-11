@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Paperclip, Sparkles } from "lucide-react";
 import { useAvisar } from "@/components/feedback";
@@ -121,6 +121,8 @@ export function MontarComIa({ orcamentoId }: { orcamentoId: number }) {
         A IA procura cada item nas tabelas, no estoque e calcula tubo fabricado. Ela só sugere: nada entra no orçamento sem você marcar e clicar em adicionar.
       </p>
 
+      {lendo ? <IaTrabalhando texto={texto} arquivo={arquivo?.name ?? null} /> : null}
+
       {msg.erro ? <Aviso tipo="erro">{msg.erro}</Aviso> : null}
       {msg.resumo ? <Aviso tipo="ok">{msg.resumo}</Aviso> : null}
 
@@ -172,6 +174,56 @@ export function MontarComIa({ orcamentoId }: { orcamentoId: number }) {
           </Botao>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/** Frases do painel "IA trabalhando", tiradas do próprio pedido: uma por linha, na ordem em que a IA vai procurar. */
+function frasesDoPedido(texto: string, arquivo: string | null): string[] {
+  const linhas = texto
+    .split(/\n|;/)
+    .map((l) => l.trim().replace(/\s+/g, " "))
+    .filter((l) => l.length >= 3)
+    .slice(0, 12)
+    .map((l) => `Procurando “${l.length > 48 ? `${l.slice(0, 47)}…` : l}”`);
+  return [
+    arquivo ? `Lendo o arquivo ${arquivo}` : "Lendo o pedido",
+    ...linhas,
+    ...(linhas.length ? [] : ["Procurando os itens nas tabelas e no estoque"]),
+    "Conferindo os itens encontrados",
+    "Montando a lista para você revisar",
+  ];
+}
+
+const TROCA_MS = 3500;
+
+/**
+ * Enquanto a IA lê (pode levar 1 a 2 min): borda com feixe de luz girando (estilo "border beam"), frase do que ela
+ * está fazendo e o tempo passando, para o vendedor ver que não travou. As frases são uma estimativa pela ordem do
+ * pedido (a resposta da IA só chega no fim); a última fica parada até terminar.
+ */
+function IaTrabalhando({ texto, arquivo }: { texto: string; arquivo: string | null }) {
+  const [frases] = useState(() => frasesDoPedido(texto, arquivo));
+  const [inicio] = useState(() => Date.now());
+  const [agora, setAgora] = useState(inicio);
+  useEffect(() => {
+    const t = setInterval(() => setAgora(Date.now()), 500);
+    return () => clearInterval(t);
+  }, []);
+  const seg = Math.floor((agora - inicio) / 1000);
+  const i = Math.min(Math.floor((agora - inicio) / TROCA_MS), frases.length - 1);
+  return (
+    <div className="borda-viva rounded-xl px-4 py-3" role="status" aria-live="polite">
+      <div className="flex items-center gap-3">
+        <Sparkles className="size-5 shrink-0 text-marca-clara" aria-hidden />
+        <p key={i} className="frase-entra min-w-0 flex-1 truncate text-sm font-medium">
+          {frases[i]}…
+        </p>
+        <span className="num shrink-0 text-xs text-texto-suave">
+          {Math.floor(seg / 60)}:{String(seg % 60).padStart(2, "0")}
+        </span>
+      </div>
+      <p className="mt-1 pl-8 text-xs text-texto-suave">Pode levar 1 a 2 minutos. Fique nesta tela até terminar.</p>
     </div>
   );
 }

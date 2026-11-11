@@ -4,7 +4,7 @@ import { moeda, qtd } from "@/lib/formato";
 import { NOME_SITUACAO, vePagamentos, type SituacaoItem } from "@/lib/pedidos";
 import type { Papel } from "@/lib/papeis";
 import { clienteServidor } from "@/lib/supabase/servidor";
-import { Progresso } from "./[id]/etapas";
+import { Progresso } from "../[id]/etapas";
 
 const COR_SIT: Record<SituacaoItem, string> = {
   PENDENTE: "bg-alerta-fundo text-alerta",

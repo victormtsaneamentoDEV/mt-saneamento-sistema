@@ -67,7 +67,11 @@ http
         out = resposta(b.model, [{ type: "text", text: "pronto" }], "end_turn");
       }
       delete out.__curva;
-      res.writeHead(200, { "content-type": "application/json", "request-id": `req_mock_${n}` }).end(JSON.stringify(out));
+      // MOCK_ATRASO_MS: demora de cada resposta (para ver a tela "IA trabalhando" no teste).
+      setTimeout(
+        () => res.writeHead(200, { "content-type": "application/json", "request-id": `req_mock_${n}` }).end(JSON.stringify(out)),
+        Number(process.env.MOCK_ATRASO_MS ?? 0),
+      );
     });
   })
   .listen(PORTA, "127.0.0.1", () => console.log(`mock Anthropic em http://127.0.0.1:${PORTA}`));

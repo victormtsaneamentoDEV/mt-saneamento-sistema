@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ArrowDownToLine, Boxes, ArrowUpFromLine, ChevronRight, ClipboardList, Layers, Plus, Search, Wallet } from "lucide-react";
-import { Cartao, cx } from "@/components/ui";
+import { ArrowDownToLine, Boxes, ArrowUpFromLine, ClipboardList, Layers, Plus, Search, Wallet } from "lucide-react";
+import { Cartao } from "@/components/ui";
 import { lancaEstoque, type Papel } from "@/lib/papeis";
 import { clienteServidor } from "@/lib/supabase/servidor";
+import { SuaVezLista } from "./sua-vez-lista";
 
 const TOM: Record<string, { ponto: string; selo: string }> = {
   perigo: { ponto: "bg-perigo", selo: "bg-perigo-fundo text-perigo" },
@@ -93,24 +94,12 @@ export async function InicioTopo({ nome, papel }: { nome: string; papel: Papel }
             </span>
           </div>
           <Cartao className="divide-y divide-borda overflow-hidden">
-            {pend.length ? (
-              pend.map((x, i) => {
+            <SuaVezLista
+              itens={pend.map((x) => {
                 const t = TOM[x.tom] ?? TOM.marca!;
-                return (
-                  <Link key={i} href={x.href} className="flex items-start gap-3 px-4 py-3.5 hover:bg-superficie-2">
-                    <span className={cx("mt-2 size-2 shrink-0 rounded-full", t.ponto)} aria-hidden />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-semibold">{x.titulo}</span>
-                      <span className="block text-[13px] text-texto-suave">{x.detalhe}</span>
-                    </span>
-                    <span className={cx("mt-0.5 shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold", t.selo)}>{x.rotulo}</span>
-                    <ChevronRight className="mt-1 size-4 shrink-0 text-texto-suave" aria-hidden />
-                  </Link>
-                );
-              })
-            ) : (
-              <p className="px-4 py-6 text-center text-sm text-texto-suave">Nada esperando por você agora. ✓</p>
-            )}
+                return { titulo: x.titulo, detalhe: x.detalhe, rotulo: x.rotulo, href: x.href, ponto: t.ponto, selo: t.selo };
+              })}
+            />
           </Cartao>
         </section>
       ) : null}

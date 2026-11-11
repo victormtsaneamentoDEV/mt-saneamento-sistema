@@ -40,7 +40,14 @@ const ESFORCO = process.env.E2E_IA_ESFORCO ?? "max";
     .getByLabel("Pedido do cliente")
     .fill("Bom dia, preciso de:\n3 curvas 90 bolsa DN 200\n2 tubos flange-ponta DN 150 x 2,30 m\n1 motobomba 140 m3/h");
   await page.getByRole("button", { name: "Ler pedido com IA" }).click();
+  // Enquanto lê: painel com a borda viva, frases tiradas do próprio pedido e o tempo correndo.
+  const painel = page.getByRole("status").filter({ hasText: "Pode levar 1 a 2 minutos" });
+  await painel.getByText("Lendo o pedido…").waitFor();
+  await painel.getByText("Procurando “3 curvas 90 bolsa DN 200”…").waitFor({ timeout: 10000 });
+  if (process.env.E2E_PRINTS) await painel.screenshot({ path: `${process.env.E2E_PRINTS}/ia-trabalhando.png` });
+  ok("enquanto a IA lê, aparece o painel com o que ela está fazendo");
   await page.getByText("2 de 4 itens encontrados.").waitFor({ timeout: 60000 });
+  assert.equal(await painel.count(), 0, "o painel some quando a IA termina");
   ok("IA lê o pedido e devolve o rascunho (2 de 4 encontrados)");
 
   await page.getByText("CURVA-BOL C90JGS_NG 200", { exact: true }).waitFor();

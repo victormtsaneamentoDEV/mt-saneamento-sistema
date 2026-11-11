@@ -30,3 +30,15 @@ Feito a partir do protótipo aprovado pelo Victor (6 telas: Início do vendedor,
   - **Estoque** vira uma tabela com saldo por marca, reservado, disponível, mínimo, situação e valor;
   - **Pedidos** vira uma tabela com o resumo do pedido escolhido ao lado.
   - No celular, as duas telas continuam em cartões.
+
+## Movimento útil (11/11/2026)
+- **Esqueleto de carregamento** nas listas de Estoque, Orçamentos e Pedidos (`(lista)/loading.tsx` + `components/esqueleto.tsx`).
+  - Fica **só nas listas**, dentro do grupo `(lista)`.
+  - Um `loading.tsx` acima das telas de detalhe (orçamento, pedido) atrapalhava a atualização depois de adicionar item: o teste `multiplicador-produto` falhou em 3 de 4 rodadas, e passou em 3 de 3 sem ele.
+  - Não coloque `loading.tsx` em `orcamentos/`, `pedidos/` ou `estoque/` diretamente.
+- **"Sua vez" no Início** (`sua-vez-lista.tsx`):
+  - os itens entram em sequência;
+  - o que apareceu desde a última visita (guardado no aparelho) desliza de cima com o selo **NOVO**;
+  - com o Início aberto, a lista se atualiza a cada minuto.
+- **"Montar com IA"**: enquanto a IA lê, aparecem uma borda com feixe de luz girando, frases tiradas das linhas do próprio pedido e o tempo passando.
+- **Movimento reduzido:** tudo isso desliga quando o aparelho está com "reduzir movimento".
