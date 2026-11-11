@@ -29,7 +29,7 @@ export default async function Usuarios() {
       </p>
       <Cartao className="divide-y divide-borda">
         {usuarios.map((u) => (
-          <LinhaUsuario key={u.id} u={u} euMesmo={u.id === s.usuarioId} />
+          <LinhaUsuario key={`${u.id}-${u.papel}-${u.ativo}-${u.proposta_numero_inicial}`} u={u} euMesmo={u.id === s.usuarioId} />
         ))}
       </Cartao>
     </>
