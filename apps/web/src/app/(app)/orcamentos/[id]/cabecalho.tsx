@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { ConsultarReceita } from "@/components/consultar-receita";
 import { Aviso, Botao, Campo, Cartao } from "@/components/ui";
 import type { Orcamento } from "@/lib/orcamentos";
 import { salvarCabecalho } from "../acoes";
@@ -24,7 +25,10 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
           <legend className="mb-1 text-sm font-semibold text-texto-suave">Cliente</legend>
           {c("cliente_nome", "Razão social")}
           <div className="grid grid-cols-2 gap-3">
-            <Campo rotulo="CNPJ / CPF" name="cliente_documento" defaultValue={doc} inputMode="numeric" disabled={!editavel} />
+            <div>
+              <Campo rotulo="CNPJ / CPF" name="cliente_documento" defaultValue={doc} inputMode="numeric" disabled={!editavel} />
+              {editavel ? <ConsultarReceita campo="cliente_documento" /> : null}
+            </div>
             <div>
               {c("cliente_ie", "Inscrição estadual")}
               {editavel ? (

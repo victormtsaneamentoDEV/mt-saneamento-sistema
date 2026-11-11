@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { Search } from "lucide-react";
+import { ConsultarReceita } from "@/components/consultar-receita";
 import { Aviso, Botao, Campo, Cartao } from "@/components/ui";
 import { buscarClientes, criarOrcamento, type ClienteBusca } from "../acoes";
 
@@ -84,7 +85,10 @@ export function FormNovoOrcamento() {
       ) : (
         <>
           <Campo rotulo="Razão social" name="razao_social" required autoFocus />
-          <Campo rotulo="CNPJ ou CPF (opcional)" name="documento" inputMode="numeric" />
+          <div>
+            <Campo rotulo="CNPJ ou CPF (opcional)" name="documento" inputMode="numeric" />
+            <ConsultarReceita campo="documento" />
+          </div>
           <div className="grid grid-cols-[1fr_5rem] gap-3">
             <Campo rotulo="Cidade" name="cidade" />
             <Campo rotulo="UF" name="uf" maxLength={2} placeholder="MT" />
