@@ -53,7 +53,7 @@ const CAMPOS: Array<[number, number]> = [
 const B = {
   topo: 26,
   logoL: 210,
-  logoA: 55,
+  logoA: 45, // logo 1400×298 (proporção 4,7) em 210 pt de largura
   propostaA: 18,
   campoEmpresa: 14,
   campoCliente: 15.5,
