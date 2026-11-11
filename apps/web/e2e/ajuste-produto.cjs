@@ -35,6 +35,7 @@ async function main() {
     await page.getByLabel("Nome (descrição)").fill("zz produto de teste e2e renomeado");
     await page.getByLabel("DN").fill("150");
     await page.getByLabel("Estoque mínimo").fill("2");
+    await page.getByLabel("IPI (%)").fill("6,5");
     await page.getByRole("button", { name: "Salvar cadastro" }).click();
     await page.getByText("Escolha a categoria.").waitFor(); // o produto de teste nasce sem categoria
     await page.getByLabel("Categoria").selectOption({ label: "ANEL ABF" });
@@ -58,7 +59,8 @@ async function main() {
     assert.match(ficha, /mínimo 2/);
     assert.match(ficha, /R\$\s10,00/); // unitário
     assert.match(ficha, /R\$\s100,00/); // 10 UN × R$ 10
-    ok("ficha mostra o nome novo (em maiúsculas), o mínimo e o valor (10 un × R$ 10 = R$ 100)");
+    assert.match(ficha, /IPI 6,5%/); // alíquota do produto na divisão sem IPI / IPI
+    ok("ficha mostra o nome novo (em maiúsculas), o mínimo e o valor (10 un × R$ 10 = R$ 100) e o IPI 6,5%");
     await ctx.close();
   }
 

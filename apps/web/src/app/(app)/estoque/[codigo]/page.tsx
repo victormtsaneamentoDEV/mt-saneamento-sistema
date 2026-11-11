@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowDownToLine, ArrowUpFromLine, SlidersHorizontal } from "lucide-react";
+import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  SlidersHorizontal,
+} from "lucide-react";
 import { calcularPrecoItem } from "@mt-saneamento/regras";
 import { SeloStatus } from "@/components/selo-status";
 import { Aviso, Cartao, Titulo } from "@/components/ui";
@@ -23,7 +27,11 @@ const NOME_TIPO: Record<string, string> = {
 };
 const SAI = new Set(["SAIDA", "AJUSTE_SAIDA", "TRANSF_SAIDA"]);
 
-export async function generateMetadata({ params }: { params: Promise<{ codigo: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ codigo: string }>;
+}): Promise<Metadata> {
   return { title: decodeURIComponent((await params).codigo) };
 }
 
@@ -38,20 +46,51 @@ export default async function Produto({
   const { ok } = await searchParams;
   const s = await exigirSessaoAtiva();
   const supabase = await clienteServidor();
-  const { data: p } = await supabase.from("estoque_valorizado").select("*").eq("codigo", codigo).maybeSingle();
+  const { data: p } = await supabase
+    .from("estoque_valorizado")
+    .select("*")
+    .eq("codigo", codigo)
+    .maybeSingle();
   if (!p?.id) notFound();
   const [{ data: hist }, { data: disp }] = await Promise.all([
     supabase.rpc("historico_produto", { produto: p.id, limite: 100 }),
-    supabase.from("disponibilidade").select("marca, reservado, disponivel").eq("produto_id", p.id),
+    supabase
+      .from("disponibilidade")
+      .select("marca, reservado, disponivel")
+      .eq("produto_id", p.id),
   ]);
-  const reservadoPorMarca = new Map((disp ?? []).filter((d) => Number(d.reservado) > 0).map((d) => [d.marca!, { reservado: Number(d.reservado), disponivel: Number(d.disponivel) }]));
+  const reservadoPorMarca = new Map(
+    (disp ?? [])
+      .filter((d) => Number(d.reservado) > 0)
+      .map((d) => [
+        d.marca!,
+        { reservado: Number(d.reservado), disponivel: Number(d.disponivel) },
+      ]),
+  );
   const marcas = Object.entries((p.por_marca ?? {}) as Record<string, number>);
   const custo = veCusto(s.papel);
   const editaCadastro = ["admin", "gerente", "vendas"].includes(s.papel);
   // Preço de venda (com IPI) = custo × multiplicador do produto (ou o padrão 1,6), arredondado para cima.
-  const { data: cad } = custo ? await supabase.from("produtos").select("multiplicador").eq("id", p.id).maybeSingle() : { data: null };
-  const multVenda = cad?.multiplicador == null ? 1.6 : Number(cad.multiplicador);
-  const precoVenda = p.valor_unitario == null ? null : calcularPrecoItem({ custoComIpi: Number(p.valor_unitario), multiplicador: multVenda, aliquotaIpi: 0.0325 }).precoComIpi;
+  const { data: cad } = custo
+    ? await supabase
+        .from("produtos")
+        .select("multiplicador, aliquota_ipi")
+        .eq("id", p.id)
+        .maybeSingle()
+    : { data: null };
+  const multVenda =
+    cad?.multiplicador == null ? 1.6 : Number(cad.multiplicador);
+  const ipiVenda =
+    cad?.aliquota_ipi == null ? 0.0325 : Number(cad.aliquota_ipi);
+  const venda =
+    p.valor_unitario == null
+      ? null
+      : calcularPrecoItem({
+          custoComIpi: Number(p.valor_unitario),
+          multiplicador: multVenda,
+          aliquotaIpi: ipiVenda,
+        });
+  const precoVenda = venda?.precoComIpi ?? null;
 
   return (
     <>
@@ -79,15 +118,34 @@ export default async function Produto({
           <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-borda pt-3 text-sm">
             <div>
               <dt className="text-texto-suave">Valor unitário (c/ IPI)</dt>
-              <dd className="num font-semibold">{p.valor_unitario === null ? "Sem valor" : moeda(p.valor_unitario)}</dd>
+              <dd className="num font-semibold">
+                {p.valor_unitario === null
+                  ? "Sem valor"
+                  : moeda(p.valor_unitario)}
+              </dd>
             </div>
             <div>
               <dt className="text-texto-suave">Valor total</dt>
               <dd className="num font-semibold">{moeda(p.valor_total)}</dd>
             </div>
             <div className="col-span-2">
-              <dt className="text-texto-suave">Preço de venda (custo × {String(multVenda).replace(".", ",")}, arredondado para cima)</dt>
-              <dd className="num font-semibold">{precoVenda === null ? "—" : moeda(precoVenda)}</dd>
+              <dt className="text-texto-suave">
+                Preço de venda (custo × {String(multVenda).replace(".", ",")},
+                arredondado para cima)
+              </dt>
+              <dd className="num font-semibold">
+                {precoVenda === null ? "—" : moeda(precoVenda)}
+                {venda ? (
+                  <span className="block text-xs font-normal text-texto-suave">
+                    sem IPI {moeda(venda.precoSemIpi)} · IPI{" "}
+                    {String(Math.round(ipiVenda * 10000) / 100).replace(
+                      ".",
+                      ",",
+                    )}
+                    %
+                  </span>
+                ) : null}
+              </dd>
             </div>
           </dl>
         ) : null}
@@ -119,13 +177,17 @@ export default async function Produto({
           href={`/estoque/${encodeURIComponent(p.codigo!)}/ajustar`}
           className="mb-4 flex min-h-12 items-center justify-center gap-2 rounded-xl border border-borda-forte bg-superficie text-sm font-semibold"
         >
-          <SlidersHorizontal className="size-5" aria-hidden /> Ajuste: editar nome, valor e cadastro
+          <SlidersHorizontal className="size-5" aria-hidden /> Ajuste: editar
+          nome, valor e cadastro
         </Link>
       ) : null}
 
       {p.tem_marca_negativa ? (
         <div className="mb-4">
-          <Aviso tipo="erro">Uma das marcas está com saldo negativo. Confira as saídas ou faça um ajuste com motivo.</Aviso>
+          <Aviso tipo="erro">
+            Uma das marcas está com saldo negativo. Confira as saídas ou faça um
+            ajuste com motivo.
+          </Aviso>
         </div>
       ) : null}
       {p.em_revisao ? (
@@ -134,24 +196,37 @@ export default async function Produto({
         </div>
       ) : null}
 
-      <h3 className="mb-2 text-sm font-semibold text-texto-suave">Saldo por marca</h3>
+      <h3 className="mb-2 text-sm font-semibold text-texto-suave">
+        Saldo por marca
+      </h3>
       <Cartao className="mb-6 divide-y divide-borda">
         {marcas.length ? (
           marcas.map(([m, q]) => (
-            <div key={m} className="flex items-center justify-between px-4 py-3 text-sm">
+            <div
+              key={m}
+              className="flex items-center justify-between px-4 py-3 text-sm"
+            >
               <span>
                 {m}
                 {reservadoPorMarca.get(m) ? (
                   <span className="block text-xs text-texto-suave">
-                    {qtd(reservadoPorMarca.get(m)!.reservado)} reservado para pedidos · disponível {qtd(reservadoPorMarca.get(m)!.disponivel)}
+                    {qtd(reservadoPorMarca.get(m)!.reservado)} reservado para
+                    pedidos · disponível{" "}
+                    {qtd(reservadoPorMarca.get(m)!.disponivel)}
                   </span>
                 ) : null}
               </span>
-              <span className={`num font-semibold ${q < 0 ? "text-perigo" : ""}`}>{qtd(q)}</span>
+              <span
+                className={`num font-semibold ${q < 0 ? "text-perigo" : ""}`}
+              >
+                {qtd(q)}
+              </span>
             </div>
           ))
         ) : (
-          <p className="px-4 py-3 text-sm text-texto-suave">Sem saldo em nenhuma marca.</p>
+          <p className="px-4 py-3 text-sm text-texto-suave">
+            Sem saldo em nenhuma marca.
+          </p>
         )}
       </Cartao>
 
@@ -159,7 +234,10 @@ export default async function Produto({
       <Cartao className="divide-y divide-borda">
         {hist?.length ? (
           hist.map((m) => (
-            <div key={m.id} className="flex items-start gap-3 px-4 py-3 text-sm">
+            <div
+              key={m.id}
+              className="flex items-start gap-3 px-4 py-3 text-sm"
+            >
               <div className="min-w-0 flex-1">
                 <p className="font-medium">
                   {NOME_TIPO[m.tipo] ?? m.tipo} · {m.marca}
@@ -168,17 +246,25 @@ export default async function Produto({
                   {dataHora(m.ocorrido_em)} · {m.autor}
                 </p>
                 {m.motivo || m.documento || m.observacoes ? (
-                  <p className="mt-0.5 text-xs text-texto-suave">{[m.motivo, m.documento, m.observacoes].filter(Boolean).join(" · ")}</p>
+                  <p className="mt-0.5 text-xs text-texto-suave">
+                    {[m.motivo, m.documento, m.observacoes]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
                 ) : null}
               </div>
-              <span className={`num font-semibold ${SAI.has(m.tipo) ? "text-perigo" : "text-ok"}`}>
+              <span
+                className={`num font-semibold ${SAI.has(m.tipo) ? "text-perigo" : "text-ok"}`}
+              >
                 {SAI.has(m.tipo) ? "−" : "+"}
                 {qtd(m.quantidade)}
               </span>
             </div>
           ))
         ) : (
-          <p className="px-4 py-3 text-sm text-texto-suave">Nenhuma movimentação.</p>
+          <p className="px-4 py-3 text-sm text-texto-suave">
+            Nenhuma movimentação.
+          </p>
         )}
       </Cartao>
     </>

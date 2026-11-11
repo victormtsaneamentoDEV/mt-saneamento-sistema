@@ -21,6 +21,7 @@ interface Produto {
   estoqueMinimo: string;
   codigoSap: string;
   multiplicador: string;
+  ipi: string;
   ativo: boolean;
 }
 
@@ -150,6 +151,14 @@ export function FormCadastro({
           inputMode="decimal"
           placeholder="vazio = o do orçamento (1,6)"
           ajuda="Preço de venda = custo × multiplicador, arredondado para cima. Ex.: anel ABF = 2."
+        />
+        <Campo
+          rotulo="IPI (%)"
+          name="ipi"
+          value={v.ipi}
+          onChange={set("ipi")}
+          inputMode="decimal"
+          ajuda="Tubos e conexões 3,25 · parafusos 6,5 · anéis 5,2 · válvulas 0. Só muda a divisão sem IPI / IPI na proposta (o preço final é o mesmo)."
         />
         <Campo
           rotulo="Estoque mínimo"
