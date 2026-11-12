@@ -49,6 +49,20 @@ async function main() {
   await page.getByText(/2 UN × R\$ 460,00/).waitFor();
   ok("tubo fabricado entra no orçamento (material FF, tubo fabricado)");
 
+  // Acima de DN 700 = Angolini por metro (12/11/2026): DN 900 FF 1,00 m → custo 28.654,33 × 1,2 = R$ 34.386 (sem IPI).
+  await page.getByLabel("DN").selectOption("900");
+  assert.equal(await page.getByLabel("Extremidades").locator("option").count(), 2, "Angolini: só flange-flange e flange-ponta");
+  assert.ok(await page.getByRole("checkbox", { name: /Aba de vedação/ }).isDisabled(), "Angolini: aba sem custo na planilha");
+  await page.getByLabel("Extremidades").selectOption("FLANGE_FLANGE");
+  await page.getByLabel("Comprimento (mm)").fill("1000");
+  await page.getByText("TUBO FD K9 FF PN10 DN 900 L=1,00 M").waitFor();
+  await page.getByText(/Custo R\$ 28\.654,33 → preço R\$ 34\.386,00/).waitFor();
+  await page.getByLabel("Quantidade de peças").fill("1");
+  await page.getByRole("button", { name: "Adicionar", exact: true }).click();
+  await page.getByText("TUBO FD K9 FF PN10 DN 900 L=1,00 M adicionado.").waitFor();
+  await page.getByText(/1 UN × R\$ 34\.386,00 · s\/IPI R\$ 34\.386,00 · IPI R\$ 0,00/).waitFor();
+  ok("tubo Angolini DN 900 por metro: R$ 34.386 (× 1,2, sem IPI), só FF/FP e sem aba");
+
   // Importar planilha: 2 entram (1 pela tabela PAM), 1 recusada com motivo.
   await page.getByRole("button", { name: "Importar planilha" }).click();
   await page.locator('input[type="file"]').setInputFiles(LISTA);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { DNS_FABRICADO, NOME_EXTREMIDADES, temPn, type Extremidades, type PN } from "@mt-saneamento/regras";
+import { DNS_ANGOLINI, DNS_FABRICADO, NOME_EXTREMIDADES, temPn, type Extremidades, type PN } from "@mt-saneamento/regras";
 import { Aviso, Botao, cx } from "@/components/ui";
 import { moeda } from "@/lib/formato";
 import { adicionarTuboFabricado, previaTuboFabricado, type PreviaTubo } from "../acoes";
@@ -22,6 +22,22 @@ export function TuboFabricado({ orcamentoId }: { orcamentoId: number }) {
   const [previa, setPrevia] = useState<PreviaTubo>({});
   const [msg, setMsg] = useState<{ erro?: string; ok?: string }>({});
   const [ocupado, iniciar] = useTransition();
+
+  // Acima de DN 700 o tubo é da Angolini (por metro): só flange-flange ou flange-ponta, PN10 e sem aba.
+  const angolini = (DNS_ANGOLINI as readonly number[]).includes(c.dn);
+  const extremidadesPossiveis = (Object.keys(NOME_EXTREMIDADES) as Extremidades[]).filter(
+    (x) => !angolini || x === "FLANGE_FLANGE" || x === "FLANGE_PONTA",
+  );
+  const mudarDn = (dn: number) => {
+    const ang = (DNS_ANGOLINI as readonly number[]).includes(dn);
+    setC({
+      ...c,
+      dn,
+      ...(ang
+        ? { pn: 10 as PN, aba: false, extremidades: c.extremidades === "FLANGE_PONTA" ? "FLANGE_PONTA" : ("FLANGE_FLANGE" as Extremidades) }
+        : {}),
+    });
+  };
 
   const pedido = {
     orcamentoId,
@@ -51,10 +67,15 @@ export function TuboFabricado({ orcamentoId }: { orcamentoId: number }) {
         </label>
         <label className="block text-sm font-medium">
           DN
-          <select className={sel} value={c.dn} onChange={(e) => setC({ ...c, dn: Number(e.target.value) })}>
+          <select className={sel} value={c.dn} onChange={(e) => mudarDn(Number(e.target.value))}>
             {DNS_FABRICADO.map((d) => (
               <option key={d} value={d}>
                 DN {d}
+              </option>
+            ))}
+            {DNS_ANGOLINI.map((d) => (
+              <option key={d} value={d}>
+                DN {d} (Angolini)
               </option>
             ))}
           </select>
@@ -62,7 +83,7 @@ export function TuboFabricado({ orcamentoId }: { orcamentoId: number }) {
         <label className="block text-sm font-medium">
           Extremidades
           <select className={sel} value={c.extremidades} onChange={(e) => setC({ ...c, extremidades: e.target.value as Extremidades })}>
-            {(Object.keys(NOME_EXTREMIDADES) as Extremidades[]).map((x) => (
+            {extremidadesPossiveis.map((x) => (
               <option key={x} value={x}>
                 {NOME_EXTREMIDADES[x]}
               </option>
@@ -71,7 +92,7 @@ export function TuboFabricado({ orcamentoId }: { orcamentoId: number }) {
         </label>
         <label className={cx("block text-sm font-medium", !(temPn(c.extremidades) || c.aba) && "opacity-50")}>
           PN dos flanges
-          <select className={sel} value={c.pn} disabled={!(temPn(c.extremidades) || c.aba)} onChange={(e) => setC({ ...c, pn: Number(e.target.value) as PN })}>
+          <select className={sel} value={c.pn} disabled={angolini || !(temPn(c.extremidades) || c.aba)} onChange={(e) => setC({ ...c, pn: Number(e.target.value) as PN })}>
             <option value={10}>PN10</option>
             <option value={16}>PN16</option>
             <option value={25}>PN25</option>
@@ -81,9 +102,9 @@ export function TuboFabricado({ orcamentoId }: { orcamentoId: number }) {
           Comprimento (mm)
           <input className={cx(sel, "num text-right")} inputMode="numeric" value={c.comprimento} onChange={(e) => setC({ ...c, comprimento: e.target.value })} />
         </label>
-        <label className="flex min-h-11 items-end gap-2 pb-2.5 text-sm font-medium">
-          <input type="checkbox" className="size-5" checked={c.aba} onChange={(e) => setC({ ...c, aba: e.target.checked })} />
-          Aba de vedação
+        <label className={cx("flex min-h-11 items-end gap-2 pb-2.5 text-sm font-medium", angolini && "opacity-50")}>
+          <input type="checkbox" className="size-5" checked={c.aba} disabled={angolini} onChange={(e) => setC({ ...c, aba: e.target.checked })} />
+          {angolini ? "Aba de vedação (Angolini: pedir cotação)" : "Aba de vedação"}
         </label>
       </div>
 

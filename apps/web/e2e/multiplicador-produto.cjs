@@ -51,13 +51,13 @@ const { E2E_SENHA: SENHA, E2E_VENDAS: VENDAS } = process.env;
   await page.getByText(/7 UN × R\$ 12,00/).waitFor();
   console.log("ok - parafuso 16/80: 7,00 × 1,6 = 11,20 → R$ 12,00");
 
-  // Colar de tomada (cadastro novo, FANUEL): DN 100 × 1/2" custo 29,49 (sem desconto) × 1,5 = 44,24 → R$ 45.
+  // Colar de tomada FANUEL (tabela 2026, sem IPI): DN 100 × 1/2" custo 37,61 × 1,5 = 56,42 → R$ 57.
   await page.getByPlaceholder(/Buscar item/).fill("colar tomada 100");
   await page.getByRole("button", { name: /^COLAR TOMADA FFD DN 100 X 1\/2"/ }).first().click();
   await page.getByLabel(/^Quantidade/).fill("3");
   await page.getByRole("button", { name: "Adicionar ao orçamento" }).click();
-  await page.getByText(/3 UN × R\$ 45,00/).waitFor();
-  console.log("ok - colar de tomada aparece no orçamento: DN 100 × 1/2\" 29,49 × 1,5 → R$ 45,00 (sem desconto)");
+  await page.getByText(/3 UN × R\$ 57,00/).waitFor();
+  console.log("ok - colar de tomada aparece no orçamento: DN 100 × 1/2\" 37,61 (Fanuel 2026) × 1,5 → R$ 57,00");
 
   // Desconto de 5% no tubo: 298,4441 × 1,5 × 0,95 = 425,28 → R$ 426.
   await page.getByRole("button", { name: /TUBO TK9JGSAZ 100 6000/ }).first().click();

@@ -20,6 +20,12 @@ import {
   DESCONTO_MAXIMO,
   MULTIPLICADOR_FABRICADO,
   formatarMultiplicador,
+  custoTuboAngolini,
+  descricaoTuboAngolini,
+  DNS_ANGOLINI,
+  MULTIPLICADOR_TUBO_ANGOLINI,
+  TUBOS_ANGOLINI_PADRAO,
+  type CustoAngoliniDn,
   normalizarMultiplicador,
   resolverMultiplicador,
 } from "@mt-saneamento/regras";
@@ -843,10 +849,56 @@ export interface PreviaTubo {
   detalhe?: string;
 }
 
+/** Como o tubo entra no orçamento: fabricação nossa (PAM) ou comprado da Angolini (acima de DN 700). */
+interface ItemTubo {
+  origem: "FABRICADO" | "AVULSO";
+  marca: "MT" | "ANGOLINI";
+  aliquotaIpi: number;
+}
+
+/**
+ * Tubo com flanges ACIMA DE DN 700 = Angolini, por metro (Victor, 12/11/2026): R$/m × L + flanges + usinagem × 1,3,
+ * sem IPI, × 1,2. Valores da configuração `tubos_angolini` (aba "TUBOS - ANGOLINI" da planilha); padrão no pacote regras.
+ */
+async function calcularTuboAngolini(
+  p: PedidoTubo,
+): Promise<PreviaTubo & { multiplicador?: number } & Partial<ItemTubo>> {
+  if (p.extremidades !== "FLANGE_FLANGE" && p.extremidades !== "FLANGE_PONTA")
+    return { erro: "Acima de DN 700 (Angolini) só tem flange-flange ou flange-ponta." };
+  if (p.aba)
+    return { erro: "A planilha da Angolini não tem o custo da aba de vedação. Peça a cotação à Angolini e lance como item avulso." };
+  if (p.pn !== 10) return { erro: "A planilha da Angolini é de flanges PN10." };
+  if (!Number.isInteger(p.comprimentoMm) || p.comprimentoMm < 150 || p.comprimentoMm > 7000)
+    return { erro: "Comprimento de 150 a 7.000 mm (número inteiro)." };
+  const supabase = await clienteServidor();
+  const { data: cfg } = await supabase
+    .from("configuracoes")
+    .select("chave, valor")
+    .in("chave", ["tubos_angolini", "multiplicador_tubo_angolini"]);
+  const tabela = (cfg?.find((c) => c.chave === "tubos_angolini")?.valor ?? TUBOS_ANGOLINI_PADRAO) as Record<string, CustoAngoliniDn>;
+  const t = tabela[String(p.dn)];
+  if (!t) return { erro: `DN ${p.dn} não está na planilha de tubos da Angolini.` };
+  const mult = Number(cfg?.find((c) => c.chave === "multiplicador_tubo_angolini")?.valor ?? MULTIPLICADOR_TUBO_ANGOLINI);
+  const custo = custoTuboAngolini(p.extremidades, p.comprimentoMm, t);
+  const preco = calcularPrecoItem({ custoComIpi: custo, multiplicador: mult, aliquotaIpi: 0 }).precoComIpi;
+  const flanges = p.extremidades === "FLANGE_FLANGE" ? "2 flanges" : "1 flange";
+  return {
+    descricao: descricaoTuboAngolini(p.extremidades, p.dn, p.comprimentoMm),
+    custo,
+    preco,
+    multiplicador: mult,
+    detalhe: `Angolini por metro: R$ ${t.metro.toLocaleString("pt-BR")}/m × ${(p.comprimentoMm / 1000).toLocaleString("pt-BR")} m + ${flanges} + usinagem × 1,3 (sem IPI, × ${String(mult).replace(".", ",")})`,
+    origem: "AVULSO",
+    marca: "ANGOLINI",
+    aliquotaIpi: 0,
+  };
+}
+
 /** Calcula o tubo fabricado com os preços PAM vigentes (tubo base + flange avulso + solda + adicional) × 1,05. */
 async function calcularTubo(
   p: PedidoTubo,
-): Promise<PreviaTubo & { multiplicador?: number }> {
+): Promise<PreviaTubo & { multiplicador?: number } & Partial<ItemTubo>> {
+  if ((DNS_ANGOLINI as readonly number[]).includes(p.dn)) return calcularTuboAngolini(p);
   const supabase = await clienteServidor();
   const { data: orc } = await supabase
     .from("orcamentos")
@@ -971,15 +1023,15 @@ export async function adicionarTuboFabricado(
   const { error } = await supabase.from("orcamento_itens").insert({
     orcamento_id: orc.id,
     ordem: (ult?.ordem ?? 0) + 1,
-    origem: "FABRICADO",
-    marca: "MT",
+    origem: r.origem ?? "FABRICADO",
+    marca: r.marca ?? "MT",
     descricao: r.descricao!,
     material: qtdFlanges(p) > 0 ? "FF" : "FFD",
     aplicacao: p.aplicacao,
     unidade: "UN",
     quantidade: qtd,
     custo_com_ipi: r.custo,
-    aliquota_ipi: 0.0325,
+    aliquota_ipi: r.aliquotaIpi ?? 0.0325,
     multiplicador: r.multiplicador!,
     preco_com_ipi: r.preco!,
   });

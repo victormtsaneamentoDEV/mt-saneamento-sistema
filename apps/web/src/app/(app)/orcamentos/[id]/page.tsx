@@ -38,6 +38,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
   const custoTotal = itens.reduce((a, i) => a + Number(i.custo_com_ipi) * Number(i.quantidade), 0);
   const registro = nomeRegistroOrcamento(orc.cliente_nome || "SEM CLIENTE", new Date(`${orc.emitido_em}T12:00:00Z`));
 
+  const margemTotal = custoTotal > 0 ? ((total - custoTotal) / custoTotal) * 100 : null;
   return (
     <>
       <Titulo voltar="/orcamentos">
@@ -73,7 +74,10 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
         </div>
         <div>
           <p className="text-xs text-texto-suave">Margem</p>
-          <p className="num text-lg font-semibold text-ok">{custoTotal > 0 ? `${(((total - custoTotal) / custoTotal) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%` : "—"}</p>
+          {/* Mesmas cores dos itens: negativa vermelho, abaixo de 30% amarelo, a partir de 30% verde. */}
+          <p className={cx("num text-lg font-semibold", margemTotal === null ? "text-texto-suave" : margemTotal < 0 ? "text-perigo" : margemTotal < 30 ? "text-alerta" : "text-ok")}>
+            {margemTotal === null ? "—" : `${margemTotal.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`}
+          </p>
         </div>
       </Cartao>
 
