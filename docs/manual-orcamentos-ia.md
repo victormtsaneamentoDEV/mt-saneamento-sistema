@@ -30,6 +30,29 @@ Responda sempre em português simples. O Victor é de vendas, não programador.
 | **Tubo fabricado** | Tubo sob medida (flange-flange, flange-ponta…). | Cálculo próprio (seção 4). |
 | **Avulso** | Tudo que não está em nenhuma fonte (niple, registro de bronze, manômetro, ventosa roscada 1"…). | Custo informado pelo Victor ou pelo fornecedor. |
 
+### Regra de fornecedor: qual tabela usar para cada item (Victor, 12/11/2026)
+
+| Item | Fornecedor |
+|---|---|
+| Conexão com flanges (FF) **até DN 300, PN10** | **PAM** |
+| Conexão **acima de DN 300** | **Angolini** |
+| Conexão **PN16 acima de DN 200** | **Angolini** |
+| **Válvula gaveta** | **PAM** |
+| **Tubo até DN 700** | **PAM** |
+| **Tubo de DN 700 para cima** | **Angolini** |
+| **Toco** = tubo flange-flange de **25 a 50 cm** | É **conexão**: segue as regras de conexão acima |
+
+- Exemplos:
+  - curva FF PN10 DN 250 → PAM;
+  - tê FF PN10 DN 800 × 200 → Angolini;
+  - redução FF PN16 DN 250 → Angolini;
+  - toco DN 800 × 0,50 → Angolini;
+  - tubo flangeado DN 800 × 1,40 → Angolini.
+- Na Angolini, as descrições são por extenso, como `TE FD FFF10 DN 800 X 200`, `EXTREMIDADE PF C/AV DN 800 X 0.70` e `FLANGE AVULSO FD S/ROSCA PN10/16/25 DN 800`. A tabela Angolini é só FOB.
+- **Se o item não existir na tabela do fornecedor certo** (ex.: a Angolini não tem tubo flangeado nem toco DN 800 na tabela de 09/2026), **não troque de fornecedor em silêncio**. Faça uma estimativa (ex.: tubo fabricado com o K9 da PAM + flange da Angolini) e **avise que é estimativa e que falta a cotação da Angolini**.
+- Exatamente DN 700 aparece nas duas regras de tubo ("até 700 PAM" e "de 700 para cima Angolini"): **pergunte ao Victor**.
+- Acessórios (arruelas de borracha ABMF, kits de parafuso PBFW, tampões PAMREX) não entram na regra de conexões: use a PAM, que tem esses itens.
+
 **Escolha da tabela:** a proposta diz CIF ou FOB. Se for CIF, use a PAM CIF; se for FOB, a PAM FOB. A Angolini é sempre FOB. O campo **Custo PAM** do orçamento precisa ficar igual.
 
 **Nunca use itens com XP ou SP no código** (ex.: `CLCRJM_SP`, `FC.10XP`). São versões especiais e o sistema esconde da busca. Se só existir a versão SP, avise.
@@ -208,6 +231,9 @@ Reproduza a conta da pessoa até chegar **no mesmo número, centavo por centavo*
 - [ ] Todos os itens do pedido estão na lista (conte as linhas: "13 itens").
 - [ ] Nenhum item XP/SP (a não ser o flange avulso do tubo fabricado, que é interno).
 - [ ] Tabela certa: CIF ou FOB, igual ao "Custo PAM" do orçamento.
+- [ ] Fornecedor certo para cada item, pela **regra de fornecedor** (seção 2): conexão > DN 300 ou PN16 > DN 200 e tubo de DN 700 para cima vão para a Angolini; toco de 25 a 50 cm é conexão.
+- [ ] Kit de parafusos: preço por parafuso coerente (R$ por kit ÷ parafusos por junta). Se destoar, avise. Ex.: o PBFW.10 800 da PAM dá ~R$ 227 por parafuso, contra ~R$ 75 no DN 900.
+- [ ] Entrega fora de MT: a tabela PAM "CIF" é entregue em **Cuiabá**, então o frete até o destino não está no custo. Avise.
 - [ ] Tubo da tabela em **metros**; UN só em números inteiros.
 - [ ] Anéis e parafusos em ×2; fabricado em ×1,4.
 - [ ] Desconto entre 0% e 5%, aplicado com **"Aplicar desconto"**.
