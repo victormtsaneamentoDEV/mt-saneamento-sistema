@@ -64,6 +64,29 @@ Responda sempre em português simples. O Victor é de vendas, não programador.
 - Exatamente DN 700 aparece nas duas regras de tubo ("até 700 PAM" e "de 700 para cima Angolini"): **pergunte ao Victor**.
 - Acessórios (arruelas de borracha ABMF, kits de parafuso PBFW, tampões PAMREX) não entram na regra de conexões: use a PAM, que tem esses itens.
 
+### Fanuel (Muriaé/MG): tabela 2026 em PDF, recebida em 12/11/2026
+
+- **Junta Gibault é sempre da Fanuel** (Victor, 12/11/2026). Não use a JGINBR da PAM.
+- Os preços são **sem impostos**. Lance como item avulso, marca FANUEL, custo = preço da tabela, **IPI 0**, × 1,5 (igual à Angolini).
+- Frete CIF só para as capitais RJ, SP e BH, em compras acima de R$ 1.500. Contato: fanuel@fanuel.com.br / Fabio@fanuel.com.br, tel. (32) 3722-1971.
+- A tabela ainda **não está importada no sistema**: use os valores abaixo ou o PDF.
+
+| Item Fanuel 2026 | DN e preço (R$) |
+|---|---|
+| **Junta Gibault p/ tubo FF e DeFoFo** | 50: 147,60 · 60: 152,15 · 75: 146,03 · 80: 157,53 · **100: 199,82** · 125: 291,92 · 125×150: 398,35 · 150: 333,75 · **200: 468,31** · 250: 603,43 · 300: 797,88 · 300×350: 1.297,19 · 350: 1.291,52 · 400: 1.557,18 · 450: 1.755,45 · 500: 1.976,66 · 600: 3.548,93 · 700: 5.570,25 · 800: 11.164,64 |
+| Junta Gibault p/ tubo FC/CA | 50 CL20/30: 135,07 · 60: 158,12 · 75 CL20: 158,65 · 75 CL30: 153,90 · 100 CL20: 196,15 · 100 CL30: 217,41 · 125: 291,55 · 150: 345,00 · 200: 483,69 · 250 CL15: 787,73 · 250 CL20: 792,23 · 300: 1.289,98 · 350: 1.283,26 · 400: 2.084,69 |
+| Junta Gibault FF e DeFoFo **longa** | 50 (12 cm): 194,88 · 75 (12 cm): 216,59 · 100 (13 cm): 258,90 · 100 (20 cm): 379,45 · 150 (16 cm): 439,39 · 150 (30 cm): 748,76 · 200 (18 cm): 610,84 · 200 (30 cm): 1.212,97 · 250 (20 cm): 974,73 · 300 (20 cm): 1.026,06 · 400 (20 cm): 1.784,60 · 500 (20 cm): 2.356,54 |
+| Junta de desmontagem travada axialmente | 50/75/80/100/150 PN10/16: 686,74 / 738,04 / 829,47 / 1.071,13 / 1.672,01 · 200 PN10: 2.325,13 · 250: 3.481,18 · 300 PN10: 4.023,27 · 300 PN16: 5.447,79 · 400 PN10: 8.171,10 · 400 PN16: 10.749,79 · 500 PN10: 10.109,49 · 600 PN10: 23.512,61 |
+| **Parafuso com porca** | 16×80: 13,31 · 20×90: 18,46 · 20×100: 19,72 · 24×100: 51,32 |
+| Flange avulso | 50 a 100 PN10/16: 109,14 a 135,29 · 150 PN10/16: 208,77 · 200 PN10: 313,73 · 200 PN16: 341,73 · 250: 501,51 · 300: 584,32 · 350: 587,82 · 400: 868,89 · 500: 1.054,34 · 600 PN10: 1.908,66 |
+| Flange cego | 100: 174,15 · 150: 269,66 · 200: 478,18 · 300: 817,58 · 350: 1.086,27 · 400: 1.135,64 · 450: 1.439,21 |
+| Extremidade ponta/flange | 50 a 150 PN10/16: 476,12 a 623,36 · 200 PN10: 799,63 · 250: 1.433,52 · 300: 1.972,10 · 400 PN10: 3.177,69 · 500: 6.171,69 · 600: 7.095,77 · 700: 8.978,18 |
+| Colar de tomada p/ FF, FC e DeFoFo (saída 1/2" e 3/4") | 50: 29,33 · 75: 32,62 · 100: 37,61 · 150: 57,97 · 200: 74,84 · 250: 93,31 · 300: 142,28 · 400: 238,48 · 500: 364,28 · 600: 549,44 (saída de 1" a 4": consultar) |
+| CAP JGS | 50: 108,26 · 75: 157,43 · 100: 206,99 · 150: 331,91 · 200: 487,74 · 300: 1.090,88 · 400: 2.236,49 |
+| Luva de correr JM | 100: 600,51 · 150: 840,38 · 200: 1.108,42 · 300: 1.996,71 · 400: 3.138,51 · 500: 4.429,61 · 600: 6.450,81 · 700: 8.283,06 · 800: 16.421,50 · 900: 24.725,56 |
+
+A tabela também tem: colares para PVC/PBA e padrão COPASA, Gibault adaptadoras (FC × PVC, FF × PVC, FC × FF, longas), luva de correr JE e JM LG, luva tripartida, curvas JGS e com flanges, reduções (ponta-bolsa e com flanges), adaptador FF × PBA, extremidades bolsa/flange, flange avulso com acessórios, tês (bolsas, flanges, bolsa e flanges), junta adaptável, junção Y flangeada, cruzeta, ventosa tríplice função, válvula de retenção portinhola, hidrante, curva dissimétrica, grelhas, tampões e ralo abacaxi. Use o PDF para esses itens.
+
 **Escolha da tabela:** a proposta diz CIF ou FOB. Se for CIF, use a PAM CIF; se for FOB, a PAM FOB. A Angolini é sempre FOB. O campo **Custo PAM** do orçamento precisa ficar igual.
 
 **Nunca use itens com XP ou SP no código** (ex.: `CLCRJM_SP`, `FC.10XP`). São versões especiais e o sistema esconde da busca. Se só existir a versão SP, avise.
