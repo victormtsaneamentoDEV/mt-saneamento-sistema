@@ -58,8 +58,8 @@ Responda sempre em português simples. O Victor é de vendas, não programador.
     - linha **PF**: o mesmo, com 1 flange.
   - Converta o comprimento do cliente para **metros** (coluna "L"). Ex.: 1.810 mm → 1,81.
   - Fórmula: **PREÇO = R$/m × L + flanges (B) + usinagem (C) × 1,3**. A coluna C/IPI da planilha não se usa: a Angolini é sem IPI.
-  - No sistema, o custo é o **PREÇO (sem IPI)**, lançado como item avulso da Angolini, material FF, **IPI 0**, × 1,5.
-  - Ex.: DN 800 FF, L = 1,40 m → custo 18.238,51 → venda R$ 27.358.
+  - No sistema, o custo é o **PREÇO (sem IPI)**, lançado como item avulso da Angolini, material FF, **IPI 0** e **multiplicador × 1,2** (coluna M da planilha, `=I × 1,2`; aqui sobre o PREÇO sem IPI, porque a Angolini é sem IPI). **Não use × 1,5 nesses tubos.**
+  - Ex.: DN 800 FF, L = 1,40 m → custo 18.238,51 → venda R$ 21.887.
   - **Não** use a fórmula de tubo fabricado MT (K9 PAM + flange + solda × 1,05) para esses tubos.
 - Exatamente DN 700 aparece nas duas regras de tubo ("até 700 PAM" e "de 700 para cima Angolini"): **pergunte ao Victor**.
 - Acessórios (arruelas de borracha ABMF, kits de parafuso PBFW, tampões PAMREX) não entram na regra de conexões: use a PAM, que tem esses itens.
@@ -87,6 +87,7 @@ preço unitário (com IPI) = ARREDONDAR PARA CIMA( arredondar_4_casas( custo_com
   | Padrão | **1,5** (configuração `multiplicador_padrao`) |
   | Tubo fabricado | **1,4** (configuração `multiplicador_fabricado`) |
   | Anéis (ABF, com alma, junta mecânica) e parafusos | **2**, próprio do produto, e não muda com o "multiplicador para todos" |
+  | Tubo / toco Angolini de DN 700 para cima (aba "TUBOS - ANGOLINI") | **1,2** sobre o PREÇO sem IPI |
   | Negociado | Qualquer valor por item (já se usou 1,45, 1,35 e 1,33) |
 
 - **Desconto:** de 0% a **5%**, só número inteiro, por item ou para todos. O banco recusa mais que 5%. Se precisar de mais, baixe o multiplicador.
