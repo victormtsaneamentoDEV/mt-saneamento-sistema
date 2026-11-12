@@ -70,10 +70,10 @@ async function main() {
     await page.getByText(/12 M × R\$ 448,00/).waitFor();
     ok("item da tabela PAM (CIF): preço = custo × 1,5 arredondado para cima (R$ 448,00/m)");
 
-    // Angolini esgoto: 80,14 × 1,5 = 120,21 → R$ 121.
+    // Angolini esgoto, SEM IPI (Angolini é sempre sem IPI): 77,62 × 1,5 = 116,43 → R$ 117.
     await adicionar(page, "ADAPTADOR FD PB JGS PVC 65", "ADAPTADOR FD PB JGS/PVC DN 65/DE 75", "4", "ESGOTO");
-    await page.getByText(/4 UN × R\$ 121,00/).waitFor();
-    ok("item Angolini com preço de ESGOTO (R$ 121,00)");
+    await page.getByText(/4 UN × R\$ 117,00/).waitFor();
+    ok("item Angolini com preço de ESGOTO, sem IPI (R$ 117,00)");
 
     // Avulso: custo 38 × 1,5 = R$ 57 (s/IPI 55,21, IPI 1,79).
     await page.getByRole("button", { name: "Item avulso" }).click();
@@ -122,11 +122,11 @@ async function main() {
     writeFileSync(join(dir, "p.pdf"), await r.body());
     if (PRINTS) writeFileSync(`${PRINTS}/proposta-e2e.pdf`, await r.body());
     const texto = execFileSync("pdftotext", ["-layout", join(dir, "p.pdf"), "-"]).toString();
-    for (const v of ["Teste Vendedor", "vendas3@mtsaneamento.com.br", "ZZ CLIENTE TESTE E2E", "Fulano Teste", "448,00", "121,00", "56,00", "5.376,00", "R$ 6.364,00"]) {
+    for (const v of ["Teste Vendedor", "vendas3@mtsaneamento.com.br", "ZZ CLIENTE TESTE E2E", "Fulano Teste", "448,00", "117,00", "56,00", "5.376,00", "R$ 6.348,00"]) {
       assert.ok(texto.includes(v), `PDF sem "${v}"`);
     }
     assert.ok(!/CUSTO|MARGEM/i.test(texto), "PDF não pode ter custo/margem");
-    ok(`PDF: "${disp}", valores certos (total R$ 6.364,00) e sem custo`);
+    ok(`PDF: "${disp}", valores certos (total R$ 6.348,00) e sem custo`);
     const info = execFileSync("pdfinfo", [join(dir, "p.pdf")]).toString();
     assert.match(info, /Pages:\s+1\n/, "proposta em 1 página");
     assert.match(info, /Page size:\s+595\.28 x 841\.89/, "A4 em pé (vertical)");
@@ -153,7 +153,7 @@ async function main() {
     await page.getByRole("dialog").getByRole("button", { name: "Criar nova versão" }).click();
     await page.waitForURL((u) => u.pathname !== `/orcamentos/${id}`);
     await page.getByText("· v2").waitFor();
-    await page.getByText(/R\$ 6\.364,00/).first().waitFor();
+    await page.getByText(/R\$ 6\.348,00/).first().waitFor();
     ok("nova versão (v2) com os mesmos itens; v1 fica no histórico");
     await page.goto(`${URL_BASE}/orcamentos/${id}`);
     await page.getByText(/Esta é uma versão antiga/).waitFor();

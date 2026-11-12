@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- script Node (CommonJS) que usa o Playwright já instalado na máquina */
 /**
  * "Montar com IA" no orçamento, com o simulador da API (e2e/mock-anthropic.cjs) no lugar da Anthropic.
- * O servidor do app precisa subir com ANTHROPIC_BASE_URL=http://127.0.0.1:4010 e ANTHROPIC_API_KEY=teste.
+ * O servidor do app precisa subir com ANTHROPIC_BASE_URL=http://127.0.0.1:4010 e ANTHROPIC_API_KEY=teste,
+ * e o simulador com MOCK_ATRASO_MS=1500 (para dar tempo de ver o painel "IA trabalhando").
  *   E2E_SENHA=... E2E_VENDAS=... MOCK_LOG=/tmp/ia.log node e2e/ia-orcamento.cjs
  */
 const { chromium, devices } = require("playwright");

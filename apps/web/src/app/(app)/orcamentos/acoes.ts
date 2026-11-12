@@ -25,6 +25,7 @@ import {
 } from "@mt-saneamento/regras";
 import { lerLinhasXlsx } from "@mt-saneamento/importacao/ler-linhas";
 import { lerCsv, lerListaItens } from "@mt-saneamento/importacao/lista-itens";
+import { custoItemTabela } from "@/lib/custo-tabela";
 import { CODIGO_XP_SP } from "@/lib/itens-ocultos";
 import { lerQuantidade } from "@/lib/quantidade";
 import { exigirSessaoAtiva } from "@/lib/sessao";
@@ -254,10 +255,11 @@ export async function buscarItensOrcamento(
       codigo: p.codigo!,
       descricao: p.descricao!,
       unidade: p.unidade === "M" ? "M" : "UN",
-      ipi: Number(p.ipi),
-      custoAgua: Number(p.preco_com_ipi),
+      // Angolini: custo sem IPI e IPI 0 (veja lib/custo-tabela.ts).
+      ipi: custoItemTabela(p, "ÁGUA").ipi,
+      custoAgua: custoItemTabela(p, "ÁGUA").custo,
       custoEsgoto:
-        p.preco_com_ipi_esgoto === null ? null : Number(p.preco_com_ipi_esgoto),
+        p.preco_com_ipi_esgoto === null ? null : custoItemTabela(p, "ESGOTO").custo,
       detalhe: `${p.marca} ${p.modalidade} · cód. ${p.codigo}`,
     }));
   const doEstoque = (est ?? []).map<OpcaoItem>((p) => ({
@@ -303,10 +305,10 @@ async function custoTabela(
     .eq("codigo", codigo)
     .maybeSingle();
   if (!data) return null;
-  const esgoto = aplicacao === "ESGOTO" && data.preco_com_ipi_esgoto !== null;
+  const { custo, ipi } = custoItemTabela(data, aplicacao);
   return {
-    custo: Number(esgoto ? data.preco_com_ipi_esgoto : data.preco_com_ipi),
-    ipi: Number(data.ipi),
+    custo,
+    ipi,
     descricao: data.descricao!,
     unidade: data.unidade === "M" ? "M" : "UN",
   };
@@ -1083,12 +1085,7 @@ export async function importarItensPlanilha(
     let marca: string | null = null;
     let codigo: string | null = null;
     if (t) {
-      custo = Number(
-        aplicacao === "ESGOTO" && t.preco_com_ipi_esgoto !== null
-          ? t.preco_com_ipi_esgoto
-          : t.preco_com_ipi,
-      );
-      ipi = Number(t.ipi);
+      ({ custo, ipi } = custoItemTabela(t, aplicacao));
       descricao = t.descricao!;
       marca = t.marca;
       codigo = t.codigo;
