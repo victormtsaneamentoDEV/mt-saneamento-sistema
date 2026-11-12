@@ -76,8 +76,9 @@ describe("desconto por item (máximo 5%)", () => {
     expect(DESCONTO_MAXIMO).toBe(0.05);
     expect(() => preco(100, 1.5, 0.06)).toThrow(/5%/);
   });
-  it("parafuso × 2 arredondado para cima: 12,66 → 26; 12,48 → 25", () => {
-    expect(preco(12.66, 2, 0)).toBe(26);
-    expect(preco(12.48, 2, 0)).toBe(25);
+  it("parafuso × 1,6 arredondado para cima (Victor, 12/11/2026): 7 → 12; 13 → 21; 12,66 → 21", () => {
+    expect(preco(7, 1.6, 0)).toBe(12);
+    expect(preco(13, 1.6, 0)).toBe(21);
+    expect(preco(12.66, 1.6, 0)).toBe(21);
   });
 });

@@ -72,7 +72,7 @@ Responda sempre em português simples. O Victor é de vendas, não programador.
   - Não use a JDTA da PAM.
 - **Parafusos: marcas MSM e FP** (Victor, 12/11/2026).
   - **Todo parafuso é um conjunto: parafuso + 1 porca + 2 arruelas**, que é o padrão do kit da MT. O custo da MSM já é do conjunto. Quando o cliente pedir "parafuso com porca" ou "conjunto de parafusos", use o nosso, e na descrição pode escrever "C/ 1 PORCA E 2 ARRUELAS".
-  - **MSM:** aba "PARAFUSOS - MSM" da planilha BASE, que é a mesma do estoque do sistema. Custo por parafuso: 16×80 R$ 7 · 20×90 R$ 13 · 20×100 R$ 14 · 24×110 R$ 21 · 27×120 R$ 27, com venda × 2.
+  - **MSM:** aba "PARAFUSOS - MSM" da planilha BASE, que é a mesma do estoque do sistema. Custo por parafuso: 16×80 R$ 7 · 20×90 R$ 13 · 20×100 R$ 14 · 24×110 R$ 21 · 27×120 R$ 27, com **venda × 1,6** (desde 12/11/2026; antes era × 2).
   - **Medida por DN (MSM):** DN 50 a 100 → 16×80 · DN 150 a 250 → 20×90 · DN 300 e 350 → 20×100 · DN 400 a 500 → 24×110 · DN 600 → 27×120.
   - **Quantidade por flange:** DN 50 = 4 · DN 80 a 200 = 8 · DN 250 e 300 = 12 · DN 350 e 400 = 16 · DN 450 a 600 = 20.
   - **FP:** ainda não temos tabela. Peça ao Victor.
@@ -118,7 +118,8 @@ preço unitário (com IPI) = ARREDONDAR PARA CIMA( arredondar_4_casas( custo_com
   |---|---|
   | Padrão | **1,5** (configuração `multiplicador_padrao`) |
   | Tubo fabricado | **1,4** (configuração `multiplicador_fabricado`) |
-  | Anéis (ABF, com alma, junta mecânica) e parafusos | **2**, próprio do produto, e não muda com o "multiplicador para todos" |
+  | Anéis (ABF, com alma, junta mecânica) | **2**, próprio do produto, e não muda com o "multiplicador para todos" |
+  | **Parafusos** (conjunto c/ porca e 2 arruelas) | **1,6**, próprio do produto (Victor, 12/11/2026), e não muda com o "multiplicador para todos" |
   | Tubo / toco Angolini de DN 700 para cima (aba "TUBOS - ANGOLINI") | **1,2** sobre o PREÇO sem IPI |
   | Negociado | Qualquer valor por item (já se usou 1,45, 1,35 e 1,33) |
 
@@ -279,7 +280,7 @@ Reproduza a conta da pessoa até chegar **no mesmo número, centavo por centavo*
 - [ ] Kit de parafusos: preço por parafuso coerente (R$ por kit ÷ parafusos por junta). Se destoar, avise. Ex.: o PBFW.10 800 da PAM dá ~R$ 227 por parafuso, contra ~R$ 75 no DN 900.
 - [ ] Entrega fora de MT: a tabela PAM "CIF" é entregue em **Cuiabá**, então o frete até o destino não está no custo. Avise.
 - [ ] Tubo da tabela em **metros**; UN só em números inteiros.
-- [ ] Anéis e parafusos em ×2; fabricado em ×1,4.
+- [ ] Anéis em ×2; **parafusos em ×1,6**; fabricado em ×1,4.
 - [ ] Desconto entre 0% e 5%, aplicado com **"Aplicar desconto"**.
 - [ ] Margem negativa ou baixa avisada ao Victor.
 - [ ] Avulsos com custo de verdade, ou avisados como estimados.

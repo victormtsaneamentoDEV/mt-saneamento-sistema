@@ -43,13 +43,13 @@ const { E2E_SENHA: SENHA, E2E_VENDAS: VENDAS } = process.env;
   assert.match(texto, /× 1,5\b/, "os outros itens continuam com × 1,5");
   console.log("ok - itens que não são anel continuam com o multiplicador do orçamento (× 1,5)");
 
-  // PARAFUSO 16/80: custo 7,00 (BASE 2026, MSM) × 2 = R$ 14 (parafusos × 2, como os anéis).
+  // PARAFUSO 16/80: custo 7,00 (MSM, conjunto c/ porca e 2 arruelas) × 1,6 = 11,20 → R$ 12 (parafusos × 1,6 desde 12/11/2026).
   await page.getByPlaceholder(/Buscar item/).fill("parafuso galvanizado 16/80");
   await page.getByRole("button", { name: /^PARAFUSO SEXTAVADO .*16\/80/ }).first().click();
   await page.getByLabel(/^Quantidade/).fill("7");
   await page.getByRole("button", { name: "Adicionar ao orçamento" }).click();
-  await page.getByText(/7 UN × R\$ 14,00/).waitFor();
-  console.log("ok - parafuso 16/80: 7,00 × 2 = R$ 14,00");
+  await page.getByText(/7 UN × R\$ 12,00/).waitFor();
+  console.log("ok - parafuso 16/80: 7,00 × 1,6 = 11,20 → R$ 12,00");
 
   // Colar de tomada (cadastro novo, FANUEL): DN 100 × 1/2" custo 29,49 (sem desconto) × 1,5 = 44,24 → R$ 45.
   await page.getByPlaceholder(/Buscar item/).fill("colar tomada 100");
@@ -70,7 +70,7 @@ const { E2E_SENHA: SENHA, E2E_VENDAS: VENDAS } = process.env;
   console.log("ok - desconto 5% no item (lista de 0% a 5%): R$ 448 → R$ 426");
 
   // Multiplicador 1,35 para todos: cada item mantém o seu desconto (tubo com 5%: 298,4441 × 1,35 × 0,95 = 382,75 → R$ 383);
-  // anéis e parafusos mantêm × 2.
+  // anéis (× 2) e parafusos (× 1,6) mantêm o multiplicador próprio.
   await page.getByLabel("Multiplicador para todos:").fill("1,35");
   await page.getByRole("button", { name: "Aplicar multiplicador" }).click();
   // Itens com multiplicador diferente: o sistema pergunta antes de trocar.
@@ -79,9 +79,9 @@ const { E2E_SENHA: SENHA, E2E_VENDAS: VENDAS } = process.env;
   await page.getByText(/Multiplicador aplicado/).waitFor();
   await page.getByText(/12 M × R\$ 383,00/).waitFor();
   await page.getByText(/10 UN × R\$ 6,00/).waitFor();
-  await page.getByText(/7 UN × R\$ 14,00/).waitFor();
+  await page.getByText(/7 UN × R\$ 12,00/).waitFor();
   await page.getByText("− 5%").first().waitFor();
-  console.log("ok - multiplicador 1,35 para todos mantém o desconto de cada item (tubo R$ 383); anéis e parafusos mantêm × 2");
+  console.log("ok - multiplicador 1,35 para todos mantém o desconto de cada item (tubo R$ 383); anéis (× 2) e parafusos (× 1,6) mantêm o deles");
 
   // Caso da proposta Ceres: item com multiplicador próprio (tubo × 1,45, sem desconto) + desconto de 5% para todos.
   // O desconto tem que ABAIXAR o preço e manter o × 1,45 do item: 298,4441 × 1,45 = 432,74 → R$ 433; com 5% = 411,10 → R$ 412.
@@ -96,7 +96,7 @@ const { E2E_SENHA: SENHA, E2E_VENDAS: VENDAS } = process.env;
   await page.getByText(/12 M × R\$ 412,00/).waitFor();
   await page.getByText(/custo R\$ 298,44 × 1,45\b/).waitFor();
   await page.getByText(/10 UN × R\$ 6,00/).waitFor(); // anel: 3 × 2 × 0,95 = 5,70 → R$ 6
-  await page.getByText(/7 UN × R\$ 14,00/).waitFor(); // parafuso: 7 × 2 × 0,95 = 13,30 → R$ 14
+  await page.getByText(/7 UN × R\$ 11,00/).waitFor(); // parafuso: 7 × 1,6 × 0,95 = 10,64 → R$ 11
   console.log("ok - desconto 5% para todos abaixa o preço e mantém o multiplicador de cada item (tubo × 1,45: R$ 433 → R$ 412)");
 
   // Tirar o desconto de todos volta ao preço sem desconto, ainda com × 1,45 no tubo.
