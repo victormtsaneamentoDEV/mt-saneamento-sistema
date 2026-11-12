@@ -67,6 +67,14 @@ Responda sempre em português simples. O Victor é de vendas, não programador.
 ### Fanuel (Muriaé/MG): tabela 2026 em PDF, recebida em 12/11/2026
 
 - **Junta Gibault é sempre da Fanuel** (Victor, 12/11/2026). Não use a JGINBR da PAM.
+- **Junta de desmontagem travada axialmente (JDTA) é sempre da Fanuel** (Victor, 12/11/2026).
+  - Só use a **Angolini** quando o item existir apenas lá, por exemplo **PN16, PN25 ou PN16/25** em DN que a Fanuel não tem.
+  - Não use a JDTA da PAM.
+- **Parafusos: marcas MSM e FP** (Victor, 12/11/2026).
+  - **MSM:** aba "PARAFUSOS - MSM" da planilha BASE, que é a mesma do estoque do sistema. Custo por parafuso: 16×80 R$ 7 · 20×90 R$ 13 · 20×100 R$ 14 · 24×110 R$ 21 · 27×120 R$ 27, com venda × 2.
+  - **Medida por DN (MSM):** DN 50 a 100 → 16×80 · DN 150 a 250 → 20×90 · DN 300 e 350 → 20×100 · DN 400 a 500 → 24×110 · DN 600 → 27×120.
+  - **Quantidade por flange:** DN 50 = 4 · DN 80 a 200 = 8 · DN 250 e 300 = 12 · DN 350 e 400 = 16 · DN 450 a 600 = 20.
+  - **FP:** ainda não temos tabela. Peça ao Victor.
 - Os preços são **sem impostos**. Lance como item avulso, marca FANUEL, custo = preço da tabela, **IPI 0**, × 1,5 (igual à Angolini).
 - Frete CIF só para as capitais RJ, SP e BH, em compras acima de R$ 1.500. Contato: fanuel@fanuel.com.br / Fabio@fanuel.com.br, tel. (32) 3722-1971.
 - A tabela ainda **não está importada no sistema**: use os valores abaixo ou o PDF.
