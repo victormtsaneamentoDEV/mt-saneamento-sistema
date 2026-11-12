@@ -28,7 +28,7 @@ Responda sempre em português simples. O Victor é de vendas, não programador.
 | **Tabela Angolini** | Conexões e luvas (ex.: LUVA CORRER FD JM). Só tem **FOB**. | Mesma forma, marca ANGOLINI. |
 | **Estoque** | Produtos cadastrados (anéis, parafusos, colar de tomada, hidrômetros, ventosas VTF…). | `estoque_valorizado.valor_unitario` (custo com IPI) e `produtos` (multiplicador próprio, alíquota de IPI). |
 | **Tubo fabricado** | Tubo sob medida (flange-flange, flange-ponta…). | Cálculo próprio (seção 4). |
-| **Fanuel** | Junta Gibault, junta de desmontagem travada (JDTA), colares, luvas e outras peças de FoFo. **Sem impostos.** | Tabela 2026 (PDF). Principais preços nesta seção, mais abaixo. |
+| **Fanuel** | Junta Gibault, junta de desmontagem travada (JDTA), colares, luvas e outras peças de FoFo. **Sem impostos.** | Tabela 2026 **importada no sistema** (608 itens): aparece na busca do orçamento, já sem IPI. |
 | **Parafusos MSM** | Conjunto parafuso + 1 porca + 2 arruelas. | Estoque do sistema (mesmo custo da aba "PARAFUSOS - MSM" da planilha BASE). |
 | **Avulso** | Tudo que não está em nenhuma fonte (niple, registro de bronze, manômetro, ventosa roscada 1"…). | Custo informado pelo Victor ou pelo fornecedor. |
 
@@ -68,7 +68,7 @@ Responda sempre em português simples. O Victor é de vendas, não programador.
 
 ### Fanuel (Muriaé/MG): tabela 2026 em PDF, recebida em 12/11/2026
 
-- Os preços da Fanuel são **sem impostos**. Lance como item avulso, marca FANUEL, custo = preço da tabela, **IPI 0**, × 1,5 (igual à Angolini).
+- Os preços da Fanuel são **sem impostos**. Desde 12/11/2026 a tabela inteira está no sistema: procure na busca do orçamento (ex.: "gibault ff 200", "desmontagem 150") e escolha a linha **FANUEL**. O sistema já põe custo = preço da tabela, **IPI 0**, × 1,5 (igual à Angolini). Não precisa mais lançar como avulso.
 - **Junta Gibault é sempre da Fanuel** (Victor, 12/11/2026). Não use a JGINBR da PAM.
 - **Junta de desmontagem travada axialmente (JDTA) é sempre da Fanuel** (Victor, 12/11/2026).
   - Só use a **Angolini** quando o item existir apenas lá, por exemplo **PN16, PN25 ou PN16/25** em DN que a Fanuel não tem.
@@ -90,7 +90,7 @@ Responda sempre em português simples. O Victor é de vendas, não programador.
 | CAP JGS | 50: 108,26 · 75: 157,43 · 100: 206,99 · 150: 331,91 · 200: 487,74 · 300: 1.090,88 · 400: 2.236,49 |
 | Luva de correr JM | 100: 600,51 · 150: 840,38 · 200: 1.108,42 · 300: 1.996,71 · 400: 3.138,51 · 500: 4.429,61 · 600: 6.450,81 · 700: 8.283,06 · 800: 16.421,50 · 900: 24.725,56 |
 
-A tabela também tem: colares para PVC/PBA e padrão COPASA, Gibault adaptadoras (FC × PVC, FF × PVC, FC × FF, longas), luva de correr JE e JM LG, luva tripartida, curvas JGS e com flanges, reduções (ponta-bolsa e com flanges), adaptador FF × PBA, extremidades bolsa/flange, flange avulso com acessórios, tês (bolsas, flanges, bolsa e flanges), junta adaptável, junção Y flangeada, cruzeta, ventosa tríplice função, válvula de retenção portinhola, hidrante, curva dissimétrica, grelhas, tampões e ralo abacaxi. Use o PDF para esses itens.
+A tabela também tem: colares para PVC/PBA e padrão COPASA, Gibault adaptadoras (FC × PVC, FF × PVC, FC × FF, longas), luva de correr JE e JM LG, luva tripartida, curvas JGS e com flanges, reduções (ponta-bolsa e com flanges), adaptador FF × PBA, extremidades bolsa/flange, flange avulso com acessórios, tês (bolsas, flanges, bolsa e flanges), junta adaptável, junção Y flangeada, cruzeta, ventosa tríplice função, válvula de retenção portinhola, hidrante, curva dissimétrica, grelhas, tampões e ralo abacaxi. Todos esses itens também estão na busca do orçamento (marca FANUEL).
 
 ### Parafusos (marcas MSM e FP) — Victor, 12/11/2026
 
@@ -187,7 +187,7 @@ Material: `FF` quando tem flange, `FFD` quando não tem.
 | luva / luva de correr | `LJGS 200` / `LCRJM 200` (na Angolini: "LUVA CORRER FD JM DN 200") |
 | redução ponta-bolsa / flanges | `RPBJGS 200 100` / `RFF 200 150` |
 | flange cego | `FC.10 300` (FLANGE-CEGO) |
-| junta de desmontagem (JDTA) / junta Gibault | **Fanuel** (avulso, sem IPI; preços na seção 2) |
+| junta de desmontagem (JDTA) / junta Gibault | **Fanuel** (pela busca, linha FANUEL; sem IPI) |
 | extremidade flange-bolsa, toco | `EFJGS 200`, `TOF 100 250` |
 | válvula gaveta Euro 23 flangeada / Euro 25 bolsas | `R23F 200` / `R25BJGS 200` |
 | anel, parafuso, colar | `ANEL ABF DN 200`, `PARAFUSO 16/80` (conjunto MSM), `COLAR TOMADA FFD DN 300 X 1"` |

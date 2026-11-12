@@ -34,6 +34,11 @@ describe("custo de item de tabela", () => {
     expect(custoItemTabela(t, "ÁGUA")).toEqual({ custo: 16170, ipi: 0 });
   });
 
+  it("Fanuel: custo sem IPI e IPI 0", () => {
+    const jdta = { marca: "FANUEL", ipi: "0.0000", preco_sem_ipi: "1672.0100", preco_com_ipi: "1672.0100", preco_sem_ipi_esgoto: null, preco_com_ipi_esgoto: null };
+    expect(custoItemTabela(jdta, "ESGOTO")).toEqual({ custo: 1672.01, ipi: 0 });
+  });
+
   it("PAM continua com IPI (custo com IPI e alíquota da tabela)", () => {
     expect(custoItemTabela(pamCurva, "ÁGUA")).toEqual({ custo: 1859.0472, ipi: 0.0325 });
   });

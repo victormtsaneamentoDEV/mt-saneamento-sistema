@@ -1,9 +1,11 @@
 /**
- * Custo de um item de tabela de preço (PAM, Angolini) para o orçamento.
+ * Custo de um item de tabela de preço (PAM, Angolini, Fanuel) para o orçamento.
  *
  * - PAM: custo COM IPI e a alíquota de IPI da tabela (como sempre foi).
  * - Angolini: custo SEM IPI e IPI 0. A tabela geral da Angolini é sempre sem IPI (pedido do Victor em 12/11/2026;
  *   nas propostas da MT as peças da Angolini já saíam com IPI "–").
+ *
+ * - Fanuel: preços da tabela 2026 são sem impostos → custo sem IPI e IPI 0 (mesma regra da Angolini).
  *
  * Esgoto usa o preço de esgoto quando a tabela tiver um; senão, o de água.
  */
@@ -16,7 +18,7 @@ export interface LinhaPrecoTabela {
   preco_com_ipi_esgoto: number | string | null;
 }
 
-export const MARCAS_SEM_IPI = new Set(["ANGOLINI"]);
+export const MARCAS_SEM_IPI = new Set(["ANGOLINI", "FANUEL"]);
 
 export function custoItemTabela(
   p: LinhaPrecoTabela,

@@ -237,7 +237,7 @@ export interface OpcaoItem {
   detalhe: string;
 }
 
-/** Busca itens para orçar: tabelas vigentes (PAM na modalidade do orçamento + Angolini) e produtos do estoque com custo. */
+/** Busca itens para orçar: tabelas vigentes (PAM na modalidade do orçamento + Angolini + Fanuel) e produtos do estoque com custo. */
 export async function buscarItensOrcamento(
   termo: string,
   modalidade: "CIF" | "FOB",
@@ -265,7 +265,7 @@ export async function buscarItensOrcamento(
       codigo: p.codigo!,
       descricao: p.descricao!,
       unidade: p.unidade === "M" ? "M" : "UN",
-      // Angolini: custo sem IPI e IPI 0 (veja lib/custo-tabela.ts).
+      // Angolini e Fanuel: custo sem IPI e IPI 0 (veja lib/custo-tabela.ts).
       ipi: custoItemTabela(p, "ÁGUA").ipi,
       custoAgua: custoItemTabela(p, "ÁGUA").custo,
       custoEsgoto:
