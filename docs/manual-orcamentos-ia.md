@@ -40,8 +40,8 @@ Responda sempre em português simples. O Victor é de vendas, não programador.
 | Conexão **acima de DN 300** | **Angolini** |
 | Conexão **PN16 acima de DN 200** | **Angolini** |
 | **Válvula gaveta** | **PAM** |
-| **Tubo até DN 700** | **PAM** |
-| **Tubo de DN 700 para cima** | **Angolini** |
+| **Tubo até DN 700 (inclusive)** | **PAM** |
+| **Tubo acima de DN 700** (800, 900, 1000…) | **Angolini** |
 | **Toco** = tubo flange-flange de **25 a 50 cm** | É **conexão**: segue as regras de conexão acima |
 
 - Exemplos:
@@ -53,7 +53,7 @@ Responda sempre em português simples. O Victor é de vendas, não programador.
 - **Angolini é sempre sem IPI** (Victor, 12/11/2026): o custo é o preço **sem IPI** da tabela (ou a coluna PREÇO da aba de tubos) e o item vai com **IPI 0**, que sai "–" na proposta. O sistema já faz isso sozinho ao adicionar um item da Angolini pela busca, pela importação ou pela IA (`apps/web/src/lib/custo-tabela.ts`).
 - Na Angolini, as descrições são por extenso, como `TE FD FFF10 DN 800 X 200`, `EXTREMIDADE PF C/AV DN 800 X 0.70` e `FLANGE AVULSO FD S/ROSCA PN10/16/25 DN 800`. A tabela Angolini é só FOB.
 - **Se o item não existir na tabela do fornecedor certo** (ex.: a Angolini não tem tubo flangeado nem toco DN 800 na tabela de 09/2026), **não troque de fornecedor em silêncio**. Faça uma estimativa (ex.: tubo fabricado com o K9 da PAM + flange da Angolini) e **avise que é estimativa e que falta a cotação da Angolini**.
-- **Tubo e toco Angolini de DN 700 para cima (com flanges): calcule por metro** (ensinado pelo Victor em 12/11/2026). A fonte é a aba **"TUBOS - ANGOLINI Esgoto"** ("TOCO TUBO K9") da planilha comercial do Drive.
+- **Tubo e toco Angolini acima de DN 700 (com flanges): calcule por metro** (ensinado pelo Victor em 12/11/2026). A fonte é a aba **"TUBOS - ANGOLINI Esgoto"** ("TOCO TUBO K9") da planilha comercial do Drive.
   - Para cada DN há três linhas:
     - linha do DN: coluna B = **R$ por metro** do tubo (DN 800 = 6.586; DN 900 = 7.575);
     - linha **FF**: B = 2 flanges, C = usinagem;
@@ -63,7 +63,7 @@ Responda sempre em português simples. O Victor é de vendas, não programador.
   - No sistema, o custo é o **PREÇO (sem IPI)**, lançado como item avulso da Angolini, material FF, **IPI 0** e **multiplicador × 1,2** (coluna M da planilha, `=I × 1,2`; aqui sobre o PREÇO sem IPI, porque a Angolini é sem IPI). **Não use × 1,5 nesses tubos.**
   - Ex.: DN 800 FF, L = 1,40 m → custo 18.238,51 → venda R$ 21.887.
   - **Não** use a fórmula de tubo fabricado MT (K9 PAM + flange + solda × 1,05) para esses tubos.
-- Exatamente DN 700 aparece nas duas regras de tubo ("até 700 PAM" e "de 700 para cima Angolini"): **pergunte ao Victor**.
+- **DN 700 é PAM** (Victor, 12/11/2026): tubo DN 700 sai como fabricação nossa (K9 PAM + flange + solda × 1,05, × 1,4). Em peça longa a PAM fica bem mais barata que a Angolini (DN 700 FF 4 m: PAM R$ 31.008 × Angolini R$ 36.353).
 - Acessórios (arruelas de borracha com alma metálica ABMF, tampões PAMREX) não entram na regra de conexões: use a PAM. **Parafusos não:** use o conjunto MSM do estoque, e não o kit PBFW da PAM (veja "Parafusos" abaixo).
 
 ### Fanuel (Muriaé/MG): tabela 2026 em PDF, recebida em 12/11/2026
@@ -124,7 +124,7 @@ preço unitário (com IPI) = ARREDONDAR PARA CIMA( arredondar_4_casas( custo_com
   | Tubo fabricado | **1,4** (configuração `multiplicador_fabricado`) |
   | Anéis (ABF, com alma, junta mecânica) | **2**, próprio do produto, e não muda com o "multiplicador para todos" |
   | **Parafusos** (conjunto c/ porca e 2 arruelas) | **1,6**, próprio do produto (Victor, 12/11/2026), e não muda com o "multiplicador para todos" |
-  | Tubo / toco Angolini de DN 700 para cima (aba "TUBOS - ANGOLINI") | **1,2** sobre o PREÇO sem IPI |
+  | Tubo / toco Angolini acima de DN 700 (aba "TUBOS - ANGOLINI") | **1,2** sobre o PREÇO sem IPI |
   | Negociado | Qualquer valor por item (já se usou 1,45, 1,35 e 1,33) |
 
 - **Desconto:** de 0% a **5%**, só número inteiro, por item ou para todos. O banco recusa mais que 5%. Se precisar de mais, baixe o multiplicador.
@@ -283,7 +283,7 @@ Reproduza a conta da pessoa até chegar **no mesmo número, centavo por centavo*
 - [ ] Todos os itens do pedido estão na lista (conte as linhas: "13 itens").
 - [ ] Nenhum item XP/SP (a não ser o flange avulso do tubo fabricado, que é interno).
 - [ ] Tabela certa: CIF ou FOB, igual ao "Custo PAM" do orçamento.
-- [ ] Fornecedor certo para cada item, pela **regra de fornecedor** (seção 2): conexão > DN 300 ou PN16 > DN 200 e tubo de DN 700 para cima vão para a Angolini; toco de 25 a 50 cm é conexão.
+- [ ] Fornecedor certo para cada item, pela **regra de fornecedor** (seção 2): conexão > DN 300 ou PN16 > DN 200 e tubo **acima** de DN 700 vão para a Angolini (DN 700 é PAM); toco de 25 a 50 cm é conexão.
 - [ ] Parafusos: conjunto MSM do estoque (× 1,6), quantidade = parafusos por flange × juntas. Não use o kit PBFW da PAM (o PBFW.10 800 tem preço errado na tabela: ~R$ 227 por parafuso).
 - [ ] Junta Gibault e JDTA da **Fanuel**.
 - [ ] Entrega fora de MT: a tabela PAM "CIF" é entregue em **Cuiabá**, então o frete até o destino não está no custo. Avise.
