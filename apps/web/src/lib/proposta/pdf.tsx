@@ -9,7 +9,7 @@
  * 539 pt), linhas de 13 pt. Com muitos itens tudo encolhe na mesma proporção (fator `s`) para não passar de 1 página.
  */
 import { Document, Font, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
-import { calcularLinhas, dataCurta, EMPRESA, fmt, type DadosProposta, type LinhaCalculada } from "./dados";
+import { calcularLinhas, dataCurta, EMPRESA, fmt, maiusculas, paraPdf, type DadosProposta, type LinhaCalculada } from "./dados";
 import { LOGO_PNG } from "./logo";
 
 // Sem hifenização automática (e-mails e códigos não podem ser quebrados com "-").
@@ -174,11 +174,11 @@ function TresCampos({ C, campos, altura }: { C: Estilos; campos: Array<[string, 
 
 function Observacoes({ C, d }: { C: Estilos; d: DadosProposta }) {
   const linhas: Array<[string, string]> = [
-    ["1) - Prazo de Entrega: ", `${d.prazoEntrega};`],
-    ["2) - Condições de Pagamento: ", `${d.condicaoPagamento};`],
-    ["3) - Frete: ", `${d.frete};`],
-    ["4) - Impostos: ", `${d.impostos};`],
-    ["5) - Validade: ", `${String(d.validadeDias).padStart(2, "0")} dias da emissão da proposta.`],
+    ["1) - PRAZO DE ENTREGA: ", `${d.prazoEntrega};`],
+    ["2) - CONDIÇÕES DE PAGAMENTO: ", `${d.condicaoPagamento};`],
+    ["3) - FRETE: ", `${d.frete};`],
+    ["4) - IMPOSTOS: ", `${d.impostos};`],
+    ["5) - VALIDADE: ", `${String(d.validadeDias).padStart(2, "0")} DIAS DA EMISSÃO DA PROPOSTA.`],
   ];
   return (
     <View>
@@ -193,7 +193,9 @@ function Observacoes({ C, d }: { C: Estilos; d: DadosProposta }) {
   );
 }
 
-function Proposta({ d }: { d: DadosProposta }) {
+function Proposta({ d: original }: { d: DadosProposta }) {
+  // PDF: tudo em maiúsculas e itens sem "DN"/"PN" (a tela do sistema mostra o texto original).
+  const d = paraPdf(original);
   const { linhas, total } = calcularLinhas(d.itens);
   const s = fatorEscala(linhas);
   const C = estilos(s);
@@ -221,8 +223,8 @@ function Proposta({ d }: { d: DadosProposta }) {
       </View>
 
       <View style={C.bloco}>
-        <TresCampos C={C} altura={ce} campos={[["OFERENTE:", EMPRESA.razao], ["CIDADE:", EMPRESA.cidade], ["VENDEDOR:", d.vendedor.nome]]} />
-        <TresCampos C={C} altura={ce} campos={[["ENDEREÇO:", EMPRESA.endereco], ["BAIRRO:", EMPRESA.bairro], ["CELULAR:", d.vendedor.celular]]} />
+        <TresCampos C={C} altura={ce} campos={[["OFERENTE:", EMPRESA.razao], ["CIDADE:", maiusculas(EMPRESA.cidade)], ["VENDEDOR:", d.vendedor.nome]]} />
+        <TresCampos C={C} altura={ce} campos={[["ENDEREÇO:", maiusculas(EMPRESA.endereco)], ["BAIRRO:", maiusculas(EMPRESA.bairro)], ["CELULAR:", d.vendedor.celular]]} />
         <TresCampos C={C} altura={ce} campos={[["CEP:", EMPRESA.cep], ["TELEFONE:", EMPRESA.telefone], ["E-MAIL:", d.vendedor.email]]} />
         <TresCampos C={C} altura={ce} campos={[["CNPJ:", EMPRESA.cnpj], ["INSCR. EST.:", EMPRESA.ie], ["CONSUMO/REVENDA:", d.finalidade]]} />
         <TresCampos C={C} altura={ce} campos={[["E-MAIL:", EMPRESA.email], null, null]} />

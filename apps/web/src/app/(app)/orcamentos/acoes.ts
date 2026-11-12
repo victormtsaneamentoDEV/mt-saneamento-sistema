@@ -149,6 +149,9 @@ export async function salvarCabecalho(
     Object.fromEntries(
       CAMPOS_TEXTO.map((c) => [c, so(form.get(c)) || null]),
     ) as Record<(typeof CAMPOS_TEXTO)[number], string | null>;
+  // Tudo em MAIÚSCULAS (pedido do Victor, 12/11/2026), menos o e-mail.
+  for (const c of CAMPOS_TEXTO)
+    if (c !== "email" && texto[c]) texto[c] = texto[c]!.toLocaleUpperCase("pt-BR");
   texto.cliente_documento = texto.cliente_documento?.replace(/\D/g, "") || null;
   texto.entrega_uf = texto.entrega_uf?.toUpperCase() || null;
   if (texto.entrega_uf && !/^[A-Z]{2}$/.test(texto.entrega_uf))
@@ -357,7 +360,7 @@ export async function adicionarItem(
       marca: null,
       codigo: null,
       produto_id: null,
-      descricao: n.avulso.descricao.trim(),
+      descricao: n.avulso.descricao.trim().toLocaleUpperCase("pt-BR"),
       unidade: n.avulso.unidade,
       custo,
       ipi: ipi / 100,
@@ -560,7 +563,7 @@ export async function atualizarItem(d: {
       aplicacao: d.aplicacao,
       entrega,
       material,
-      descricao: d.descricao.trim(),
+      descricao: d.descricao.trim().toLocaleUpperCase("pt-BR"),
       custo_com_ipi: custo,
       preco_com_ipi: preco.precoComIpi,
     })
@@ -1081,7 +1084,7 @@ export async function importarItensPlanilha(
       mapaDesc.get(i.descricao.toUpperCase());
     let custo: number;
     let ipi: number;
-    let descricao = i.descricao;
+    let descricao = i.descricao.toLocaleUpperCase("pt-BR");
     let marca: string | null = null;
     let codigo: string | null = null;
     if (t) {

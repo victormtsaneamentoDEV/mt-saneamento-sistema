@@ -75,7 +75,7 @@ async function main() {
   writeFileSync(join(dir, "p.pdf"), await r.body());
   if (PRINTS) writeFileSync(`${PRINTS}/proposta-extras.pdf`, await r.body());
   const t = execFileSync("pdftotext", ["-layout", join(dir, "p.pdf"), "-"]).toString();
-  for (const v of ["TUBO TFP.10/16 80 350", "IMEDIATO", "OBRA:", "ETA Teste", "TELEFONE:", "CELULAR:", "Teste Vendedor", "vendas3@mtsaneamento.com.br", "460,00", "FF"]) {
+  for (const v of ["TUBO TFP.10/16 80 350", "IMEDIATO", "OBRA:", "ETA TESTE", "TELEFONE:", "CELULAR:", "TESTE VENDEDOR", "vendas3@mtsaneamento.com.br", "460,00", "FF"]) {
     assert.ok(t.includes(v), `PDF sem "${v}"`);
   }
   assert.match(execFileSync("pdfinfo", [join(dir, "p.pdf")]).toString(), /Pages:\s+1\n/, "a proposta tem que ter 1 página só");

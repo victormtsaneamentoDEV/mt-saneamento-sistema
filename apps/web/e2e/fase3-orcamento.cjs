@@ -85,7 +85,7 @@ async function main() {
     ok("item avulso: 38 → R$ 57,00 (s/IPI 55,21 · IPI 1,79)");
 
     // Desconto: multiplicador 1,45 no avulso → 38 × 1,45 = 55,1 → R$ 56.
-    await page.getByRole("button", { name: /Joelho 45 graus ø 50 mm/ }).click();
+    await page.getByRole("button", { name: /JOELHO 45 GRAUS Ø 50 MM/ }).click(); // salvo em maiúsculas
     await page.getByLabel("Multiplicador", { exact: true }).fill("1,45");
     await page.getByRole("button", { name: "Salvar item" }).click();
     await page.getByText(/9 UN × R\$ 56,00/).waitFor();
@@ -122,7 +122,8 @@ async function main() {
     writeFileSync(join(dir, "p.pdf"), await r.body());
     if (PRINTS) writeFileSync(`${PRINTS}/proposta-e2e.pdf`, await r.body());
     const texto = execFileSync("pdftotext", ["-layout", join(dir, "p.pdf"), "-"]).toString();
-    for (const v of ["Teste Vendedor", "vendas3@mtsaneamento.com.br", "ZZ CLIENTE TESTE E2E", "Fulano Teste", "448,00", "117,00", "56,00", "5.376,00", "R$ 6.348,00"]) {
+    // PDF todo em maiúsculas (menos e-mail).
+    for (const v of ["TESTE VENDEDOR", "vendas3@mtsaneamento.com.br", "ZZ CLIENTE TESTE E2E", "FULANO TESTE", "448,00", "117,00", "56,00", "5.376,00", "R$ 6.348,00"]) {
       assert.ok(texto.includes(v), `PDF sem "${v}"`);
     }
     assert.ok(!/CUSTO|MARGEM/i.test(texto), "PDF não pode ter custo/margem");

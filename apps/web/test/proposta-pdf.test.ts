@@ -35,17 +35,17 @@ describe.skipIf(!temPdftotext())("PDF gerado", () => {
     const arq = join(dir, "p.pdf");
     writeFileSync(arq, pdf);
     const info = execFileSync("pdfinfo", [arq]).toString();
-    expect(info).toMatch(/Page size:\s+841\.\d+ x 595\.\d+/); // A4 paisagem
+    expect(info).toMatch(/Page size:\s+595\.\d+ x 841\.\d+/); // A4 em pé (desde 11/11/2026)
     const t = execFileSync("pdftotext", ["-layout", arq, "-"]).toString();
     for (const esperado of [
       "PROPOSTA Nº:",
       "22/10/26",
       "V E GOMES ARAUJO LTDA",
       "13.551.216-6",
-      "Victor Monteiro",
+      "VICTOR MONTEIRO",
       "vendas3@mtsaneamento.com.br",
       "CONSUMO",
-      "Construtora Brasil Infraestrutura LTDA",
+      "Construtora Brasil Infraestrutura", // em maiúsculas o "LTDA" desce para a linha de baixo
       "26.475.981/0001-17",
       "59,08",
       "1,92",
@@ -61,7 +61,9 @@ describe.skipIf(!temPdftotext())("PDF gerado", () => {
       "CIF, posto obra, descarga por conta do cliente;",
       "05 dias da emissão da proposta.",
     ]) {
-      expect(t, `faltou "${esperado}"`).toContain(esperado);
+      // O PDF sai todo em maiúsculas (menos e-mail): compara já em maiúsculas.
+      const e = esperado.includes("@") ? esperado : esperado.toLocaleUpperCase("pt-BR");
+      expect(t, `faltou "${e}"`).toContain(e);
     }
     expect(t).not.toMatch(/CUSTO|MARGEM/i);
   }, 30000);
@@ -78,7 +80,8 @@ describe.skipIf(!temPdftotext())("PDF gerado", () => {
     const arq = join(dir, "p.pdf");
     writeFileSync(arq, pdf);
     const t = execFileSync("pdftotext", ["-layout", arq, "-"]).toString();
-    for (const esperado of ["2.174", "Marco Antônio", "marco@mtsaneamento.com.br", "OBRA:", "ETA PETRÓPOLIS", "TEL/CEL:", "(21)9981-7618 / (81) 99999-0000", "IMEDIATO", "FF"]) {
+    // PDF em maiúsculas (menos e-mail).
+    for (const esperado of ["2.174", "MARCO ANTÔNIO", "marco@mtsaneamento.com.br", "OBRA:", "ETA PETRÓPOLIS", "TELEFONE:", "(21)9981-7618", "CELULAR:", "(81) 99999-0000", "IMEDIATO", "FF"]) {
       expect(t, `faltou "${esperado}"`).toContain(esperado);
     }
   }, 30000);

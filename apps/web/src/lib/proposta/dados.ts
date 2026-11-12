@@ -97,3 +97,50 @@ export const fmt = {
   /** IPI zero aparece como "-" (igual ao modelo da MVP). */
   ipi: (v: number) => (v === 0 ? "-" : formatarDecimal(v)),
 };
+
+/* ------------------------------------------------------------------------------------------------
+ * Texto do PDF (pedido do Victor, 12/11/2026): tudo em MAIÚSCULAS e, na descrição dos itens, sem as
+ * siglas DN e PN ("FLANGE PN 10 DN 150" → "FLANGE 10 150"). E-mails ficam como estão.
+ * ---------------------------------------------------------------------------------------------- */
+export const maiusculas = (s: string) => (s ?? "").toLocaleUpperCase("pt-BR");
+
+/** Maiúsculas e sem "DN"/"PN" antes de número: "PN10/16/25 DN 800" → "10/16/25 800". */
+export function descricaoParaPdf(s: string): string {
+  return maiusculas(s)
+    .replace(/\b(?:DN|PN)\s*(?=\d)/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+/** Dados da proposta prontos para o PDF (a tela continua com o texto original). */
+export function paraPdf(d: DadosProposta): DadosProposta {
+  const m = maiusculas;
+  return {
+    ...d,
+    vendedor: { ...d.vendedor, nome: m(d.vendedor.nome) },
+    finalidade: m(d.finalidade),
+    cliente: {
+      ...d.cliente,
+      nome: m(d.cliente.nome),
+      ie: m(d.cliente.ie),
+      entregaLocal: m(d.cliente.entregaLocal),
+      obra: m(d.cliente.obra),
+      endereco: m(d.cliente.endereco),
+      cidade: m(d.cliente.cidade),
+      uf: m(d.cliente.uf),
+      contato: m(d.cliente.contato),
+    },
+    itens: d.itens.map((i) => ({
+      ...i,
+      descricao: descricaoParaPdf(i.descricao),
+      material: m(i.material),
+      aplicacao: m(i.aplicacao),
+      unidade: m(i.unidade),
+      entrega: i.entrega === null ? null : m(i.entrega),
+    })),
+    prazoEntrega: m(d.prazoEntrega),
+    condicaoPagamento: m(d.condicaoPagamento),
+    frete: m(d.frete),
+    impostos: m(d.impostos),
+  };
+}
