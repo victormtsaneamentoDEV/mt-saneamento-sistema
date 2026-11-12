@@ -10,6 +10,7 @@
 | Técnico | [../README.md](../README.md) | estrutura, como rodar, testes, banco |
 | Técnico | [decisoes.md](decisoes.md) | decisões de projeto e o porquê |
 | Técnico | fases [0](fase-0-planejamento.md), [2](fase-2-estoque.md), [3 orçamentos](fase-3-orcamentos.md), [3 tabelas](fase-3-tabelas-preco.md), [4](fase-4-pedidos.md), [5](fase-5-painel-relatorios.md), [6](fase-6-acabamento.md) | o que cada parte faz e como foi testada |
+| Agentes de IA / vendas | [manual-orcamentos-ia.md](manual-orcamentos-ia.md) | como montar, conferir e lançar orçamentos: fontes de custo, regra de preço, tubo fabricado, desconto, checklist |
 | Técnico | [ia-orcamentista.md](ia-orcamentista.md) | a IA do orçamento |
 | Técnico | [ux-ui.md](ux-ui.md) | padrões de tela |
 | Técnico | [migracao/relatorio-estoque.md](migracao/relatorio-estoque.md) | migração do estoque do AppSheet |

@@ -1,0 +1,229 @@
+# Manual do orçamentista (para agentes de IA)
+
+Como montar, conferir e lançar orçamentos da MT Saneamento no sistema. Escrito em 12/11/2026 a partir do trabalho real com o Victor (propostas RIO+, URBAN, Alphatek, Carioca, Consórcio e Ceres Rialma).
+
+Leia tudo antes do primeiro orçamento. As regras de preço ficam no banco: se a conta do agente não bater com a do banco, o sistema recusa o item.
+
+---
+
+## 1. O que o Victor costuma pedir
+
+| Pedido | O que entregar |
+|---|---|
+| "Faz esse orçamento" (lista, print, PDF, foto) | Lista conferida item a item (código, descrição, qtd, custo, multiplicador, preço) **e** o orçamento lançado no sistema, se ele pedir. |
+| "Vê se os valores batem" (proposta pronta) | Comparação item a item: preço da proposta × preço do sistema, o multiplicador que a proposta usou e onde está a diferença. |
+| "Junta essas duas" | Uma lista só, sem itens repetidos e na ordem: primeiro a proposta, depois os itens novos. |
+| "Faz no sistema para eu ver" | O orçamento criado **no nome dele**, em rascunho, com os mesmos valores da proposta (seção 6). |
+| "Onde foi o erro?" | Refazer a conta de quem montou até reproduzir o número exato, e então apontar o passo errado (seção 8). |
+
+Responda sempre em português simples. O Victor é de vendas, não programador.
+
+---
+
+## 2. Onde estão os custos
+
+| Fonte | O que é | Como achar |
+|---|---|---|
+| **Tabela PAM** (Saint-Gobain) | Tubos, conexões, válvulas e flanges de ferro fundido. Há duas tabelas, **CIF** (entregue em Cuiabá) e **FOB**. | `tabelas_vigentes` (a mais recente por marca + modalidade) → `tabelas_preco_itens`. Use `preco_com_ipi`. |
+| **Tabela Angolini** | Conexões e luvas (ex.: LUVA CORRER FD JM). Só tem **FOB**. | Mesma forma, marca ANGOLINI. |
+| **Estoque** | Produtos cadastrados (anéis, parafusos, colar de tomada, hidrômetros, ventosas VTF…). | `estoque_valorizado.valor_unitario` (custo com IPI) e `produtos` (multiplicador próprio, alíquota de IPI). |
+| **Tubo fabricado** | Tubo sob medida (flange-flange, flange-ponta…). | Cálculo próprio (seção 4). |
+| **Avulso** | Tudo que não está em nenhuma fonte (niple, registro de bronze, manômetro, ventosa roscada 1"…). | Custo informado pelo Victor ou pelo fornecedor. |
+
+**Escolha da tabela:** a proposta diz CIF ou FOB. Se for CIF, use a PAM CIF; se for FOB, a PAM FOB. A Angolini é sempre FOB. O campo **Custo PAM** do orçamento precisa ficar igual.
+
+**Nunca use itens com XP ou SP no código** (ex.: `CLCRJM_SP`, `FC.10XP`). São versões especiais e o sistema esconde da busca. Se só existir a versão SP, avise.
+
+**Tabela antiga:** quando um valor não bate com a tabela atual, procure nas tabelas antigas (`tabelas_preco` por `emitida_em`). Foi assim que se descobriu que a luva LCRJM 200 da Ceres vinha da Angolini de 05/2026 × 1,2.
+
+---
+
+## 3. Regra de preço (a mesma do banco)
+
+```
+preço unitário (com IPI) = ARREDONDAR PARA CIMA( arredondar_4_casas( custo_com_IPI × multiplicador × (1 − desconto) ) )
+```
+
+- **Arredonda sempre para cima, em reais inteiros:** 737,63 vira 738,00.
+- O arredondamento de 4 casas vem **antes** do arredondamento para cima. Por isso 91,3333 × 1,5 = 136,99995, que arredonda para 137,0000 e fica R$ 137. Já 91,3334 × 1,5 = 137,0001 vira **R$ 138**.
+- **Multiplicadores:**
+
+  | Caso | Multiplicador |
+  |---|---|
+  | Padrão | **1,5** (configuração `multiplicador_padrao`) |
+  | Tubo fabricado | **1,4** (configuração `multiplicador_fabricado`) |
+  | Anéis (ABF, com alma, junta mecânica) e parafusos | **2**, próprio do produto, e não muda com o "multiplicador para todos" |
+  | Negociado | Qualquer valor por item (já se usou 1,45, 1,35 e 1,33) |
+
+- **Desconto:** de 0% a **5%**, só número inteiro, por item ou para todos. O banco recusa mais que 5%. Se precisar de mais, baixe o multiplicador.
+- **Margem** que o sistema mostra = (preço − custo) ÷ custo. É acréscimo sobre o custo: ×1,5 = 50%. **Não** é % do preço de venda e **não** desconta impostos da venda (ICMS, PIS, COFINS) nem frete.
+
+**IPI (só muda a divisão "sem IPI + IPI" no PDF, o preço com IPI é o mesmo):**
+
+| Item | IPI |
+|---|---|
+| Tubos e conexões | 3,25% |
+| Parafusos | 6,5% |
+| Anéis de borracha | 5,2% |
+| Válvulas, ventosas, hidrômetros, medidores, filtros, volantes | 0% |
+| Avulso | Informado. Itens de revenda sem IPI (FG, bronze, manômetro): 0 |
+
+---
+
+## 4. Tubo fabricado (sob medida)
+
+```
+custo = ( K9_R$/m × comprimento_mm ÷ 1000
+        + (flange_avulso + solda) × qtd_flanges
+        + adicional ) × 1,05
+```
+
+| Parte | Valor |
+|---|---|
+| **K9 R$/m** | `preco_com_ipi` de `TUBO TK9JGSAZ <DN> 6000` (água) ou `TUBO TUBINTK9 <DN> 6000` (esgoto). **Esse preço já é por metro: não divida por 6.** |
+| **Flange avulso** | `FLANGE-AVULSO FA.<PN>_SP <DN>`. Para DN ≤ 150, use `FA.10/16_SP`. Aqui o SP é o certo, porque é a peça usada na fabricação. |
+| **Solda** | 3,14 × DN × 0,285 |
+| **Qtd. flanges** | flange-flange 2; flange-ponta ou flange-bolsa 1; ponta-ponta 0; +1 se tiver aba de vedação |
+| **Adicional** | R$ 50 no flange-ponta sem aba e no ponta-ponta com aba; R$ 100 no flange-bolsa e no ponta-bolsa com aba; nos outros, 0 |
+| **Fator de fabricação** | × 1,05 |
+| **Multiplicador** | 1,4 |
+
+Cada parte (flange + solda, e o total) é arredondada a 4 casas, como no código (`packages/regras/src/tubos.ts`).
+
+**Descrição** no padrão PAM: `TUBO TFL.10 300 1200`, `TUBO TFP.10 250 1400`, `TUBO TFJGS.16 200 2000`, `TUBO TCL 200 2000`. Com aba: `TFLAV`, `TFPAV`. DN ≤ 150 leva `.10/16`. O comprimento vai de 150 a 6.000 mm (DN 700: até 7.000).
+
+Material: `FF` quando tem flange, `FFD` quando não tem.
+
+**Exemplo (Ceres, PAM CIF 09/2026):** TFL.10 300 × 1200
+- K9 300 = 709,947/m → 1,2 m = 851,94
+- Flange FA.10_SP 300 = 352,7846; solda = 268,47 → flange com solda = 621,2546; × 2 flanges = 1.242,51
+- Adicional: 0
+- (851,94 + 1.242,51) × 1,05 = **custo 2.199,1679** → × 1,4 = **R$ 3.079**
+
+---
+
+## 5. Como ler o pedido do cliente
+
+1. Separe cada linha em **item + DN + quantidade + aplicação**. Água é o padrão; use esgoto só quando o pedido disser esgoto ou reúso.
+2. Traduza para o código da tabela:
+
+| Pedido | Busca |
+|---|---|
+| curva 90° bolsas | `C90JGS 200` (45°: C45JGS; 22°: C22JGS; 11°: C11JGS) |
+| curva com flanges | `C90FF.10 200` / `C45FF.10 250` |
+| tê bolsas / tê redução / tê flanges | `TJGS 200 200` / `TJGS 200 100` / `TFF 200 200` |
+| luva / luva de correr | `LJGS 200` / `LCRJM 200` (na Angolini: "LUVA CORRER FD JM DN 200") |
+| redução ponta-bolsa / flanges | `RPBJGS 200 100` / `RFF 200 150` |
+| flange cego | `FC.10 300` (FLANGE-CEGO) |
+| junta de desmontagem, extremidade flange-bolsa, toco | `JDTA 100`, `EFJGS 200`, `TOF 100 250` |
+| válvula gaveta Euro 23 flangeada / Euro 25 bolsas | `R23F 200` / `R25BJGS 200` |
+| anel, parafuso, colar | `ANEL ABF DN 200`, `PARAFUSO 16/80`, `COLAR TOMADA FFD DN 300 X 1"` |
+| tubo em barra (6 m) | `TK9JGSAZ 200 6000`, vendido **por metro**: 10 barras = 60 M |
+| tubo sob medida (TFL, TFP, "carretel", "toco") | Tubo fabricado (seção 4) |
+
+3. **K7 em DN ≤ 100 vira K9** (regra do sistema).
+4. Em listas de projeto (tipo C43–C48), a coluna "material" ajuda: `F°DÚCTIL` = FFD, `AÇO GALV.` = FG, `BRONZE`.
+5. O que não existe em nenhuma fonte vira **avulso**. Nunca invente código, custo ou descrição. Peça o custo ao Victor.
+
+---
+
+## 6. Lançar no sistema
+
+### Pela tela (o caminho normal, para qualquer agente)
+1. **Orçamentos → Novo** → buscar o cliente pelo nome ou CNPJ (ou "+ Cadastrar cliente novo") → "começar orçamento".
+2. Itens, nas abas:
+   - **Tabelas/estoque:** buscar pelo código (seção 5), escolher, informar a quantidade, Adicionar.
+   - **Tubo fabricado:** DN, extremidades, aba, PN, comprimento em mm, quantidade.
+   - **Item avulso:** descrição, unidade, **custo com IPI**, IPI %.
+   - **Importar planilha:** xlsx ou csv com colunas DESCRIÇÃO, QTD, UN e, se houver, CUSTO, CÓDIGO, IPI, APLICAÇÃO. Código que existe na tabela vira item de tabela; o resto vira avulso.
+   - **Montar com IA:** cola o pedido e a IA sugere. Confira tudo antes de adicionar.
+3. **Cliente, entrega e condições** (rodapé do PDF):
+   - Obra, cidade e UF.
+   - **Custo PAM** (CIF/FOB), **validade** (dias), **prazo de entrega**, **condição de pagamento** (há botões prontos: à vista, 30 dias, entrada + 30/60…) e **frete**.
+   - Clique em **Salvar cliente e condições**.
+4. **Anotação interna: deixe em branco.** O campo é da equipe e o agente não escreve nele (pedido do Victor em 12/11/2026).
+5. Prazo por item: "Entrega para todos" (dias ou IMEDIATO).
+
+### Multiplicador e desconto (cuidado: foi a causa de um erro real)
+- **"Desconto para todos" → Aplicar desconto:** muda **só o desconto**. Cada item mantém o seu multiplicador, então o preço **sempre baixa**.
+- **"Multiplicador para todos" → Aplicar multiplicador:** troca o multiplicador de todos os itens (menos anéis e parafusos) e mantém o desconto de cada um. Se houver itens com multiplicador negociado, o sistema pergunta antes. **Não use para dar desconto.**
+- **Por item:** abra o item, mude multiplicador e/ou desconto e clique em Salvar item.
+
+### Reproduzir uma proposta pronta, com os mesmos valores
+- **Item de tabela, estoque ou fabricado:** multiplicador do item = preço ÷ custo, com 8 casas, cortando (não arredondando). Confira que `ARRED.CIMA(custo × mult)` dá o preço exato; se passar, tire 0,00000001.
+  - Exemplo: flange 800 ÷ 551,7061 = **1,45004740**.
+- **Avulso sem custo conhecido:** custo = preço ÷ 1,5, cortado em 4 casas e conferido. Registro R$ 137 → **91,3333** (não 91,3334). Tê R$ 29 → 19,3333. A margem desses itens fica "de mentira" (50%): avise o Victor.
+- **Valor que não bate com a tabela atual** (ex.: luva mais barata que o custo): lance com o **custo atual** e o preço da proposta. A margem negativa aparece em vermelho e serve de alerta. Não "ajuste" o custo para esconder.
+
+### Pelo banco (só agente com acesso técnico e com pedido explícito do Victor)
+- **Dono:** o orçamento fica no nome de quem pediu. Victor Monteiro (admin) = `e7c76f8e-9885-429a-bd17-a3761c36b594`. Vendedor que não é usuário do sistema (ex.: "Paulo Araujo" na proposta) **não** vira dono.
+- Rode como o usuário, para valerem número, permissões e histórico: `set local role authenticated` + `set_config('request.jwt.claims', '{"sub":"<id>","role":"authenticated"}', true)` → `select public.criar_orcamento(<cliente_id>)` → `update orcamentos` (obra, condições) → `insert orcamento_itens`.
+- **Primeiro sempre com `rollback`** para conferir número, itens e total. Só depois troque por `commit`.
+- O histórico (auditoria) vai mostrar o nome do usuário. Diga isso ao Victor.
+
+---
+
+## 7. Conferir uma proposta pronta (passo a passo)
+
+Para cada item:
+1. Ache o custo atual (seção 2) e calcule o preço do sistema (×1,5, fabricado ×1,4).
+2. Calcule o **multiplicador que a proposta usou** = preço da proposta ÷ custo atual.
+   - Deu 1,45 ou 1,50 redondo: bate, só muda o multiplicador.
+   - Deu um número estranho (0,91, 2,6…): o custo está errado. Teste a tabela antiga, o preço por metro do K9 (não dividir por 6) e um fornecedor diferente.
+3. Some e compare os totais.
+4. Aponte os riscos:
+   - **Preço abaixo do custo** (margem negativa).
+   - **Margem baixa** (amarelo, abaixo de 30%) em venda CIF.
+   - Custo vindo de **tabela vencida** (fornecedor reajustou).
+   - Item **sem preço** na tabela (só existe XP/SP).
+
+**Formato da resposta (tabela):**
+
+| # | Item | Custo hoje | Sistema | Proposta | Situação |
+|---|---|---|---|---|---|
+| 1 | Flange cego FC.10 DN 300 | 551,71 | 828 (×1,5) | 800 | ✅ ×1,45 |
+| 4 | Luva LCRJM DN 200 | 1.323,72 | 1.986 | 1.209 | ❌ abaixo do custo |
+
+---
+
+## 8. Descobrir onde está o erro de quem montou
+
+Reproduza a conta da pessoa até chegar **no mesmo número, centavo por centavo**. Só então diga o que errou.
+
+**Exemplo real (Ceres, proposta 2.229 do Marco):** a meta era R$ 15.000 e deu R$ 15.008.
+- A base sem desconto era R$ 15.708: itens 1–7 = 13.701 e itens 8–13 = 2.007, estes sem desconto.
+- Ele aplicou **5,13%** só nos itens 1–7 e arredondou cada item para cima. Isso reproduz os valores dele (759, 2.772…) e o total de **15.008**.
+- O desconto certo era 708 ÷ 13.701 = **5,168%**. Como cada item arredonda para cima, **5,2%** fecha exatamente R$ 15.000.
+- Também havia erros de planilha: as colunas "sem IPI"/"IPI" não foram atualizadas depois do desconto; nas luvas, a linha da curva foi copiada; o colar estava a R$ 248, quando no sistema é R$ 185.
+
+**Lembretes:**
+- O arredondamento para cima, item a item, soma alguns reais no total. Para fechar um valor redondo, teste o desconto em passos de 0,01% até bater.
+- O sistema não passa de 5% de desconto. Acima disso, mexa no multiplicador.
+- Proposta feita na planilha não aparece no sistema. Procure pelo número ou pelo cliente para saber de onde veio.
+
+---
+
+## 9. Checklist final
+
+- [ ] Todos os itens do pedido estão na lista (conte as linhas: "13 itens").
+- [ ] Nenhum item XP/SP (a não ser o flange avulso do tubo fabricado, que é interno).
+- [ ] Tabela certa: CIF ou FOB, igual ao "Custo PAM" do orçamento.
+- [ ] Tubo da tabela em **metros**; UN só em números inteiros.
+- [ ] Anéis e parafusos em ×2; fabricado em ×1,4.
+- [ ] Desconto entre 0% e 5%, aplicado com **"Aplicar desconto"**.
+- [ ] Margem negativa ou baixa avisada ao Victor.
+- [ ] Avulsos com custo de verdade, ou avisados como estimados.
+- [ ] Condições preenchidas (validade, prazo, pagamento, frete, obra).
+- [ ] **Anotação interna em branco.**
+- [ ] Total conferido com a proposta ou a meta, e diferença explicada.
+
+---
+
+## 10. O que nunca fazer
+
+- Inventar item, código, custo ou descrição.
+- Usar "Aplicar multiplicador" para dar desconto.
+- Escrever na anotação interna.
+- Colocar o orçamento no nome de outra pessoa sem pedido.
+- Mexer em estoque, custos ou tabelas para "fazer o preço bater".
+- Colar dados pessoais do contato (nome, telefone, CPF) na IA. Para ela, use só a lista de itens.
