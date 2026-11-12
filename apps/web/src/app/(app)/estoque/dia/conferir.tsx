@@ -12,7 +12,7 @@ export function FormConferir({ dia, jaConferido }: { dia: string; jaConferido: b
       <Campo rotulo="Observação (opcional)" name="observacoes" placeholder="ex.: tudo bateu / faltou NF 5445" />
       {estado.erro ? <Aviso tipo="erro">{estado.erro}</Aviso> : null}
       <Botao type="submit" className="w-full" disabled={enviando} variante={jaConferido ? "secundario" : "primario"}>
-        {enviando ? "Conferindo…" : jaConferido ? "Conferir de novo" : "Conferi tudo — fechar o dia"}
+        {enviando ? "Conferindo…" : jaConferido ? "Conferir de novo" : "Conferi tudo, fechar o dia"}
       </Botao>
     </form>
   );

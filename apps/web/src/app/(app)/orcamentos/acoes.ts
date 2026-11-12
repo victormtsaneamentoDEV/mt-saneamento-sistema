@@ -31,6 +31,7 @@ import { lerQuantidade } from "@/lib/quantidade";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import type { Database } from "@/lib/supabase/tipos-banco";
+import { plural } from "@/lib/plural";
 
 type AtualizaOrcamento = Database["public"]["Tables"]["orcamentos"]["Update"];
 type AtualizaCliente = Database["public"]["Tables"]["clientes"]["Update"];
@@ -105,7 +106,7 @@ export async function criarOrcamento(
       return {
         erro: /duplicate|unique/.test(error.message)
           ? "Já existe cliente com esse CNPJ/CPF. Busque pelo número."
-          : "Não foi possível cadastrar o cliente.",
+          : "O cliente não foi cadastrado. Tente de novo.",
       };
     clienteId = data.id;
   }
@@ -113,7 +114,7 @@ export async function criarOrcamento(
   const { data: id, error } = await supabase.rpc("criar_orcamento", {
     cliente: clienteId ?? undefined,
   });
-  if (error || !id) return { erro: "Não foi possível criar o orçamento." };
+  if (error || !id) return { erro: "O orçamento não foi criado. Tente de novo." };
   redirect(`/orcamentos/${id}`);
 }
 
@@ -179,7 +180,7 @@ export async function salvarCabecalho(
     .select("cliente_id")
     .maybeSingle();
   if (error || !orc)
-    return { erro: "Não foi possível salvar (é a versão atual?)." };
+    return { erro: "Não deu para salvar. Confira se você está na versão atual do orçamento." };
 
   // Completa no cadastro do cliente só o que estava faltando.
   if (orc.cliente_id) {
@@ -477,7 +478,7 @@ export async function adicionarItem(
     preco_com_ipi: preco.precoComIpi,
     entrega: null,
   });
-  if (error) return { erro: "Não foi possível adicionar o item." };
+  if (error) return { erro: "O item não entrou. Tente de novo." };
   revalidatePath(`/orcamentos/${orc.id}`);
   return { aviso };
 }
@@ -571,7 +572,7 @@ export async function atualizarItem(d: {
     .select("orcamento_id");
   if (error || !data?.length)
     return {
-      erro: "Não foi possível salvar (o orçamento ainda pode ser alterado?).",
+      erro: "Não deu para salvar. Este orçamento talvez não possa mais ser alterado.",
     };
   revalidatePath(`/orcamentos/${it.orcamento_id}`);
   return {};
@@ -619,7 +620,7 @@ export async function multiplicadorParaTodos(
     .eq("id", orcamentoId)
     .select("id")
     .single();
-  if (e1) return { erro: "Não foi possível alterar (o orçamento ainda pode ser alterado?)." };
+  if (e1) return { erro: "Não deu para alterar. Este orçamento talvez não possa mais ser alterado." };
   let mantidos = 0;
   for (const i of itens) {
     const proprio = i.produto_id ? multProduto.get(i.produto_id) : undefined;
@@ -635,11 +636,11 @@ export async function multiplicadorParaTodos(
       .from("orcamento_itens")
       .update({ multiplicador: m, preco_com_ipi: preco })
       .eq("id", i.id);
-    if (error) return { erro: "Não foi possível recalcular todos os itens." };
+    if (error) return { erro: "Alguns itens não foram recalculados. Tente de novo." };
   }
   revalidatePath(`/orcamentos/${orcamentoId}`);
-  const extra = mantidos ? ` (${mantidos} com multiplicador próprio, como anéis e parafusos, mantiveram o deles)` : "";
-  return { ok: `Multiplicador aplicado: ${itens.length} item(ns) recalculado(s)${extra}.` };
+  const extra = mantidos ? ` Anéis e parafusos (${mantidos}) continuam com o multiplicador deles.` : "";
+  return { ok: `Multiplicador aplicado em ${plural(itens.length - mantidos, "item", "itens")}.${extra}` };
 }
 
 /**
@@ -674,13 +675,13 @@ export async function descontoParaTodos(
       .from("orcamento_itens")
       .update({ desconto, preco_com_ipi: preco })
       .eq("id", i.id);
-    if (error) return { erro: "Não foi possível aplicar o desconto (o orçamento ainda pode ser alterado?)." };
+    if (error) return { erro: "Não deu para aplicar o desconto. Este orçamento talvez não possa mais ser alterado." };
   }
   revalidatePath(`/orcamentos/${orcamentoId}`);
   return {
     ok: desconto
-      ? `Desconto de ${Math.round(desconto * 100)}% aplicado em ${itens.length} item(ns), cada um com o seu multiplicador.`
-      : `Desconto tirado de ${itens.length} item(ns).`,
+      ? `Desconto de ${Math.round(desconto * 100)}% aplicado em ${plural(itens.length, "item", "itens")}. Cada um manteve o seu multiplicador.`
+      : `Desconto retirado de ${plural(itens.length, "item", "itens")}.`,
   };
 }
 
@@ -696,7 +697,7 @@ export async function removerItem(itemId: number): Promise<{ erro?: string }> {
     .delete()
     .eq("id", itemId)
     .select("orcamento_id");
-  if (!data?.length) return { erro: "Não foi possível remover." };
+  if (!data?.length) return { erro: "Não deu para remover. Tente de novo." };
   // Renumera a ordem dos itens que ficaram.
   const orcId = data[0]!.orcamento_id;
   const { data: rest } = await supabase
@@ -757,7 +758,7 @@ export async function mudarStatus(
     .eq("atual", true)
     .select("id");
   if (error || !data?.length)
-    return { erro: "Não foi possível mudar a situação." };
+    return { erro: "Não deu para mudar a situação. Tente de novo." };
   revalidatePath(`/orcamentos/${orcamentoId}`);
   revalidatePath("/orcamentos");
   return {};
@@ -776,7 +777,7 @@ export async function aprovarOrcamento(
     return {
       erro:
         error?.message.replace(/\s*\(SQLSTATE.*$/, "") ||
-        "Não foi possível aprovar.",
+        "Não deu para aprovar. Tente de novo.",
     };
   await enviarPushesPendentes();
   revalidatePath(`/orcamentos/${orcamentoId}`);
@@ -793,7 +794,7 @@ export async function novaVersao(
   const { data, error } = await supabase.rpc("nova_versao_orcamento", {
     orc: orcamentoId,
   });
-  if (error || !data) return { erro: "Não foi possível criar a nova versão." };
+  if (error || !data) return { erro: "A nova versão não foi criada. Tente de novo." };
   redirect(`/orcamentos/${data}`);
 }
 
@@ -912,7 +913,7 @@ async function calcularTubo(
       aliquotaIpi: 0.0325,
     }).precoComIpi;
     const partes = [`tubo ${p.comprimentoMm} mm`];
-    if (r.qtdFlanges) partes.push(`${r.qtdFlanges} flange(s) c/ solda`);
+    if (r.qtdFlanges) partes.push(`${plural(r.qtdFlanges, "flange", "flanges")} c/ solda`);
     if (r.adicional) partes.push(`adicional R$ ${r.adicional}`);
     return {
       descricao: descricaoTuboFabricado(config),
@@ -951,7 +952,7 @@ export async function adicionarTuboFabricado(
     return { erro: "Quantidade de tubos (número inteiro)." };
   const r = await calcularTubo(p);
   if (r.erro || r.custo === undefined)
-    return { erro: r.erro ?? "Não foi possível calcular." };
+    return { erro: r.erro ?? "Não deu para calcular. Confira as medidas." };
   const supabase = await clienteServidor();
   const { data: orc } = await supabase
     .from("orcamentos")
@@ -982,7 +983,7 @@ export async function adicionarTuboFabricado(
     multiplicador: r.multiplicador!,
     preco_com_ipi: r.preco!,
   });
-  if (error) return { erro: "Não foi possível adicionar o tubo." };
+  if (error) return { erro: "O tubo não entrou. Tente de novo." };
   revalidatePath(`/orcamentos/${orc.id}`);
   return {};
 }
@@ -1126,7 +1127,7 @@ export async function importarItensPlanilha(
   }
   if (novos.length) {
     const { error } = await supabase.from("orcamento_itens").insert(novos);
-    if (error) return { erro: "Não foi possível gravar os itens.", rejeitadas };
+    if (error) return { erro: "Os itens não foram gravados. Tente de novo.", rejeitadas };
   }
   revalidatePath(`/orcamentos/${orc.id}`);
   return { adicionados: novos.length, daTabela, rejeitadas };

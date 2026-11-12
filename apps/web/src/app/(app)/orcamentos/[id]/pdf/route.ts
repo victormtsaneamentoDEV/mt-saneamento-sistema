@@ -20,7 +20,7 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
     pdf = await gerarPdfProposta(proposta);
   } catch (e) {
     console.error("Falha ao gerar PDF da proposta", dados.orc.id, e);
-    return new NextResponse("Não foi possível gerar o PDF desta proposta. Tente de novo; se continuar, avise o administrador.", {
+    return new NextResponse("O PDF não saiu. Tente de novo e, se continuar, avise o administrador.", {
       status: 500,
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });

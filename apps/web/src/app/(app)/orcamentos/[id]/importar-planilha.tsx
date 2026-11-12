@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Upload } from "lucide-react";
 import { Aviso, Botao } from "@/components/ui";
 import { importarItensPlanilha } from "../acoes";
+import { plural } from "@/lib/plural";
 
 /** Importa uma lista de itens (xlsx/csv) para o orçamento. */
 export function ImportarPlanilha({ orcamentoId }: { orcamentoId: number }) {
@@ -27,12 +28,12 @@ export function ImportarPlanilha({ orcamentoId }: { orcamentoId: number }) {
       {estado.erro ? <Aviso tipo="erro">{estado.erro}</Aviso> : null}
       {estado.adicionados !== undefined ? (
         <Aviso tipo="ok">
-          ✅ {estado.adicionados} item(ns) adicionado(s){estado.daTabela ? ` (${estado.daTabela} com custo da tabela)` : ""}.
+          {plural(estado.adicionados, "item entrou", "itens entraram")} no orçamento{estado.daTabela ? `, ${estado.daTabela} com custo da tabela` : ""}.
         </Aviso>
       ) : null}
       {estado.rejeitadas?.length ? (
         <div className="rounded-xl bg-perigo-fundo p-3 text-sm text-perigo">
-          <p className="mb-1 font-semibold">{estado.rejeitadas.length} linha(s) não entraram:</p>
+          <p className="mb-1 font-semibold">{estado.rejeitadas.length === 1 ? "1 linha ficou de fora:" : `${estado.rejeitadas.length} linhas ficaram de fora:`}</p>
           <ul className="list-disc space-y-0.5 pl-5">
             {estado.rejeitadas.slice(0, 20).map((r) => (
               <li key={r.linha}>

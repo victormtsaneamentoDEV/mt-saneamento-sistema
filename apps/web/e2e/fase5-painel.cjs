@@ -54,7 +54,7 @@ async function main() {
     await entrar(page, VENDAS);
     await page.getByRole("heading", { name: "Resumo do mês" }).waitFor();
     await page.getByText(/Vendido em /).waitFor();
-    await page.getByText("Vendas — últimos 12 meses").waitFor();
+    await page.getByText("Vendas dos últimos 12 meses").waitFor();
     await page.getByText("Taxa de aprovação (90 dias)").waitFor();
     await page.getByText("A receber", { exact: true }).waitFor();
     await print(page, "01-painel-vendas");

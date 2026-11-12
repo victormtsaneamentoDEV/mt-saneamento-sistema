@@ -19,7 +19,7 @@ function mensagemBanco(msg: string): string {
   if (/row-level security|permission denied/i.test(msg)) return "Seu papel não permite este lançamento.";
   if (/fracionada/i.test(msg)) return "Produto em UN não aceita quantidade fracionada.";
   if (/motivo/i.test(msg)) return "Informe o motivo.";
-  return msg.replace(/^.*?:\s*/, "") || "Não foi possível lançar.";
+  return msg.replace(/^.*?:\s*/, "") || "O lançamento não foi salvo. Tente de novo.";
 }
 
 const ROTULO: Record<TipoLancamento, string> = {

@@ -123,7 +123,7 @@ export function AcoesOrcamento(p: {
           href={`/pedidos/${p.pedido.id}`}
           className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-ok-fundo text-sm font-semibold text-ok"
         >
-          <Truck className="size-4" aria-hidden /> Vendido — abrir pedido nº {p.pedido.numero}
+          <Truck className="size-4" aria-hidden /> Vendido. Abrir o pedido nº {p.pedido.numero}
         </Link>
       ) : null}
       {erro ? <Aviso tipo="erro">{erro}</Aviso> : null}

@@ -33,7 +33,7 @@ export function LinhaUsuario({
       const r = await salvarUsuario(anterior, form);
       if (r.ok)
         avisar(
-          `${u.nome}: ${NOME_PAPEL[form.get("papel") as Papel] ?? "salvo"}${form.get("ativo") === "on" ? "" : " (sem acesso)"} — salvo.`,
+          `Salvo: ${u.nome}, ${NOME_PAPEL[form.get("papel") as Papel] ?? "sem papel"}${form.get("ativo") === "on" ? "" : ", sem acesso"}.`,
         );
       return r;
     },
@@ -94,7 +94,7 @@ export function LinhaUsuario({
           >
             {PAPEIS.map((p) => (
               <option key={p} value={p}>
-                {NOME_PAPEL[p]} — {DESCRICAO_PAPEL[p]}
+                {NOME_PAPEL[p]}: {DESCRICAO_PAPEL[p]}
               </option>
             ))}
           </select>

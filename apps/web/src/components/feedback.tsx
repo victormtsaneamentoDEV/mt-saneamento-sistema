@@ -12,7 +12,7 @@ import { cx } from "./ui";
  *   const avisar = useAvisar();
  *   avisar("Pedido avançou para Confirmado");             // some sozinho
  *   avisar("Item removido", { desfazer: () => ... });     // com botão Desfazer
- *   avisar("Não foi possível salvar", { tipo: "erro" });  // fica até fechar
+ *   avisar("Não deu para salvar", { tipo: "erro" });  // fica até fechar
  */
 
 export interface PedidoConfirmacao {

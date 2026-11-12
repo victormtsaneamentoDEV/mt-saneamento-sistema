@@ -70,7 +70,7 @@ export function BarraTopo({ nome, avisos }: { nome: string; avisos: number }) {
         <Bell className="size-5" aria-hidden />
         {avisos ? <Selo n={avisos} className="absolute right-1.5 top-1.5" /> : null}
       </Link>
-      <Link href="/mais" aria-label={`${nome} — sua conta`} className="inline-flex size-11 items-center justify-center">
+      <Link href="/mais" aria-label={`Sua conta: ${nome}`} className="inline-flex size-11 items-center justify-center">
         <span className="inline-flex size-9 items-center justify-center rounded-full bg-marca-suave text-[13px] font-bold text-marca">{iniciais(nome)}</span>
       </Link>
     </header>
@@ -123,7 +123,7 @@ export function Navegacao({ veOrcamentos = true, avisos = 0, nome = "", papel = 
 
       <nav aria-label="Principal" className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-borda bg-superficie px-3 py-5 md:flex">
         <div className="mb-5 flex items-center justify-between gap-2 pl-2">
-          <Link href="/" className="flex items-center" aria-label="MT Saneamento — Início">
+          <Link href="/" className="flex items-center" aria-label="Início da MT Saneamento">
             {/* Logo completa da MT (no tema escuro fica clara). */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo.png" alt="MT Saneamento" className="logo-tema h-9 w-auto" />

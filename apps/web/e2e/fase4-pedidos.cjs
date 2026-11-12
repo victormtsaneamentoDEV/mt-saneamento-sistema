@@ -139,7 +139,7 @@ async function main() {
 
   await v.goto(`${URL_BASE}/orcamentos?q=990001`);
   await v.getByRole("link", { name: /ZZ CLIENTE TESTE E2E/ }).first().click();
-  await v.getByRole("link", { name: /Vendido — abrir pedido nº/ }).waitFor();
+  await v.getByRole("link", { name: /Vendido\. Abrir o pedido nº/ }).waitFor();
   assert.equal(await v.getByRole("button", { name: /Apagar orçamento/ }).count(), 0);
   ok("orçamento aprovado mostra o link do pedido e não pode ser apagado");
 

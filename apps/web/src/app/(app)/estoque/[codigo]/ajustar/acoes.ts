@@ -107,7 +107,7 @@ export async function salvarCadastro(d: {
     .eq("id", d.produtoId)
     .select("id");
   if (error || !data?.length)
-    return { erro: "Não foi possível salvar o cadastro." };
+    return { erro: "O cadastro não foi salvo. Tente de novo." };
   revalidar(d.codigo);
   return { ok: "Cadastro salvo." };
 }
@@ -135,9 +135,9 @@ export async function novoValor(d: {
   const { error } = await supabase.from("custos").insert({
     produto_id: d.produtoId,
     custo_com_ipi: Math.round(valor * 100) / 100,
-    fonte: `${motivo.slice(0, 200)} — alterado por ${s.nome}`,
+    fonte: `${motivo.slice(0, 200)} (alterado por ${s.nome})`,
   });
-  if (error) return { erro: "Não foi possível salvar o valor." };
+  if (error) return { erro: "O valor não foi salvo. Tente de novo." };
   revalidar(d.codigo);
   return { ok: "Valor atualizado." };
 }

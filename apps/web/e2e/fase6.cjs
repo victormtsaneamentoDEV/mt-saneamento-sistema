@@ -110,7 +110,7 @@ async function main() {
     ok("sem etiquetas nem leitor de código de barras");
 
     await page.goto(`${URL_BASE}/mais/ajuda`);
-    await page.getByText("Estoque → Lançar", { exact: false }).first().waitFor();
+    await page.getByText("Para lançar, use Entrada ou Saída no Início", { exact: false }).first().waitFor();
     await print(page, "02-guia-estoque");
     ok("guia rápido mostra primeiro a parte do estoque");
 

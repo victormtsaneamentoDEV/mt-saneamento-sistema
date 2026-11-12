@@ -74,7 +74,7 @@ const { E2E_SENHA: SENHA, E2E_VENDAS: VENDAS } = process.env;
   await page.getByLabel("Multiplicador para todos:").fill("1,35");
   await page.getByRole("button", { name: "Aplicar multiplicador" }).click();
   // Itens com multiplicador diferente: o sistema pergunta antes de trocar.
-  await page.getByText(/Trocar o multiplicador de \d+ item\(ns\) para 1,35\?/).waitFor();
+  await page.getByText(/Trocar o multiplicador de \d+ ite(m|ns) para 1,35\?/).waitFor();
   await page.getByRole("button", { name: "Trocar multiplicador" }).click();
   await page.getByText(/Multiplicador aplicado/).waitFor();
   await page.getByText(/12 M × R\$ 383,00/).waitFor();
@@ -102,7 +102,7 @@ const { E2E_SENHA: SENHA, E2E_VENDAS: VENDAS } = process.env;
   // Tirar o desconto de todos volta ao preço sem desconto, ainda com × 1,45 no tubo.
   await page.getByLabel("Desconto para todos:").selectOption("0");
   await page.getByRole("button", { name: "Aplicar desconto" }).click();
-  await page.getByText(/Desconto tirado/).waitFor();
+  await page.getByText(/Desconto retirado/).waitFor();
   await page.getByText(/12 M × R\$ 433,00/).waitFor();
   assert.equal(await page.getByText("− 5%").count(), 0, "desconto zerado em todos");
   console.log("ok - desconto 0% para todos volta ao preço cheio, mantendo × 1,45 no tubo");

@@ -42,7 +42,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ tipo
     const msg = (e as Error).message;
     if (/não encontrado|^Escolha/.test(msg)) return new NextResponse(msg, { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
     console.error("Falha no relatório", tipo, e);
-    return new NextResponse(`Não foi possível gerar o relatório: ${(e as Error).message}`, {
+    return new NextResponse(`O relatório não saiu: ${(e as Error).message}`, {
       status: 500,
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });

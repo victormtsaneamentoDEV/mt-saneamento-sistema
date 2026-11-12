@@ -51,7 +51,7 @@ export async function importarTabela(
   if (error) {
     if (/já foi importada/.test(error.message))
       return { erro: error.message.replace(/^.*?(Esta tabela)/, "$1") };
-    return { erro: "Não foi possível gravar a tabela. Tente de novo." };
+    return { erro: "A tabela não foi gravada. Tente de novo." };
   }
 
   revalidatePath("/mais/tabelas");

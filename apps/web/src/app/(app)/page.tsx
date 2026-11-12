@@ -164,7 +164,7 @@ export default async function Inicio({
     "painel",
     mesParam ? { mes: mesParam } : {},
   );
-  if (error || !data) throw new Error("Não foi possível carregar o painel.");
+  if (error || !data) throw new Error("O painel não carregou. Atualize a página.");
   const p = data as unknown as Painel;
   const e = p.estoque;
   const mes = p.mes.slice(0, 7);
@@ -278,7 +278,7 @@ export default async function Inicio({
       </div>
 
       {p.vendas_meses ? (
-        <Secao titulo="Vendas — últimos 12 meses">
+        <Secao titulo="Vendas dos últimos 12 meses">
           <Cartao className="p-4">
             {semVendas ? (
               <p className="py-6 text-center text-sm text-texto-suave">
@@ -346,7 +346,7 @@ export default async function Inicio({
       ) : null}
 
       {p.vendedores && p.vendedores.length ? (
-        <Secao titulo={`Por vendedor — ${mesLongo(p.mes)}`}>
+        <Secao titulo={`Por vendedor em ${mesLongo(p.mes)}`}>
           <Cartao className="p-4">
             <BarrasHorizontais
               titulo="Vendido por vendedor"

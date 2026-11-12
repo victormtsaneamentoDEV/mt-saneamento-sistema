@@ -58,7 +58,7 @@ export function SuaVezLista({ itens }: { itens: Pendencia[] }) {
     return () => clearInterval(t);
   }, [router]);
 
-  if (!itens.length) return <p className="px-4 py-6 text-center text-sm text-texto-suave">Nada esperando por você agora. ✓</p>;
+  if (!itens.length) return <p className="px-4 py-6 text-center text-sm text-texto-suave">Nada pendente com você agora.</p>;
 
   return itens.map((x, i) => {
     const k = id(x);

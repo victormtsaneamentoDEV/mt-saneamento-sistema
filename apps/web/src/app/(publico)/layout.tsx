@@ -10,7 +10,7 @@ export default function LayoutPublico({ children }: { children: React.ReactNode 
       {/* Computador: faixa da marca à esquerda, formulário à direita. Celular: logo grande em cima. */}
       <div className="mx-auto mb-8 flex flex-col items-center md:m-0 md:flex md:w-5/12 md:items-start md:justify-between md:p-12">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.png" alt="MT Saneamento — Tubos, Válvulas, Conexões" className="logo-entra h-14 w-auto brightness-0 invert md:h-20" />
+        <img src="/logo.png" alt="MT Saneamento: tubos, válvulas e conexões" className="logo-entra h-14 w-auto brightness-0 invert md:h-20" />
         <div className="hidden text-white md:block">
           <p className="text-3xl font-bold leading-tight tracking-tight" aria-label={FRASE}>
             {FRASE.split(" ").map((p, i) => (

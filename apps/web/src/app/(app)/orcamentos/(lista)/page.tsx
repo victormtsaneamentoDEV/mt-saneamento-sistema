@@ -45,7 +45,7 @@ export default async function Orcamentos({ searchParams }: { searchParams: Promi
       </Titulo>
       {sp.apagado ? (
         <div className="mb-3 rounded-xl bg-ok-fundo px-3 py-2 text-sm text-ok" role="status">
-          ✅ Orçamento apagado.
+          Orçamento apagado.
         </div>
       ) : null}
       <BuscaOrcamentos />

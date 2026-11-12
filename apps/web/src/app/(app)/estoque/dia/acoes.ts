@@ -13,7 +13,7 @@ export async function conferirDia(_: { erro?: string; ok?: string }, form: FormD
   if (!ehDataIso(dia)) return { erro: "Data inválida." };
   const supabase = await clienteServidor();
   const { error } = await supabase.rpc("conferir_dia", { dia, observacoes: String(form.get("observacoes") ?? "") || undefined });
-  if (error) return { erro: "Não foi possível conferir. Tente de novo." };
+  if (error) return { erro: "Não deu para conferir. Tente de novo." };
   revalidatePath("/estoque/dia");
   return { ok: "Dia conferido." };
 }

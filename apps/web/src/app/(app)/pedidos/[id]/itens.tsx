@@ -138,7 +138,7 @@ function Definir({ pedidoId, item, fechar }: { pedidoId: number; item: Item; fec
             )}
           </div>
         ) : (
-          <SeletorProduto aoEscolher={(x) => escolherProduto(x.id, `${x.codigo} — ${x.descricao}`)} />
+          <SeletorProduto aoEscolher={(x) => escolherProduto(x.id, `${x.codigo} · ${x.descricao}`)} />
         )}
       </div>
       {erro ? <Aviso tipo="erro">{erro}</Aviso> : null}

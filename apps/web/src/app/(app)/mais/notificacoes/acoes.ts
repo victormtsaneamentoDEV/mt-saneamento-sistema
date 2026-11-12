@@ -15,7 +15,7 @@ export async function salvarInscricao(sub: Inscricao, aparelho: string): Promise
   const { error } = await supabase
     .from("push_inscricoes")
     .insert({ endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth, aparelho: aparelho.slice(0, 120) });
-  return error ? { erro: "Não foi possível salvar este aparelho." } : {};
+  return error ? { erro: "Não deu para registrar este aparelho. Tente de novo." } : {};
 }
 
 export async function removerInscricao(endpoint: string): Promise<void> {
@@ -37,7 +37,7 @@ export async function testarNotificacao(): Promise<{ erro?: string; ok?: string 
     try {
       await webpush.sendNotification(
         { endpoint: i.endpoint, keys: { p256dh: i.p256dh, auth: i.auth } },
-        JSON.stringify({ titulo: "MT Saneamento", corpo: "Teste: as notificações deste aparelho estão funcionando. ✅", url: "/pedidos/avisos" }),
+        JSON.stringify({ titulo: "MT Saneamento", corpo: "Teste: as notificações deste aparelho estão funcionando.", url: "/pedidos/avisos" }),
       );
       ok++;
     } catch (e) {
@@ -45,5 +45,5 @@ export async function testarNotificacao(): Promise<{ erro?: string; ok?: string 
       if (st === 404 || st === 410) await supabase.from("push_inscricoes").delete().eq("endpoint", i.endpoint);
     }
   }
-  return ok ? { ok: `Enviado para ${ok} ${ok === 1 ? "aparelho" : "aparelhos"}.` } : { erro: "Não foi possível enviar. Desative e ative de novo neste aparelho." };
+  return ok ? { ok: `Enviado para ${ok} ${ok === 1 ? "aparelho" : "aparelhos"}.` } : { erro: "O teste não chegou. Desative e ative de novo neste aparelho." };
 }

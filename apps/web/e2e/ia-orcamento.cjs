@@ -36,7 +36,7 @@ const ESFORCO = process.env.E2E_IA_ESFORCO ?? "max";
   await page.getByRole("button", { name: "Cadastrar e começar orçamento" }).click();
   await page.waitForURL(/\/orcamentos\/\d+$/);
 
-  await page.getByRole("button", { name: "Montar com IA ✨" }).click();
+  await page.getByRole("button", { name: "Montar com IA" }).click();
   await page
     .getByLabel("Pedido do cliente")
     .fill("Bom dia, preciso de:\n3 curvas 90 bolsa DN 200\n2 tubos flange-ponta DN 150 x 2,30 m\n1 motobomba 140 m3/h");
@@ -55,13 +55,13 @@ const ESFORCO = process.env.E2E_IA_ESFORCO ?? "max";
   await page.getByText("TUBO TFP.10/16 150 2300", { exact: true }).waitFor();
   await page.getByText("Não encontrado: 1 motobomba 140 m³/h").waitFor();
   await page.getByText("Não encontrado: 1 curva inventada").waitFor();
-  await page.getByText(/não conferido — adicione manualmente/).waitFor();
+  await page.getByText(/não achei esse item na busca: adicione à mão/).waitFor();
   assert.ok(await page.getByRole("checkbox", { name: "Adicionar motobomba 140 m³/h" }).isDisabled());
   assert.ok(await page.getByRole("checkbox", { name: "Adicionar CURVA INVENTADA" }).isDisabled());
   ok("item inventado pela IA (chave que a busca não devolveu) e item fora do catálogo não podem ser adicionados");
 
-  await page.getByRole("button", { name: "Adicionar 2 item(ns) ao orçamento" }).click();
-  await page.getByText("2 item(ns) adicionado(s) ao orçamento.").waitFor();
+  await page.getByRole("button", { name: "Adicionar 2 itens ao orçamento" }).click();
+  await page.getByText("2 itens entraram no orçamento.").waitFor();
   // Curva: 491,75 × 1,5 = 737,63 → R$ 738.
   await page.getByText(/3 UN × R\$ 738,00/).waitFor();
   await page.getByText(/2 UN × R\$ [\d.]+,00/).first().waitFor();

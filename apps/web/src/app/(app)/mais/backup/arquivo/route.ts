@@ -41,7 +41,7 @@ export async function GET() {
   wb.creator = "Sistema MT Saneamento";
   const resumo = wb.addWorksheet("Leia-me");
   const agora = new Date();
-  resumo.addRow(["Cópia de segurança — MT Saneamento"]).font = { bold: true, size: 14 };
+  resumo.addRow(["Cópia de segurança da MT Saneamento"]).font = { bold: true, size: 14 };
   resumo.addRow([`Gerada em ${agora.toLocaleString("pt-BR", { timeZone: "America/Cuiaba" })} por ${s.nome}`]);
   resumo.addRow([]);
   resumo.addRow(["Aba", "Linhas"]).font = { bold: true };

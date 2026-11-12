@@ -24,7 +24,7 @@ export function ConsultarReceita({ campo }: { campo: string }) {
           const digitos = (input?.value ?? "").replace(/\D/g, "");
           if (digitos.length === 14) {
             navigator.clipboard?.writeText(digitos).then(
-              () => setAviso("CNPJ copiado — cole no site da Receita."),
+              () => setAviso("CNPJ copiado. É só colar no site da Receita."),
               () => setAviso(""),
             );
           } else {

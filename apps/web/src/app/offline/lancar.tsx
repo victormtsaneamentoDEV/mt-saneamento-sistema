@@ -251,7 +251,7 @@ export function LancarSemInternet() {
                   {l.tipo === "SAIDA" ? "Saída" : "Entrada"} · {QTD.format(l.quantidade)} {l.unidade} · {l.marca}
                 </p>
                 <p className="truncate text-xs text-texto-suave">
-                  {l.codigo} — {l.descricao}
+                  {l.codigo} · {l.descricao}
                 </p>
                 <p className="text-xs text-texto-suave">
                   {new Date(l.ocorridoEm).toLocaleString("pt-BR", { timeZone: "America/Cuiaba" })} · {l.motivo}

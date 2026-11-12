@@ -135,7 +135,7 @@ export function FormLancamento({
       ) : null}
 
       {estado.erro ? <Aviso tipo="erro">{estado.erro}</Aviso> : null}
-      {pedirConfirmacao ? <Aviso tipo="erro">⚠️ {estado.confirmarNegativo}</Aviso> : null}
+      {pedirConfirmacao ? <Aviso tipo="erro">{estado.confirmarNegativo}</Aviso> : null}
 
       <Botao type="submit" className="w-full text-base" disabled={enviando || !marca} variante={pedirConfirmacao ? "perigo" : "primario"}>
         {enviando ? "Lançando…" : pedirConfirmacao ? "Confirmar mesmo com saldo negativo" : "Confirmar"}

@@ -31,7 +31,7 @@ export async function salvarUsuario(_: ResultadoUsuario, form: FormData): Promis
     .update({ papel, ativo, proposta_numero_inicial: numeroInicial })
     .eq("id", id)
     .select("id");
-  if (error || !data?.length) return { erro: "Não foi possível salvar. Tente de novo." };
+  if (error || !data?.length) return { erro: "Não deu para salvar. Tente de novo." };
   revalidatePath("/mais/usuarios");
   return { ok: "Salvo." };
 }

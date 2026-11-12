@@ -53,7 +53,7 @@ async function main() {
   await page.getByRole("button", { name: "Importar planilha" }).click();
   await page.locator('input[type="file"]').setInputFiles(LISTA);
   await page.getByRole("button", { name: "Importar itens" }).click();
-  await page.getByText("✅ 2 item(ns) adicionado(s) (1 com custo da tabela).").waitFor();
+  await page.getByText("2 itens entraram no orçamento, 1 com custo da tabela.").waitFor();
   await page.getByText(/sem custo na planilha e não achado nas tabelas vigentes/).waitFor();
   await page.getByText("TUBO TK9JGSAZ 100 6000").first().waitFor();
   await page.getByText(/9 UN × R\$ 57,00/).waitFor();
@@ -85,7 +85,7 @@ async function main() {
   await page.getByRole("button", { name: "Apagar orçamento feito errado" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Apagar orçamento" }).click();
   await page.waitForURL(/\/orcamentos\?apagado=1/);
-  await page.getByText("✅ Orçamento apagado.").waitFor();
+  await page.getByText("Orçamento apagado.").waitFor();
   const r2 = await page.request.get(`${URL_BASE}/orcamentos/${id}`);
   assert.equal(r2.status(), 404);
   ok("apagar orçamento feito errado (some da lista; endereço dá 404)");

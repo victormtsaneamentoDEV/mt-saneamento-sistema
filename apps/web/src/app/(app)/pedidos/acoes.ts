@@ -13,7 +13,7 @@ type R = { erro?: string; ok?: string };
 
 /** Mensagem do banco sem o código técnico. */
 function limpar(msg: string): string {
-  return msg.replace(/^.*?ERROR:\s*/i, "").replace(/\s*\(SQLSTATE.*$/, "") || "Não foi possível concluir.";
+  return msg.replace(/^.*?ERROR:\s*/i, "").replace(/\s*\(SQLSTATE.*$/, "") || "Não deu certo. Tente de novo.";
 }
 
 async function exigirVendas() {
@@ -90,7 +90,7 @@ export async function comentar(d: { pedidoId: number; texto: string }): Promise<
   const { error } = await supabase
     .from("pedido_eventos")
     .insert({ pedido_id: d.pedidoId, tipo: "COMENTARIO", texto: d.texto.trim().slice(0, 1000), usuario_id: s.usuarioId });
-  if (error) return { erro: "Não foi possível comentar." };
+  if (error) return { erro: "O comentário não foi salvo. Tente de novo." };
   revalidatePath(`/pedidos/${d.pedidoId}`);
   return {};
 }
@@ -112,7 +112,7 @@ export async function gerarPagamentos(d: { pedidoId: number; forma: "A_VISTA" | 
   const hoje = hojeCuiaba();
   if (d.forma === "A_VISTA") {
     const { error } = await supabase.from("pedido_pagamentos").insert({ pedido_id: p.id, tipo: "A_VISTA", valor: total, vencimento: hoje });
-    if (error) return { erro: "Não foi possível salvar." };
+    if (error) return { erro: "Não deu para salvar. Tente de novo." };
   } else {
     const entrada = lerQuantidade(d.entrada);
     const n = Number(d.parcelas);
@@ -160,7 +160,7 @@ export async function apagarPagamentos(pedidoId: number): Promise<R> {
   if (!PAGA.has(s.papel)) return { erro: "Seu papel não registra pagamentos." };
   const supabase = await clienteServidor();
   const { error } = await supabase.from("pedido_pagamentos").delete().eq("pedido_id", pedidoId).is("recebido_em", null);
-  if (error) return { erro: "Não foi possível apagar." };
+  if (error) return { erro: "Não deu para apagar. Tente de novo." };
   revalidatePath(`/pedidos/${pedidoId}`);
   return { ok: "Pagamentos não recebidos apagados." };
 }

@@ -8,6 +8,7 @@ import { lancaEstoque } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { FormConferir } from "./conferir";
+import { plural } from "@/lib/plural";
 
 export const metadata: Metadata = { title: "Conferência do dia" };
 export const dynamic = "force-dynamic";
@@ -74,9 +75,9 @@ export default async function Dia({ searchParams }: { searchParams: Promise<{ da
       {conf ? (
         <div className="mb-4">
           <Aviso tipo={novosDepois > 0 ? "erro" : "ok"}>
-            ✅ Conferido por <strong>{quemConferiu}</strong> em {dataHora(conf.conferido_em)}
+            Conferido por <strong>{quemConferiu}</strong> em {dataHora(conf.conferido_em)}
             {conf.observacoes ? ` · “${conf.observacoes}”` : ""}
-            {novosDepois > 0 ? ` — atenção: ${novosDepois} lançamento(s) feitos depois da conferência.` : ""}
+            {novosDepois > 0 ? `. Atenção: ${plural(novosDepois, "lançamento entrou", "lançamentos entraram")} depois da conferência.` : ""}
           </Aviso>
         </div>
       ) : (

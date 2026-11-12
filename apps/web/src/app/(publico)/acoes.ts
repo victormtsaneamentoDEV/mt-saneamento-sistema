@@ -39,7 +39,7 @@ export async function cadastrar(_: EstadoForm, form: FormData): Promise<EstadoFo
   });
   if (error) return { erro: traduzirErroAuth(error.message), valores: { nome: dados.nome, celular: dados.celular, email: dados.email } };
   if (!data.session) {
-    return { sucesso: `Quase lá! Enviamos um link de confirmação para ${v.dados.email}. Abra o e-mail e toque no link.` };
+    return { sucesso: `Falta pouco. Mandamos um link de confirmação para ${v.dados.email}. Abra o e-mail e toque nele.` };
   }
   redirect("/aguardando");
 }

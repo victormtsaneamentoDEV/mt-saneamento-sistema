@@ -50,5 +50,5 @@ export function traduzirErroAuth(msg: string): string {
   if (m.includes("already registered") || m.includes("already been registered")) return "Este e-mail já tem cadastro. Use \"Entrar\".";
   if (m.includes("rate limit") || m.includes("too many")) return "Muitas tentativas. Espere alguns minutos e tente de novo.";
   if (m.includes("password")) return "Senha fraca: use pelo menos 8 caracteres.";
-  return "Não foi possível concluir. Tente de novo.";
+  return "Não deu certo. Tente de novo.";
 }

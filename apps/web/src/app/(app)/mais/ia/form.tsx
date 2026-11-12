@@ -34,7 +34,7 @@ export function FormIa({ modelo, esforco }: { modelo: ModeloIa; esforco: Esforco
         {salvando ? "Salvando…" : "Salvar"}
       </Botao>
       {estado.erro ? <Aviso tipo="erro">{estado.erro}</Aviso> : null}
-      {estado.ok ? <Aviso tipo="ok">✅ {estado.ok}</Aviso> : null}
+      {estado.ok ? <Aviso tipo="ok">{estado.ok}</Aviso> : null}
     </form>
   );
 }

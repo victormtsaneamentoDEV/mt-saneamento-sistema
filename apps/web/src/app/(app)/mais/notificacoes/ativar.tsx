@@ -94,7 +94,7 @@ export function AtivarNotificacoes(p: {
       } catch (e) {
         setMsg({
           tipo: "erro",
-          texto: (e as Error).message || "Não foi possível ativar.",
+          texto: (e as Error).message || "Não deu para ativar. Tente de novo.",
         });
       }
     });
@@ -165,7 +165,7 @@ export function AtivarNotificacoes(p: {
         {estado === "ativo" ? (
           <>
             <p className="text-sm font-semibold text-ok">
-              ✅ Ativado neste aparelho.
+              Ativado neste aparelho.
             </p>
             <div className="grid grid-cols-2 gap-2">
               <Botao

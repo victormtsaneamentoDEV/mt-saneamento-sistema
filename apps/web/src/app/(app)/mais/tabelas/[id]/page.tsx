@@ -8,6 +8,7 @@ import { veCusto } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { ApagarTabela } from "./apagar";
+import { plural } from "@/lib/plural";
 
 export const metadata: Metadata = { title: "Tabela de preço" };
 export const dynamic = "force-dynamic";
@@ -99,12 +100,12 @@ export default async function Tabela({
       {sp.importada ? (
         <div className="mb-4">
           <Aviso tipo="ok">
-            ✅ Tabela importada: {t.itens.toLocaleString("pt-BR")} itens.
+            Tabela importada com {t.itens.toLocaleString("pt-BR")} itens.
             {Number(sp.rejeitadas)
-              ? ` ${sp.rejeitadas} linha(s) sem preço ("Sob Consulta") ficaram de fora.`
+              ? ` ${plural(Number(sp.rejeitadas), "linha sem preço (\"Sob Consulta\") ficou", "linhas sem preço (\"Sob Consulta\") ficaram")} de fora.`
               : ""}
             {Number(sp.avisos)
-              ? ` ${sp.avisos} código(s) repetidos na tabela foram importados uma vez.`
+              ? ` ${plural(Number(sp.avisos), "código repetido na tabela entrou", "códigos repetidos na tabela entraram")} uma vez só.`
               : ""}
           </Aviso>
         </div>

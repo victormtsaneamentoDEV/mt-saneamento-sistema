@@ -17,10 +17,10 @@ export async function criarInventario(_: { erro?: string }, form: FormData): Pro
   await exigirEstoque();
   const titulo = String(form.get("titulo") ?? "").trim();
   const categoria = Number(form.get("categoria_id")) || null;
-  if (!titulo) return { erro: "Dê um nome ao inventário (ex.: Válvulas — galpão 1)." };
+  if (!titulo) return { erro: "Dê um nome ao inventário (ex.: Válvulas do galpão 1)." };
   const supabase = await clienteServidor();
   const { data, error } = await supabase.from("inventarios").insert({ titulo, categoria_id: categoria }).select("id").single();
-  if (error || !data) return { erro: "Não foi possível criar o inventário." };
+  if (error || !data) return { erro: "O inventário não foi criado. Tente de novo." };
   redirect(`/estoque/inventario/${data.id}`);
 }
 
@@ -57,7 +57,7 @@ export async function salvarContagem(dados: {
       .eq("inventario_id", dados.inventarioId)
       .eq("produto_id", dados.produtoId)
       .in("marca_id", vazias);
-    if (error) return { erro: "Não foi possível salvar (o inventário ainda está aberto?)." };
+    if (error) return { erro: "Não deu para salvar. Confira se o inventário ainda está aberto." };
   }
   if (preenchidas.length) {
     const s = await exigirSessaoAtiva();
@@ -82,7 +82,7 @@ export async function finalizarInventario(_: { erro?: string }, form: FormData):
   const id = Number(form.get("id"));
   const supabase = await clienteServidor();
   const { error } = await supabase.rpc("finalizar_inventario", { inv: id });
-  if (error) return { erro: error.message.replace(/^.*?:\s*/, "") || "Não foi possível finalizar." };
+  if (error) return { erro: error.message.replace(/^.*?:\s*/, "") || "Não deu para finalizar. Tente de novo." };
   revalidatePath("/estoque");
   revalidatePath("/");
   redirect(`/estoque/inventario/${id}?ok=1`);
@@ -93,6 +93,6 @@ export async function cancelarInventario(_: { erro?: string }, form: FormData): 
   const id = Number(form.get("id"));
   const supabase = await clienteServidor();
   const { data, error } = await supabase.from("inventarios").update({ status: "CANCELADO" }).eq("id", id).eq("status", "ABERTO").select("id");
-  if (error || !data?.length) return { erro: "Não foi possível cancelar." };
+  if (error || !data?.length) return { erro: "Não deu para cancelar. Tente de novo." };
   redirect("/estoque/inventario");
 }

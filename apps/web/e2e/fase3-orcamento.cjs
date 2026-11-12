@@ -108,7 +108,7 @@ async function main() {
     await page.getByLabel("Endereço").fill("Rua Teste, 100");
     await page.getByRole("button", { name: "boleto 30 dias (sujeito a análise de crédito)" }).click();
     await page.getByRole("button", { name: "Salvar cliente e condições" }).click();
-    await page.getByText(/Salvo\. Dados que faltavam/).waitFor();
+    await page.getByText(/Salvo\. O que faltava no cadastro do cliente/).waitFor();
     await print(page, "f3-10-editor");
     ok("prazo de entrega para todos os itens; dados do cliente salvos");
 

@@ -29,7 +29,7 @@ export function Finalizar({ inventarioId, ajustes }: { inventarioId: number; aju
       <input type="hidden" name="id" value={inventarioId} />
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" checked={certeza} onChange={(e) => setCerteza(e.target.checked)} className="mt-0.5 size-5" />
-        <span>Conferi as diferenças. Gerar {ajustes} ajuste(s) e fechar o inventário (não dá para desfazer).</span>
+        <span>Conferi as diferenças. Pode gerar {ajustes === 1 ? "o ajuste" : `os ${ajustes} ajustes`} e fechar o inventário. Isso não dá para desfazer.</span>
       </label>
       {estado.erro ? <Aviso tipo="erro">{estado.erro}</Aviso> : null}
       <Botao type="submit" className="w-full" disabled={!certeza || enviando}>

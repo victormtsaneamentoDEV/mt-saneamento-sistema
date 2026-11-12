@@ -12,7 +12,7 @@ import { TuboFabricado } from "./tubo-fabricado";
 type Modo = "TABELA" | "IA" | "TUBO" | "AVULSO" | "PLANILHA";
 const MODOS: Array<[Modo, string]> = [
   ["TABELA", "Tabelas/estoque"],
-  ["IA", "Montar com IA ✨"],
+  ["IA", "Montar com IA"],
   ["TUBO", "Tubo fabricado"],
   ["AVULSO", "Item avulso"],
   ["PLANILHA", "Importar planilha"],

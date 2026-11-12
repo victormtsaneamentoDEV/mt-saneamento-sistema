@@ -93,7 +93,7 @@ export function FormNovoOrcamento() {
             <Campo rotulo="Cidade" name="cidade" />
             <Campo rotulo="UF" name="uf" maxLength={2} placeholder="MT" />
           </div>
-          <p className="text-xs text-texto-suave">Contato, telefone, endereço e IE você completa dentro do orçamento — vão para o cadastro do cliente.</p>
+          <p className="text-xs text-texto-suave">Contato, telefone, endereço e IE você completa dentro do orçamento. Eles vão direto para o cadastro do cliente.</p>
           <Botao type="submit" className="w-full" disabled={enviando}>
             {enviando ? "Criando…" : "Cadastrar e começar orçamento"}
           </Botao>

@@ -13,7 +13,7 @@ export function FormMeusDados(p: { nome: string; celular: string; email: string 
       <Campo rotulo="E-mail comercial" name="email" defaultValue={p.email} inputMode="email" placeholder="vendas@mtsaneamento.com.br" />
       <input type="hidden" name="modelo" value="MT_COMPLETO" />
       {estado.erro ? <Aviso tipo="erro">{estado.erro}</Aviso> : null}
-      {estado.ok ? <Aviso tipo="ok">✅ {estado.ok}</Aviso> : null}
+      {estado.ok ? <Aviso tipo="ok">{estado.ok}</Aviso> : null}
       <Botao type="submit" className="w-full" disabled={salvando}>
         {salvando ? "Salvando…" : "Salvar"}
       </Botao>

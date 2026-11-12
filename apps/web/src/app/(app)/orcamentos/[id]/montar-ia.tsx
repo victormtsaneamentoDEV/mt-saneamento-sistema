@@ -7,6 +7,7 @@ import { useAvisar } from "@/components/feedback";
 import { Aviso, Botao, cx } from "@/components/ui";
 import { adicionarItem, adicionarTuboFabricado } from "../acoes";
 import { lerPedidoComIa, type ItemRascunho } from "../acoes-ia";
+import { plural } from "@/lib/plural";
 
 const br = (n: number) => String(n).replace(".", ",");
 const COR_CONFIANCA = { alta: "text-ok", media: "text-alerta", baixa: "text-perigo" } as const;
@@ -74,8 +75,8 @@ export function MontarComIa({ orcamentoId }: { orcamentoId: number }) {
       // Fica na lista só o que não entrou (não marcados, não encontrados e os que deram erro).
       setItens(itens.filter((i) => !escolhidos.includes(i) || falhouIds.has(i.id)));
       setMarcados(new Set());
-      setMsg({ erro: falhas.length ? `Não entraram: ${falhas.join(" · ")}` : undefined, resumo: `${ok} item(ns) adicionado(s) ao orçamento.` });
-      if (ok) avisar(`${ok} item(ns) adicionado(s) pela IA`);
+      setMsg({ erro: falhas.length ? `Não entraram: ${falhas.join(" · ")}` : undefined, resumo: `${plural(ok, "item entrou", "itens entraram")} no orçamento.` });
+      if (ok) avisar(`${plural(ok, "item adicionado", "itens adicionados")} pela IA`);
       router.refresh();
     });
   }
@@ -170,7 +171,7 @@ export function MontarComIa({ orcamentoId }: { orcamentoId: number }) {
             ))}
           </ul>
           <Botao type="button" className="w-full" onClick={adicionar} disabled={!nMarcados || adicionando || lendo}>
-            {adicionando ? "Adicionando…" : `Adicionar ${nMarcados} item(ns) ao orçamento`}
+            {adicionando ? "Adicionando…" : `Adicionar ${plural(nMarcados, "item", "itens")} ao orçamento`}
           </Botao>
         </div>
       ) : null}

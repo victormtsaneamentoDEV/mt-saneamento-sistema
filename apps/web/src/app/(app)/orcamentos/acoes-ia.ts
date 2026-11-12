@@ -99,7 +99,7 @@ export async function lerPedidoComIa(
         id: k + 1,
         unidade: i.tipo === "catalogo" && i.chave ? (unidades.get(i.chave) ?? "UN") : "UN",
         valido,
-        observacao: valido || i.tipo === "nao_encontrado" ? i.observacao : `${i.observacao} (não conferido — adicione manualmente)`.trim(),
+        observacao: valido || i.tipo === "nao_encontrado" ? i.observacao : `${i.observacao} (não achei esse item na busca: adicione à mão)`.trim(),
       };
     });
     const ok = itens.filter((i) => i.valido).length;
@@ -112,6 +112,6 @@ export async function lerPedidoComIa(
       return { erro: `A IA não respondeu (erro ${e.status ?? "de conexão"}). Tente de novo.` };
     }
     console.error("IA orçamento", e);
-    return { erro: (e as Error).message || "Não foi possível ler o pedido." };
+    return { erro: (e as Error).message || "Não consegui ler o pedido. Tente de novo." };
   }
 }

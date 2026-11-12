@@ -117,7 +117,7 @@ export function FormLote({ marcas }: { marcas: Array<{ id: number; nome: string 
                 {l.quantidade && erros[i] ? <p className="text-xs text-perigo">{erros[i]}</p> : null}
                 {tipo === "SAIDA" && l.quantidade && !erros[i] && saldoMarca - lerQuantidade(l.quantidade)! < 0 ? (
                   <p className="text-xs font-semibold text-perigo">
-                    ⚠️ {nomeMarca(l.marcaId)} ficará com {qtd(saldoMarca - lerQuantidade(l.quantidade)!)}
+                    Atenção: {nomeMarca(l.marcaId)} vai ficar com {qtd(saldoMarca - lerQuantidade(l.quantidade)!)}
                   </p>
                 ) : null}
               </div>
@@ -126,9 +126,9 @@ export function FormLote({ marcas }: { marcas: Array<{ id: number; nome: string 
         </Cartao>
       ) : null}
 
-      {negativos.length ? <Aviso tipo="erro">⚠️ {negativos.length} item(ns) vão deixar a marca com saldo negativo.</Aviso> : null}
+      {negativos.length ? <Aviso tipo="erro">{negativos.length === 1 ? "1 item vai deixar a marca com saldo negativo." : `${negativos.length} itens vão deixar a marca com saldo negativo.`}</Aviso> : null}
       {estado.erro ? <Aviso tipo="erro">{estado.erro}</Aviso> : null}
-      {estado.ok ? <Aviso tipo="ok">✅ {estado.ok}</Aviso> : null}
+      {estado.ok ? <Aviso tipo="ok">{estado.ok}</Aviso> : null}
 
       <Botao
         type="button"

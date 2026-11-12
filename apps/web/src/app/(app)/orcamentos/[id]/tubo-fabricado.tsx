@@ -122,7 +122,7 @@ export function TuboFabricado({ orcamentoId }: { orcamentoId: number }) {
         </Botao>
       </div>
       {msg.erro ? <Aviso tipo="erro">{msg.erro}</Aviso> : null}
-      {msg.ok ? <Aviso tipo="ok">✅ {msg.ok}</Aviso> : null}
+      {msg.ok ? <Aviso tipo="ok">{msg.ok}</Aviso> : null}
     </div>
   );
 }

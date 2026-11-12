@@ -103,7 +103,7 @@ export default async function Produto({
       <Titulo voltar="/estoque">Produto</Titulo>
       {ok ? (
         <div className="mb-4">
-          <Aviso tipo="ok">✅ {ok}</Aviso>
+          <Aviso tipo="ok">{ok}</Aviso>
         </div>
       ) : null}
       <Cartao className="mb-4 p-4">

@@ -8,6 +8,7 @@ import { Aviso, Botao, Cartao, cx } from "@/components/ui";
 import { moeda, qtd } from "@/lib/formato";
 import type { ItemOrcamento } from "@/lib/orcamentos";
 import { atualizarItem, descontoParaTodos, entregaParaTodos, multiplicadorParaTodos, removerItem } from "../acoes";
+import { plural } from "@/lib/plural";
 
 const br = (n: number) => String(n).replace(".", ",");
 /** 0,03 → "3" (a lista de desconto trabalha em % inteiro). */
@@ -234,7 +235,7 @@ export function ListaItens({
               if (
                 diferentes &&
                 !(await confirmar({
-                  titulo: `Trocar o multiplicador de ${diferentes} item(ns) para ${multTodos}?`,
+                  titulo: `Trocar o multiplicador de ${plural(diferentes, "item", "itens")} para ${multTodos}?`,
                   texto:
                     "Os preços negociados item a item vão mudar (anéis e parafusos mantêm × 2). Para só dar desconto, use \"Aplicar desconto\": ele mantém o multiplicador de cada item.",
                   botao: "Trocar multiplicador",

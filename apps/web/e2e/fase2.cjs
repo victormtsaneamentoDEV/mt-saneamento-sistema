@@ -133,7 +133,7 @@ async function main() {
     ok("conferência do dia lista os lançamentos de hoje com quem lançou");
     await page.goto(`${URL_BASE}/estoque/dia?data=${DIA_VAZIO}`);
     await page.getByText("Nenhum lançamento neste dia.").locator("visible=true").waitFor();
-    await page.getByRole("button", { name: "Conferi tudo — fechar o dia" }).click();
+    await page.getByRole("button", { name: "Conferi tudo, fechar o dia" }).click();
     await page.getByText(/Conferido por Teste Estoque/).locator("visible=true").waitFor();
     ok("conferir o dia registra quem conferiu");
 

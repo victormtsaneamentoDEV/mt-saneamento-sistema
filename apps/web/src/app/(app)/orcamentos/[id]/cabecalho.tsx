@@ -60,7 +60,7 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
         <fieldset className="space-y-3" disabled={!editavel}>
           <legend className="mb-1 text-sm font-semibold text-texto-suave">Entrega</legend>
           {c("entrega_local", "Local de entrega (sai em “ENTREGA”)", { placeholder: "ex.: CUIABÁ ou endereço da obra" })}
-          {c("obra", "Obra (sai em “OBRA”)", { placeholder: "ex.: ETA Petrópolis — ID 352" })}
+          {c("obra", "Obra (sai em “OBRA”)", { placeholder: "ex.: ETA Petrópolis, ID 352" })}
           {c("entrega_endereco", "Endereço")}
           <div className="grid grid-cols-[1fr_5rem] gap-3">
             {c("entrega_cidade", "Cidade")}
@@ -109,7 +109,7 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
         </fieldset>
 
         {estado.erro ? <Aviso tipo="erro">{estado.erro}</Aviso> : null}
-        {estado.ok ? <Aviso tipo="ok">✅ {estado.ok} Dados que faltavam no cadastro do cliente foram completados.</Aviso> : null}
+        {estado.ok ? <Aviso tipo="ok">{estado.ok} O que faltava no cadastro do cliente também foi preenchido.</Aviso> : null}
         {editavel ? (
           <Botao type="submit" className="w-full" disabled={salvando}>
             {salvando ? "Salvando…" : "Salvar cliente e condições"}

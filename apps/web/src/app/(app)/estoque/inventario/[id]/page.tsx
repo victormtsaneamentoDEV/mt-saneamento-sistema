@@ -73,7 +73,7 @@ export default async function Inventario({
 
       {sp.ok ? (
         <div className="mb-4">
-          <Aviso tipo="ok">✅ Inventário finalizado. Os ajustes já estão no estoque.</Aviso>
+          <Aviso tipo="ok">Inventário finalizado. Os ajustes já estão no estoque.</Aviso>
         </div>
       ) : null}
       {!aberto && !sp.ok ? (
@@ -117,7 +117,7 @@ export default async function Inventario({
           ))
         ) : (
           <p className="px-4 py-4 text-center text-sm text-texto-suave">
-            {(difs ?? []).length ? "Tudo o que foi contado bate com o sistema. ✅" : "Nenhuma contagem salva ainda."}
+            {(difs ?? []).length ? "Tudo o que foi contado bate com o sistema." : "Nenhuma contagem salva ainda."}
           </p>
         )}
       </Cartao>
