@@ -50,6 +50,16 @@ Responda sempre em português simples. O Victor é de vendas, não programador.
   - tubo flangeado DN 800 × 1,40 → Angolini.
 - Na Angolini, as descrições são por extenso, como `TE FD FFF10 DN 800 X 200`, `EXTREMIDADE PF C/AV DN 800 X 0.70` e `FLANGE AVULSO FD S/ROSCA PN10/16/25 DN 800`. A tabela Angolini é só FOB.
 - **Se o item não existir na tabela do fornecedor certo** (ex.: a Angolini não tem tubo flangeado nem toco DN 800 na tabela de 09/2026), **não troque de fornecedor em silêncio**. Faça uma estimativa (ex.: tubo fabricado com o K9 da PAM + flange da Angolini) e **avise que é estimativa e que falta a cotação da Angolini**.
+- **Tubo e toco Angolini de DN 700 para cima (com flanges): calcule por metro** (ensinado pelo Victor em 12/11/2026). A fonte é a aba **"TUBOS - ANGOLINI Esgoto"** ("TOCO TUBO K9") da planilha comercial do Drive.
+  - Para cada DN há três linhas:
+    - linha do DN: coluna B = **R$ por metro** do tubo (DN 800 = 6.586; DN 900 = 7.575);
+    - linha **FF**: B = 2 flanges, C = usinagem;
+    - linha **PF**: o mesmo, com 1 flange.
+  - Converta o comprimento do cliente para **metros** (coluna "L"). Ex.: 1.810 mm → 1,81.
+  - Fórmula: **PREÇO = R$/m × L + flanges (B) + usinagem (C) × 1,3**, e **C/IPI = PREÇO × 1,0325**.
+  - No sistema, o custo é o valor **C/IPI**, lançado como item avulso da Angolini, material FF, IPI 3,25%, × 1,5.
+  - Ex.: DN 800 FF, L = 1,40 m → PREÇO 18.238,51 → custo 18.831,26 → venda R$ 28.247.
+  - **Não** use a fórmula de tubo fabricado MT (K9 PAM + flange + solda × 1,05) para esses tubos.
 - Exatamente DN 700 aparece nas duas regras de tubo ("até 700 PAM" e "de 700 para cima Angolini"): **pergunte ao Victor**.
 - Acessórios (arruelas de borracha ABMF, kits de parafuso PBFW, tampões PAMREX) não entram na regra de conexões: use a PAM, que tem esses itens.
 
