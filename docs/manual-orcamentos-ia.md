@@ -71,6 +71,7 @@ Responda sempre em português simples. O Victor é de vendas, não programador.
   - Só use a **Angolini** quando o item existir apenas lá, por exemplo **PN16, PN25 ou PN16/25** em DN que a Fanuel não tem.
   - Não use a JDTA da PAM.
 - **Parafusos: marcas MSM e FP** (Victor, 12/11/2026).
+  - **Todo parafuso é um conjunto: parafuso + 1 porca + 2 arruelas**, que é o padrão do kit da MT. O custo da MSM já é do conjunto. Quando o cliente pedir "parafuso com porca" ou "conjunto de parafusos", use o nosso, e na descrição pode escrever "C/ 1 PORCA E 2 ARRUELAS".
   - **MSM:** aba "PARAFUSOS - MSM" da planilha BASE, que é a mesma do estoque do sistema. Custo por parafuso: 16×80 R$ 7 · 20×90 R$ 13 · 20×100 R$ 14 · 24×110 R$ 21 · 27×120 R$ 27, com venda × 2.
   - **Medida por DN (MSM):** DN 50 a 100 → 16×80 · DN 150 a 250 → 20×90 · DN 300 e 350 → 20×100 · DN 400 a 500 → 24×110 · DN 600 → 27×120.
   - **Quantidade por flange:** DN 50 = 4 · DN 80 a 200 = 8 · DN 250 e 300 = 12 · DN 350 e 400 = 16 · DN 450 a 600 = 20.
