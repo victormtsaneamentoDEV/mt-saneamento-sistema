@@ -1,6 +1,6 @@
 # Manual do orçamentista (para agentes de IA)
 
-Como montar, conferir e lançar orçamentos da MT Saneamento no sistema. Escrito em 12/11/2026 a partir do trabalho real com o Victor (propostas RIO+, URBAN, Alphatek, Carioca, Consórcio e Ceres Rialma).
+Como montar, conferir e lançar orçamentos da MT Saneamento no sistema. Escrito a partir do trabalho real com o Victor (propostas RIO+, URBAN, Alphatek, Carioca, Consórcio, Ceres Rialma, Aqua Pernambuco e Grupo Alves da Cunha). **Última atualização: 12/11/2026.**
 
 Leia tudo antes do primeiro orçamento. As regras de preço ficam no banco: se a conta do agente não bater com a do banco, o sistema recusa o item.
 
@@ -28,6 +28,8 @@ Responda sempre em português simples. O Victor é de vendas, não programador.
 | **Tabela Angolini** | Conexões e luvas (ex.: LUVA CORRER FD JM). Só tem **FOB**. | Mesma forma, marca ANGOLINI. |
 | **Estoque** | Produtos cadastrados (anéis, parafusos, colar de tomada, hidrômetros, ventosas VTF…). | `estoque_valorizado.valor_unitario` (custo com IPI) e `produtos` (multiplicador próprio, alíquota de IPI). |
 | **Tubo fabricado** | Tubo sob medida (flange-flange, flange-ponta…). | Cálculo próprio (seção 4). |
+| **Fanuel** | Junta Gibault, junta de desmontagem travada (JDTA), colares, luvas e outras peças de FoFo. **Sem impostos.** | Tabela 2026 (PDF). Principais preços nesta seção, mais abaixo. |
+| **Parafusos MSM** | Conjunto parafuso + 1 porca + 2 arruelas. | Estoque do sistema (mesmo custo da aba "PARAFUSOS - MSM" da planilha BASE). |
 | **Avulso** | Tudo que não está em nenhuma fonte (niple, registro de bronze, manômetro, ventosa roscada 1"…). | Custo informado pelo Victor ou pelo fornecedor. |
 
 ### Regra de fornecedor: qual tabela usar para cada item (Victor, 12/11/2026)
@@ -62,21 +64,15 @@ Responda sempre em português simples. O Victor é de vendas, não programador.
   - Ex.: DN 800 FF, L = 1,40 m → custo 18.238,51 → venda R$ 21.887.
   - **Não** use a fórmula de tubo fabricado MT (K9 PAM + flange + solda × 1,05) para esses tubos.
 - Exatamente DN 700 aparece nas duas regras de tubo ("até 700 PAM" e "de 700 para cima Angolini"): **pergunte ao Victor**.
-- Acessórios (arruelas de borracha ABMF, kits de parafuso PBFW, tampões PAMREX) não entram na regra de conexões: use a PAM, que tem esses itens.
+- Acessórios (arruelas de borracha com alma metálica ABMF, tampões PAMREX) não entram na regra de conexões: use a PAM. **Parafusos não:** use o conjunto MSM do estoque, e não o kit PBFW da PAM (veja "Parafusos" abaixo).
 
 ### Fanuel (Muriaé/MG): tabela 2026 em PDF, recebida em 12/11/2026
 
+- Os preços da Fanuel são **sem impostos**. Lance como item avulso, marca FANUEL, custo = preço da tabela, **IPI 0**, × 1,5 (igual à Angolini).
 - **Junta Gibault é sempre da Fanuel** (Victor, 12/11/2026). Não use a JGINBR da PAM.
 - **Junta de desmontagem travada axialmente (JDTA) é sempre da Fanuel** (Victor, 12/11/2026).
   - Só use a **Angolini** quando o item existir apenas lá, por exemplo **PN16, PN25 ou PN16/25** em DN que a Fanuel não tem.
   - Não use a JDTA da PAM.
-- **Parafusos: marcas MSM e FP** (Victor, 12/11/2026).
-  - **Todo parafuso é um conjunto: parafuso + 1 porca + 2 arruelas**, que é o padrão do kit da MT. O custo da MSM já é do conjunto. Quando o cliente pedir "parafuso com porca" ou "conjunto de parafusos", use o nosso, e na descrição pode escrever "C/ 1 PORCA E 2 ARRUELAS".
-  - **MSM:** aba "PARAFUSOS - MSM" da planilha BASE, que é a mesma do estoque do sistema. Custo por parafuso: 16×80 R$ 7 · 20×90 R$ 13 · 20×100 R$ 14 · 24×110 R$ 21 · 27×120 R$ 27, com **venda × 1,6** (desde 12/11/2026; antes era × 2).
-  - **Medida por DN (MSM):** DN 50 a 100 → 16×80 · DN 150 a 250 → 20×90 · DN 300 e 350 → 20×100 · DN 400 a 500 → 24×110 · DN 600 → 27×120.
-  - **Quantidade por flange:** DN 50 = 4 · DN 80 a 200 = 8 · DN 250 e 300 = 12 · DN 350 e 400 = 16 · DN 450 a 600 = 20.
-  - **FP:** ainda não temos tabela. Peça ao Victor.
-- Os preços são **sem impostos**. Lance como item avulso, marca FANUEL, custo = preço da tabela, **IPI 0**, × 1,5 (igual à Angolini).
 - Frete CIF só para as capitais RJ, SP e BH, em compras acima de R$ 1.500. Contato: fanuel@fanuel.com.br / Fabio@fanuel.com.br, tel. (32) 3722-1971.
 - A tabela ainda **não está importada no sistema**: use os valores abaixo ou o PDF.
 
@@ -95,6 +91,14 @@ Responda sempre em português simples. O Victor é de vendas, não programador.
 | Luva de correr JM | 100: 600,51 · 150: 840,38 · 200: 1.108,42 · 300: 1.996,71 · 400: 3.138,51 · 500: 4.429,61 · 600: 6.450,81 · 700: 8.283,06 · 800: 16.421,50 · 900: 24.725,56 |
 
 A tabela também tem: colares para PVC/PBA e padrão COPASA, Gibault adaptadoras (FC × PVC, FF × PVC, FC × FF, longas), luva de correr JE e JM LG, luva tripartida, curvas JGS e com flanges, reduções (ponta-bolsa e com flanges), adaptador FF × PBA, extremidades bolsa/flange, flange avulso com acessórios, tês (bolsas, flanges, bolsa e flanges), junta adaptável, junção Y flangeada, cruzeta, ventosa tríplice função, válvula de retenção portinhola, hidrante, curva dissimétrica, grelhas, tampões e ralo abacaxi. Use o PDF para esses itens.
+
+### Parafusos (marcas MSM e FP) — Victor, 12/11/2026
+
+- **Todo parafuso é um conjunto: parafuso + 1 porca + 2 arruelas**, que é o padrão do kit da MT. O custo da MSM já é do conjunto. Quando o cliente pedir "parafuso com porca" ou "conjunto de parafusos", use o nosso, e na descrição escreva "C/ 1 PORCA E 2 ARRUELAS".
+- **MSM** (está no estoque do sistema, com o mesmo custo da aba "PARAFUSOS - MSM" da planilha BASE): 16×80 R$ 7 · 20×90 R$ 13 · 20×100 R$ 14 · 24×110 R$ 21 · 27×120 R$ 27. **Venda × 1,6** (multiplicador próprio do produto; antes de 12/11/2026 era × 2).
+- **Medida por DN:** DN 50 a 100 → 16×80 · DN 150 a 250 → 20×90 · DN 300 e 350 → 20×100 · DN 400 a 500 → 24×110 · DN 600 → 27×120. Para DN 700 ou mais (M30, M33…) não temos: peça o preço ao Victor.
+- **Quantidade por flange:** DN 50 = 4 · DN 80 a 200 = 8 · DN 250 e 300 = 12 · DN 350 e 400 = 16 · DN 450 a 600 = 20.
+- **FP:** ainda não temos tabela. Peça ao Victor.
 
 **Escolha da tabela:** a proposta diz CIF ou FOB. Se for CIF, use a PAM CIF; se for FOB, a PAM FOB. A Angolini é sempre FOB. O campo **Custo PAM** do orçamento precisa ficar igual.
 
@@ -183,9 +187,11 @@ Material: `FF` quando tem flange, `FFD` quando não tem.
 | luva / luva de correr | `LJGS 200` / `LCRJM 200` (na Angolini: "LUVA CORRER FD JM DN 200") |
 | redução ponta-bolsa / flanges | `RPBJGS 200 100` / `RFF 200 150` |
 | flange cego | `FC.10 300` (FLANGE-CEGO) |
-| junta de desmontagem, extremidade flange-bolsa, toco | `JDTA 100`, `EFJGS 200`, `TOF 100 250` |
+| junta de desmontagem (JDTA) / junta Gibault | **Fanuel** (avulso, sem IPI; preços na seção 2) |
+| extremidade flange-bolsa, toco | `EFJGS 200`, `TOF 100 250` |
 | válvula gaveta Euro 23 flangeada / Euro 25 bolsas | `R23F 200` / `R25BJGS 200` |
-| anel, parafuso, colar | `ANEL ABF DN 200`, `PARAFUSO 16/80`, `COLAR TOMADA FFD DN 300 X 1"` |
+| anel, parafuso, colar | `ANEL ABF DN 200`, `PARAFUSO 16/80` (conjunto MSM), `COLAR TOMADA FFD DN 300 X 1"` |
+| arruela de borracha com alma metálica (junta p/ flange) | `ABMF 200` (PAM) |
 | tubo em barra (6 m) | `TK9JGSAZ 200 6000`, vendido **por metro**: 10 barras = 60 M |
 | tubo sob medida (TFL, TFP, "carretel", "toco") | Tubo fabricado (seção 4) |
 
@@ -211,6 +217,7 @@ Material: `FF` quando tem flange, `FFD` quando não tem.
    - Clique em **Salvar cliente e condições**.
 4. **Anotação interna: deixe em branco.** O campo é da equipe e o agente não escreve nele (pedido do Victor em 12/11/2026).
 5. Prazo por item: "Entrega para todos" (dias ou IMEDIATO).
+6. O sistema grava descrições e dados do cliente em **MAIÚSCULAS**. No PDF tudo sai em maiúsculas (menos e-mail) e as descrições saem **sem "DN"/"PN"** antes do número ("PN10 DN 150" vira "10 150"). Escreva a descrição completa: o PDF limpa sozinho.
 
 ### Multiplicador e desconto (cuidado: foi a causa de um erro real)
 - **"Desconto para todos" → Aplicar desconto:** muda **só o desconto**. Cada item mantém o seu multiplicador, então o preço **sempre baixa**.
@@ -224,7 +231,7 @@ Material: `FF` quando tem flange, `FFD` quando não tem.
 - **Valor que não bate com a tabela atual** (ex.: luva mais barata que o custo): lance com o **custo atual** e o preço da proposta. A margem negativa aparece em vermelho e serve de alerta. Não "ajuste" o custo para esconder.
 
 ### Pelo banco (só agente com acesso técnico e com pedido explícito do Victor)
-- **Dono:** o orçamento fica no nome de quem pediu. Victor Monteiro (admin) = `e7c76f8e-9885-429a-bd17-a3761c36b594`. Vendedor que não é usuário do sistema (ex.: "Paulo Araujo" na proposta) **não** vira dono.
+- **Dono:** o orçamento fica no nome de quem pediu (ou de quem o Victor mandar, ex.: "no nome do Marco"). Victor Monteiro (admin) = `e7c76f8e-9885-429a-bd17-a3761c36b594`; Marco Antônio (vendas) = `603e8eb1-b320-4b37-b217-6546eb9b4a23`. Vendedor que não é usuário do sistema (ex.: "Paulo Araujo" na proposta) **não** vira dono.
 - Rode como o usuário, para valerem número, permissões e histórico: `set local role authenticated` + `set_config('request.jwt.claims', '{"sub":"<id>","role":"authenticated"}', true)` → `select public.criar_orcamento(<cliente_id>)` → `update orcamentos` (obra, condições) → `insert orcamento_itens`.
 - **Primeiro sempre com `rollback`** para conferir número, itens e total. Só depois troque por `commit`.
 - O histórico (auditoria) vai mostrar o nome do usuário. Diga isso ao Victor.
@@ -277,7 +284,8 @@ Reproduza a conta da pessoa até chegar **no mesmo número, centavo por centavo*
 - [ ] Nenhum item XP/SP (a não ser o flange avulso do tubo fabricado, que é interno).
 - [ ] Tabela certa: CIF ou FOB, igual ao "Custo PAM" do orçamento.
 - [ ] Fornecedor certo para cada item, pela **regra de fornecedor** (seção 2): conexão > DN 300 ou PN16 > DN 200 e tubo de DN 700 para cima vão para a Angolini; toco de 25 a 50 cm é conexão.
-- [ ] Kit de parafusos: preço por parafuso coerente (R$ por kit ÷ parafusos por junta). Se destoar, avise. Ex.: o PBFW.10 800 da PAM dá ~R$ 227 por parafuso, contra ~R$ 75 no DN 900.
+- [ ] Parafusos: conjunto MSM do estoque (× 1,6), quantidade = parafusos por flange × juntas. Não use o kit PBFW da PAM (o PBFW.10 800 tem preço errado na tabela: ~R$ 227 por parafuso).
+- [ ] Junta Gibault e JDTA da **Fanuel**.
 - [ ] Entrega fora de MT: a tabela PAM "CIF" é entregue em **Cuiabá**, então o frete até o destino não está no custo. Avise.
 - [ ] Tubo da tabela em **metros**; UN só em números inteiros.
 - [ ] Anéis em ×2; **parafusos em ×1,6**; fabricado em ×1,4.
