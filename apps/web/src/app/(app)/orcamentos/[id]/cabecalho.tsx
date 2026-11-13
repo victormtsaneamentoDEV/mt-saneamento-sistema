@@ -81,6 +81,15 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
               Não contribuinte com entrega fora de MT: o sistema soma o DIFAL (ICMS do estado de destino − 12%) em todos os preços.
             </span>
           </label>
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" name="encargos_no_preco" defaultChecked={orc.encargos_no_preco} className="mt-0.5 size-4" />
+            <span>
+              <span className="font-medium">Somar impostos, frete e despesas nos preços</span>
+              <span className="block text-xs text-texto-suave">
+                PIS, COFINS, ICMS, IPI, despesas e frete (CIF) entram por dentro em cada preço; o lucro fica sendo a margem do multiplicador.
+              </span>
+            </span>
+          </label>
         </fieldset>
 
         <fieldset className="space-y-3" disabled={!editavel}>

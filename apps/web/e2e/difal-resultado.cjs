@@ -50,6 +50,17 @@ const ok = (m) => { n++; console.log("ok", m); };
     await page.getByText(/1 UN × R\$ 900,00/).waitFor();
     ok("contribuinte: preços voltam a R$ 1.500 e R$ 900");
 
+    // Somar impostos, frete e despesas no preço (por dentro), MT, contribuinte, CIF:
+    // curva 0,65+3+3+3,25+10+10 = 29,9% → 1.500 ÷ 0,701 = R$ 2.140; válvula (sem IPI) 26,65% → 900 ÷ 0,7335 = R$ 1.227.
+    await page.getByLabel("Somar impostos, frete e despesas nos preços").check();
+    await page.getByRole("button", { name: /Salvar/ }).last().click();
+    await page.getByText(/1 UN × R\$ 2\.140,00/).waitFor();
+    await page.getByText(/1 UN × R\$ 1\.227,00/).waitFor();
+    const q3 = page.locator("details", { hasText: "Resultado líquido" });
+    await q3.evaluate((d) => { d.open = true; });
+    assert.ok((await q3.innerText()).includes("já estão somados nos preços"));
+    ok("encargos somados no preço: R$ 2.140 e R$ 1.227 (lucro volta a ser a margem do multiplicador)");
+
     // PDF não mostra o resultado (só os preços).
     await page.goto(`${URL_BASE}/mais/impostos`);
     await page.getByRole("heading", { name: "Impostos e custos" }).waitFor();

@@ -15,6 +15,15 @@ const { E2E_SENHA: SENHA, E2E_VENDAS: VENDAS, E2E_ESTOQUE: ESTOQUE } = process.e
 const PRINTS = process.argv[2];
 const print = async (page, nome) => PRINTS && page.screenshot({ path: `${PRINTS}/${nome}.png`, fullPage: true });
 
+
+// Desde 13/11/2026 o orçamento novo soma impostos, frete e despesas no preço (por dentro).
+// Este teste confere a regra do multiplicador, então desliga essa chave logo depois de criar o orçamento.
+async function semEncargos(page) {
+  await page.getByLabel("Somar impostos, frete e despesas nos preços").uncheck();
+  await page.getByRole("button", { name: "Salvar cliente e condições" }).click();
+  await page.getByText("Salvo. O que faltava").waitFor();
+}
+
 async function entrar(page, email) {
   await page.goto(`${URL_BASE}/entrar`);
   await page.getByLabel("E-mail").fill(email);
@@ -63,6 +72,7 @@ async function main() {
     await page.getByRole("heading", { name: /Nº 1/ }).waitFor();
     await page.getByText(/ZZ CLIENTE TESTE E2E - \d\d\.\d\d\.\d\d/).waitFor();
     ok(`orçamento nº 1 do vendedor, registro "CLIENTE - DD.MM.AA" (id ${id})`);
+    await semEncargos(page);
 
     // Item da tabela PAM CIF: TK9JGSAZ 100 → custo 298,44 × 1,5 = 447,67 → R$ 448.
     await adicionar(page, "TK9JGSAZ 100 6000", "TUBO TK9JGSAZ 100 6000", "12");

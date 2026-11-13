@@ -94,7 +94,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
         </div>
       </Cartao>
 
-      {itens.length ? <QuadroResultado r={resultado} difal={difal} uf={orc.entrega_uf} meta={cfgResultado.meta_lucro} /> : null}
+      {itens.length ? <QuadroResultado r={resultado} difal={difal} uf={orc.entrega_uf} meta={cfgResultado.meta_lucro} encargosNoPreco={orc.encargos_no_preco} /> : null}
 
       <AcoesOrcamento
         id={orc.id}

@@ -15,8 +15,18 @@ describe("DIFAL", () => {
     expect(difalPara(false, null, UF, 0.12)).toBe(0);
   });
   it("preço por dentro: igual ao banco (R$ 12.712 com DIFAL 8,5% → R$ 13.893)", () => {
-    expect(calcularPrecoItem({ custoComIpi: 8474.235, multiplicador: 1.5, aliquotaIpi: 0, difal: 0.085 }).precoComIpi).toBe(13893);
+    expect(calcularPrecoItem({ custoComIpi: 8474.235, multiplicador: 1.5, aliquotaIpi: 0, encargos: 0.085 }).precoComIpi).toBe(13893);
     expect(calcularPrecoItem({ custoComIpi: 8474.235, multiplicador: 1.5, aliquotaIpi: 0 }).precoComIpi).toBe(12712);
+  });
+});
+
+describe("encargos somados no preço", () => {
+  it("por dentro: depois de pagar os 29,9% sobra exatamente custo × multiplicador", () => {
+    // curva 45° DN 600 da MCM: 6.780 × 1,5 = 10.170 → ÷ (1 − 0,299) = 14.507,85 → R$ 14.508 (igual ao banco)
+    const p = calcularPrecoItem({ custoComIpi: 6780, multiplicador: 1.5, aliquotaIpi: 0.0325, encargos: 0.299 }).precoComIpi;
+    expect(p).toBe(14508);
+    const r = calcularResultadoLiquido([{ descricao: "CURVA-FLS C45FF.10 600", quantidade: 1, custoComIpi: 6780, precoComIpi: p }], { cif: true, difal: 0 }, C);
+    expect(r.lucro).toBeCloseTo(6780 * 0.5, -1); // lucro = margem do multiplicador (± arredondamento)
   });
 });
 

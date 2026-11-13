@@ -15,6 +15,15 @@ const { E2E_SENHA: SENHA, E2E_VENDAS: VENDAS, E2E_LISTA: LISTA } = process.env;
 const PRINTS = process.argv[2];
 const print = async (page, nome) => PRINTS && page.screenshot({ path: `${PRINTS}/${nome}.png`, fullPage: true });
 
+
+// Desde 13/11/2026 o orçamento novo soma impostos, frete e despesas no preço (por dentro).
+// Este teste confere a regra do multiplicador, então desliga essa chave logo depois de criar o orçamento.
+async function semEncargos(page) {
+  await page.getByLabel("Somar impostos, frete e despesas nos preços").uncheck();
+  await page.getByRole("button", { name: "Salvar cliente e condições" }).click();
+  await page.getByText("Salvo. O que faltava").waitFor();
+}
+
 async function main() {
   const navegador = await chromium.launch();
   let n = 0;
@@ -33,6 +42,7 @@ async function main() {
   await page.waitForURL(/\/orcamentos\/\d+$/);
   const id = page.url().split("/").pop();
   ok("orçamento sem cliente criado");
+  await semEncargos(page);
 
   // Tubo fabricado: DN80 flange-ponta PN10, 350 mm → custo 328,24 (igual à planilha) → R$ 526,00.
   await page.getByRole("button", { name: "Tubo fabricado" }).click();

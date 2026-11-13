@@ -538,6 +538,7 @@ export type Database = {
           desconto: number
           descricao: string
           difal: number
+          encargos: number
           entrega: string | null
           id: number
           marca: string | null
@@ -560,6 +561,7 @@ export type Database = {
           desconto?: number
           descricao: string
           difal?: number
+          encargos?: number
           entrega?: string | null
           id?: never
           marca?: string | null
@@ -582,6 +584,7 @@ export type Database = {
           desconto?: number
           descricao?: string
           difal?: number
+          encargos?: number
           entrega?: string | null
           id?: never
           marca?: string | null
@@ -637,6 +640,7 @@ export type Database = {
       orcamentos: {
         Row: {
           cliente_contribuinte: boolean | null
+          encargos_no_preco: boolean
           atual: boolean
           atualizado_em: string
           celular: string | null
@@ -672,6 +676,7 @@ export type Database = {
         }
         Insert: {
           cliente_contribuinte?: boolean | null
+          encargos_no_preco?: boolean
           atual?: boolean
           atualizado_em?: string
           celular?: string | null
@@ -707,6 +712,7 @@ export type Database = {
         }
         Update: {
           cliente_contribuinte?: boolean | null
+          encargos_no_preco?: boolean
           atual?: boolean
           atualizado_em?: string
           celular?: string | null

@@ -5,7 +5,19 @@ import { moeda } from "@/lib/formato";
 const pct = (f: number) => `${(f * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
 
 /** Quadro "Resultado líquido" (só na tela; nunca vai para o PDF do cliente). */
-export function QuadroResultado({ r, difal, uf, meta }: { r: Resultado; difal: number; uf: string | null; meta: number }) {
+export function QuadroResultado({
+  r,
+  difal,
+  uf,
+  meta,
+  encargosNoPreco,
+}: {
+  r: Resultado;
+  difal: number;
+  uf: string | null;
+  meta: number;
+  encargosNoPreco: boolean;
+}) {
   const cor = r.situacao === "prejuizo" ? "text-perigo" : r.situacao === "abaixo" ? "text-alerta" : "text-ok";
   return (
     <Cartao className="mb-4 p-4">
@@ -49,6 +61,9 @@ export function QuadroResultado({ r, difal, uf, meta }: { r: Resultado; difal: n
           {difal > 0
             ? `Cliente não contribuinte (${uf}): DIFAL de ${pct(difal)} já está somado em todos os preços.`
             : "DIFAL: zero (cliente contribuinte, não informado ou entrega em MT)."}{" "}
+          {encargosNoPreco
+            ? "Impostos, frete e despesas já estão somados nos preços."
+            : "Impostos, frete e despesas NÃO estão somados nos preços (ligue no cabeçalho para somar)."}{" "}
           Meta: {pct(meta)} de lucro líquido. Comissão ainda não entra na conta.
         </p>
       </details>

@@ -165,6 +165,8 @@ preço unitário (com IPI) = ARREDONDAR PARA CIMA( arredondar_4_casas( custo_com
 | DIFAL | o percentual do DIFAL, quando houver (já está no preço) |
 | Comissão | fora por enquanto |
 
+**Encargos somados no preço (Victor, 13/11/2026):** todos esses percentuais (PIS, COFINS, ICMS efetivo, IPI do item, despesas, frete CIF e DIFAL) **entram por dentro no preço** de cada item: preço = custo × multiplicador × (1 − desconto) **÷ (1 − encargos)**. Ex. CIF, contribuinte, conexão com IPI: 0,65 + 3 + 3 + 3,25 + 10 + 10 = **29,9%** → curva de custo 6.780 × 1,5 = 10.170 ÷ 0,701 = **R$ 14.508**. Depois de pagar tudo, sobra a margem do multiplicador (×1,5 → lucro ≈ 50% do custo). Chave no cabeçalho: **"Somar impostos, frete e despesas nos preços"** — ligada em todo orçamento novo; os orçamentos anteriores a 13/11/2026 ficaram desligados.
+
 Cores: prejuízo vermelho; abaixo da meta (10%) amarelo; a partir da meta verde. Os percentuais ficam em **Mais → Impostos e custos** (só o admin altera).
 
 ## 4. Tubo fabricado (sob medida)

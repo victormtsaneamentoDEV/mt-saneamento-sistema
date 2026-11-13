@@ -15,6 +15,15 @@ const { E2E_SENHA: SENHA, E2E_VENDAS: VENDAS, MOCK_LOG } = process.env;
 const MODELO = process.env.E2E_IA_MODELO ?? "claude-haiku-5-5";
 const ESFORCO = process.env.E2E_IA_ESFORCO ?? "max";
 
+
+// Desde 13/11/2026 o orçamento novo soma impostos, frete e despesas no preço (por dentro).
+// Este teste confere a regra do multiplicador, então desliga essa chave logo depois de criar o orçamento.
+async function semEncargos(page) {
+  await page.getByLabel("Somar impostos, frete e despesas nos preços").uncheck();
+  await page.getByRole("button", { name: "Salvar cliente e condições" }).click();
+  await page.getByText("Salvo. O que faltava").waitFor();
+}
+
 (async () => {
   const b = await chromium.launch();
   const page = await (await b.newContext({ ...devices["iPhone 13"] })).newPage();
@@ -35,6 +44,7 @@ const ESFORCO = process.env.E2E_IA_ESFORCO ?? "max";
   await page.getByLabel("UF").fill("mt");
   await page.getByRole("button", { name: "Cadastrar e começar orçamento" }).click();
   await page.waitForURL(/\/orcamentos\/\d+$/);
+  await semEncargos(page);
 
   await page.getByRole("button", { name: "Montar com IA" }).click();
   await page

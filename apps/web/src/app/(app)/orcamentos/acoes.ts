@@ -180,6 +180,7 @@ export async function salvarCabecalho(
   // DIFAL: o banco recalcula os preços dos itens quando isto ou a UF mudam.
   const contribuinte = so(form.get("cliente_contribuinte"));
   dados.cliente_contribuinte = contribuinte === "sim" ? true : contribuinte === "nao" ? false : null;
+  dados.encargos_no_preco = form.get("encargos_no_preco") === "on";
 
   const { data: orc, error } = await supabase
     .from("orcamentos")
