@@ -24,6 +24,7 @@ async function entrar(page, email) {
     const page = await ctx.newPage();
     await entrar(page, process.env.E2E_ESTOQUE);
     await page.goto(`${URL_BASE}/estoque`);
+    await page.waitForLoadState("networkidle"); // o seletor só reage depois que a página "acorda" (hidratação)
     await page.getByLabel("Marca").selectOption({ label: "SEM MARCA" });
     await page.waitForURL(/marca=5/);
     const tabela = page.locator("table");

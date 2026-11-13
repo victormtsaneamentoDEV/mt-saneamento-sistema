@@ -310,6 +310,36 @@ export type Database = {
           },
         ]
       }
+      importacoes_estoque: {
+        Row: {
+          arquivo: string
+          criado_em: string
+          criado_por: string
+          grupo: string | null
+          hash: string
+          id: number
+          resumo: Json
+        }
+        Insert: {
+          arquivo: string
+          criado_em?: string
+          criado_por?: string
+          grupo?: string | null
+          hash: string
+          id?: never
+          resumo?: Json
+        }
+        Update: {
+          arquivo?: string
+          criado_em?: string
+          criado_por?: string
+          grupo?: string | null
+          hash?: string
+          id?: never
+          resumo?: Json
+        }
+        Relationships: []
+      }
       inventarios: {
         Row: {
           categoria_id: number | null
@@ -1824,6 +1854,10 @@ export type Database = {
       }
       exigir_vendas: { Args: never; Returns: undefined }
       finalizar_inventario: { Args: { inv: number }; Returns: Json }
+      importar_planilha_estoque: {
+        Args: { arquivo: string; hash: string; itens: Json }
+        Returns: Json
+      }
       historico_preco: {
         Args: { codigo_item: string; marca_nome?: string }
         Returns: {

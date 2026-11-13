@@ -35,3 +35,10 @@ export async function lerLinhasXlsx(fonte: string | ArrayBuffer | Buffer, aba?: 
   if (!ws) throw new Error(aba ? `Aba "${aba}" não encontrada.` : "Planilha vazia.");
   return linhasDaAba(ws);
 }
+
+/** Todas as abas de um .xlsx (nome + linhas), na ordem do arquivo. */
+export async function lerAbasXlsx(fonte: ArrayBuffer | Buffer): Promise<Array<{ nome: string; linhas: unknown[][] }>> {
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(fonte as ArrayBuffer);
+  return wb.worksheets.filter((ws) => ws.state !== "hidden").map((ws) => ({ nome: ws.name, linhas: linhasDaAba(ws) }));
+}

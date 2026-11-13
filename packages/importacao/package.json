@@ -25,6 +25,7 @@
     ".": "./src/index.ts",
     "./tabela-pam": "./src/tabela-pam.ts",
     "./ler-linhas": "./src/ler-linhas.ts",
-    "./lista-itens": "./src/lista-itens.ts"
+    "./lista-itens": "./src/lista-itens.ts",
+    "./planilha-estoque": "./src/planilha-estoque.ts"
   }
 }

@@ -40,3 +40,20 @@
   - **Entrada** e **Saída** para quem lança estoque. Abrem o lançamento com a marca já marcada (`/estoque/lancar?...&marca=<id>`).
   - **Custo** para quem vê custo e edita cadastro (admin, gerente, vendas). Abre o valor do produto (`/estoque/<código>/ajustar#valor`).
 - Teste: `e2e/estoque-marca.cjs`.
+
+## Importar planilha do estoque (13/11/2026)
+
+Tela **Estoque → Importar planilha** (`/estoque/importar`). Quem pode: Admin, Gerente e Estoque.
+
+- A planilha traz a **contagem real**. O sistema ajusta até o saldo bater: gera `AJUSTE_ENTRADA`/`AJUSTE_SAIDA` com o motivo `Planilha do estoque: <arquivo>` (nunca troca o saldo direto). A diferença é calculada no banco na hora de gravar.
+- Quantidade em branco = não contou (não mexe). `0` zera. Produto fora da planilha não muda.
+- Colunas reconhecidas sozinhas (nomes mais comuns): código, descrição, marca, quantidade/qtd/contagem, custo/valor unit., unidade, categoria. O cabeçalho pode estar abaixo de um título. "SALDO NO SISTEMA" nunca é lido como quantidade.
+- Casa o produto pelo código (também código original e SAP) ou pela descrição exata. Sem marca na linha: usa a única marca em que o produto tem lançamento; sem nenhuma, SEM MARCA; com mais de uma, recusa a linha.
+- Custo (com IPI) e produto novo: só Admin e Gerente. Para o Estoque a coluna de custo é ignorada (com aviso) e produto não cadastrado é recusado.
+- Passo 1 confere (não grava); passo 2 grava tudo ou nada (`importar_planilha_estoque`, migração `20261113000026`). A mesma planilha (mesmo arquivo, hash SHA-256) não entra duas vezes. Histórico em `importacoes_estoque`.
+- Modelo para baixar (`/estoque/importar/modelo`): um produto por marca, com o saldo de hoje e a coluna "QUANTIDADE CONTADA" em branco.
+- Testes: `packages/importacao/test/planilha-estoque.test.ts` e `e2e/estoque-importar.cjs`.
+
+## Lista do estoque sem loading.tsx (13/11/2026)
+
+Com `loading.tsx` no grupo `(lista)` do estoque, trocar filtro/busca abortava a navegação e a URL não mudava (os filtros pareciam não funcionar). A lista agora espera os dados dentro de um `<Suspense>` próprio (com o esqueleto), chaveado pelos filtros. Orçamentos e Pedidos não tinham o problema.

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { CalendarCheck, ClipboardCheck, Layers, Plus } from "lucide-react";
+import { CalendarCheck, ClipboardCheck, FileSpreadsheet, Layers, Plus } from "lucide-react";
 import { BuscaEstoque } from "@/components/busca-estoque";
-import { ListaEstoque, Paginacao } from "@/components/lista-estoque";
+import { EsqueletoLista } from "@/components/esqueleto";
+import { ListaEstoque, Paginacao, type MarcaFiltro } from "@/components/lista-estoque";
 import { Titulo } from "@/components/ui";
 import { buscarEstoque, lerFiltro, listarCategorias, listarMarcas, NOME_FILTRO, type Filtro } from "@/lib/estoque";
 import { lancaEstoque, veCusto } from "@/lib/papeis";
@@ -23,28 +24,10 @@ export default async function Estoque({ searchParams }: { searchParams: Promise<
   const filtro = lerFiltro(sp.filtro);
   const categoria = sp.cat ? Number(sp.cat) || null : null;
   const marcaId = sp.marca ? Number(sp.marca) || null : null;
-  const [r, categorias, marcas, edita] = await Promise.all([
-    buscarEstoque({ termo: sp.q, filtro, categoria, marca: marcaId, pagina: Number(sp.p) || 1 }),
-    listarCategorias(),
-    listarMarcas(),
-    podeEditarCadastro(s.papel),
-  ]);
+  const [categorias, marcas, edita] = await Promise.all([listarCategorias(), listarMarcas(), podeEditarCadastro(s.papel)]);
   // Com uma marca escolhida, cada linha mostra o saldo dela e os atalhos de entrada/saída e custo.
   const marca = marcas.find((m) => m.id === marcaId) ?? null;
-  // Reservado para pedidos (só dos produtos desta página).
-  const ids = r.itens.map((i) => i.id).filter((x): x is string => Boolean(x));
-  const { data: disp } = ids.length
-    ? await (await clienteServidor()).from("disponibilidade").select("produto_id, reservado").in("produto_id", ids).gt("reservado", 0)
-    : { data: [] };
-  const reservados: Record<string, number> = {};
-  for (const d of disp ?? []) reservados[d.produto_id!] = (reservados[d.produto_id!] ?? 0) + Number(d.reservado);
   const chips: Filtro[] = custo ? ["NEGATIVO", "REPOR", "ZERADO", "OK", "SEM_VALOR"] : ["NEGATIVO", "REPOR", "ZERADO", "OK"];
-
-  const href = (p: number) => {
-    const q = new URLSearchParams(Object.entries(sp).filter(([, v]) => v) as Array<[string, string]>);
-    q.set("p", String(p));
-    return `/estoque?${q}`;
-  };
 
   return (
     <>
@@ -64,9 +47,10 @@ export default async function Estoque({ searchParams }: { searchParams: Promise<
       >
         Estoque
       </Titulo>
-      <nav aria-label="Atalhos do estoque" className="mb-4 grid grid-cols-3 gap-2">
+      <nav aria-label="Atalhos do estoque" className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[
           ...(lancaEstoque(s.papel) ? [{ href: "/estoque/lote", rotulo: "Em lote", icone: Layers }] : []),
+          ...(lancaEstoque(s.papel) ? [{ href: "/estoque/importar", rotulo: "Importar planilha", icone: FileSpreadsheet }] : []),
           { href: "/estoque/dia", rotulo: "Conferência do dia", icone: CalendarCheck },
           { href: "/estoque/inventario", rotulo: "Inventário", icone: ClipboardCheck },
         ].map(({ href, rotulo, icone: Icone }) => (
@@ -83,12 +67,52 @@ export default async function Estoque({ searchParams }: { searchParams: Promise<
       <Suspense>
         <BuscaEstoque filtros={chips.map((f) => ({ valor: f, rotulo: NOME_FILTRO[f] }))} categorias={categorias} marcas={marcas} />
       </Suspense>
-      <ListaEstoque
-        itens={r.itens}
-        veCusto={custo}
-        reservados={reservados}
-        marca={marca ? { ...marca, lanca: lancaEstoque(s.papel), editaCusto: custo && edita } : null}
-      />
+      {/*
+        Só a lista espera os dados (com o esqueleto). Não usar loading.tsx aqui: com ele, trocar filtro/busca
+        do estoque travava (a navegação era abortada e a URL não mudava).
+      */}
+      <Suspense key={JSON.stringify(sp)} fallback={<EsqueletoLista />}>
+        <Lista
+          sp={sp}
+          filtro={filtro}
+          categoria={categoria}
+          veCusto={custo}
+          marca={marca ? { ...marca, lanca: lancaEstoque(s.papel), editaCusto: custo && edita } : null}
+        />
+      </Suspense>
+    </>
+  );
+}
+
+async function Lista({
+  sp,
+  filtro,
+  categoria,
+  veCusto: custo,
+  marca,
+}: {
+  sp: Busca;
+  filtro: Filtro | null;
+  categoria: number | null;
+  veCusto: boolean;
+  marca: MarcaFiltro | null;
+}) {
+  const r = await buscarEstoque({ termo: sp.q, filtro, categoria, marca: marca?.id ?? null, pagina: Number(sp.p) || 1 });
+  // Reservado para pedidos (só dos produtos desta página).
+  const ids = r.itens.map((i) => i.id).filter((x): x is string => Boolean(x));
+  const { data: disp } = ids.length
+    ? await (await clienteServidor()).from("disponibilidade").select("produto_id, reservado").in("produto_id", ids).gt("reservado", 0)
+    : { data: [] };
+  const reservados: Record<string, number> = {};
+  for (const d of disp ?? []) reservados[d.produto_id!] = (reservados[d.produto_id!] ?? 0) + Number(d.reservado);
+  const href = (p: number) => {
+    const q = new URLSearchParams(Object.entries(sp).filter(([, v]) => v) as Array<[string, string]>);
+    q.set("p", String(p));
+    return `/estoque?${q}`;
+  };
+  return (
+    <>
+      <ListaEstoque itens={r.itens} veCusto={custo} reservados={reservados} marca={marca} />
       <Paginacao pagina={r.pagina} paginas={r.paginas} total={r.total} href={href} />
     </>
   );
