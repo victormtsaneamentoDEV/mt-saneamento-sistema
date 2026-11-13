@@ -19,7 +19,7 @@ const print = async (page, nome) => PRINTS && page.screenshot({ path: `${PRINTS}
 // Desde 13/11/2026 o orçamento novo soma impostos, frete e despesas no preço (por dentro).
 // Este teste confere a regra do multiplicador, então desliga essa chave logo depois de criar o orçamento.
 async function semEncargos(page) {
-  await page.getByLabel("Somar impostos, frete e despesas nos preços").uncheck();
+  await page.getByLabel("Somar impostos, frete, despesas e lucro de 10% nos preços").uncheck();
   await page.getByRole("button", { name: "Salvar cliente e condições" }).click();
   await page.getByText("Salvo. O que faltava").waitFor();
 }

@@ -81,12 +81,21 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
               Não contribuinte com entrega fora de MT: o sistema soma o DIFAL (ICMS do estado de destino − 12%) em todos os preços.
             </span>
           </label>
+          <label className="block">
+            <span className="mb-1 block text-sm font-medium">Comissão do vendedor</span>
+            <select name="comissao" defaultValue={String(Math.round(Number(orc.comissao) * 100))} className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-2">
+              <option value="0">Sem comissão</option>
+              <option value="1">1% (cliente que já compra)</option>
+              <option value="2">2% (padrão)</option>
+              <option value="3">3% (margem boa)</option>
+            </select>
+          </label>
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" name="encargos_no_preco" defaultChecked={orc.encargos_no_preco} className="mt-0.5 size-4" />
             <span>
-              <span className="font-medium">Somar impostos, frete e despesas nos preços</span>
+              <span className="font-medium">Somar impostos, frete, despesas e lucro de 10% nos preços</span>
               <span className="block text-xs text-texto-suave">
-                PIS, COFINS, ICMS, IPI, despesas e frete (CIF) entram por dentro em cada preço; o lucro fica sendo a margem do multiplicador.
+                Preço = custo ÷ (1 − PIS − COFINS − ICMS − IPI − despesas − frete CIF − comissão − lucro). Lucro líquido de 10% da nota; multiplicador 1 (mude só para cobrar mais num item). Desconto reduz o lucro.
               </span>
             </span>
           </label>

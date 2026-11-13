@@ -30,6 +30,18 @@ describe("encargos somados no preço", () => {
   });
 });
 
+describe("lucro de 10% da nota com tudo somado no preço", () => {
+  it("encargos 41,9% (CIF, com IPI, comissão 2%): sobra 10% da nota", () => {
+    const enc = 0.0065 + 0.03 + 0.03 + 0.0325 + 0.1 + 0.1 + 0.1 + 0.02;
+    const p = calcularPrecoItem({ custoComIpi: 6780, multiplicador: 1, aliquotaIpi: 0.0325, encargos: enc }).precoComIpi;
+    expect(p).toBe(11670); // igual ao banco (proposta MCM)
+    const r = calcularResultadoLiquido([{ descricao: "CURVA", quantidade: 1, custoComIpi: 6780, precoComIpi: p }], { cif: true, difal: 0, comissao: 0.02 }, C);
+    expect(r.percentual).toBeGreaterThanOrEqual(0.1);
+    expect(r.percentual).toBeLessThan(0.1001);
+    expect(r.descontos.find((d) => d.rotulo === "Comissão do vendedor")!.valor).toBe(233.4);
+  });
+});
+
 describe("IPI do item (custo da MT)", () => {
   it("conexão e tubo 3,25%; parafuso 6,5%; válvula, tampão, anel e galvanizado sem IPI", () => {
     expect(ipiDoItem("CURVA-FLS C45FF.10 900", C)).toBe(0.0325);

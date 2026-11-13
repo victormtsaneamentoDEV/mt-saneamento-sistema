@@ -8,7 +8,7 @@
  * - Frete: 10% da nota só quando o frete é CIF; FOB = 0.
  * - Despesas da empresa (funcionários, água, luz…): 10% fixo.
  * - DIFAL: quando o cliente não é contribuinte, a MT paga (interna do destino − 12%) e já embutiu no preço.
- * - Comissão: fora por enquanto.
+ * - Comissão do vendedor: por orçamento (padrão 2%).
  */
 export interface ConfigResultado {
   pis: number;
@@ -105,7 +105,7 @@ const pct = (f: number) => `${(f * 100).toLocaleString("pt-BR", { maximumFractio
 
 export function calcularResultadoLiquido(
   itens: ItemResultado[],
-  opcoes: { cif: boolean; difal: number },
+  opcoes: { cif: boolean; difal: number; comissao?: number },
   cfg: ConfigResultado,
 ): Resultado {
   const nota = r2(itens.reduce((a, i) => a + i.precoComIpi * i.quantidade, 0));
@@ -120,6 +120,7 @@ export function calcularResultadoLiquido(
     { rotulo: "Frete", valor: opcoes.cif ? r2(nota * cfg.frete_cif) : 0, detalhe: opcoes.cif ? `${pct(cfg.frete_cif)} (CIF)` : "FOB: por conta do cliente" },
     { rotulo: "Despesas da empresa", valor: r2(nota * cfg.despesas), detalhe: pct(cfg.despesas) },
   ];
+  if (opcoes.comissao) descontos.push({ rotulo: "Comissão do vendedor", valor: r2(nota * opcoes.comissao), detalhe: pct(opcoes.comissao) });
   if (opcoes.difal > 0) descontos.push({ rotulo: "DIFAL", valor: r2(nota * opcoes.difal), detalhe: `${pct(opcoes.difal)} (já embutido nos preços)` });
   const lucro = r2(nota - custo - descontos.reduce((a, d) => a + d.valor, 0));
   const percentual = nota > 0 ? lucro / nota : 0;

@@ -181,6 +181,8 @@ export async function salvarCabecalho(
   const contribuinte = so(form.get("cliente_contribuinte"));
   dados.cliente_contribuinte = contribuinte === "sim" ? true : contribuinte === "nao" ? false : null;
   dados.encargos_no_preco = form.get("encargos_no_preco") === "on";
+  const comissao = Number(so(form.get("comissao")));
+  if ([0, 1, 2, 3].includes(comissao)) dados.comissao = comissao / 100;
 
   const { data: orc, error } = await supabase
     .from("orcamentos")

@@ -62,9 +62,9 @@ export function QuadroResultado({
             ? `Cliente não contribuinte (${uf}): DIFAL de ${pct(difal)} já está somado em todos os preços.`
             : "DIFAL: zero (cliente contribuinte, não informado ou entrega em MT)."}{" "}
           {encargosNoPreco
-            ? "Impostos, frete e despesas já estão somados nos preços."
+            ? "Impostos, frete, despesas e o lucro já estão somados nos preços."
             : "Impostos, frete e despesas NÃO estão somados nos preços (ligue no cabeçalho para somar)."}{" "}
-          Meta: {pct(meta)} de lucro líquido. Comissão ainda não entra na conta.
+          Lucro alvo: {pct(meta)} da nota.
         </p>
       </details>
     </Cartao>

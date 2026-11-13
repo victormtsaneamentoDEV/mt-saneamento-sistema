@@ -640,6 +640,7 @@ export type Database = {
       orcamentos: {
         Row: {
           cliente_contribuinte: boolean | null
+          comissao: number
           encargos_no_preco: boolean
           atual: boolean
           atualizado_em: string
@@ -676,6 +677,7 @@ export type Database = {
         }
         Insert: {
           cliente_contribuinte?: boolean | null
+          comissao?: number
           encargos_no_preco?: boolean
           atual?: boolean
           atualizado_em?: string
@@ -712,6 +714,7 @@ export type Database = {
         }
         Update: {
           cliente_contribuinte?: boolean | null
+          comissao?: number
           encargos_no_preco?: boolean
           atual?: boolean
           atualizado_em?: string

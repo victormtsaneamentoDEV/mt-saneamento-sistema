@@ -15,7 +15,7 @@ const ROTULOS: Array<[keyof ConfigResultado, string, string?]> = [
   ["frete_cif", "Frete (só CIF)"],
   ["despesas", "Despesas da empresa"],
   ["icms_interestadual", "ICMS interestadual de MT", "para o DIFAL"],
-  ["meta_lucro", "Meta de lucro líquido", "abaixo disso fica amarelo"],
+  ["meta_lucro", "Lucro líquido na nota", "somado no preço dos orçamentos novos; abaixo disso fica amarelo"],
 ];
 
 const n = (f: number) => (f * 100).toLocaleString("pt-BR", { maximumFractionDigits: 4 });

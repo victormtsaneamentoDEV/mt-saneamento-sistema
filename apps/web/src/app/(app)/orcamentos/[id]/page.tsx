@@ -49,7 +49,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
   const difal = Number(itens[0]?.difal ?? 0);
   const resultado = calcularResultadoLiquido(
     itens.map((i) => ({ descricao: i.descricao, quantidade: Number(i.quantidade), custoComIpi: Number(i.custo_com_ipi), precoComIpi: Number(i.preco_com_ipi) })),
-    { cif: /^\s*CIF/i.test(orc.frete ?? ""), difal },
+    { cif: /^\s*CIF/i.test(orc.frete ?? ""), difal, comissao: Number(orc.comissao) },
     cfgResultado,
   );
   return (
