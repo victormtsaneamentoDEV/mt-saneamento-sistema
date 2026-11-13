@@ -11,16 +11,24 @@ export function QuadroResultado({
   uf,
   meta,
   encargosNoPreco,
+  contribuinte,
 }: {
   r: Resultado;
   difal: number;
   uf: string | null;
   meta: number;
   encargosNoPreco: boolean;
+  contribuinte: boolean | null;
 }) {
+  const faltaContribuinte = contribuinte === null && !!uf && uf.toUpperCase() !== "MT";
   const cor = r.situacao === "prejuizo" ? "text-perigo" : r.situacao === "abaixo" ? "text-alerta" : "text-ok";
   return (
     <Cartao className="mb-4 p-4">
+      {faltaContribuinte ? (
+        <p className="mb-3 rounded-lg bg-alerta-fundo px-3 py-2 text-sm font-medium text-alerta">
+          Entrega em {uf}: informe se o cliente é contribuinte de ICMS (em “Cliente, entrega e condições”). Se não for, o DIFAL entra no preço.
+        </p>
+      ) : null}
       <details>
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
           <span>

@@ -67,6 +67,7 @@ export type Database = {
       }
       clientes: {
         Row: {
+          contribuinte_icms: boolean | null
           atualizado_em: string
           bairro: string | null
           celular: string | null
@@ -89,6 +90,7 @@ export type Database = {
           vendedor_legado: string | null
         }
         Insert: {
+          contribuinte_icms?: boolean | null
           atualizado_em?: string
           bairro?: string | null
           celular?: string | null
@@ -111,6 +113,7 @@ export type Database = {
           vendedor_legado?: string | null
         }
         Update: {
+          contribuinte_icms?: boolean | null
           atualizado_em?: string
           bairro?: string | null
           celular?: string | null

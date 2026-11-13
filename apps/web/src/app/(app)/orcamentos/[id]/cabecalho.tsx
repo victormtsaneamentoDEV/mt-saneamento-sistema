@@ -49,6 +49,22 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
               ) : null}
             </div>
           </div>
+          <label className="block rounded-xl border border-borda-forte bg-superficie-2 p-3">
+            <span className="mb-1 block text-sm font-semibold">Cliente é contribuinte de ICMS?</span>
+            <select
+              name="cliente_contribuinte"
+              defaultValue={orc.cliente_contribuinte === true ? "sim" : orc.cliente_contribuinte === false ? "nao" : ""}
+              className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-2"
+            >
+              <option value="">Não informado</option>
+              <option value="sim">Sim, contribuinte: sem DIFAL</option>
+              <option value="nao">Não contribuinte: DIFAL entra no preço</option>
+            </select>
+            <span className="mt-1 block text-xs text-texto-suave">
+              Não sai na proposta. Não contribuinte com entrega fora de MT: o DIFAL (ICMS do estado de destino − 12%) entra na base de cada
+              item. Fica guardado no cadastro do cliente.
+            </span>
+          </label>
           <div className="grid grid-cols-2 gap-3">
             {c("contato", "Contato")}
             {c("email", "E-mail", { type: "email", inputMode: "email" })}
@@ -66,21 +82,6 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
             {c("entrega_cidade", "Cidade")}
             {c("entrega_uf", "UF", { maxLength: 2 })}
           </div>
-          <label className="block">
-            <span className="mb-1 block text-sm font-medium">Cliente é contribuinte de ICMS?</span>
-            <select
-              name="cliente_contribuinte"
-              defaultValue={orc.cliente_contribuinte === true ? "sim" : orc.cliente_contribuinte === false ? "nao" : ""}
-              className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-2"
-            >
-              <option value="">Não informado</option>
-              <option value="sim">Sim, contribuinte (ele paga o DIFAL)</option>
-              <option value="nao">Não contribuinte (o DIFAL entra nos preços)</option>
-            </select>
-            <span className="mt-1 block text-xs text-texto-suave">
-              Não contribuinte com entrega fora de MT: o sistema soma o DIFAL (ICMS do estado de destino − 12%) em todos os preços.
-            </span>
-          </label>
           <label className="block">
             <span className="mb-1 block text-sm font-medium">Comissão do vendedor</span>
             <select name="comissao" defaultValue={String(Math.round(Number(orc.comissao) * 100))} className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-2">

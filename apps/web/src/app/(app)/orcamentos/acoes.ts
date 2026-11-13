@@ -105,6 +105,7 @@ export async function criarOrcamento(
         documento: doc || null,
         cidade: so(form.get("cidade")).toUpperCase() || null,
         uf: uf || null,
+        contribuinte_icms: so(form.get("contribuinte_icms")) === "sim" ? true : so(form.get("contribuinte_icms")) === "nao" ? false : null,
       })
       .select("id")
       .single();
@@ -217,10 +218,14 @@ export async function salvarCabecalho(
       for (const [campoCliente, campoOrc] of mapa)
         if (!c[campoCliente] && dados[campoOrc])
           completar[campoCliente] = dados[campoOrc] as string;
-      if (Object.keys(completar).length)
+      // Contribuinte de ICMS: o que foi informado no orçamento vale para o cadastro.
+      const atualizar: Record<string, unknown> = { ...completar };
+      if (dados.cliente_contribuinte !== null && dados.cliente_contribuinte !== undefined && c.contribuinte_icms !== dados.cliente_contribuinte)
+        atualizar.contribuinte_icms = dados.cliente_contribuinte;
+      if (Object.keys(atualizar).length)
         await supabase
           .from("clientes")
-          .update(completar as AtualizaCliente)
+          .update(atualizar as AtualizaCliente)
           .eq("id", c.id);
     }
   }

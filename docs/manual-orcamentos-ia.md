@@ -146,7 +146,7 @@ preço unitário (com IPI) = ARREDONDAR PARA CIMA( arredondar_4_casas( custo_com
 
 **Sempre pergunte (ou descubra) duas coisas:** o cliente é **contribuinte de ICMS**? E para **qual estado** vai a mercadoria (UF de entrega)?
 
-- No cabeçalho do orçamento: campo **"Cliente é contribuinte de ICMS?"** e a **UF** de entrega.
+- No cabeçalho do orçamento (bloco **Cliente**, logo abaixo do CNPJ/IE): campo **"Cliente é contribuinte de ICMS?"** — não sai na proposta e fica guardado no cadastro do cliente (o próximo orçamento dele já vem preenchido). Também aparece ao cadastrar cliente novo. Com entrega fora de MT e o campo em branco, o quadro do resultado avisa.
 - **Não contribuinte + entrega fora de MT:** a MT paga o DIFAL e repassa no preço. DIFAL = ICMS interno do estado de destino − 12% (interestadual de MT). Ex.: PE 20,5% − 12% = **8,5%**.
   - Entra **por dentro** em todos os itens: preço = custo × multiplicador × (1 − desconto) **÷ (1 − DIFAL)**. Ex.: R$ 1.500 → R$ 1.640 com 8,5%.
   - O banco faz isso sozinho ao salvar o cabeçalho; não mexa no multiplicador para "embutir" DIFAL.

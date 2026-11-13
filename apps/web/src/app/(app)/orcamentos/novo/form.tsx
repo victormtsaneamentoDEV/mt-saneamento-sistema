@@ -93,6 +93,14 @@ export function FormNovoOrcamento() {
             <Campo rotulo="Cidade" name="cidade" />
             <Campo rotulo="UF" name="uf" maxLength={2} placeholder="MT" />
           </div>
+          <label className="block">
+            <span className="mb-1 block text-sm font-medium">Contribuinte de ICMS?</span>
+            <select name="contribuinte_icms" defaultValue="" className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-2">
+              <option value="">Não sei ainda</option>
+              <option value="sim">Sim (sem DIFAL)</option>
+              <option value="nao">Não (DIFAL entra no preço quando a entrega é fora de MT)</option>
+            </select>
+          </label>
           <p className="text-xs text-texto-suave">Contato, telefone, endereço e IE você completa dentro do orçamento. Eles vão direto para o cadastro do cliente.</p>
           <Botao type="submit" className="w-full" disabled={enviando}>
             {enviando ? "Criando…" : "Cadastrar e começar orçamento"}
