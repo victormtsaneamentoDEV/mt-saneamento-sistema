@@ -110,3 +110,9 @@ O produto ganha a marcação "controla estoque". Assim dá para orçar qualquer 
    - tabela PAM CIF;
    - tabela Angolini atual.
 4. **Supabase e Vercel:** criar as contas com o e-mail da empresa (passo a passo no README).
+
+
+## 13/11/2026 — DIFAL e resultado líquido
+
+- Cliente não contribuinte de ICMS com entrega fora de MT: DIFAL (interna do destino − 12%) embutido "por dentro" em todos os preços do orçamento. Coluna `orcamento_itens.difal`; o gatilho `item_aplicar_difal` recalcula o preço; a regra `preco_regra` passou a dividir por (1 − difal). Campo `orcamentos.cliente_contribuinte` (null = não informado → sem DIFAL).
+- Resultado líquido no orçamento (só tela): PIS 0,65%, COFINS 3%, ICMS 12% com redução de 75%, IPI 3,25% (parafuso 6,5%; válvulas, tampas, anéis e galvanizados sem IPI), frete 10% só CIF, despesas 10%. Comissão fora por enquanto. Configuração `resultado_liquido` e `icms_interno_uf` (Mais → Impostos e custos). Alíquotas internas por UF a conferir com a contabilidade.

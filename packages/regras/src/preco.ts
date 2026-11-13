@@ -69,6 +69,8 @@ export interface EntradaPreco {
   aliquotaIpi: number;
   /** Desconto do item em fração (0 a 0,05 = no máximo 5%). */
   desconto?: number;
+  /** DIFAL embutido "por dentro" (fração), quando o cliente não é contribuinte de ICMS. */
+  difal?: number;
 }
 
 /** Desconto máximo por item (Victor, 11/11/2026): 5%. */
@@ -117,15 +119,17 @@ export function calcularPrecoItem({
   multiplicador,
   aliquotaIpi,
   desconto = 0,
+  difal = 0,
 }: EntradaPreco): PrecoItem {
   if (!(custoComIpi >= 0)) throw new Error("Custo inválido.");
   if (!(multiplicador > 0))
     throw new Error("Multiplicador inválido: precisa ser maior que zero.");
   if (!(desconto >= 0 && desconto <= DESCONTO_MAXIMO + 1e-9))
     throw new Error("Desconto máximo por item é 5%.");
-  // Igual ao banco: ceil(round(custo × multiplicador × (1 − desconto), 4)).
+  if (!(difal >= 0 && difal < 0.5)) throw new Error("DIFAL inválido.");
+  // Igual ao banco: ceil(round(custo × multiplicador × (1 − desconto) ÷ (1 − DIFAL), 4)).
   const precoComIpi = arredondarParaCimaReais(
-    custoComIpi * multiplicador * (1 - desconto),
+    (custoComIpi * multiplicador * (1 - desconto)) / (1 - difal),
   );
   const { precoSemIpi, ipiUnitario } = desmembrarIpi(precoComIpi, aliquotaIpi);
   const margemUnitaria = arredondar2(precoComIpi - custoComIpi);

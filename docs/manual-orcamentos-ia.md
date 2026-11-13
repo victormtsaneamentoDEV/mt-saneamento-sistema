@@ -142,6 +142,31 @@ preço unitário (com IPI) = ARREDONDAR PARA CIMA( arredondar_4_casas( custo_com
 
 ---
 
+## 3.1 DIFAL e resultado líquido (Marco e Victor, 13/11/2026)
+
+**Sempre pergunte (ou descubra) duas coisas:** o cliente é **contribuinte de ICMS**? E para **qual estado** vai a mercadoria (UF de entrega)?
+
+- No cabeçalho do orçamento: campo **"Cliente é contribuinte de ICMS?"** e a **UF** de entrega.
+- **Não contribuinte + entrega fora de MT:** a MT paga o DIFAL e repassa no preço. DIFAL = ICMS interno do estado de destino − 12% (interestadual de MT). Ex.: PE 20,5% − 12% = **8,5%**.
+  - Entra **por dentro** em todos os itens: preço = custo × multiplicador × (1 − desconto) **÷ (1 − DIFAL)**. Ex.: R$ 1.500 → R$ 1.640 com 8,5%.
+  - O banco faz isso sozinho ao salvar o cabeçalho; não mexa no multiplicador para "embutir" DIFAL.
+- **Contribuinte, não informado ou entrega em MT:** DIFAL zero (quem paga é o cliente).
+
+**Resultado líquido** (quadro no topo do orçamento, só na tela, nunca no PDF), tudo sobre o valor da nota de venda:
+
+| Desconto | Quanto |
+|---|---|
+| PIS | 0,65% |
+| COFINS | 3% |
+| ICMS | 12% com redução de 75% = **3%**, para todos os produtos |
+| IPI (custo da MT) | 3,25%; **parafuso 6,5%**; **válvulas, registros, tampas/tampões, anéis, arruelas e peças galvanizadas sem IPI** |
+| Frete | **10% só quando o frete é CIF**; FOB = 0 |
+| Despesas da empresa | 10% fixo |
+| DIFAL | o percentual do DIFAL, quando houver (já está no preço) |
+| Comissão | fora por enquanto |
+
+Cores: prejuízo vermelho; abaixo da meta (10%) amarelo; a partir da meta verde. Os percentuais ficam em **Mais → Impostos e custos** (só o admin altera).
+
 ## 4. Tubo fabricado (sob medida)
 
 ```

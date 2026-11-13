@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bell, ChevronRight, DatabaseBackup, LifeBuoy, Sparkles, FileBarChart, IdCard, ListTodo, LogOut, Tags, Users } from "lucide-react";
+import { Bell, ChevronRight, DatabaseBackup, LifeBuoy, Sparkles, FileBarChart, IdCard, ListTodo, LogOut, Tags, Users, Percent } from "lucide-react";
 import { Cartao, Titulo } from "@/components/ui";
 import { ehAdmin, NOME_PAPEL, veCusto } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
@@ -17,6 +17,7 @@ export default async function Mais() {
     // Acertos de cadastro: Admin e Estoque (Leandro).
     ...(["admin", "estoque"].includes(s.papel) ? [{ href: "/mais/pendencias", rotulo: "Pendências do cadastro", icone: ListTodo }] : []),
     ...(veCusto(s.papel) ? [{ href: "/mais/tabelas", rotulo: "Tabelas de preço (PAM e Angolini)", icone: Tags }] : []),
+    ...(veCusto(s.papel) ? [{ href: "/mais/impostos", rotulo: "Impostos e custos (resultado líquido)", icone: Percent }] : []),
     ...(["admin", "gerente", "vendas"].includes(s.papel) ? [{ href: "/mais/meus-dados", rotulo: "Meus dados da proposta", icone: IdCard }] : []),
     ...(ehAdmin(s.papel) ? [{ href: "/mais/usuarios", rotulo: "Usuários e permissões", icone: Users }] : []),
     ...(ehAdmin(s.papel) ? [{ href: "/mais/backup", rotulo: "Backup (cópia de segurança)", icone: DatabaseBackup }] : []),

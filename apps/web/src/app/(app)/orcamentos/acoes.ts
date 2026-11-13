@@ -177,6 +177,9 @@ export async function salvarCabecalho(
   const modalidade = so(form.get("modalidade_custo"));
   if (modalidade === "CIF" || modalidade === "FOB")
     dados.modalidade_custo = modalidade;
+  // DIFAL: o banco recalcula os preços dos itens quando isto ou a UF mudam.
+  const contribuinte = so(form.get("cliente_contribuinte"));
+  dados.cliente_contribuinte = contribuinte === "sim" ? true : contribuinte === "nao" ? false : null;
 
   const { data: orc, error } = await supabase
     .from("orcamentos")

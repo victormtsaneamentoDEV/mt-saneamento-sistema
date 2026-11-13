@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { formatarNumeroProposta, nomeRegistroOrcamento } from "@mt-saneamento/regras";
+import { calcularResultadoLiquido, formatarNumeroProposta, lerConfigResultado, nomeRegistroOrcamento } from "@mt-saneamento/regras";
 import { Aviso, Cartao, Titulo, cx } from "@/components/ui";
 import { moeda } from "@/lib/formato";
 import { carregarOrcamento, COR_STATUS, NOME_STATUS } from "@/lib/orcamentos";
@@ -13,6 +13,7 @@ import { AcoesOrcamento } from "./acoes-ui";
 import { AdicionarItem } from "./adicionar";
 import { Cabecalho } from "./cabecalho";
 import { ListaItens } from "./itens";
+import { QuadroResultado } from "./resultado";
 
 export const dynamic = "force-dynamic";
 // "Montar com IA" (ação deste orçamento) pode levar 1–2 minutos num pedido grande.
@@ -27,7 +28,11 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
   const s = await exigirSessaoAtiva();
   if (!veCusto(s.papel)) redirect("/");
   const dados = await carregarOrcamento(id);
-  const { data: pedido } = await (await clienteServidor()).from("pedidos").select("id, numero").eq("orcamento_id", id).maybeSingle();
+  const supabase = await clienteServidor();
+  const [{ data: pedido }, { data: cfgs }] = await Promise.all([
+    supabase.from("pedidos").select("id, numero").eq("orcamento_id", id).maybeSingle(),
+    supabase.from("configuracoes").select("chave, valor").eq("chave", "resultado_liquido"),
+  ]);
   if (!dados) notFound();
   const { orc, itens, vendedor, versoes } = dados;
   // Vendedor só mexe no próprio orçamento (vê os outros); Gerente e Admin mexem em todos — mesma regra do banco.
@@ -39,6 +44,14 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
   const registro = nomeRegistroOrcamento(orc.cliente_nome || "SEM CLIENTE", new Date(`${orc.emitido_em}T12:00:00Z`));
 
   const margemTotal = custoTotal > 0 ? ((total - custoTotal) / custoTotal) * 100 : null;
+  // Resultado líquido: impostos, frete (só CIF), despesas e DIFAL sobre a nota (Marco e Victor, 13/11/2026).
+  const cfgResultado = lerConfigResultado(cfgs?.[0]?.valor);
+  const difal = Number(itens[0]?.difal ?? 0);
+  const resultado = calcularResultadoLiquido(
+    itens.map((i) => ({ descricao: i.descricao, quantidade: Number(i.quantidade), custoComIpi: Number(i.custo_com_ipi), precoComIpi: Number(i.preco_com_ipi) })),
+    { cif: /^\s*CIF/i.test(orc.frete ?? ""), difal },
+    cfgResultado,
+  );
   return (
     <>
       <Titulo voltar="/orcamentos">
@@ -80,6 +93,8 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
           </p>
         </div>
       </Cartao>
+
+      {itens.length ? <QuadroResultado r={resultado} difal={difal} uf={orc.entrega_uf} meta={cfgResultado.meta_lucro} /> : null}
 
       <AcoesOrcamento
         id={orc.id}

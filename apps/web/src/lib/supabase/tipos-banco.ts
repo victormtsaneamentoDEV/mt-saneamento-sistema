@@ -537,6 +537,7 @@ export type Database = {
           custo_com_ipi: number
           desconto: number
           descricao: string
+          difal: number
           entrega: string | null
           id: number
           marca: string | null
@@ -558,6 +559,7 @@ export type Database = {
           custo_com_ipi: number
           desconto?: number
           descricao: string
+          difal?: number
           entrega?: string | null
           id?: never
           marca?: string | null
@@ -579,6 +581,7 @@ export type Database = {
           custo_com_ipi?: number
           desconto?: number
           descricao?: string
+          difal?: number
           entrega?: string | null
           id?: never
           marca?: string | null
@@ -633,6 +636,7 @@ export type Database = {
       }
       orcamentos: {
         Row: {
+          cliente_contribuinte: boolean | null
           atual: boolean
           atualizado_em: string
           celular: string | null
@@ -667,6 +671,7 @@ export type Database = {
           versao: number
         }
         Insert: {
+          cliente_contribuinte?: boolean | null
           atual?: boolean
           atualizado_em?: string
           celular?: string | null
@@ -701,6 +706,7 @@ export type Database = {
           versao?: number
         }
         Update: {
+          cliente_contribuinte?: boolean | null
           atual?: boolean
           atualizado_em?: string
           celular?: string | null

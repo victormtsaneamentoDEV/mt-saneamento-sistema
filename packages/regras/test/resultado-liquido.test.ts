@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import { calcularPrecoItem, calcularResultadoLiquido, CONFIG_RESULTADO_PADRAO as C, difalPara, ipiDoItem, lerConfigResultado } from "../src";
+
+const UF = { PE: 0.205, MT: 0.17, SP: 0.18, ES: 0.17 };
+
+describe("DIFAL", () => {
+  it("não contribuinte fora de MT: interna − 12%", () => {
+    expect(difalPara(false, "PE", UF, 0.12)).toBe(0.085);
+    expect(difalPara(false, "sp", UF, 0.12)).toBe(0.06);
+  });
+  it("contribuinte, não informado ou venda em MT: zero", () => {
+    expect(difalPara(true, "PE", UF, 0.12)).toBe(0);
+    expect(difalPara(null, "PE", UF, 0.12)).toBe(0);
+    expect(difalPara(false, "MT", UF, 0.12)).toBe(0);
+    expect(difalPara(false, null, UF, 0.12)).toBe(0);
+  });
+  it("preço por dentro: igual ao banco (R$ 12.712 com DIFAL 8,5% → R$ 13.893)", () => {
+    expect(calcularPrecoItem({ custoComIpi: 8474.235, multiplicador: 1.5, aliquotaIpi: 0, difal: 0.085 }).precoComIpi).toBe(13893);
+    expect(calcularPrecoItem({ custoComIpi: 8474.235, multiplicador: 1.5, aliquotaIpi: 0 }).precoComIpi).toBe(12712);
+  });
+});
+
+describe("IPI do item (custo da MT)", () => {
+  it("conexão e tubo 3,25%; parafuso 6,5%; válvula, tampão, anel e galvanizado sem IPI", () => {
+    expect(ipiDoItem("CURVA-FLS C45FF.10 900", C)).toBe(0.0325);
+    expect(ipiDoItem("PARAFUSO SEXTAVADO AÇO GALVANIZADO A FOGO 20/90", C)).toBe(0.065);
+    expect(ipiDoItem("VÁLVULA GAVETA EURO 23 DN 150", C)).toBe(0);
+    expect(ipiDoItem("TAMPÃO PAMREX 800", C)).toBe(0);
+    expect(ipiDoItem("ANEL ABF DN 100", C)).toBe(0);
+    expect(ipiDoItem("ANEL DE JUNTA MECANICA DN 50", C)).toBe(0);
+    expect(ipiDoItem("UNIÃO GALVANIZADA 1\"", C)).toBe(0);
+  });
+});
+
+describe("resultado líquido", () => {
+  it("proposta MCM (CIF, contribuinte): lucro conferido à mão", () => {
+    // nota 1.000: 3,25% IPI; PIS 6,50 + COFINS 30 + ICMS 30 + IPI 32,50 + frete 100 + despesas 100 = 299
+    const r = calcularResultadoLiquido([{ descricao: "CURVA", quantidade: 1, custoComIpi: 600, precoComIpi: 1000 }], { cif: true, difal: 0 }, C);
+    expect(r.descontos.map((d) => d.valor)).toEqual([6.5, 30, 30, 32.5, 100, 100]);
+    expect(r.lucro).toBe(101);
+    expect(r.situacao).toBe("ok");
+  });
+  it("FOB não tem frete; DIFAL entra como desconto (já está no preço)", () => {
+    const r = calcularResultadoLiquido([{ descricao: "VALVULA", quantidade: 2, custoComIpi: 300, precoComIpi: 500 }], { cif: false, difal: 0.085 }, C);
+    // nota 1.000; PIS 6,50 COFINS 30 ICMS 30 IPI 0 frete 0 despesas 100 DIFAL 85 → 1000 − 600 − 251,5
+    expect(r.lucro).toBe(148.5);
+    expect(r.descontos.find((d) => d.rotulo === "Frete")!.valor).toBe(0);
+  });
+  it("prejuízo e abaixo da meta", () => {
+    expect(calcularResultadoLiquido([{ descricao: "X", quantidade: 1, custoComIpi: 900, precoComIpi: 1000 }], { cif: true, difal: 0 }, C).situacao).toBe("prejuizo");
+    expect(calcularResultadoLiquido([{ descricao: "X", quantidade: 1, custoComIpi: 650, precoComIpi: 1000 }], { cif: true, difal: 0 }, C).situacao).toBe("abaixo");
+  });
+  it("config salva incompleta usa o padrão", () => {
+    expect(lerConfigResultado({ frete_cif: 0.08, pis: "x" })).toEqual({ ...C, frete_cif: 0.08 });
+  });
+});

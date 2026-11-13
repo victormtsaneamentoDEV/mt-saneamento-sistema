@@ -11,3 +11,4 @@ export * from "./estoque";
 export * from "./fabricacao";
 export * from "./pagamento";
 export * from "./tubos-angolini";
+export * from "./resultado-liquido";
