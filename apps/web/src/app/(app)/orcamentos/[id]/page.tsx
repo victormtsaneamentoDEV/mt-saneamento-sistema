@@ -111,7 +111,13 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
 
       <h2 className="mb-2 mt-6 font-semibold">Itens ({itens.length})</h2>
       {editavel ? <AdicionarItem orcamentoId={orc.id} modalidade={orc.modalidade_custo} /> : null}
-      <ListaItens itens={itens} editavel={editavel} orcamentoId={orc.id} multiplicador={Number(orc.multiplicador)} />
+      <ListaItens
+        itens={itens}
+        editavel={editavel}
+        orcamentoId={orc.id}
+        multiplicador={Number(orc.multiplicador)}
+        composicao={orc.encargos_no_preco ? { cif: /^\s*CIF/i.test(orc.frete ?? ""), difal, comissao: Number(orc.comissao), cfg: cfgResultado } : null}
+      />
 
       <h2 className="mb-2 mt-6 font-semibold">Cliente, entrega e condições</h2>
       <Cabecalho orc={orc} editavel={editavel} />

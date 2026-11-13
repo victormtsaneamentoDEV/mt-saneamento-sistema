@@ -56,6 +56,8 @@ const ok = (m) => { n++; console.log("ok", m); };
     await page.getByRole("button", { name: /Salvar/ }).last().click();
     await page.getByText(/1 UN × R\$ 1\.664,00/).waitFor();
     await page.getByText(/1 UN × R\$ 948,00/).waitFor();
+    // Conta aberta do item: custo 1.000 + impostos 164,74 + frete 166,40 + despesas 166,40 + lucro 166,46 (10%) = 1.664
+    await page.getByText(/custo R\$ 1\.000,00 \+ impostos R\$ 164,74 \+ frete R\$ 166,40 \+ despesas R\$ 166,40 \+ lucro R\$ 166,46 \(10%\) = R\$ 1\.664,00/).waitFor();
     const q3 = page.locator("details", { hasText: "Resultado líquido" });
     await q3.evaluate((d) => { d.open = true; });
     const t3 = await q3.innerText();

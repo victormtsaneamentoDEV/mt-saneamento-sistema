@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Trash2 } from "lucide-react";
-import { desmembrarIpi, formatarMultiplicador, OPCOES_DESCONTO, totalItem } from "@mt-saneamento/regras";
+import { composicaoItem, desmembrarIpi, formatarMultiplicador, OPCOES_DESCONTO, totalItem, type ConfigResultado, type OpcoesComposicao } from "@mt-saneamento/regras";
 import { useAvisar, useConfirmar } from "@/components/feedback";
 import { Aviso, Botao, Cartao, cx } from "@/components/ui";
 import { moeda, qtd } from "@/lib/formato";
@@ -26,7 +26,9 @@ function SelectDesconto({ valor, onChange, className, id }: { valor: string; onC
   );
 }
 
-function LinhaItem({ i, editavel, n }: { i: ItemOrcamento; editavel: boolean; n: number }) {
+export type Composicao = OpcoesComposicao & { cfg: ConfigResultado };
+
+function LinhaItem({ i, editavel, n, composicao }: { i: ItemOrcamento; editavel: boolean; n: number; composicao: Composicao | null }) {
   const inicial = {
     quantidade: br(Number(i.quantidade)),
     multiplicador: formatarMultiplicador(Number(i.multiplicador)),
@@ -59,6 +61,7 @@ function LinhaItem({ i, editavel, n }: { i: ItemOrcamento; editavel: boolean; n:
           <span className="num block text-xs text-texto-suave">
             {qtd(Number(i.quantidade))} {i.unidade} × {moeda(preco)} · s/IPI {moeda(precoSemIpi)} · IPI {moeda(ipiUnitario)}
           </span>
+          {composicao ? <ContaItem i={i} c={composicao} /> : null}
           <span className="num block text-xs">
             custo {moeda(Number(i.custo_com_ipi))} × {formatarMultiplicador(Number(i.multiplicador))}
             {Number(i.desconto) > 0 ? <span className="font-semibold text-alerta"> − {pct(Number(i.desconto))}%</span> : null}
@@ -156,11 +159,14 @@ export function ListaItens({
   editavel,
   orcamentoId,
   multiplicador,
+  composicao = null,
 }: {
   itens: ItemOrcamento[];
   editavel: boolean;
   orcamentoId: number;
   multiplicador: number;
+  /** Quando impostos, frete, despesas e lucro estão somados no preço: mostra a conta aberta de cada item. */
+  composicao?: Composicao | null;
 }) {
   const [entrega, setEntrega] = useState("");
   const [multTodos, setMultTodos] = useState(formatarMultiplicador(multiplicador));
@@ -174,7 +180,7 @@ export function ListaItens({
     <>
       <Cartao className="divide-y divide-borda">
         {itens.map((i, k) => (
-          <LinhaItem key={`${i.id}-${i.desconto}-${i.multiplicador}-${i.preco_com_ipi}-${i.quantidade}-${i.aplicacao}-${i.entrega}-${i.material}-${i.descricao}`} i={i} editavel={editavel} n={k + 1} />
+          <LinhaItem key={`${i.id}-${i.desconto}-${i.multiplicador}-${i.preco_com_ipi}-${i.quantidade}-${i.aplicacao}-${i.entrega}-${i.material}-${i.descricao}`} i={i} editavel={editavel} n={k + 1} composicao={composicao} />
         ))}
       </Cartao>
       <datalist id="materiais">
@@ -284,5 +290,30 @@ export function ListaItens({
         </div>
       ) : null}
     </>
+  );
+}
+
+/** "custo + impostos + frete + despesas + comissão + lucro = preço" (por unidade). */
+function ContaItem({ i, c }: { i: ItemOrcamento; c: Composicao }) {
+  const k = composicaoItem({ descricao: i.descricao, custoComIpi: Number(i.custo_com_ipi), precoComIpi: Number(i.preco_com_ipi) }, c, c.cfg);
+  const partes: Array<[string, number]> = [
+    ["custo", k.custo],
+    ["impostos", k.impostos],
+    ["frete", k.frete],
+    ["despesas", k.despesas],
+    ["comissão", k.comissao],
+    ["DIFAL", k.difal],
+  ];
+  return (
+    <span className="num block text-xs text-texto-suave">
+      {partes
+        .filter(([, v]) => v > 0)
+        .map(([r, v]) => `${r} ${moeda(v)}`)
+        .join(" + ")}{" "}
+      + <span className={cx("font-semibold", k.lucro < 0 ? "text-perigo" : k.percentual < c.cfg.meta_lucro - 0.0005 ? "text-alerta" : "text-ok")}>
+        lucro {moeda(k.lucro)} ({(k.percentual * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%)
+      </span>{" "}
+      = <strong className="text-texto">{moeda(Number(i.preco_com_ipi))}</strong>
+    </span>
   );
 }

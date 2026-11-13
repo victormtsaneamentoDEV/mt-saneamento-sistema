@@ -76,3 +76,12 @@ describe("resultado líquido", () => {
     expect(lerConfigResultado({ frete_cif: 0.08, pis: "x" })).toEqual({ ...C, frete_cif: 0.08 });
   });
 });
+
+import { composicaoItem } from "../src";
+describe("composição do preço de um item", () => {
+  it("curva da MCM: 6.780 + impostos + frete + despesas + comissão + lucro = 11.670", () => {
+    const c = composicaoItem({ descricao: "CURVA-FLS C45FF.10 600", custoComIpi: 6780, precoComIpi: 11670 }, { cif: true, difal: 0, comissao: 0.02 }, C);
+    expect(c).toMatchObject({ impostos: 1155.33, frete: 1167, despesas: 1167, comissao: 233.4, difal: 0, lucro: 1167.27 });
+    expect(c.custo + c.impostos + c.frete + c.despesas + c.comissao + c.lucro).toBeCloseTo(11670, 2);
+  });
+});

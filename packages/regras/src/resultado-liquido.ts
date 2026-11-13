@@ -126,3 +126,25 @@ export function calcularResultadoLiquido(
   const percentual = nota > 0 ? lucro / nota : 0;
   return { nota, custo, descontos, lucro, percentual, situacao: lucro < 0 ? "prejuizo" : percentual < cfg.meta_lucro ? "abaixo" : "ok" };
 }
+
+export interface OpcoesComposicao {
+  cif: boolean;
+  difal: number;
+  comissao: number;
+}
+
+/** Como o preço de UM item se divide: custo + impostos + frete + despesas + comissão + DIFAL + lucro (por unidade). */
+export function composicaoItem(
+  item: { descricao: string; custoComIpi: number; precoComIpi: number },
+  opcoes: OpcoesComposicao,
+  cfg: ConfigResultado,
+) {
+  const p = item.precoComIpi;
+  const impostos = r2(p * (cfg.pis + cfg.cofins + cfg.icms * (1 - cfg.reducao_icms) + ipiDoItem(item.descricao, cfg)));
+  const frete = opcoes.cif ? r2(p * cfg.frete_cif) : 0;
+  const despesas = r2(p * cfg.despesas);
+  const comissao = r2(p * opcoes.comissao);
+  const difal = r2(p * opcoes.difal);
+  const lucro = r2(p - item.custoComIpi - impostos - frete - despesas - comissao - difal);
+  return { custo: item.custoComIpi, impostos, frete, despesas, comissao, difal, lucro, percentual: p > 0 ? lucro / p : 0 };
+}
