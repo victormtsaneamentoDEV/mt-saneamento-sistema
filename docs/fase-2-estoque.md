@@ -57,3 +57,10 @@ Tela **Estoque → Importar planilha** (`/estoque/importar`). Quem pode: Admin, 
 ## Lista do estoque sem loading.tsx (13/11/2026)
 
 Com `loading.tsx` no grupo `(lista)` do estoque, trocar filtro/busca abortava a navegação e a URL não mudava (os filtros pareciam não funcionar). A lista agora espera os dados dentro de um `<Suspense>` próprio (com o esqueleto), chaveado pelos filtros. Orçamentos e Pedidos não tinham o problema.
+
+## Planilha de controle do Leandro (13/11/2026)
+
+- A importação passou a ler **todas as abas** (uma por categoria), o cabeçalho **"DISCRIÇÃO"** e o formato ESTOQUE ATUAL + ENTRADA − SAÍDA = **TOTAL** (a contagem é o TOTAL). Linha-modelo sem nada em estoque/entrada/saída é ignorada.
+- Produtos guardam em `apelidos` como aparecem na planilha (`"ABA::DESCRIÇÃO"`), e a conferência casa por aí primeiro (ex.: "VALVULA EURO -DN 50" das abas EURO 21 e EURO 23 são produtos diferentes). Marca "PAN" = PAM, "INAP" = INAPI. Descrição repetida com produto ativo e inativo: fica o ativo.
+- Produto com saldo em mais de uma marca e planilha sem marca: se o total bate, conta como "já bate"; senão, recusa (não dá para saber a marca).
+- Cadastrados 130 produtos das abas sem cor (ANEL JGS, TÊ FF, TÊ JGS, TÊ JGSF, TOCO, extremidades, JUNTA MECÂNICA) e 6 que faltavam nas abas verdes, com lançamento INICIAL (scripts em `supabase/dados/2026-11-13c/d_*`). Marca nova: VOLT.

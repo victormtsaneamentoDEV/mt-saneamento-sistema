@@ -1049,6 +1049,7 @@ export type Database = {
       }
       produtos: {
         Row: {
+          apelidos: string[]
           aliquota_ipi: number | null
           ativo: boolean
           atualizado_em: string
@@ -1072,6 +1073,7 @@ export type Database = {
           unidade: string
         }
         Insert: {
+          apelidos?: string[]
           aliquota_ipi?: number | null
           ativo?: boolean
           atualizado_em?: string
@@ -1095,6 +1097,7 @@ export type Database = {
           unidade: string
         }
         Update: {
+          apelidos?: string[]
           aliquota_ipi?: number | null
           ativo?: boolean
           atualizado_em?: string

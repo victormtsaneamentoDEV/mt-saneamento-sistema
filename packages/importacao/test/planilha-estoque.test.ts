@@ -64,3 +64,38 @@ describe("planilha do estoque", () => {
     expect(Number.isNaN(lerNumero("abc"))).toBe(true);
   });
 });
+
+describe("planilha de controle do estoque (uma aba por categoria)", () => {
+  const aba = (titulo: string, linhas: unknown[][]) => [[null, titulo], ["Nº", "DISCRIÇÃO", "ESTOQUE ATUAL", "ENTRADA", "SAIDA", "TOTAL"], ...linhas];
+  it("lê 'DISCRIÇÃO', usa o TOTAL e pula linha-modelo vazia", () => {
+    const r = lerPlanilhaEstoque(
+      aba("ANEL JGS", [
+        [1, "ANEL JGS DN 50", 22, null, null, 22],
+        [2, "ANEL JGS DN 600", 35, null, 5, 30],
+        [3, "ANEL JGS DN", null, null, null, 0],
+      ]),
+      "ANEL JGS",
+    );
+    expect(r.colunas).toMatchObject({ descricao: "DISCRIÇÃO", total: "TOTAL", quantidade: "ESTOQUE ATUAL" });
+    expect(r.itens.map((i) => [i.descricao, i.quantidade, i.aba])).toEqual([
+      ["ANEL JGS DN 50", 22, "ANEL JGS"],
+      ["ANEL JGS DN 600", 30, "ANEL JGS"],
+    ]);
+  });
+  it("TOTAL vazio (fórmula faltando): soma estoque + entrada − saída", () => {
+    const r = lerPlanilhaEstoque(aba("T FF", [[20, "T FF 400X200", 1, 2, null, null]]));
+    expect(r.itens[0]!.quantidade).toBe(3);
+  });
+  it("junta todas as abas", () => {
+    const r = lerPlanilhaEstoqueAbas([
+      { nome: "JDTA", linhas: aba("JDTA", [[1, "JDTA DN 50", 40, null, null, 40]]) },
+      { nome: " T FF", linhas: aba("T FF", [[1, "T FF DN 50X50", 3, null, null, 3]]) },
+      { nome: "Planilha1", linhas: [[]] },
+    ]);
+    expect(r.aba).toBe("2 abas");
+    expect(r.itens.map((i) => [i.aba, i.descricao, i.quantidade])).toEqual([
+      ["JDTA", "JDTA DN 50", 40],
+      ["T FF", "T FF DN 50X50", 3],
+    ]);
+  });
+});

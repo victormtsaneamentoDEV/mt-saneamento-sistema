@@ -120,8 +120,11 @@ export function ImportarPlanilha() {
               </summary>
               <ul className="mt-2 space-y-1">
                 {c.rejeitadas.map((r) => (
-                  <li key={`${r.linha}-${r.motivo}`}>
-                    <span className="num font-semibold">Linha {r.linha}:</span> {r.motivo}
+                  <li key={`${r.aba}-${r.linha}-${r.motivo}`}>
+                    <span className="num font-semibold">
+                      {r.aba ? `${r.aba}, linha` : "Linha"} {r.linha}:
+                    </span>{" "}
+                    {r.motivo}
                   </li>
                 ))}
               </ul>
@@ -150,7 +153,7 @@ export function ImportarPlanilha() {
                     <td className="px-3 py-2">
                       <span className="block font-medium">{i.descricao}</span>
                       <span className="text-xs text-texto-suave">
-                        {i.codigo} · linha {i.linhas.join(", ")}
+                        {i.codigo} · {i.linhas.length === 1 && !/ /.test(i.linhas[0]!) ? "linha " : ""}{i.linhas.join(", ")}
                         {i.novo ? <span className="ml-1 rounded-full bg-marca px-1.5 py-0.5 text-[10px] font-bold text-sobre-marca">NOVO</span> : null}
                       </span>
                     </td>

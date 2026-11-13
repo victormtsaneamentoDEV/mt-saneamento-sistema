@@ -5,6 +5,8 @@
  */
 
 export interface LinhaEstoquePlanilha {
+  /** Aba de onde veio a linha (planilha com várias abas). */
+  aba?: string;
   /** Número da linha no Excel (1 = primeira linha). */
   linha: number;
   codigo: string | null;
@@ -26,13 +28,17 @@ export interface ColunasEncontradas {
   custo?: string;
   unidade?: string;
   categoria?: string;
+  /** Planilha de controle (ESTOQUE ATUAL + ENTRADA − SAÍDA = TOTAL). */
+  entrada?: string;
+  saida?: string;
+  total?: string;
 }
 
 export interface ResultadoPlanilhaEstoque {
   aba?: string;
   colunas: ColunasEncontradas;
   itens: LinhaEstoquePlanilha[];
-  rejeitadas: Array<{ linha: number; motivo: string }>;
+  rejeitadas: Array<{ linha: number; motivo: string; aba?: string }>;
 }
 
 type Campo = keyof ColunasEncontradas;
@@ -53,7 +59,8 @@ export function normalizarTexto(v: unknown): string {
  */
 const PADROES: Record<Campo, { aceita: RegExp[]; recusa?: RegExp }> = {
   codigo: { aceita: [/^COD(IGO)?\.?$/, /^COD(IGO)?\b/, /\bSKU\b|\bREF(ERENCIA)?\b/] },
-  descricao: { aceita: [/^DESCRI(CAO|C)/, /^(PRODUTO|ITEM|MATERIAL|NOME)\b/, /DESCRI/] },
+  // "DISCRIÇÃO" (com I) é como está na planilha de controle do estoque.
+  descricao: { aceita: [/^D[EI]SCRI(CAO|C)/, /^(PRODUTO|ITEM|MATERIAL|NOME)\b/, /D[EI]SCRI/] },
   marca: { aceita: [/^MARCA\b/, /^(FORNECEDOR|FABRICANTE)\b/] },
   quantidade: {
     aceita: [/CONTAD|CONTAGEM/, /^(QUANTIDADE|QTDE?|QTD\.?)\b/, /^(SALDO|ESTOQUE)\b/, /QUANT|QTD/],
@@ -62,6 +69,9 @@ const PADROES: Record<Campo, { aceita: RegExp[]; recusa?: RegExp }> = {
   custo: { aceita: [/^CUSTO\b/, /^(VALOR|PRECO|PRECO) UNIT/, /^(VALOR|PRECO|VLR)\b/], recusa: /TOTAL|VENDA/ },
   unidade: { aceita: [/^(UN|UND|UNID|UNIDADE|UM)\.?$/] },
   categoria: { aceita: [/^(CATEGORIA|GRUPO|FAMILIA|TIPO)\b/] },
+  entrada: { aceita: [/^ENTRADAS?$/] },
+  saida: { aceita: [/^SAIDAS?$/] },
+  total: { aceita: [/^TOTAL$/, /^SALDO FINAL$/] },
 };
 
 /** Lê número de célula: 12 · "12" · "1.250,5" · "R$ 1.250,50" · "12,5 un". Vazio → null; inválido → NaN. */
@@ -81,7 +91,7 @@ function acharColunas(cab: unknown[]): Partial<Record<Campo, number>> {
   const achou: Partial<Record<Campo, number>> = {};
   const usadas = new Set<number>();
   // Campos mais específicos primeiro, para "VALOR UNIT" não virar descrição etc.
-  for (const campo of ["quantidade", "custo", "marca", "unidade", "categoria", "codigo", "descricao"] as Campo[]) {
+  for (const campo of ["total", "entrada", "saida", "quantidade", "custo", "marca", "unidade", "categoria", "codigo", "descricao"] as Campo[]) {
     const { aceita, recusa } = PADROES[campo];
     for (const p of aceita) {
       const i = nomes.findIndex((n, idx) => n && !usadas.has(idx) && p.test(n) && !(recusa && recusa.test(n)));
@@ -119,7 +129,7 @@ export function lerPlanilhaEstoque(linhas: unknown[][], aba?: string): Resultado
   for (const [k, i] of Object.entries(cols)) colunas[k as Campo] = String(cab[i!] ?? "").trim();
 
   const itens: LinhaEstoquePlanilha[] = [];
-  const rejeitadas: Array<{ linha: number; motivo: string }> = [];
+  const rejeitadas: Array<{ linha: number; motivo: string; aba?: string }> = [];
   const texto = (l: unknown[], c?: number) => {
     if (c === undefined) return null;
     const v = l[c];
@@ -133,22 +143,35 @@ export function lerPlanilhaEstoque(linhas: unknown[][], aba?: string): Resultado
     const codigo = texto(l, cols.codigo);
     const descricao = texto(l, cols.descricao);
     if (!codigo && !descricao) continue; // linha de total, título etc.
-    const quantidade = cols.quantidade === undefined ? null : lerNumero(l[cols.quantidade]);
+    // Planilha de controle: a contagem é o TOTAL (estoque atual + entrada − saída). Se a linha não tem nada
+    // em estoque atual/entrada/saída, não foi contada (o TOTAL "0" vem só da fórmula).
+    const controle = cols.total !== undefined && (cols.entrada !== undefined || cols.saida !== undefined);
+    let quantidade: number | null;
+    if (controle) {
+      const partes = [cols.quantidade, cols.entrada, cols.saida].map((c) => (c === undefined ? null : lerNumero(l[c])));
+      if (partes.some((p) => p !== null && Number.isNaN(p))) quantidade = Number.NaN;
+      else if (partes.every((p) => p === null)) quantidade = null;
+      else {
+        const t = lerNumero(l[cols.total!]);
+        quantidade = t !== null && !Number.isNaN(t) ? t : (partes[0] ?? 0) + (partes[1] ?? 0) - (partes[2] ?? 0);
+      }
+    } else quantidade = cols.quantidade === undefined ? null : lerNumero(l[cols.quantidade]);
     const custo = cols.custo === undefined ? null : lerNumero(l[cols.custo]);
     if (quantidade !== null && Number.isNaN(quantidade)) {
-      rejeitadas.push({ linha: n, motivo: `Quantidade "${String(l[cols.quantidade!])}" não é um número.` });
+      rejeitadas.push({ linha: n, aba, motivo: `Quantidade "${String(l[cols.quantidade ?? cols.total!])}" não é um número.` });
       continue;
     }
     if (quantidade !== null && quantidade < 0) {
-      rejeitadas.push({ linha: n, motivo: "Quantidade negativa: a contagem não pode ser menor que zero." });
+      rejeitadas.push({ linha: n, aba, motivo: "Quantidade negativa: a contagem não pode ser menor que zero." });
       continue;
     }
     if (custo !== null && (Number.isNaN(custo) || custo < 0)) {
-      rejeitadas.push({ linha: n, motivo: `Custo "${String(l[cols.custo!])}" não é um valor válido.` });
+      rejeitadas.push({ linha: n, aba, motivo: `Custo "${String(l[cols.custo!])}" não é um valor válido.` });
       continue;
     }
     if (quantidade === null && custo === null) continue; // não contou nem tem custo: nada a fazer
     itens.push({
+      aba,
       linha: n,
       codigo,
       descricao,
@@ -162,15 +185,25 @@ export function lerPlanilhaEstoque(linhas: unknown[][], aba?: string): Resultado
   return { aba, colunas, itens, rejeitadas };
 }
 
-/** Escolhe a aba certa de um arquivo com várias: a primeira que tem cabeçalho reconhecido. */
+/**
+ * Lê TODAS as abas que têm cabeçalho reconhecido (planilha de controle do estoque tem uma aba por categoria)
+ * e junta os itens; cada item guarda a aba de onde veio. Abas sem cabeçalho (capa, resumo) são puladas.
+ */
 export function lerPlanilhaEstoqueAbas(abas: Array<{ nome: string; linhas: unknown[][] }>): ResultadoPlanilhaEstoque {
   let erro: Error | null = null;
+  const lidas: ResultadoPlanilhaEstoque[] = [];
   for (const a of abas) {
     try {
-      return lerPlanilhaEstoque(a.linhas, a.nome);
+      lidas.push(lerPlanilhaEstoque(a.linhas, a.nome.trim()));
     } catch (e) {
       erro ??= e as Error;
     }
   }
-  throw erro ?? new Error("Planilha vazia.");
+  if (!lidas.length) throw erro ?? new Error("Planilha vazia.");
+  return {
+    aba: lidas.length === 1 ? lidas[0]!.aba : `${lidas.length} abas`,
+    colunas: lidas[0]!.colunas,
+    itens: lidas.flatMap((r) => r.itens),
+    rejeitadas: lidas.flatMap((r) => r.rejeitadas),
+  };
 }
