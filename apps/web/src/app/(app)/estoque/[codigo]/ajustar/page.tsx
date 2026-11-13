@@ -136,7 +136,7 @@ export default async function Ajustar({
             />
           </section>
 
-          <section className="mb-6">
+          <section id="valor" className="mb-6 scroll-mt-20">
             <h2 className="mb-2 font-semibold">Valor (custo com IPI)</h2>
             <FormValor
               produtoId={p.id}

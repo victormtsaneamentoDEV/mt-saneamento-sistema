@@ -12,7 +12,7 @@ import { FormLancamento } from "./form";
 export const metadata: Metadata = { title: "Lançar" };
 export const dynamic = "force-dynamic";
 
-export default async function Lancar({ searchParams }: { searchParams: Promise<{ codigo?: string; tipo?: string }> }) {
+export default async function Lancar({ searchParams }: { searchParams: Promise<{ codigo?: string; tipo?: string; marca?: string }> }) {
   const sp = await searchParams;
   const s = await exigirSessaoAtiva();
   if (!lancaEstoque(s.papel)) redirect("/estoque");
@@ -56,6 +56,7 @@ export default async function Lancar({ searchParams }: { searchParams: Promise<{
         }}
         marcas={marcas ?? []}
         tipoInicial={tipo}
+        marcaInicial={(marcas ?? []).find((m) => m.id === Number(sp.marca))?.id ?? null}
       />
     </>
   );

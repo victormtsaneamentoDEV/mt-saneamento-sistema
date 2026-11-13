@@ -5470,5 +5470,14 @@
 "ipi": 0,
 "preco_sem_ipi": 183.33,
 "preco_com_ipi": 183.33
+},
+{
+"codigo": "FAN26-0609",
+"grupo": "LUVA",
+"descricao": "LUVA DE CORRER JM LONGA DN 100",
+"unidade": "UN",
+"ipi": 0,
+"preco_sem_ipi": 804.08,
+"preco_com_ipi": 804.08
 }
 ]

@@ -12,7 +12,15 @@ interface Opcao {
 }
 
 /** Busca com espera curta (não consulta a cada tecla) + chips de filtro + categoria. */
-export function BuscaEstoque({ filtros, categorias }: { filtros: Opcao[]; categorias: Array<{ id: number; nome: string }> }) {
+export function BuscaEstoque({
+  filtros,
+  categorias,
+  marcas = [],
+}: {
+  filtros: Opcao[];
+  categorias: Array<{ id: number; nome: string }>;
+  marcas?: Array<{ id: number; nome: string }>;
+}) {
   const router = useRouter();
   const caminho = usePathname();
   const params = useSearchParams();
@@ -20,6 +28,7 @@ export function BuscaEstoque({ filtros, categorias }: { filtros: Opcao[]; catego
   const [carregando, iniciar] = useTransition();
   const filtroAtual = params.get("filtro") ?? "";
   const categoriaAtual = params.get("cat") ?? "";
+  const marcaAtual = params.get("marca") ?? "";
 
   function urlCom(muda: Record<string, string>) {
     const p = new URLSearchParams(params.toString());
@@ -76,6 +85,22 @@ export function BuscaEstoque({ filtros, categorias }: { filtros: Opcao[]; catego
           );
         })}
       </div>
+      <div className="grid grid-cols-2 gap-2">
+      <label className="block">
+        <span className="sr-only">Marca</span>
+        <select
+          value={marcaAtual}
+          onChange={(e) => iniciar(() => router.replace(urlCom({ marca: e.target.value })))}
+          className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-3 text-sm"
+        >
+          <option value="">Todas as marcas</option>
+          {marcas.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.nome}
+            </option>
+          ))}
+        </select>
+      </label>
       <label className="block">
         <span className="sr-only">Categoria</span>
         <select
@@ -91,6 +116,7 @@ export function BuscaEstoque({ filtros, categorias }: { filtros: Opcao[]; catego
           ))}
         </select>
       </label>
+      </div>
     </div>
   );
 }

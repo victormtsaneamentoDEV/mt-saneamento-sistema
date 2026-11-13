@@ -32,3 +32,11 @@
 - Navegador:
   - `apps/web/e2e/fase2.cjs`: 13 verificações;
   - `apps/web/e2e/fluxo.cjs`: 14 verificações, para garantir que a Fase 1 não quebrou.
+
+## Filtro por marca (13/11/2026)
+
+- Na lista do Estoque há o seletor "Todas as marcas". Escolhendo uma, aparecem só os produtos que já tiveram entrada ou saída nessa marca (`buscar_estoque(..., marca_filtro)`, migração `20261113000025`).
+- Com a marca escolhida, cada linha mostra o saldo da marca e os atalhos:
+  - **Entrada** e **Saída** para quem lança estoque. Abrem o lançamento com a marca já marcada (`/estoque/lancar?...&marca=<id>`).
+  - **Custo** para quem vê custo e edita cadastro (admin, gerente, vendas). Abre o valor do produto (`/estoque/<código>/ajustar#valor`).
+- Teste: `e2e/estoque-marca.cjs`.

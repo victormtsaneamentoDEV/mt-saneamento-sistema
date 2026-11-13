@@ -1684,7 +1684,7 @@ export type Database = {
         }
       }
       buscar_estoque: {
-        Args: { categoria_filtro?: number; filtro?: string; termo?: string }
+        Args: { categoria_filtro?: number; filtro?: string; marca_filtro?: number; termo?: string }
         Returns: {
           ativo: boolean | null
           categoria: string | null

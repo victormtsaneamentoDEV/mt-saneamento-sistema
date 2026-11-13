@@ -36,7 +36,8 @@ secao("GIBAULT", "JUNTA GIBAULT ADAPTADORA LONGA FC X FF", [("DN 50 CL 20 X DN 5
 # p.6 — Luvas de correr
 secao("LUVA", "LUVA DE CORRER JE/JGS", [("DN 50",157.97),("DN 60",195.39),("DN 75",225.04),("DN 80",256.30),("DN 100",258.49),("DN 150",467.35),("DN 200",612.07),("DN 250",987.83),("DN 300",1120.15),("DN 350",1579.93),("DN 400",1690.85),("DN 500",3217.82),("DN 550",3781.73),("DN 600",4639.54)])
 secao("LUVA", "LUVA DE CORRER JM", [(f"DN {d}",p) for d,p in [(50,361.17),(60,382.06),(75,447.58),(80,480.61),(100,600.51),(125,709.13),(150,840.38),(200,1108.42),(250,1645.30),(300,1996.71),(350,2570.65),(400,3138.51),(450,3728.66),(500,4429.61),(550,6052.16),(600,6450.81),(700,8283.06),(800,16421.50),(900,24725.56)]])
-# JM LG: a linha "DN 700 R$ 804,08" (entre DN 80 e DN 125) parece erro de digitação da tabela; ficou de fora.
+# JM LG: a tabela traz "DN 700 R$ 804,08" entre DN 80 e DN 125 — pela posição e pelo preço é a DN 100 (erro de digitação).
+# Fica por último na lista (código FAN26-0609) para não mudar os códigos já importados.
 secao("LUVA", "LUVA DE CORRER JM LONGA", [(f"DN {d}",p) for d,p in [(80,651.92),(125,960.32),(150,1150.36),(200,1472.74),(250,2158.82),(300,2638.17),(350,3923.43),(400,4748.17),(450,5711.37),(500,6235.04),(600,7585.62),(700,10704.30)]])
 add("LUVA", "LUVA DE CORRER FOFO P/ TUBO PVC/PBA C/ ANEL LABIAL DN 75/DE 85", 181.94)
 # p.7 — Luva tripartida, curvas
@@ -84,6 +85,8 @@ for d,p in [("30 X 90 ARTICULADA LEVE",660.59),("30 X 100 (30 CM)",412.16),("30 
 for d,p in [("TAMPÃO T-9 REGISTRO",152.02),("TAMPÃO T-5 REGISTRO",131.37),("TAMPÃO TM-600 TAMPA 60 CM 40T",955.61),("TAMPÃO TM-600 TAMPA 60 CM 12T",797.23),("TAMPÃO T-600 LEVE TAMPA 50 CM",670.62),("TAMPÃO ELETRICIDADE T-33 PESADO",324.66),("TAMPÃO ELETRICIDADE T-27 LEVE",185.52)]:
     add("TAMPAO", d, p)
 secao("RALO", "RALO ABACAXI", [(f"DN {d}",p) for d,p in [(50,10.34),(75,14.42),(100,18.18),(150,36.04),(200,68.94),(250,183.33)]])
+
+add("LUVA", "LUVA DE CORRER JM LONGA DN 100", 804.08)  # ver nota da JM LG acima
 
 saida=[]; vistos=set()
 for n,(grupo,desc,preco) in enumerate(itens,1):

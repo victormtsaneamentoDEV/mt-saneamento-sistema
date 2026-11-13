@@ -45,6 +45,7 @@ export const GUIA: SecaoGuia[] = [
       "Chegou mercadoria com vários itens? Use Estoque, Em lote, e lance tudo de uma vez.",
       "No fim do dia, abra a Conferência do dia, confira os lançamentos e marque como conferido.",
       "Para corrigir a quantidade de um produto, abra o produto e toque em Ajuste. Sempre escreva o motivo.",
+      "Para ver uma marca só, escolha a marca no Estoque. Cada linha mostra o saldo dela e os botões Entrada e Saída, que já abrem com essa marca marcada.",
       "Na contagem geral, use Inventário: conte por produto e marca e finalize. O sistema faz os ajustes sozinho.",
       "O que já foi vendido aparece como “reservado” na ficha do produto. A saída é lançada sozinha quando o vendedor marca “Enviado”.",
       "Ficou sem internet? Use “Lançar sem internet” (aparece na faixa amarela). Os lançamentos ficam guardados e sobem sozinhos quando a internet volta.",

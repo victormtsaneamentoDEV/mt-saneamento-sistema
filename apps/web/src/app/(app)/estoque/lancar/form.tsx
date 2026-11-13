@@ -26,14 +26,17 @@ export function FormLancamento({
   produto,
   marcas,
   tipoInicial,
+  marcaInicial = null,
 }: {
   produto: ProdutoForm;
   marcas: Array<{ id: number; nome: string }>;
   tipoInicial: TipoLancamento;
+  /** Marca escolhida no filtro do estoque (vem pré-selecionada). */
+  marcaInicial?: number | null;
 }) {
   const [estado, acao, enviando] = useActionState(lancar, {});
   const [tipo, setTipo] = useState<TipoLancamento>(tipoInicial);
-  const [marca, setMarca] = useState<number | null>(() => marcaSugerida(tipoInicial, marcas, produto.porMarca));
+  const [marca, setMarca] = useState<number | null>(() => marcaInicial ?? marcaSugerida(tipoInicial, marcas, produto.porMarca));
   const [destino, setDestino] = useState<number | null>(null);
   const [motivo, setMotivo] = useState("");
   // Campos controlados: o React limpa campos não controlados depois de cada envio.
@@ -57,7 +60,7 @@ export function FormLancamento({
 
   function mudarTipo(t: TipoLancamento) {
     setTipo(t);
-    setMarca(marcaSugerida(t, marcas, produto.porMarca));
+    setMarca(marcaInicial ?? marcaSugerida(t, marcas, produto.porMarca));
     setDestino(null);
   }
 

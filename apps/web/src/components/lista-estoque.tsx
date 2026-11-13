@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, TriangleAlert } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, ChevronRight, CircleDollarSign, TriangleAlert } from "lucide-react";
 import type { ItemEstoque } from "@/lib/estoque";
 import { moeda, qtd } from "@/lib/formato";
 import { SeloStatus } from "./selo-status";
@@ -9,25 +9,66 @@ function porMarca(item: ItemEstoque): Array<[string, number]> {
   return Object.entries(pm);
 }
 
+/** Marca escolhida no filtro: mostra o saldo dela e atalhos de entrada/saída e custo. */
+export interface MarcaFiltro {
+  id: number;
+  nome: string;
+  lanca: boolean;
+  editaCusto: boolean;
+}
+
+function saldoNaMarca(item: ItemEstoque, marca: string): number {
+  return Number(((item.por_marca ?? {}) as Record<string, number>)[marca] ?? 0);
+}
+
+/** Botões Entrada / Saída / Custo de uma linha (só com marca escolhida). */
+function AtalhosMarca({ item, marca }: { item: ItemEstoque; marca: MarcaFiltro }) {
+  const cod = encodeURIComponent(item.codigo ?? "");
+  const botao =
+    "inline-flex min-h-9 items-center gap-1 rounded-lg border border-borda bg-superficie px-2.5 text-xs font-semibold hover:bg-superficie-2";
+  const lancar = (tipo: "ENTRADA" | "SAIDA") => `/estoque/lancar?codigo=${cod}&tipo=${tipo}&marca=${marca.id}`;
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {marca.lanca ? (
+        <>
+          <Link href={lancar("ENTRADA")} className={`${botao} text-ok`}>
+            <ArrowDownToLine className="size-3.5" aria-hidden /> Entrada
+          </Link>
+          <Link href={lancar("SAIDA")} className={`${botao} text-perigo`}>
+            <ArrowUpFromLine className="size-3.5" aria-hidden /> Saída
+          </Link>
+        </>
+      ) : null}
+      {marca.editaCusto ? (
+        <Link href={`/estoque/${cod}/ajustar#valor`} className={botao}>
+          <CircleDollarSign className="size-3.5" aria-hidden /> Custo
+        </Link>
+      ) : null}
+    </div>
+  );
+}
+
 export function ListaEstoque({
   itens,
   veCusto,
   reservados = {},
+  marca = null,
 }: {
   itens: ItemEstoque[];
   veCusto: boolean;
   reservados?: Record<string, number>;
+  marca?: MarcaFiltro | null;
 }) {
   if (!itens.length) {
     return (
       <p className="rounded-2xl border border-dashed border-borda p-8 text-center text-sm text-texto-suave">
-        Nada encontrado.
+        {marca ? `Nenhum produto com entrada ou saída na marca ${marca.nome} ainda.` : "Nada encontrado."}
       </p>
     );
   }
   return (
     <>
-      <TabelaEstoque itens={itens} veCusto={veCusto} reservados={reservados} />
+      <TabelaEstoque itens={itens} veCusto={veCusto} reservados={reservados} marca={marca} />
       <ul className="divide-y divide-borda overflow-hidden rounded-2xl border border-borda bg-superficie md:hidden">
         {itens.map((i) => (
           <li key={i.id}>
@@ -81,6 +122,14 @@ export function ListaEstoque({
                 aria-hidden
               />
             </Link>
+            {marca && (marca.lanca || marca.editaCusto) ? (
+              <div className="flex items-center justify-between gap-2 px-4 pb-3">
+                <span className="num text-xs text-texto-suave">
+                  {marca.nome}: <strong className="text-texto">{qtd(saldoNaMarca(i, marca.nome))}</strong>
+                </span>
+                <AtalhosMarca item={i} marca={marca} />
+              </div>
+            ) : null}
           </li>
         ))}
       </ul>
@@ -93,11 +142,14 @@ function TabelaEstoque({
   itens,
   veCusto,
   reservados,
+  marca,
 }: {
   itens: ItemEstoque[];
   veCusto: boolean;
   reservados: Record<string, number>;
+  marca: MarcaFiltro | null;
 }) {
+  const atalhos = Boolean(marca && (marca.lanca || marca.editaCusto));
   const th = "px-3 py-3 text-xs font-semibold text-texto-suave";
   const td = "px-3 py-2.5 border-t border-borda";
   return (
@@ -108,6 +160,7 @@ function TabelaEstoque({
             <th className={`${th} pl-4`}>Código</th>
             <th className={th}>Descrição</th>
             <th className={th}>Por marca</th>
+            {marca ? <th className={`${th} text-right`}>Saldo {marca.nome}</th> : null}
             <th className={`${th} text-right`}>Saldo</th>
             <th className={`${th} text-right`}>Reservado</th>
             <th className={`${th} text-right`}>Disponível</th>
@@ -116,6 +169,7 @@ function TabelaEstoque({
             {veCusto ? (
               <th className={`${th} pr-4 text-right`}>Valor</th>
             ) : null}
+            {atalhos ? <th className={`${th} pr-4`}>Lançar / custo</th> : null}
           </tr>
         </thead>
         <tbody>
@@ -154,6 +208,9 @@ function TabelaEstoque({
                     <span className="text-texto-suave">—</span>
                   )}
                 </td>
+                {marca ? (
+                  <td className={`${td} num text-right font-semibold`}>{qtd(saldoNaMarca(i, marca.nome))}</td>
+                ) : null}
                 <td className={`${td} num text-right font-semibold`}>
                   {qtd(i.saldo)}{" "}
                   <span className="text-xs font-normal text-texto-suave">
@@ -188,6 +245,11 @@ function TabelaEstoque({
                     ) : (
                       moeda(i.valor_total)
                     )}
+                  </td>
+                ) : null}
+                {atalhos && marca ? (
+                  <td className={`${td} pr-4`}>
+                    <AtalhosMarca item={i} marca={marca} />
                   </td>
                 ) : null}
               </tr>

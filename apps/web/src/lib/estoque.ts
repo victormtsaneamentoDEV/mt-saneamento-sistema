@@ -22,14 +22,20 @@ export function lerFiltro(v: string | undefined): Filtro | null {
   return (FILTROS as readonly string[]).includes(v ?? "") ? (v as Filtro) : null;
 }
 
-export async function buscarEstoque(params: { termo?: string; filtro?: Filtro | null; categoria?: number | null; pagina?: number }) {
+export async function buscarEstoque(params: {
+  termo?: string;
+  filtro?: Filtro | null;
+  categoria?: number | null;
+  marca?: number | null;
+  pagina?: number;
+}) {
   const supabase = await clienteServidor();
   const pagina = Math.max(1, params.pagina ?? 1);
   const de = (pagina - 1) * POR_PAGINA;
   const { data, count, error } = await supabase
     .rpc(
       "buscar_estoque",
-      { termo: params.termo || undefined, filtro: params.filtro ?? undefined, categoria_filtro: params.categoria ?? undefined },
+      { termo: params.termo || undefined, filtro: params.filtro ?? undefined, categoria_filtro: params.categoria ?? undefined, marca_filtro: params.marca ?? undefined },
       { count: "exact" },
     )
     .range(de, de + POR_PAGINA - 1);
@@ -55,6 +61,13 @@ export async function resumoEstoque(): Promise<ResumoEstoque> {
   const { data, error } = await supabase.rpc("resumo_estoque");
   if (error) throw new Error(`Erro ao carregar resumo: ${error.message}`);
   return data as unknown as ResumoEstoque;
+}
+
+/** Marcas ativas, na ordem de prioridade (PAM primeiro). */
+export async function listarMarcas() {
+  const supabase = await clienteServidor();
+  const { data } = await supabase.from("marcas").select("id, nome").eq("ativa", true).order("prioridade");
+  return data ?? [];
 }
 
 export async function listarCategorias() {
