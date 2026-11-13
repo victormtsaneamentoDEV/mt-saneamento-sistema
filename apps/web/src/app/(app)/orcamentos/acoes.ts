@@ -858,7 +858,7 @@ interface ItemTubo {
 
 /**
  * Tubo com flanges ACIMA DE DN 700 = Angolini, por metro (Victor, 12/11/2026): R$/m × L + flanges + usinagem × 1,3,
- * sem IPI, × 1,2. Valores da configuração `tubos_angolini` (aba "TUBOS - ANGOLINI" da planilha); padrão no pacote regras.
+ * sem IPI, × 1,6 (padrão; configuração `multiplicador_tubo_angolini`). Valores da configuração `tubos_angolini` (aba "TUBOS - ANGOLINI" da planilha); padrão no pacote regras.
  */
 async function calcularTuboAngolini(
   p: PedidoTubo,

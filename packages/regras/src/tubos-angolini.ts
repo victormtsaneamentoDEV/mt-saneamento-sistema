@@ -3,13 +3,13 @@
  * "TUBOS - ANGOLINI Esgoto" da planilha comercial (linhas DN / PF / FF):
  *
  *   custo = R$ por metro × L (m) + flanges + usinagem × 1,3          (Angolini é sem IPI)
- *   venda = custo × 1,2                                              (coluna M da planilha)
+ *   venda = custo × 1,6   (padrão desde 13/11/2026, pedido do Victor; a coluna M da planilha usa × 1,2)
  *
  * DN 700 é PAM (fabricação nossa). A planilha não tem custo de aba de vedação: tubo com aba acima de DN 700
  * precisa de cotação da Angolini.
  */
 export const DNS_ANGOLINI = [800, 900, 1000, 1200] as const;
-export const MULTIPLICADOR_TUBO_ANGOLINI = 1.2;
+export const MULTIPLICADOR_TUBO_ANGOLINI = 1.6;
 export const FATOR_USINAGEM_ANGOLINI = 1.3;
 
 export interface CustoAngoliniDn {

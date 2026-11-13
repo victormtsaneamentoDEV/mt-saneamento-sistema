@@ -60,8 +60,8 @@ Responda sempre em português simples. O Victor é de vendas, não programador.
     - linha **PF**: o mesmo, com 1 flange.
   - Converta o comprimento do cliente para **metros** (coluna "L"). Ex.: 1.810 mm → 1,81.
   - Fórmula: **PREÇO = R$/m × L + flanges (B) + usinagem (C) × 1,3**. A coluna C/IPI da planilha não se usa: a Angolini é sem IPI.
-  - No sistema, o custo é o **PREÇO (sem IPI)**, lançado como item avulso da Angolini, material FF, **IPI 0** e **multiplicador × 1,2** (coluna M da planilha, `=I × 1,2`; aqui sobre o PREÇO sem IPI, porque a Angolini é sem IPI). **Não use × 1,5 nesses tubos.**
-  - Ex.: DN 800 FF, L = 1,40 m → custo 18.238,51 → venda R$ 21.887.
+  - No sistema, o custo é o **PREÇO (sem IPI)**, lançado como item avulso da Angolini, material FF, **IPI 0** e **multiplicador × 1,6** (padrão desde 13/11/2026, pedido do Victor; antes era × 1,2 como a coluna M da planilha). É sobre o PREÇO sem IPI, porque a Angolini é sem IPI.
+  - Ex.: DN 800 FF, L = 1,40 m → custo 18.238,51 → venda R$ 29.182.
   - **Não** use a fórmula de tubo fabricado MT (K9 PAM + flange + solda × 1,05) para esses tubos.
 - **DN 700 é PAM** (Victor, 12/11/2026): tubo DN 700 sai como fabricação nossa (K9 PAM + flange + solda × 1,05, × 1,4). Em peça longa a PAM fica bem mais barata que a Angolini (DN 700 FF 4 m: PAM R$ 31.008 × Angolini R$ 36.353).
 - Acessórios (arruelas de borracha com alma metálica ABMF, tampões PAMREX) não entram na regra de conexões: use a PAM. **Parafusos não:** use o conjunto MSM do estoque, e não o kit PBFW da PAM (veja "Parafusos" abaixo).
@@ -124,7 +124,7 @@ preço unitário (com IPI) = ARREDONDAR PARA CIMA( arredondar_4_casas( custo_com
   | Tubo fabricado | **1,4** (configuração `multiplicador_fabricado`) |
   | Anéis (ABF, com alma, junta mecânica) | **2**, próprio do produto, e não muda com o "multiplicador para todos" |
   | **Parafusos** (conjunto c/ porca e 2 arruelas) | **1,6**, próprio do produto (Victor, 12/11/2026), e não muda com o "multiplicador para todos" |
-  | Tubo / toco Angolini acima de DN 700 (aba "TUBOS - ANGOLINI") | **1,2** sobre o PREÇO sem IPI |
+  | Tubo / toco Angolini acima de DN 700 (aba "TUBOS - ANGOLINI") | **1,6** sobre o PREÇO sem IPI (configuração `multiplicador_tubo_angolini`; era 1,2 até 12/11/2026) |
   | Negociado | Qualquer valor por item (já se usou 1,45, 1,35 e 1,33) |
 
 - **Desconto:** de 0% a **5%**, só número inteiro, por item ou para todos. O banco recusa mais que 5%. Se precisar de mais, baixe o multiplicador.
