@@ -25,23 +25,21 @@ const ok = (m) => { n++; console.log("ok", m); };
     await quadro.getByText("R$ 111,65").first().waitFor();
     await quadro.evaluate((d) => { d.open = true; });
     const t = await quadro.innerText();
-    for (const v of ["R$ 2.400,00", "R$ 1.600,00", "R$ 15,60", "R$ 72,00", "R$ 48,75", "R$ 240,00", "DIFAL: zero"]) assert.ok(t.includes(v), `${v} em ${t}`);
+    for (const v of ["R$ 2.400,00", "R$ 1.600,00", "R$ 15,60", "R$ 72,00", "R$ 48,75", "R$ 240,00"]) assert.ok(t.includes(v), `${v} em ${t}`);
     ok("resultado líquido sem DIFAL: R$ 111,65 (IPI só na curva; válvula sem IPI)");
 
-    // Não contribuinte em PE: DIFAL 20,5% − 12% = 8,5% por dentro → 1.500 ÷ 0,915 = 1.639,34 → R$ 1.640; 900 → R$ 984.
+    // Não contribuinte em PE: sem DIFAL desde 16/11/2026 — preços não mudam (o ICMS só pesa com os encargos ligados).
     await page.getByLabel("UF").fill("PE");
     await page.getByLabel("Cliente é contribuinte de ICMS?").selectOption("nao");
     await page.getByRole("button", { name: /Salvar/ }).last().click();
-    await page.getByText(/1 UN × R\$ 1\.640,00/).waitFor();
-    await page.getByText(/1 UN × R\$ 984,00/).waitFor();
-    ok("não contribuinte em PE: preços com DIFAL de 8,5% por dentro (R$ 1.640 e R$ 984)");
     const q2 = page.locator("details", { hasText: "Resultado líquido" });
-    await q2.getByText("R$ 48,36").first().waitFor();
+    await q2.getByText("ICMS no preço").first().waitFor();
+    await page.getByText(/1 UN × R\$ 1\.500,00/).waitFor();
+    await page.getByText(/1 UN × R\$ 900,00/).waitFor();
     await q2.evaluate((d) => { d.open = true; });
     const t2 = await q2.innerText();
-    // nota 2.624 → DIFAL 223,04
-    assert.ok(t2.includes("R$ 2.624,00") && t2.includes("R$ 223,04") && t2.includes("DIFAL de 8,5%"), t2);
-    ok("quadro mostra a linha do DIFAL (R$ 223,04 sobre a nota de R$ 2.624) e o lucro cai para R$ 48,36");
+    assert.ok(!t2.includes("DIFAL de") && t2.includes("R$ 111,65"), t2);
+    ok("não contribuinte em PE: sem DIFAL, preços continuam R$ 1.500 e R$ 900");
 
     // Volta para contribuinte: preços originais.
     await page.getByLabel("Cliente é contribuinte de ICMS?").selectOption("sim");

@@ -20,13 +20,13 @@ export function QuadroResultado({
   encargosNoPreco: boolean;
   contribuinte: boolean | null;
 }) {
-  const faltaContribuinte = contribuinte === null && !!uf && uf.toUpperCase() !== "MT";
+  const faltaContribuinte = contribuinte === null && encargosNoPreco;
   const cor = r.situacao === "prejuizo" ? "text-perigo" : r.situacao === "abaixo" ? "text-alerta" : "text-ok";
   return (
     <Cartao className="mb-4 p-4">
       {faltaContribuinte ? (
         <p className="mb-3 rounded-lg bg-alerta-fundo px-3 py-2 text-sm font-medium text-alerta">
-          Entrega em {uf}: informe se o cliente é contribuinte de ICMS (em “Cliente, entrega e condições”). Se não for, o DIFAL entra no preço.
+          Informe se o cliente é contribuinte de ICMS (em “Cliente, entrega e condições”). Se for, o ICMS sai do preço.
         </p>
       ) : null}
       <details>
@@ -67,8 +67,10 @@ export function QuadroResultado({
         </table>
         <p className="mt-2 text-xs text-texto-suave">
           {difal > 0
-            ? `Cliente não contribuinte (${uf}): DIFAL de ${pct(difal)} já está somado em todos os preços.`
-            : "DIFAL: zero (cliente contribuinte, não informado ou entrega em MT)."}{" "}
+            ? `DIFAL de ${pct(difal)}${uf ? ` (${uf})` : ""} somado nos preços.`
+            : contribuinte
+              ? "Cliente contribuinte de ICMS: sem ICMS no preço."
+              : "Cliente não contribuinte (ou não informado): ICMS no preço."}{" "}
           {encargosNoPreco
             ? "Impostos, frete, despesas e o lucro já estão somados nos preços."
             : "Impostos, frete e despesas NÃO estão somados nos preços (ligue no cabeçalho para somar)."}{" "}

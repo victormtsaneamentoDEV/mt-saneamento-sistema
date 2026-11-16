@@ -142,6 +142,8 @@ preço unitário (com IPI) = ARREDONDAR PARA CIMA( arredondar_4_casas( custo_com
 
 ---
 
+> **Atualização 16/11/2026 (Victor):** o DIFAL **não entra mais no preço** em nenhum caso. O campo "Cliente é contribuinte de ICMS?" só muda o ICMS: **contribuinte → sem ICMS (3%) no preço; não contribuinte ou não informado → com ICMS.** O texto abaixo sobre DIFAL ficou só como histórico.
+
 ## 3.1 DIFAL e resultado líquido (Marco e Victor, 13/11/2026)
 
 **Sempre pergunte (ou descubra) duas coisas:** o cliente é **contribuinte de ICMS**? E para **qual estado** vai a mercadoria (UF de entrega)?
