@@ -8,6 +8,12 @@ const assert = require("node:assert/strict");
 const URL_BASE = process.env.E2E_URL ?? "http://localhost:3000";
 let n = 0;
 const ok = (m) => { n++; console.log("ok", m); };
+// Salva o cabeçalho e espera terminar (sem isso, um "Salvar" seguido de outro se perde quando o preço não muda).
+async function salvar(page) {
+  await page.getByRole("button", { name: /Salvar cliente/ }).click();
+  await page.getByRole("button", { name: "Salvando…" }).waitFor({ timeout: 3000 }).catch(() => {});
+  await page.getByRole("button", { name: "Salvar cliente e condições" }).waitFor();
+}
 
 (async () => {
   const browser = await chromium.launch();
@@ -31,7 +37,7 @@ const ok = (m) => { n++; console.log("ok", m); };
     // Não contribuinte em PE: sem DIFAL desde 16/11/2026 — preços não mudam (o ICMS só pesa com os encargos ligados).
     await page.getByLabel("UF").fill("PE");
     await page.getByLabel("Cliente é contribuinte de ICMS?").selectOption("nao");
-    await page.getByRole("button", { name: /Salvar/ }).last().click();
+    await salvar(page);
     const q2 = page.locator("details", { hasText: "Resultado líquido" });
     await q2.getByText("ICMS no preço").first().waitFor();
     await page.getByText(/1 UN × R\$ 1\.500,00/).waitFor();
@@ -43,7 +49,7 @@ const ok = (m) => { n++; console.log("ok", m); };
 
     // Volta para contribuinte: preços originais.
     await page.getByLabel("Cliente é contribuinte de ICMS?").selectOption("sim");
-    await page.getByRole("button", { name: /Salvar/ }).last().click();
+    await salvar(page);
     await page.getByText(/1 UN × R\$ 1\.500,00/).waitFor();
     await page.getByText(/1 UN × R\$ 900,00/).waitFor();
     ok("contribuinte: preços voltam a R$ 1.500 e R$ 900");
@@ -52,7 +58,7 @@ const ok = (m) => { n++; console.log("ok", m); };
     // CONTRIBUINTE (sem ICMS desde 16/11/2026): curva 0,65+3+3,25+10+10+10 = 36,9% → 1.000 ÷ 0,631 = R$ 1.585;
     // válvula (sem IPI) 33,65% → 600 ÷ 0,6635 = R$ 905.
     await page.getByLabel("Somar impostos, frete, despesas e lucro de 10% nos preços").check();
-    await page.getByRole("button", { name: /Salvar/ }).last().click();
+    await salvar(page);
     await page.getByText(/1 UN × R\$ 1\.585,00/).waitFor();
     await page.getByText(/1 UN × R\$ 905,00/).waitFor();
     // Conta aberta do item: custo 1.000 + impostos 109,37 (sem ICMS) + frete 158,50 + despesas 158,50 + lucro 158,63 (10%) = 1.585
