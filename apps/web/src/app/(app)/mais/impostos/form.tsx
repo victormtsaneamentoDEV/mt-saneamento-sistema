@@ -14,7 +14,6 @@ const ROTULOS: Array<[keyof ConfigResultado, string, string?]> = [
   ["ipi_parafuso", "IPI dos parafusos"],
   ["frete_cif", "Frete (só CIF)"],
   ["despesas", "Despesas da empresa"],
-  ["icms_interestadual", "ICMS interestadual de MT", "para o DIFAL"],
   ["meta_lucro", "Lucro líquido na nota", "somado no preço dos orçamentos novos; abaixo disso fica amarelo"],
 ];
 
@@ -41,17 +40,11 @@ export function FormImpostos({ cfg, uf, ufs, pode }: { cfg: ConfigResultado; uf:
           <span className="mt-0.5 block text-xs font-normal text-texto-suave">Parafuso sempre usa o IPI dos parafusos.</span>
         </label>
       </fieldset>
-      <fieldset disabled={!pode}>
-        <legend className="mb-2 text-sm font-semibold">ICMS interno por estado (%) — para o DIFAL</legend>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-          {ufs.map((u) => (
-            <label key={u} className="block text-xs font-semibold">
-              {u}
-              <input name={`uf_${u}`} defaultValue={n(uf[u] ?? 0)} inputMode="decimal" className={campo} />
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      {/* DIFAL fora do preço desde 16/11/2026: ICMS por estado e interestadual ficam guardados, sem aparecer na tela. */}
+      <input type="hidden" name="icms_interestadual" value={n(cfg.icms_interestadual)} />
+      {ufs.map((u) => (
+        <input key={u} type="hidden" name={`uf_${u}`} value={n(uf[u] ?? 0)} />
+      ))}
       {pode ? (
         <Botao type="submit" className="w-full" disabled={salvando}>
           {salvando ? "Salvando…" : "Salvar"}

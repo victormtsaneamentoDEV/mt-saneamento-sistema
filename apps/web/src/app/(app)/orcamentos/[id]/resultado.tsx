@@ -33,7 +33,7 @@ export function QuadroResultado({
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
           <span>
             <span className="block text-sm font-semibold">Resultado líquido</span>
-            <span className="text-xs text-texto-suave">depois de impostos, frete e despesas · toque para ver a conta</span>
+            <span className="text-xs text-texto-suave">depois de impostos, frete, despesas e comissão · toque para ver a conta</span>
           </span>
           <span className="text-right">
             <span className={cx("num block text-lg font-bold", cor)}>{moeda(r.lucro)}</span>

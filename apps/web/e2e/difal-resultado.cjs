@@ -73,8 +73,9 @@ async function salvar(page) {
     await page.goto(`${URL_BASE}/mais/impostos`);
     await page.getByRole("heading", { name: "Impostos e custos" }).waitFor();
     assert.equal(await page.getByRole("button", { name: "Salvar" }).count(), 0, "vendas não salva impostos");
-    assert.equal(await page.getByRole("textbox", { name: "PE", exact: true }).inputValue(), "20,5");
-    ok("tela de impostos: vendas vê e não altera; PE 20,5%");
+    assert.equal(await page.getByRole("textbox", { name: "PIS (%)" }).inputValue(), "0,65");
+    assert.equal(await page.getByRole("textbox", { name: "PE", exact: true }).count(), 0, "ICMS por estado não aparece (DIFAL fora do preço)");
+    ok("tela de impostos: vendas vê e não altera; PIS 0,65%; sem tabela de ICMS por estado");
     console.log(`difal-resultado: ${n} verificações ok`);
   } finally {
     await browser.close();

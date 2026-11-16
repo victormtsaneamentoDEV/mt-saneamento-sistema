@@ -39,9 +39,9 @@ export async function salvarImpostos(_: unknown, fd: FormData): Promise<{ erro?:
   const supabase = await clienteServidor();
   const { error } = await supabase.from("configuracoes").upsert([
     { chave: "resultado_liquido", valor: cfg as never, descricao: "Percentuais do resultado líquido do orçamento (fração da nota de venda)" },
-    { chave: "icms_interno_uf", valor: uf as never, descricao: "Alíquota interna (modal) de ICMS por estado, para o DIFAL — conferir com a contabilidade" },
+    { chave: "icms_interno_uf", valor: uf as never, descricao: "Alíquota interna (modal) de ICMS por estado (guardada; o DIFAL não entra no preço desde 16/11/2026)" },
   ]);
   if (error) return { erro: "Não foi possível salvar." };
   revalidatePath("/mais/impostos");
-  return { ok: "Salvo. O resultado líquido já usa os novos valores; o DIFAL novo vale quando o orçamento for salvo de novo." };
+  return { ok: "Salvo. Os orçamentos usam os novos valores quando forem salvos de novo." };
 }

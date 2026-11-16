@@ -21,8 +21,8 @@ export default async function Impostos() {
     <>
       <Titulo voltar="/mais">Impostos e custos</Titulo>
       <p className="mb-4 text-sm text-texto-suave">
-        Percentuais usados no <strong className="text-texto">Resultado líquido</strong> de cada orçamento, sempre sobre o valor da nota de venda. A
-        comissão ainda não entra.
+        Percentuais somados no preço dos orçamentos novos e usados no <strong className="text-texto">Resultado líquido</strong>, sempre sobre o
+        valor da nota de venda. A comissão do vendedor é escolhida em cada orçamento.
       </p>
       {s.papel !== "admin" ? (
         <div className="mb-4">
@@ -32,9 +32,6 @@ export default async function Impostos() {
       <Cartao className="p-4">
         <FormImpostos cfg={lerConfigResultado(m.get("resultado_liquido"))} uf={uf} ufs={UFS} pode={s.papel === "admin"} />
       </Cartao>
-      <p className="mt-3 text-xs text-texto-suave">
-        As alíquotas internas de ICMS por estado mudam de tempos em tempos e podem ter adicional de fundo de pobreza: confira com a contabilidade.
-      </p>
     </>
   );
 }

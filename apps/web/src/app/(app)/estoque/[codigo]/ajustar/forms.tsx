@@ -150,7 +150,7 @@ export function FormCadastro({
           onChange={set("multiplicador")}
           inputMode="decimal"
           placeholder="vazio = o do orçamento (1,5)"
-          ajuda="Preço de venda = custo × multiplicador, arredondado para cima. Ex.: anel ABF = 2."
+          ajuda="Vale só para orçamentos sem 'Somar impostos… nos preços' (os anteriores a 13/11). Nos novos, o preço vem dos encargos e do lucro de 10%."
         />
         <Campo
           rotulo="IPI (%)"

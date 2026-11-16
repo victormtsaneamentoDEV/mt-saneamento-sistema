@@ -27,7 +27,7 @@ export const GUIA: SecaoGuia[] = [
     passos: [
       "Para começar um orçamento, vá em Orçamentos, toque em Novo e escolha o cliente (ou cadastre um).",
       "Coloque os itens pela busca (tabelas e estoque), por Tubo fabricado, Item avulso, Importar planilha ou Montar com IA.",
-      "O preço já vem calculado: custo vezes o multiplicador, arredondado para cima.",
+      "O preço já vem calculado: custo mais impostos, frete, despesas, comissão e o lucro de 10%, arredondado para cima.",
       "Para dar desconto, use “Desconto para todos” ou abra o item. Vai até 5% e cada item mantém o seu multiplicador.",
       "Confira as condições, abra o PDF e mande para o cliente. Depois marque “Marcar como enviado”.",
       "Cliente fechou? Toque em “Aprovado (vendeu)”. O pedido abre sozinho e o que tem em estoque já fica reservado.",

@@ -120,3 +120,10 @@ O produto ganha a marcação "controla estoque". Assim dá para orçar qualquer 
 - Lucro fixo de 10% da nota (13/11/2026): `meta_lucro` entra nos encargos; item novo em orçamento com a chave nasce com multiplicador 1 (cópia de versão mantém, via `mt.copiando_versao`). Ligar a chave põe multiplicador 1 em todos os itens; desligar volta ao multiplicador do orçamento. Desconto continua.
 - Comissão do vendedor (13/11/2026): `orcamentos.comissao` (padrão 2%; 0/1/2/3% no cabeçalho), somada nos encargos do preço e mostrada no resultado líquido.
 - Cliente contribuinte de ICMS (16/11/2026, Victor): o ICMS sai dos encargos do preço e do resultado líquido. Confirmar com a contabilidade que a MT não paga esse ICMS nessas vendas.
+
+## 16/11/2026 — DIFAL fora do preço; contribuinte só tira o ICMS
+
+- Victor: "se a pessoa for contribuinte tiraria o ICMS e se não for deixaria". O DIFAL não entra mais no preço em nenhum caso (`item_aplicar_difal` grava `difal = 0`; migração `20261116000034_sem_difal_no_preco.sql`).
+- O campo "Cliente é contribuinte de ICMS?" só muda o ICMS: contribuinte → sem ICMS nos encargos; não contribuinte ou não informado → com ICMS (12% com redução de 75% = 3%).
+- A tabela de ICMS por estado e o ICMS interestadual saíram da tela Mais → Impostos e custos, mas continuam guardados na configuração.
+- O multiplicador do produto só vale em orçamentos sem a chave "Somar impostos… nos preços"; nos novos, todo item nasce com multiplicador 1.
