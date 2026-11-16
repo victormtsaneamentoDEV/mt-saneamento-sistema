@@ -141,3 +141,8 @@ O produto ganha a marcação "controla estoque". Assim dá para orçar qualquer 
 - Estoque mínimo 100 nos anéis ABF e anéis JGS (gera o aviso de repor). Alma metálica e junta mecânica ficaram em 5.
 - `CLAUDE.md` na raiz guarda as regras ensinadas pelo Victor; toda regra nova entra nele.
 - 16/11/2026 (correção do Victor): toco/tubo com medida volta a ser por **quantidade (UN)**, com "L=…" na descrição como no pedido; a conversão para metro da migração 37 foi desfeita (migração 39).
+
+## 16/11/2026 — Flanges dos tubos fabricados saem do estoque
+
+- Victor: "vou colocar flange que a gente usa nos tubos; dá para marcar como saída quando pedirem tubos que vão flange?"
+- `aprovar_orcamento` (migração 40): tubo fabricado (TFL/TFP/TFJGS, com aba +1) gera a linha "FLANGE … — p/ tubo do item N" no pedido, com reserva; a baixa acontece no Enviado. Flange = produto da categoria FLANGE AVULSO com o DN e a PN (da descrição). Sem flange cadastrada para o DN, o evento do pedido avisa.

@@ -49,6 +49,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - Sem PAM: BASE 2026 (Cadastrobase "R$ unit. c/ IPI"; hidrômetros pela aba LAO: multijato s/ conexão, Woltman
   c/ conexão). Não mexer em itens da planilha atualizada da PAM/Angolini na BASE.
 - Anéis de junta mecânica: custo ainda pendente (estão com o do anel JGS/AGSSBR); o Victor vai buscar o valor.
+- Flanges dos tubos fabricados saem do estoque: ao aprovar o orçamento, cada tubo com flange gera no pedido a linha
+  "FLANGE … — p/ tubo do item N" (reserva; saída no Enviado). Flanges por tubo: flange-flange 2, flange-ponta/bolsa 1,
+  aba +1. Produto achado pela categoria FLANGE AVULSO + DN + PN da descrição (migração 40).
 - Lista do estoque em ordem alfanumérica (DN 50, 80, 100…), collation `public.alfanumerica`.
 - Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); demais 5.
 - Planilha de contagem do Leandro: aplicar diferenças só se não houve movimento depois da contagem; nunca
