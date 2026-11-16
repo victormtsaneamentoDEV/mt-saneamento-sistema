@@ -41,3 +41,8 @@ export function ehAdmin(papel: Papel | null | undefined): boolean {
 export function ehPapel(v: unknown): v is Papel {
   return typeof v === "string" && (PAPEIS as string[]).includes(v);
 }
+
+/** Quem registra compras (pedido de reposição ao fornecedor): Admin, Gerente, Vendas e Estoque. */
+export function registraCompra(papel: Papel | null | undefined): boolean {
+  return papel === "admin" || papel === "gerente" || papel === "vendas" || papel === "estoque";
+}

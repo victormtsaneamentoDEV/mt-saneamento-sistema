@@ -65,6 +65,100 @@ export type Database = {
         }
         Relationships: []
       }
+      compra_itens: {
+        Row: {
+          compra_id: number
+          custo_com_ipi: number | null
+          id: number
+          marca_id: number
+          ordem: number
+          produto_id: string
+          quantidade: number
+          recebido: number
+        }
+        Insert: {
+          compra_id: number
+          custo_com_ipi?: number | null
+          id?: never
+          marca_id: number
+          ordem: number
+          produto_id: string
+          quantidade: number
+          recebido?: number
+        }
+        Update: {
+          compra_id?: number
+          custo_com_ipi?: number | null
+          id?: never
+          marca_id?: number
+          ordem?: number
+          produto_id?: string
+          quantidade?: number
+          recebido?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "compra_itens_compra_id_fkey"
+            columns: ["compra_id"]
+            isOneToOne: false
+            referencedRelation: "compras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "compra_itens_marca_id_fkey"
+            columns: ["marca_id"]
+            isOneToOne: false
+            referencedRelation: "marcas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "compra_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      compras: {
+        Row: {
+          cancelada_em: string | null
+          criado_em: string
+          criado_por: string | null
+          fornecedor: string
+          id: number
+          observacoes: string | null
+          pedido_fornecedor: string | null
+          previsao: string | null
+          recebida_em: string | null
+          status: Database["public"]["Enums"]["status_compra"]
+        }
+        Insert: {
+          cancelada_em?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          fornecedor: string
+          id?: never
+          observacoes?: string | null
+          pedido_fornecedor?: string | null
+          previsao?: string | null
+          recebida_em?: string | null
+          status?: Database["public"]["Enums"]["status_compra"]
+        }
+        Update: {
+          cancelada_em?: string | null
+          criado_em?: string
+          criado_por?: string | null
+          fornecedor?: string
+          id?: never
+          observacoes?: string | null
+          pedido_fornecedor?: string | null
+          previsao?: string | null
+          recebida_em?: string | null
+          status?: Database["public"]["Enums"]["status_compra"]
+        }
+        Relationships: []
+      }
       clientes: {
         Row: {
           contribuinte_icms: boolean | null
@@ -1372,6 +1466,14 @@ export type Database = {
       }
     }
     Views: {
+      compras_a_caminho: {
+        Row: {
+          a_caminho: number | null
+          compras: number[] | null
+          produto_id: string | null
+        }
+        Relationships: []
+      }
       custos_vigentes: {
         Row: {
           custo_com_ipi: number | null
@@ -1695,6 +1797,21 @@ export type Database = {
       }
     }
     Functions: {
+      cancelar_compra: { Args: { compra: number }; Returns: undefined }
+      criar_compra: {
+        Args: {
+          fornecedor: string
+          itens: Json
+          observacoes?: string
+          pedido_fornecedor?: string
+          previsao?: string
+        }
+        Returns: number
+      }
+      receber_compra: {
+        Args: { compra: number; itens: Json; nota: string }
+        Returns: number
+      }
       aplicar_custos_tabela: { Args: { tabela: number }; Returns: number }
       apagar_orcamento: { Args: { orc: number }; Returns: number }
       aprovar_orcamento: { Args: { orc: number }; Returns: number }
@@ -2092,6 +2209,7 @@ export type Database = {
         | "logistica"
         | "leitura"
       situacao_item_pedido: "PENDENTE" | "ESTOQUE" | "ENCOMENDAR" | "FABRICAR"
+      status_compra: "PEDIDO" | "PARCIAL" | "RECEBIDA" | "CANCELADA"
       status_inventario: "ABERTO" | "FINALIZADO" | "CANCELADO"
       status_orcamento:
         | "RASCUNHO"
@@ -2255,6 +2373,7 @@ export const Constants = {
         "leitura",
       ],
       situacao_item_pedido: ["PENDENTE", "ESTOQUE", "ENCOMENDAR", "FABRICAR"],
+      status_compra: ["PEDIDO", "PARCIAL", "RECEBIDA", "CANCELADA"],
       status_inventario: ["ABERTO", "FINALIZADO", "CANCELADO"],
       status_orcamento: [
         "RASCUNHO",

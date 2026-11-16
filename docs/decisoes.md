@@ -148,3 +148,10 @@ O produto ganha a marcação "controla estoque". Assim dá para orçar qualquer 
 - `aprovar_orcamento` (migração 40): tubo fabricado (TFL/TFP/TFJGS, com aba +1) gera a linha "FLANGE … — p/ tubo do item N" no pedido, com reserva; a baixa acontece no Enviado. Flange = produto da categoria FLANGE AVULSO com o DN e a PN (da descrição). Sem flange cadastrada para o DN, o evento do pedido avisa.
 - 16/11/2026 (correção do Victor): flange-flange usa 2 flanges e flange-ponta 1; a aba de vedação não conta. Produtos ganharam o campo PN (269 preenchidos pelo código PAM ou pela descrição), visível na lista e na ficha do estoque e editável no Ajuste (migração 41).
 - 16/11/2026: código do produto passou a ser o código SAP da PAM (379 produtos; antigo em `codigo_original`). Gatilho `produto_codigo_segue_sap` (migração 42) faz o mesmo quando o SAP é preenchido no Ajuste; a tela vai para o endereço novo.
+
+## 16/11/2026 — Compras (reposição do estoque)
+
+- Victor: "uma aba para fazer pedidos para abastecer o estoque; como não chegou ainda, fica como algo para ver que já pediu; quando chegar, lançar entrada automática no estoque".
+- Tabelas `compras` e `compra_itens` (migração 43); visão `compras_a_caminho`; funções `criar_compra`, `receber_compra` (ENTRADA com motivo "Compra nº X — fornecedor" e a NF; parcial vira "Chegou parte") e `cancelar_compra`.
+- Telas: Estoque → Compras (a caminho / recebidas), Nova compra (fornecedor, nº do pedido, previsão, itens com marca e custo opcional), compra (receber com NF, cancelar). Ficha do produto mostra o que está a caminho. Teste e2e `compras.cjs`.
+- Pendente: PDF do pedido ao fornecedor no template que o Victor vai mandar.

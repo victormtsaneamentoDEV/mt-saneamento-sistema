@@ -56,6 +56,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   `codigo_original`). Preencher o SAP no Ajuste troca o código sozinho (gatilho, migração 42), se não colidir.
 - Produto tem campo **PN** (`produtos.pn`: 10, 10/16, 16, 25…), mostrado como etiqueta na lista e na ficha do
   estoque. Preenchido pelo código PAM ou pelo "PN" da descrição; JGS/anéis ficam sem PN.
+- **Compras** (Estoque → Compras): pedido ao fornecedor fica "a caminho" (aparece na ficha do produto); ao chegar,
+  "Lançar entrada" com a NF dá ENTRADA no estoque (aceita parcial). Cria: Admin/Gerente/Vendas/Estoque; recebe:
+  Admin/Gerente/Estoque (migração 43). O Victor vai mandar o template de pedido ao fornecedor (PDF) — falta fazer.
 - Lista do estoque em ordem alfanumérica (DN 50, 80, 100…), collation `public.alfanumerica`.
 - Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); demais 5.
 - Planilha de contagem do Leandro: aplicar diferenças só se não houve movimento depois da contagem; nunca

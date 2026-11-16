@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { CalendarCheck, ClipboardCheck, FileSpreadsheet, Layers, Plus } from "lucide-react";
+import { CalendarCheck, ClipboardCheck, FileSpreadsheet, Layers, Plus, Truck } from "lucide-react";
 import { BuscaEstoque } from "@/components/busca-estoque";
 import { EsqueletoLista } from "@/components/esqueleto";
 import { ListaEstoque, Paginacao, type MarcaFiltro } from "@/components/lista-estoque";
@@ -47,10 +47,11 @@ export default async function Estoque({ searchParams }: { searchParams: Promise<
       >
         Estoque
       </Titulo>
-      <nav aria-label="Atalhos do estoque" className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <nav aria-label="Atalhos do estoque" className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
         {[
           ...(lancaEstoque(s.papel) ? [{ href: "/estoque/lote", rotulo: "Em lote", icone: Layers }] : []),
           ...(lancaEstoque(s.papel) ? [{ href: "/estoque/importar", rotulo: "Importar planilha", icone: FileSpreadsheet }] : []),
+          { href: "/estoque/compras", rotulo: "Compras", icone: Truck },
           { href: "/estoque/dia", rotulo: "Conferência do dia", icone: CalendarCheck },
           { href: "/estoque/inventario", rotulo: "Inventário", icone: ClipboardCheck },
         ].map(({ href, rotulo, icone: Icone }) => (

@@ -56,12 +56,13 @@ export default async function Produto({
     .eq("codigo", codigo)
     .maybeSingle();
   if (!p?.id) notFound();
-  const [{ data: hist }, { data: disp }] = await Promise.all([
+  const [{ data: hist }, { data: disp }, { data: caminho }] = await Promise.all([
     supabase.rpc("historico_produto", { produto: p.id, limite: 100 }),
     supabase
       .from("disponibilidade")
       .select("marca, reservado, disponivel")
       .eq("produto_id", p.id),
+    supabase.from("compras_a_caminho").select("a_caminho, compras").eq("produto_id", p.id).maybeSingle(),
   ]);
   const reservadoPorMarca = new Map(
     (disp ?? [])
@@ -121,6 +122,23 @@ export default async function Produto({
           </div>
           <SeloStatus status={p.status} className="text-sm" />
         </div>
+        {caminho && Number(caminho.a_caminho) > 0 ? (
+          <p className="mt-3 rounded-xl bg-alerta-fundo px-3 py-2 text-sm text-alerta">
+            <strong className="num">
+              {qtd(caminho.a_caminho)} {p.unidade}
+            </strong>{" "}
+            a caminho (compra{(caminho.compras ?? []).length > 1 ? "s" : ""}{" "}
+            {(caminho.compras ?? []).map((n, k) => (
+              <span key={n}>
+                {k ? ", " : ""}
+                <Link href={`/estoque/compras/${n}`} className="font-semibold underline">
+                  nº {n}
+                </Link>
+              </span>
+            ))}
+            )
+          </p>
+        ) : null}
         {custo ? (
           <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-borda pt-3 text-sm">
             <div>

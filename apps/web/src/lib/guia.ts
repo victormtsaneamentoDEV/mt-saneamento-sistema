@@ -42,6 +42,7 @@ export const GUIA: SecaoGuia[] = [
     papeis: ["estoque", "gerente", "admin"],
     passos: [
       "Para lançar, use Entrada ou Saída no Início (ou Estoque, Lançar): escolha o produto, a marca e a quantidade.",
+      "Pediu mercadoria ao fornecedor? Em Estoque, Compras, registre o pedido: fica \"a caminho\". Quando chegar, abra a compra, confira as quantidades, coloque a NF e toque em Lançar entrada.",
       "Chegou mercadoria com vários itens? Use Estoque, Em lote, e lance tudo de uma vez.",
       "No fim do dia, abra a Conferência do dia, confira os lançamentos e marque como conferido.",
       "Para corrigir a quantidade de um produto, abra o produto e toque em Ajuste. Sempre escreva o motivo.",
