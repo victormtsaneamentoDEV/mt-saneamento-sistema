@@ -83,6 +83,7 @@ export function ListaEstoque({
                 </p>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5">
                   <SeloStatus status={i.status} />
+                  {i.pn ? <span className="rounded-full border border-borda-forte px-2 py-0.5 text-xs font-semibold">PN {i.pn}</span> : null}
                   {i.tem_marca_negativa && i.status !== "NEGATIVO" ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-perigo-fundo px-2 py-0.5 text-xs font-semibold text-perigo">
                       <TriangleAlert className="size-3" aria-hidden /> Marca
@@ -192,6 +193,7 @@ function TabelaEstoque({
                   </Link>
                   <span className="text-xs text-texto-suave">
                     {i.categoria}
+                    {i.pn ? <strong className="ml-1.5 font-semibold text-texto">PN {i.pn}</strong> : null}
                   </span>
                 </td>
                 <td className={`${td} text-xs`}>

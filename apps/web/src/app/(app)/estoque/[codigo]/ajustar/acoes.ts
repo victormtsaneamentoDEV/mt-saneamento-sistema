@@ -25,6 +25,7 @@ export async function salvarCadastro(d: {
   descricao: string;
   categoriaId: string;
   dn: string;
+  pn: string;
   medida: string;
   unidade: string;
   estoqueMinimo: string;
@@ -45,6 +46,9 @@ export async function salvarCadastro(d: {
     return {
       erro: "DN precisa ser um número inteiro (ex.: 150) ou ficar vazio.",
     };
+  const pn = d.pn.replace(/^\s*PN\s*/i, "").replace(/\s+/g, "") || null;
+  if (pn !== null && !/^[0-9]+(\/[0-9]+)*$/.test(pn))
+    return { erro: "PN: só números, ex.: 10, 16 ou 10/16 (ou vazio)." };
   const minimo = lerQuantidade(d.estoqueMinimo || "0");
   if (minimo === null || minimo < 0)
     return { erro: "Estoque mínimo inválido." };
@@ -96,6 +100,7 @@ export async function salvarCadastro(d: {
       descricao,
       categoria_id: categoriaId,
       dn,
+      pn,
       medida: d.medida.trim().toUpperCase() || (dn ? `DN ${dn}` : null),
       unidade: d.unidade,
       estoque_minimo: minimo,

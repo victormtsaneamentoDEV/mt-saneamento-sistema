@@ -109,6 +109,7 @@ export default async function Produto({
       <Cartao className="mb-4 p-4">
         <p className="text-xs text-texto-suave">
           {p.categoria} · {p.codigo}
+          {p.pn ? <span className="ml-1.5 rounded-full border border-borda-forte px-2 py-0.5 font-semibold text-texto">PN {p.pn}</span> : null}
         </p>
         <h2 className="mt-1 text-lg font-bold leading-snug">{p.descricao}</h2>
         <div className="mt-3 flex items-end justify-between">

@@ -1061,6 +1061,7 @@ export type Database = {
           criado_em: string
           descricao: string
           dn: number | null
+          pn: string | null
           em_revisao: boolean
           estoque_minimo: number
           excluido_em: string | null
@@ -1085,6 +1086,7 @@ export type Database = {
           criado_em?: string
           descricao: string
           dn?: number | null
+          pn?: string | null
           em_revisao?: boolean
           estoque_minimo?: number
           excluido_em?: string | null
@@ -1109,6 +1111,7 @@ export type Database = {
           criado_em?: string
           descricao?: string
           dn?: number | null
+          pn?: string | null
           em_revisao?: boolean
           estoque_minimo?: number
           excluido_em?: string | null
@@ -1457,6 +1460,7 @@ export type Database = {
           controla_estoque: boolean | null
           descricao: string | null
           dn: number | null
+          pn: string | null
           em_revisao: boolean | null
           estoque_minimo: number | null
           id: string | null
@@ -1489,6 +1493,7 @@ export type Database = {
           controla_estoque: boolean | null
           descricao: string | null
           dn: number | null
+          pn: string | null
           em_revisao: boolean | null
           estoque_minimo: number | null
           id: string | null

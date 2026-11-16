@@ -25,7 +25,7 @@ export default async function Ajustar({
   const { data: p } = await supabase
     .from("produtos")
     .select(
-      "id, codigo, descricao, categoria_id, dn, medida, unidade, estoque_minimo, codigo_sap, multiplicador, aliquota_ipi, ativo",
+      "id, codigo, descricao, categoria_id, dn, pn, medida, unidade, estoque_minimo, codigo_sap, multiplicador, aliquota_ipi, ativo",
     )
     .eq("codigo", codigo)
     .maybeSingle();
@@ -118,6 +118,7 @@ export default async function Ajustar({
                 descricao: p.descricao,
                 categoriaId: p.categoria_id ? String(p.categoria_id) : "",
                 dn: p.dn ? String(p.dn) : "",
+                pn: p.pn ?? "",
                 medida: p.medida ?? "",
                 unidade: p.unidade,
                 estoqueMinimo: String(p.estoque_minimo).replace(".", ","),

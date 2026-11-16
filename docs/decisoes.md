@@ -146,3 +146,4 @@ O produto ganha a marcação "controla estoque". Assim dá para orçar qualquer 
 
 - Victor: "vou colocar flange que a gente usa nos tubos; dá para marcar como saída quando pedirem tubos que vão flange?"
 - `aprovar_orcamento` (migração 40): tubo fabricado (TFL/TFP/TFJGS, com aba +1) gera a linha "FLANGE … — p/ tubo do item N" no pedido, com reserva; a baixa acontece no Enviado. Flange = produto da categoria FLANGE AVULSO com o DN e a PN (da descrição). Sem flange cadastrada para o DN, o evento do pedido avisa.
+- 16/11/2026 (correção do Victor): flange-flange usa 2 flanges e flange-ponta 1; a aba de vedação não conta. Produtos ganharam o campo PN (269 preenchidos pelo código PAM ou pela descrição), visível na lista e na ficha do estoque e editável no Ajuste (migração 41).

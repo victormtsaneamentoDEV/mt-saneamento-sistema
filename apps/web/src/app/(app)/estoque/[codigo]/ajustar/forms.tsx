@@ -16,6 +16,7 @@ interface Produto {
   descricao: string;
   categoriaId: string;
   dn: string;
+  pn: string;
   medida: string;
   unidade: string;
   estoqueMinimo: string;
@@ -117,6 +118,14 @@ export function FormCadastro({
           onChange={set("dn")}
           inputMode="numeric"
           placeholder="ex.: 150"
+        />
+        <Campo
+          rotulo="PN"
+          name="pn"
+          value={v.pn}
+          onChange={set("pn")}
+          inputMode="numeric"
+          placeholder="ex.: 10 ou 10/16 (vazio em JGS)"
         />
         <Campo
           rotulo="Medida"
