@@ -6,7 +6,7 @@ import { lerQuantidade } from "@/lib/quantidade";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 
-type R = { erro?: string; ok?: string };
+type R = { erro?: string; ok?: string; codigo?: string };
 
 /** Quem altera cadastro e valor (mesma regra do banco: produtos_alterar / custos_inserir). */
 export async function podeEditarCadastro(papel: string) {
@@ -110,11 +110,14 @@ export async function salvarCadastro(d: {
       ativo: d.ativo,
     })
     .eq("id", d.produtoId)
-    .select("id");
+    .select("id, codigo");
   if (error || !data?.length)
     return { erro: "O cadastro não foi salvo. Tente de novo." };
   revalidar(d.codigo);
-  return { ok: "Cadastro salvo." };
+  // Com código SAP novo, o banco troca o código do produto pelo SAP: a tela vai para o endereço novo.
+  const codigo = data[0]!.codigo;
+  if (codigo !== d.codigo) revalidar(codigo);
+  return { ok: codigo !== d.codigo ? `Cadastro salvo. O código do produto agora é ${codigo} (o SAP).` : "Cadastro salvo.", codigo };
 }
 
 /** Novo valor (custo com IPI). Não apaga o anterior: vira histórico, com o motivo e quem alterou. */

@@ -52,6 +52,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - Flanges dos tubos fabricados saem do estoque: ao aprovar o orçamento, cada tubo com flange gera no pedido a linha
   "FLANGE … — p/ tubo do item N" (reserva; saída no Enviado). Flanges por tubo: **flange-flange 2, flange-ponta 1**
   (flange-bolsa 1); **aba não conta**. Produto achado pela categoria FLANGE AVULSO + DN + PN (migrações 40 e 41).
+- **Código do produto = código SAP** da PAM quando o produto tem SAP (379 trocados em 16/11/2026; o antigo fica em
+  `codigo_original`). Preencher o SAP no Ajuste troca o código sozinho (gatilho, migração 42), se não colidir.
 - Produto tem campo **PN** (`produtos.pn`: 10, 10/16, 16, 25…), mostrado como etiqueta na lista e na ficha do
   estoque. Preenchido pelo código PAM ou pelo "PN" da descrição; JGS/anéis ficam sem PN.
 - Lista do estoque em ordem alfanumérica (DN 50, 80, 100…), collation `public.alfanumerica`.

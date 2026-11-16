@@ -74,7 +74,9 @@ export function FormCadastro({
             if (r.erro) setErro(r.erro);
             else {
               avisar(r.ok ?? "Salvo.");
-              router.refresh();
+              if (r.codigo && r.codigo !== produto.codigo)
+                router.replace(`/estoque/${encodeURIComponent(r.codigo)}/ajustar`);
+              else router.refresh();
             }
           });
         }}
