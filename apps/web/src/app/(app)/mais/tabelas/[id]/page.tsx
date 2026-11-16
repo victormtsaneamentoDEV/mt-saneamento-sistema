@@ -8,6 +8,7 @@ import { veCusto } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { ApagarTabela } from "./apagar";
+import { AtualizarCustos } from "./custos-estoque";
 import { plural } from "@/lib/plural";
 
 export const metadata: Metadata = { title: "Tabela de preço" };
@@ -58,7 +59,7 @@ export default async function Tabela({
   if (ver === "novos") lista = lista.eq("situacao", "NOVO").order("descricao");
   if (ver === "removidos")
     lista = lista.eq("situacao", "REMOVIDO").order("descricao");
-  const [{ data: t }, { data: resumoBruto }, { data: itens }] =
+  const [{ data: t }, { data: resumoBruto }, { data: itens }, { data: vigente }, { data: custosNovos }] =
     await Promise.all([
       supabase
         .from("tabelas_preco")
@@ -67,6 +68,9 @@ export default async function Tabela({
         .maybeSingle(),
       supabase.rpc("resumo_diferencas_tabela", { tabela: id }),
       lista.limit(100),
+      supabase.from("tabelas_vigentes").select("id").eq("id", id).maybeSingle(),
+      // Custo do estoque que muda com esta tabela (só vale para a CIF vigente; a função ignora FOB).
+      supabase.rpc("custos_pela_tabela", { tabela: id }).range(0, 1999),
     ]);
   if (!t) notFound();
   const r = (resumoBruto ?? {}) as {
@@ -224,6 +228,52 @@ export default async function Tabela({
           comparar.
         </p>
       )}
+
+      {vigente && t.modalidade === "CIF" ? (
+        <section className="mt-6">
+          <h2 className="mb-2 font-semibold">Custo do estoque</h2>
+          {custosNovos?.length ? (
+            <>
+              <p className="mb-3 text-sm text-texto-suave">
+                {plural(custosNovos.length, "produto do estoque tem", "produtos do estoque têm")} o código desta tabela com
+                preço diferente do custo atual.
+              </p>
+              <Cartao className="mb-3 divide-y divide-borda">
+                {custosNovos.slice(0, 100).map((c) => (
+                  <div key={c.produto_id} className="flex items-center gap-3 px-4 py-2.5">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{c.produto}</p>
+                      <p className="num truncate text-xs text-texto-suave">
+                        cód. {c.codigo} · {c.descricao_tabela}
+                      </p>
+                    </div>
+                    <span className="num shrink-0 text-right text-sm">
+                      <span className="block text-xs text-texto-suave line-through">
+                        {c.custo_atual === null ? "sem custo" : moeda(c.custo_atual)}
+                      </span>
+                      <strong>{moeda(c.custo_novo)}</strong>
+                    </span>
+                  </div>
+                ))}
+                {custosNovos.length > 100 ? (
+                  <p className="px-4 py-3 text-center text-xs text-texto-suave">
+                    Mostrando 100 de {custosNovos.length.toLocaleString("pt-BR")}.
+                  </p>
+                ) : null}
+              </Cartao>
+              {s.papel === "admin" ? (
+                <AtualizarCustos id={id} total={custosNovos.length} />
+              ) : (
+                <p className="text-sm text-texto-suave">Só o Admin atualiza o custo do estoque.</p>
+              )}
+            </>
+          ) : (
+            <p className="text-sm text-texto-suave">
+              O custo do estoque já está igual a esta tabela em todos os produtos com código PAM.
+            </p>
+          )}
+        </section>
+      ) : null}
 
       {s.papel === "admin" ? <ApagarTabela id={id} /> : null}
     </>

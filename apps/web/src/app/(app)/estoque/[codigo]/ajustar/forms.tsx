@@ -103,11 +103,12 @@ export function FormCadastro({
           </select>
         </label>
         <Campo
-          rotulo="Código SAP (opcional)"
+          rotulo="Código PAM / SAP (opcional)"
           name="sap"
           value={v.codigoSap}
           onChange={set("codigoSap")}
-          inputMode="numeric"
+          autoCapitalize="characters"
+          ajuda="Com o código da tabela PAM (ex.: E334188-06), o custo acompanha a tabela nova quando ela é importada."
         />
         <Campo
           rotulo="DN"

@@ -80,3 +80,34 @@ export async function apagarTabela(
   revalidatePath("/mais/tabelas");
   redirect("/mais/tabelas");
 }
+
+export interface EstadoCustos {
+  erro?: string;
+  ok?: string;
+}
+
+/** Grava como custo do estoque o preço da tabela vigente (CIF) para os produtos com o código PAM dela. Só o Admin. */
+export async function aplicarCustosTabela(
+  _: EstadoCustos,
+  form: FormData,
+): Promise<EstadoCustos> {
+  const s = await exigirSessaoAtiva();
+  if (s.papel !== "admin")
+    return { erro: "Só o Admin atualiza o custo do estoque." };
+  const id = Number(form.get("id"));
+  const supabase = await clienteServidor();
+  const { data, error } = await supabase.rpc("aplicar_custos_tabela", {
+    tabela: id,
+  });
+  if (error)
+    return {
+      erro: /vigente|CIF/.test(error.message)
+        ? error.message.replace(/^.*?(Só)/, "$1")
+        : "Não foi possível atualizar os custos. Tente de novo.",
+    };
+  revalidatePath(`/mais/tabelas/${id}`);
+  revalidatePath("/estoque");
+  return {
+    ok: `${data} ${data === 1 ? "custo atualizado" : "custos atualizados"}. O custo antigo fica no histórico de cada produto.`,
+  };
+}

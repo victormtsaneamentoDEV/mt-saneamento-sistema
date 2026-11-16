@@ -76,6 +76,12 @@ async function salvar(page) {
     assert.equal(await page.getByRole("textbox", { name: "PIS (%)" }).inputValue(), "0,65");
     assert.equal(await page.getByRole("textbox", { name: "PE", exact: true }).count(), 0, "ICMS por estado não aparece (DIFAL fora do preço)");
     ok("tela de impostos: vendas vê e não altera; PIS 0,65%; sem tabela de ICMS por estado");
+    // Tabela PAM CIF vigente: seção "Custo do estoque" (vendas vê, não grava; custo já igual à tabela).
+    await page.goto(`${URL_BASE}/mais/tabelas/${process.env.E2E_TABELA_CIF ?? 7}`);
+    await page.getByRole("heading", { name: "Custo do estoque" }).waitFor();
+    assert.ok(await page.getByText("O custo do estoque já está igual a esta tabela").isVisible(), "custo do estoque igual à tabela vigente");
+    assert.equal(await page.getByRole("button", { name: /Atualizar custo/ }).count(), 0, "vendas não atualiza custo");
+    ok("tabela PAM CIF vigente: seção Custo do estoque, sem botão para Vendas");
     console.log(`difal-resultado: ${n} verificações ok`);
   } finally {
     await browser.close();

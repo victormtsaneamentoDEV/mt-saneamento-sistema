@@ -1690,6 +1690,7 @@ export type Database = {
       }
     }
     Functions: {
+      aplicar_custos_tabela: { Args: { tabela: number }; Returns: number }
       apagar_orcamento: { Args: { orc: number }; Returns: number }
       aprovar_orcamento: { Args: { orc: number }; Returns: number }
       atualizar_dados_pedido: {
@@ -1859,6 +1860,17 @@ export type Database = {
           produto_id: string
           sistema: number
           unidade: string
+        }[]
+      }
+      custos_pela_tabela: {
+        Args: { tabela: number }
+        Returns: {
+          codigo: string
+          custo_atual: number | null
+          custo_novo: number
+          descricao_tabela: string
+          produto: string
+          produto_id: string
         }[]
       }
       diferencas_tabela: {
