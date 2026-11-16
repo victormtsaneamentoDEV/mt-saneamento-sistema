@@ -85,3 +85,17 @@ describe("composição do preço de um item", () => {
     expect(c.custo + c.impostos + c.frete + c.despesas + c.comissao + c.lucro).toBeCloseTo(11670, 2);
   });
 });
+
+describe("cliente contribuinte de ICMS: sem ICMS", () => {
+  it("encargos 38,9% (sem os 3% de ICMS) e lucro continua 10%", () => {
+    const enc = 0.0065 + 0.03 + 0.0325 + 0.1 + 0.1 + 0.1 + 0.02;
+    const p = calcularPrecoItem({ custoComIpi: 6780, multiplicador: 1, aliquotaIpi: 0.0325, encargos: enc }).precoComIpi;
+    expect(p).toBe(11097);
+    const r = calcularResultadoLiquido([{ descricao: "CURVA", quantidade: 1, custoComIpi: 6780, precoComIpi: p }], { cif: true, difal: 0, comissao: 0.02, contribuinte: true }, C);
+    expect(r.descontos.find((d) => d.rotulo === "ICMS")!.valor).toBe(0);
+    expect(r.percentual).toBeGreaterThanOrEqual(0.1);
+    expect(r.percentual).toBeLessThan(0.1001);
+    const k = composicaoItem({ descricao: "CURVA", custoComIpi: 6780, precoComIpi: p }, { cif: true, difal: 0, comissao: 0.02, contribuinte: true }, C);
+    expect(k.percentual).toBeGreaterThanOrEqual(0.1);
+  });
+});

@@ -151,6 +151,7 @@ preço unitário (com IPI) = ARREDONDAR PARA CIMA( arredondar_4_casas( custo_com
   - Entra **por dentro** em todos os itens: preço = custo × multiplicador × (1 − desconto) **÷ (1 − DIFAL)**. Ex.: R$ 1.500 → R$ 1.640 com 8,5%.
   - O banco faz isso sozinho ao salvar o cabeçalho; não mexa no multiplicador para "embutir" DIFAL.
 - **Contribuinte, não informado ou entrega em MT:** DIFAL zero (quem paga é o cliente).
+- **Cliente contribuinte de ICMS (16/11/2026):** o **ICMS sai do preço** (e do resultado): os encargos ficam sem os 3% de ICMS. Não contribuinte ou não informado: ICMS continua.
 
 **Resultado líquido** (quadro no topo do orçamento, só na tela, nunca no PDF), tudo sobre o valor da nota de venda:
 

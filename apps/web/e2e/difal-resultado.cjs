@@ -50,19 +50,20 @@ const ok = (m) => { n++; console.log("ok", m); };
     await page.getByText(/1 UN × R\$ 900,00/).waitFor();
     ok("contribuinte: preços voltam a R$ 1.500 e R$ 900");
 
-    // Somar impostos, frete, despesas e lucro de 10% no preço (por dentro), MT, contribuinte, CIF, multiplicador 1:
-    // curva 0,65+3+3+3,25+10+10+10 = 39,9% → 1.000 ÷ 0,601 = R$ 1.664; válvula (sem IPI) 36,65% → 600 ÷ 0,6335 = R$ 948.
+    // Somar impostos, frete, despesas e lucro de 10% no preço (por dentro), MT, CIF, multiplicador 1, cliente
+    // CONTRIBUINTE (sem ICMS desde 16/11/2026): curva 0,65+3+3,25+10+10+10 = 36,9% → 1.000 ÷ 0,631 = R$ 1.585;
+    // válvula (sem IPI) 33,65% → 600 ÷ 0,6635 = R$ 905.
     await page.getByLabel("Somar impostos, frete, despesas e lucro de 10% nos preços").check();
     await page.getByRole("button", { name: /Salvar/ }).last().click();
-    await page.getByText(/1 UN × R\$ 1\.664,00/).waitFor();
-    await page.getByText(/1 UN × R\$ 948,00/).waitFor();
-    // Conta aberta do item: custo 1.000 + impostos 164,74 + frete 166,40 + despesas 166,40 + lucro 166,46 (10%) = 1.664
-    await page.getByText(/custo R\$ 1\.000,00 \+ impostos R\$ 164,74 \+ frete R\$ 166,40 \+ despesas R\$ 166,40 \+ lucro R\$ 166,46 \(10%\) = R\$ 1\.664,00/).waitFor();
+    await page.getByText(/1 UN × R\$ 1\.585,00/).waitFor();
+    await page.getByText(/1 UN × R\$ 905,00/).waitFor();
+    // Conta aberta do item: custo 1.000 + impostos 109,37 (sem ICMS) + frete 158,50 + despesas 158,50 + lucro 158,63 (10%) = 1.585
+    await page.getByText(/custo R\$ 1\.000,00 \+ impostos R\$ 109,37 \+ frete R\$ 158,50 \+ despesas R\$ 158,50 \+ lucro R\$ 158,63 \(10%\) = R\$ 1\.585,00/).waitFor();
     const q3 = page.locator("details", { hasText: "Resultado líquido" });
     await q3.evaluate((d) => { d.open = true; });
     const t3 = await q3.innerText();
-    assert.ok(t3.includes("já estão somados nos preços") && /10(,0)?% da nota/.test(t3), t3);
-    ok("encargos + lucro de 10% no preço: R$ 1.664 e R$ 948, lucro 10% da nota");
+    assert.ok(t3.includes("já estão somados nos preços") && /10(,0)?% da nota/.test(t3) && t3.includes("cliente contribuinte: sem ICMS"), t3);
+    ok("cliente contribuinte: sem ICMS no preço (R$ 1.585 e R$ 905), lucro 10% da nota");
 
     // PDF não mostra o resultado (só os preços).
     await page.goto(`${URL_BASE}/mais/impostos`);

@@ -3,7 +3,7 @@
  *
  *   lucro = nota − custo do material − PIS − COFINS − ICMS efetivo − IPI − frete (só CIF) − despesas − DIFAL
  *
- * - ICMS: 12% com redução de 75% no benefício → 3% da nota, para todos os produtos.
+ * - ICMS: 12% com redução de 75% no benefício → 3% da nota; cliente contribuinte de ICMS: sem ICMS (16/11/2026).
  * - IPI (custo da MT): 3,25% por item; parafuso 6,5%; válvulas, tampas, anéis e peças galvanizadas sem IPI.
  * - Frete: 10% da nota só quando o frete é CIF; FOB = 0.
  * - Despesas da empresa (funcionários, água, luz…): 10% fixo.
@@ -105,17 +105,21 @@ const pct = (f: number) => `${(f * 100).toLocaleString("pt-BR", { maximumFractio
 
 export function calcularResultadoLiquido(
   itens: ItemResultado[],
-  opcoes: { cif: boolean; difal: number; comissao?: number },
+  opcoes: { cif: boolean; difal: number; comissao?: number; contribuinte?: boolean | null },
   cfg: ConfigResultado,
 ): Resultado {
   const nota = r2(itens.reduce((a, i) => a + i.precoComIpi * i.quantidade, 0));
   const custo = r2(itens.reduce((a, i) => a + i.custoComIpi * i.quantidade, 0));
   const ipi = r2(itens.reduce((a, i) => a + i.precoComIpi * i.quantidade * ipiDoItem(i.descricao, cfg), 0));
-  const icmsEfetivo = cfg.icms * (1 - cfg.reducao_icms);
+  const icmsEfetivo = opcoes.contribuinte === true ? 0 : cfg.icms * (1 - cfg.reducao_icms);
   const descontos: LinhaResultado[] = [
     { rotulo: "PIS", valor: r2(nota * cfg.pis), detalhe: pct(cfg.pis) },
     { rotulo: "COFINS", valor: r2(nota * cfg.cofins), detalhe: pct(cfg.cofins) },
-    { rotulo: "ICMS", valor: r2(nota * icmsEfetivo), detalhe: `${pct(cfg.icms)} com redução de ${pct(cfg.reducao_icms)} = ${pct(icmsEfetivo)}` },
+    {
+      rotulo: "ICMS",
+      valor: r2(nota * icmsEfetivo),
+      detalhe: opcoes.contribuinte === true ? "cliente contribuinte: sem ICMS" : `${pct(cfg.icms)} com redução de ${pct(cfg.reducao_icms)} = ${pct(icmsEfetivo)}`,
+    },
     { rotulo: "IPI", valor: ipi, detalhe: `${pct(cfg.ipi)} (parafuso ${pct(cfg.ipi_parafuso)}; válvulas, tampas, anéis e galvanizados sem IPI)` },
     { rotulo: "Frete", valor: opcoes.cif ? r2(nota * cfg.frete_cif) : 0, detalhe: opcoes.cif ? `${pct(cfg.frete_cif)} (CIF)` : "FOB: por conta do cliente" },
     { rotulo: "Despesas da empresa", valor: r2(nota * cfg.despesas), detalhe: pct(cfg.despesas) },
@@ -131,6 +135,7 @@ export interface OpcoesComposicao {
   cif: boolean;
   difal: number;
   comissao: number;
+  contribuinte?: boolean | null;
 }
 
 /** Como o preço de UM item se divide: custo + impostos + frete + despesas + comissão + DIFAL + lucro (por unidade). */
@@ -140,7 +145,8 @@ export function composicaoItem(
   cfg: ConfigResultado,
 ) {
   const p = item.precoComIpi;
-  const impostos = r2(p * (cfg.pis + cfg.cofins + cfg.icms * (1 - cfg.reducao_icms) + ipiDoItem(item.descricao, cfg)));
+  const icms = opcoes.contribuinte === true ? 0 : cfg.icms * (1 - cfg.reducao_icms);
+  const impostos = r2(p * (cfg.pis + cfg.cofins + icms + ipiDoItem(item.descricao, cfg)));
   const frete = opcoes.cif ? r2(p * cfg.frete_cif) : 0;
   const despesas = r2(p * cfg.despesas);
   const comissao = r2(p * opcoes.comissao);

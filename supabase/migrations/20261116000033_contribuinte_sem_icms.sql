@@ -1,0 +1,41 @@
+-- Cliente contribuinte de ICMS: tira o ICMS do preço (e do resultado líquido) (Victor, 16/11/2026).
+-- Não contribuinte ou não informado: continua com o ICMS (12% com redução de 75% = 3%) e, fora de MT, o DIFAL.
+
+create or replace function public.item_aplicar_difal() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  o public.orcamentos;
+  cfg jsonb;
+  e numeric := 0;
+begin
+  select * into o from public.orcamentos where id = new.orcamento_id;
+  new.difal := coalesce(public.difal_orcamento(o.cliente_contribuinte, o.entrega_uf), 0);
+  e := new.difal;
+  if o.encargos_no_preco then
+    -- Item novo nasce com multiplicador 1 (o lucro já está nos encargos). Cópia de versão mantém o que veio.
+    if tg_op = 'INSERT' and coalesce(current_setting('mt.copiando_versao', true), '') <> '1' then
+      new.multiplicador := 1;
+    end if;
+    select valor into cfg from public.configuracoes where chave = 'resultado_liquido';
+    cfg := coalesce(cfg, '{}'::jsonb);
+    e := e
+      + coalesce((cfg ->> 'pis')::numeric, 0.0065)
+      + coalesce((cfg ->> 'cofins')::numeric, 0.03)
+      -- Cliente contribuinte de ICMS: o ICMS não entra no preço (Victor, 16/11/2026).
+      + case when o.cliente_contribuinte is true then 0
+             else coalesce((cfg ->> 'icms')::numeric, 0.12) * (1 - coalesce((cfg ->> 'reducao_icms')::numeric, 0.75)) end
+      + public.ipi_venda_item(new.descricao, cfg)
+      + coalesce((cfg ->> 'despesas')::numeric, 0.10)
+      + case when coalesce(o.frete, '') ~* '^\s*CIF' then coalesce((cfg ->> 'frete_cif')::numeric, 0.10) else 0 end
+      + coalesce((cfg ->> 'meta_lucro')::numeric, 0.10)
+      + coalesce(o.comissao, 0);
+  end if;
+  new.encargos := round(e, 4);
+  new.preco_com_ipi := ceil(round(new.custo_com_ipi * new.multiplicador * (1 - new.desconto) / (1 - new.encargos), 4));
+  return new;
+end $$;
+
+-- Reaplica nos orçamentos que já têm cliente contribuinte e encargos no preço.
+update public.orcamento_itens i set encargos = encargos
+from public.orcamentos o
+where o.id = i.orcamento_id and o.cliente_contribuinte is true and o.encargos_no_preco;

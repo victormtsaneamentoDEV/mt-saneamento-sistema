@@ -22,6 +22,12 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
   const [estado, acao, salvando] = useActionState(salvarCabecalho, {});
   const [pagamento, setPagamento] = useState(orc.condicao_pagamento);
   const [frete, setFrete] = useState(orc.frete);
+  // Escolhas controladas: depois de salvar, o React reinicia o formulário e um <select> não controlado
+  // voltaria ao valor de quando a página abriu (um segundo "Salvar" apagava o "contribuinte").
+  const [contribuinte, setContribuinte] = useState(orc.cliente_contribuinte === true ? "sim" : orc.cliente_contribuinte === false ? "nao" : "");
+  const [comissao, setComissao] = useState(String(Math.round(Number(orc.comissao) * 100)));
+  const [encargos, setEncargos] = useState(orc.encargos_no_preco);
+  const [modalidade, setModalidade] = useState(orc.modalidade_custo);
   const doc = orc.cliente_documento ?? "";
   const c = (nome: keyof Orcamento, rotulo: string, extra: Partial<React.ComponentProps<"input">> = {}) => (
     <Campo rotulo={rotulo} name={nome} defaultValue={(orc[nome] as string | null) ?? ""} disabled={!editavel} {...extra} />
@@ -53,11 +59,12 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
             <span className="mb-1 block text-sm font-semibold">Cliente é contribuinte de ICMS?</span>
             <select
               name="cliente_contribuinte"
-              defaultValue={orc.cliente_contribuinte === true ? "sim" : orc.cliente_contribuinte === false ? "nao" : ""}
+              value={contribuinte}
+              onChange={(e) => setContribuinte(e.target.value)}
               className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-2"
             >
               <option value="">Não informado</option>
-              <option value="sim">Sim, contribuinte: sem DIFAL</option>
+              <option value="sim">Sim, contribuinte: sem ICMS e sem DIFAL no preço</option>
               <option value="nao">Não contribuinte: DIFAL entra no preço</option>
             </select>
             <span className="mt-1 block text-xs text-texto-suave">
@@ -84,7 +91,7 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
           </div>
           <label className="block">
             <span className="mb-1 block text-sm font-medium">Comissão do vendedor</span>
-            <select name="comissao" defaultValue={String(Math.round(Number(orc.comissao) * 100))} className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-2">
+            <select name="comissao" value={comissao} onChange={(e) => setComissao(e.target.value)} className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-2">
               <option value="0">Sem comissão</option>
               <option value="1">1% (cliente que já compra)</option>
               <option value="2">2% (padrão)</option>
@@ -92,7 +99,7 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
             </select>
           </label>
           <label className="flex items-start gap-2 text-sm">
-            <input type="checkbox" name="encargos_no_preco" defaultChecked={orc.encargos_no_preco} className="mt-0.5 size-4" />
+            <input type="checkbox" name="encargos_no_preco" checked={encargos} onChange={(e) => setEncargos(e.target.checked)} className="mt-0.5 size-4" />
             <span>
               <span className="font-medium">Somar impostos, frete, despesas e lucro de 10% nos preços</span>
               <span className="block text-xs text-texto-suave">
@@ -107,7 +114,7 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
               <span className="mb-1 block text-sm font-medium">Custo PAM</span>
-              <select name="modalidade_custo" defaultValue={orc.modalidade_custo} className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-2">
+              <select name="modalidade_custo" value={modalidade} onChange={(e) => setModalidade(e.target.value as typeof modalidade)} className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-2">
                 <option value="CIF">CIF (entregue em Cuiabá)</option>
                 <option value="FOB">FOB</option>
               </select>
