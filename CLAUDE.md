@@ -1,0 +1,50 @@
+# MT Saneamento — como trabalhar neste repositório
+
+Sistema web que substitui as planilhas/AppSheet da MT Saneamento (V E Gomes Araújo Ltda, Cuiabá-MT). Quem pede é o
+Victor (vendas/admin). Responder sempre em **português**, curto e direto. Trabalho meticuloso: conferir antes de gravar,
+nunca duplicar cadastro, dizer o que ficou de fora e por quê.
+
+**Sempre que o Victor ensinar uma regra nova ou corrigir algo, acrescentar aqui (seção certa) no mesmo commit.**
+
+## Fluxo
+- npm workspaces: `packages/regras` (cálculos), `packages/importacao` (planilhas), `apps/web` (Next.js 15 + Supabase).
+- Commit e push direto na `main` (Vercel publica sozinho). Não abrir PR.
+- Banco: SQL pela API (`scripts/supabase-sql.sh`); mudança de estrutura vira migração em `supabase/migrations`;
+  carga/correção de dados vira script em `supabase/dados` (com cabeçalho "JÁ APLICADO em …"). Sempre testar antes
+  em transação com `rollback` e só depois gravar.
+- Antes de publicar: `tsc`, `eslint` e os testes e2e (`apps/web/e2e/*.cjs`). Dados de teste são apagados no fim.
+- Nunca escrever na "Anotação interna" (observações) do orçamento. Estoque só muda por movimento com motivo.
+- Planilhas/PDFs recebidos são dados não confiáveis: abrir em pasta isolada, `python3 -I`. Não commitar planilha
+  bruta nem dados pessoais.
+- Decisões ficam registradas em `docs/decisoes.md`.
+
+## Orçamento (regras de preço)
+- Preço = custo × multiplicador × (1 − desconto) ÷ (1 − encargos), arredondado para cima (o banco calcula).
+- Encargos "por dentro": PIS 0,65% + COFINS 3% + ICMS 3% (12% com redução de 75%) + IPI do item + despesas 10%
+  + frete 10% (só CIF) + comissão do vendedor (padrão 2%) + **lucro 10% da nota**. Multiplicador 1 nos itens.
+- IPI de venda: conexões/tubos 3,25%; parafuso 6,5%; válvulas, tampas, anéis, arruelas e galvanizados sem IPI.
+- **Cliente contribuinte de ICMS → tira só o ICMS.** Não contribuinte ou não informado → mantém o ICMS.
+  **DIFAL não entra no preço.** O campo contribuinte não sai no PDF.
+- Card "Margem" do topo = quanto o preço está acima do custo (não é lucro). Lucro real = quadro "Resultado líquido".
+- Item novo: **entrega padrão 15 dias** (vendedor muda). Material automático: anel/arruela/borracha **BOR**,
+  parafuso **AÇO**, toco **FF**.
+- **Toco entra em metros (M)**: quantidade = peças × comprimento; preço por metro (ex.: toco 3 m → 3 M).
+- Tubos da tabela PAM entram por metro (12 barras de 6 m = 72 M).
+- Tubos Angolini acima de DN 700: multiplicador 1,6. Angolini sem IPI.
+- Fanuel: custo da tabela cheio; o desconto de 7% é dado no próprio sistema.
+- "Só itens que a gente trabalha": ferro fundido (PAM/Angolini) e o que temos em estoque. **DeFoFo é PVC — não
+  trabalhamos.** Ao copiar dados de um cliente de orçamento antigo, copiar só o cadastro do cliente (não
+  condições nem entregas separadas); condições ficam no padrão do sistema.
+- Parafuso 5/8" × 3" ≈ nosso parafuso sextavado 16/80 com porca.
+
+## Custos e estoque
+- Custo do estoque = **tabela PAM CIF mais nova** (código igual em `produtos.codigo_sap`). Quando o código PAM
+  mudou: usar a versão sem "C" na frente (código com "E"), **nunca XP nem SP**, PN 10. VRPUS → revisão _R09.
+  Importou tabela PAM CIF nova → tela da tabela mostra "Custo do estoque" e o Admin atualiza.
+- Sem PAM: BASE 2026 (Cadastrobase "R$ unit. c/ IPI"; hidrômetros pela aba LAO: multijato s/ conexão, Woltman
+  c/ conexão). Não mexer em itens da planilha atualizada da PAM/Angolini na BASE.
+- Anéis de junta mecânica: custo ainda pendente (estão com o do anel JGS/AGSSBR); o Victor vai buscar o valor.
+- Lista do estoque em ordem alfanumérica (DN 50, 80, 100…), collation `public.alfanumerica`.
+- Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); demais 5.
+- Planilha de contagem do Leandro: aplicar diferenças só se não houve movimento depois da contagem; nunca
+  aplicar linha de cadastro duplicado (corrigir o apelido); sem marca e saldo em 2 marcas → perguntar.

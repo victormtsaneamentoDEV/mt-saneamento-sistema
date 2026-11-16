@@ -134,3 +134,9 @@ O produto ganha a marcação "controla estoque". Assim dá para orçar qualquer 
 - 316 produtos passaram a ter o custo da tabela PAM CIF 01/09/2026 (antes: BASE 2026/Cadastrobase, que era a tabela de 26/02/2025 com 10,47% de desconto). Ligação pelo código PAM; quando o código mudou, ficou a versão sem "C" na frente (código com "E"), sem XP/SP e com PN 10; VRPUS35_NBR → revisão _R09. Scripts em `supabase/dados/2026-11-16c` e `2026-11-16d`.
 - `produtos.codigo_sap` guarda o código PAM (campo "Código PAM / SAP" no Ajuste do produto). Ao importar uma tabela CIF, a tela da tabela vigente mostra "Custo do estoque" (antes → depois) e o Admin grava (`custos_pela_tabela`, `aplicar_custos_tabela`; migração 35). Só a tabela vigente grava; diferença menor que 1 centavo é ignorada.
 - Ficam com o custo da BASE: JDTA até DN 600, válvulas R23 GTW, tê JGS 400×400 (eliminado da PAM), TJGSF 100×100/100×80/80×80 e TFF 250×150 (não estão na tabela). Anéis de junta mecânica (com custo do anel JGS/AGSSBR) aguardam o valor certo.
+
+## 16/11/2026 — Entrega padrão, estoque mínimo dos anéis e memória do projeto
+
+- Item novo de orçamento entra com entrega de 15 dias (gatilho `item_padrao_material_toco`, migração 38); o vendedor muda no item.
+- Estoque mínimo 100 nos anéis ABF e anéis JGS (gera o aviso de repor). Alma metálica e junta mecânica ficaram em 5.
+- `CLAUDE.md` na raiz guarda as regras ensinadas pelo Victor; toda regra nova entra nele.
