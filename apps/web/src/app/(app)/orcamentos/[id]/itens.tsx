@@ -187,6 +187,7 @@ export function ListaItens({
         <option value="FFD" />
         <option value="FF" />
         <option value="AÇO" />
+        <option value="BOR" />
         <option value="PVC" />
       </datalist>
       <datalist id="entregas">
