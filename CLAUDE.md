@@ -43,6 +43,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - Custo do estoque = **tabela PAM CIF mais nova** (código igual em `produtos.codigo_sap`). Quando o código PAM
   mudou: usar a versão sem "C" na frente (código com "E"), **nunca XP nem SP**, PN 10. VRPUS → revisão _R09.
   Importou tabela PAM CIF nova → tela da tabela mostra "Custo do estoque" e o Admin atualiza.
+- Todo produto que existe na tabela PAM deve ter o código SAP (`codigo_sap`). Revisões novas valem como a mesma
+  peça: JDTA → JDTA_R08, R23 GTW → R23FN_GTW_R08 (grupo RSGV), VRPUS → _R09, VBW.DP → VRPD_FF_R39. Custo antigo do
+  AppSheet com preço igual a um item da PAM (mesmo DN) identifica a peça.
 - Sem PAM: BASE 2026 (Cadastrobase "R$ unit. c/ IPI"; hidrômetros pela aba LAO: multijato s/ conexão, Woltman
   c/ conexão). Não mexer em itens da planilha atualizada da PAM/Angolini na BASE.
 - Anéis de junta mecânica: custo ainda pendente (estão com o do anel JGS/AGSSBR); o Victor vai buscar o valor.
