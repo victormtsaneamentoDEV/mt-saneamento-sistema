@@ -28,8 +28,10 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - Card "Margem" do topo = quanto o preço está acima do custo (não é lucro). Lucro real = quadro "Resultado líquido".
 - Item novo: **entrega padrão 15 dias** (vendedor muda). Material automático: anel/arruela/borracha **BOR**,
   parafuso **AÇO**, toco **FF**.
-- **Toco entra em metros (M)**: quantidade = peças × comprimento; preço por metro (ex.: toco 3 m → 3 M).
-- Tubos da tabela PAM entram por metro (12 barras de 6 m = 72 M).
+- **Toco/tubo com medida fica por quantidade (UN)**, nunca convertido para metro; o comprimento vai na descrição
+  como no pedido do cliente ("… L=3,00"). Se a descrição não tiver "L=", o sistema acrescenta "L=3,00 M".
+- Tubos ponta-bolsa da tabela PAM têm preço por metro (12 barras de 6 m = 72 M) — confirmar com o Victor antes
+  de lançar tubo assim.
 - Tubos Angolini acima de DN 700: multiplicador 1,6. Angolini sem IPI.
 - Fanuel: custo da tabela cheio; o desconto de 7% é dado no próprio sistema.
 - "Só itens que a gente trabalha": ferro fundido (PAM/Angolini) e o que temos em estoque. **DeFoFo é PVC — não

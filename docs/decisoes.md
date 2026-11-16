@@ -140,3 +140,4 @@ O produto ganha a marcação "controla estoque". Assim dá para orçar qualquer 
 - Item novo de orçamento entra com entrega de 15 dias (gatilho `item_padrao_material_toco`, migração 38); o vendedor muda no item.
 - Estoque mínimo 100 nos anéis ABF e anéis JGS (gera o aviso de repor). Alma metálica e junta mecânica ficaram em 5.
 - `CLAUDE.md` na raiz guarda as regras ensinadas pelo Victor; toda regra nova entra nele.
+- 16/11/2026 (correção do Victor): toco/tubo com medida volta a ser por **quantidade (UN)**, com "L=…" na descrição como no pedido; a conversão para metro da migração 37 foi desfeita (migração 39).
