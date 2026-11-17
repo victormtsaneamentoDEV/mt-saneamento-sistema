@@ -32,6 +32,8 @@ export interface ItemProposta {
 export interface DadosProposta {
   numero: number;
   versao: number;
+  /** O que sai em "PROPOSTA Nº" e no nome do arquivo. */
+  numeroExibido: string;
   /** AAAA-MM-DD */
   emitidoEm: string;
   vendedor: { nome: string; celular: string; email: string };
@@ -86,7 +88,7 @@ export function dataDoIso(iso: string): Date {
 }
 
 export function nomeArquivo(d: DadosProposta): string {
-  return nomeArquivoProposta(d.cliente.nome || "SEM CLIENTE", d.numero, dataDoIso(d.emitidoEm));
+  return nomeArquivoProposta(d.cliente.nome || "SEM CLIENTE", d.numeroExibido, dataDoIso(d.emitidoEm));
 }
 
 export const fmt = {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Boxes, ClipboardList, Truck, Users } from "lucide-react";
-import { formatarNumeroProposta } from "@mt-saneamento/regras";
+import { numeroExibido } from "@mt-saneamento/regras";
 import { Cartao, Titulo, cx } from "@/components/ui";
 import { moeda, qtd } from "@/lib/formato";
 import { COR_STATUS, NOME_STATUS } from "@/lib/orcamentos";
@@ -51,8 +51,8 @@ export default async function Busca({ searchParams }: { searchParams: Promise<{ 
           supabase.rpc("buscar_estoque", { termo }).limit(LIMITE + 1),
           custo
             ? (numero !== null
-                ? supabase.from("orcamentos_resumo").select("id, numero, versao, cliente_nome, status, total, vendedor_nome_perfil").eq("atual", true).eq("numero", numero)
-                : supabase.from("orcamentos_resumo").select("id, numero, versao, cliente_nome, status, total, vendedor_nome_perfil").eq("atual", true).ilike("cliente_nome", like)
+                ? supabase.from("orcamentos_resumo").select("id, numero, numero_proposta, cliente_nome, status, total, vendedor_nome_perfil").eq("atual", true).eq("numero", numero)
+                : supabase.from("orcamentos_resumo").select("id, numero, numero_proposta, cliente_nome, status, total, vendedor_nome_perfil").eq("atual", true).ilike("cliente_nome", like)
               )
                 .order("criado_em", { ascending: false })
                 .limit(LIMITE + 1)
@@ -98,8 +98,7 @@ export default async function Busca({ searchParams }: { searchParams: Promise<{ 
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{o.cliente_nome || "Sem cliente"}</p>
               <p className="text-xs text-texto-suave">
-                Nº {formatarNumeroProposta(o.numero!)}
-                {o.versao! > 1 ? ` · v${o.versao}` : ""} · {o.vendedor_nome_perfil}
+                Nº {numeroExibido(o.numero!, o.numero_proposta)} · {o.vendedor_nome_perfil}
               </p>
             </div>
             <div className="text-right">

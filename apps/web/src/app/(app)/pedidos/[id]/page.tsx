@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, FileText, MessageSquare } from "lucide-react";
-import { formatarNumeroProposta } from "@mt-saneamento/regras";
+import { numeroExibido } from "@mt-saneamento/regras";
 import { Aviso, Cartao, cx } from "@/components/ui";
 import { dataHora, moeda } from "@/lib/formato";
 import { COR_ETAPA, NOME_ETAPA, NOME_SITUACAO, conduzPedidos, vePagamentos } from "@/lib/pedidos";
@@ -37,7 +37,7 @@ export default async function Pedido({ params, searchParams }: { params: Promise
     supabase.from("pedido_eventos").select("*").eq("pedido_id", id).order("criado_em", { ascending: false }).limit(200),
     vePag ? supabase.from("pedido_pagamentos").select("*").eq("pedido_id", id).order("tipo").order("numero") : Promise.resolve({ data: null }),
     supabase.rpc("nomes_usuarios"),
-    supabase.from("orcamentos").select("id, numero, versao").eq("id", p.orcamento_id).maybeSingle(),
+    supabase.from("orcamentos").select("id, numero, numero_proposta").eq("id", p.orcamento_id).maybeSingle(),
     supabase.from("marcas").select("id, nome"),
   ]);
   // Avisos deste pedido viram "lidos" ao abrir.
@@ -91,8 +91,7 @@ export default async function Pedido({ params, searchParams }: { params: Promise
             </p>
             {orc && veCusto(s.papel) ? (
               <Link href={`/orcamentos/${orc.id}`} className="mt-1.5 inline-flex items-center gap-1 text-[13px] font-medium text-marca">
-                <FileText className="size-3.5" aria-hidden /> Orçamento {formatarNumeroProposta(orc.numero)}
-                {orc.versao > 1 ? ` (v${orc.versao})` : ""}
+                <FileText className="size-3.5" aria-hidden /> Orçamento {numeroExibido(orc.numero, orc.numero_proposta)}
               </Link>
             ) : null}
           </div>

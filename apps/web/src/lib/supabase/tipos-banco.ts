@@ -748,6 +748,7 @@ export type Database = {
           cliente_contribuinte: boolean | null
           comissao: number
           encargos_no_preco: boolean
+          numero_proposta: string | null
           atual: boolean
           atualizado_em: string
           celular: string | null
@@ -785,6 +786,7 @@ export type Database = {
           cliente_contribuinte?: boolean | null
           comissao?: number
           encargos_no_preco?: boolean
+          numero_proposta?: string | null
           atual?: boolean
           atualizado_em?: string
           celular?: string | null
@@ -822,6 +824,7 @@ export type Database = {
           cliente_contribuinte?: boolean | null
           comissao?: number
           encargos_no_preco?: boolean
+          numero_proposta?: string | null
           atual?: boolean
           atualizado_em?: string
           celular?: string | null
@@ -1657,6 +1660,7 @@ export type Database = {
             | null
           multiplicador: number | null
           numero: number | null
+          numero_proposta: string | null
           obra: string | null
           observacoes: string | null
           prazo_entrega: string | null

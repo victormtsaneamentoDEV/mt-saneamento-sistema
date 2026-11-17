@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { ConsultarReceita } from "@/components/consultar-receita";
 import { Aviso, Botao, Campo, Cartao } from "@/components/ui";
 import type { Orcamento } from "@/lib/orcamentos";
+import { formatarNumeroProposta } from "@mt-saneamento/regras";
 import { salvarCabecalho } from "../acoes";
 
 const PAGAMENTOS = [
@@ -121,6 +122,7 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
             </label>
             {c("validade_dias", "Validade (dias)", { inputMode: "numeric", defaultValue: String(orc.validade_dias) })}
           </div>
+          {c("numero_proposta", "Nº da proposta (sai no PDF)", { placeholder: `vazio = ${formatarNumeroProposta(orc.numero)}` })}
           {c("prazo_entrega", "Prazo de entrega")}
           <div>
             <Campo rotulo="Condição de pagamento" name="condicao_pagamento" value={pagamento} onChange={(e) => setPagamento(e.target.value)} disabled={!editavel} />

@@ -1,6 +1,7 @@
 import "server-only";
 import { clienteServidor } from "./supabase/servidor";
 import type { Database } from "./supabase/tipos-banco";
+import { numeroExibido } from "@mt-saneamento/regras";
 import type { DadosProposta } from "./proposta/dados";
 
 export type Orcamento = Database["public"]["Tables"]["orcamentos"]["Row"];
@@ -74,6 +75,7 @@ export function montarDadosProposta(orc: Orcamento, itens: ItemOrcamento[], vend
   return {
     numero: orc.numero,
     versao: orc.versao,
+    numeroExibido: numeroExibido(orc.numero, orc.numero_proposta),
     emitidoEm: orc.emitido_em,
     vendedor: { nome: vendedor.nome, celular: vendedor.celular, email: vendedor.email },
     finalidade: orc.finalidade,
