@@ -30,20 +30,20 @@ DN = r"\bdn ?\d{2,4}\b"
 FORTE = [
     ("ferro fundido", r"(ferro fundido|\bfo ?fo\b|\bffd\b|ferro ductil|\bductil\b).{0,60}(tubo|conex|curva|\\bte\\b|luva|valvula|registro|tampao|flange|junta|reducao|colar|hidrante|ventosa)|(tubo|conex|curva|\\bte\\b|luva|valvula|registro|tampao|flange|junta|reducao|colar|hidrante|ventosa).{0,60}(ferro fundido|\\bfo ?fo\\b|\\bffd\\b|ferro ductil|\\bductil\\b)"),
     ("junta elástica / JGS", r"junta elastica|\bjgs\b|ponta e bolsa|ponta bolsa"),
-    ("tubo K7/K9", r"\bk ?7\b|\bk ?9\b|classe k"),
-    ("hidrômetro", r"(?<!para )(?<!p/ )\bhidrometro"),
+    ("tubo K7/K9", r"(tubo|ferro|ductil|classe).{0,40}\bk ?(7|9)\b|\bk ?(7|9)\b.{0,40}(tubo|ferro|ductil|jgs|junta|ponta)"),
+    ("hidrômetro", r"(?<!para )(?<!p/ )(?<!instalacao de )(?<!ligacao de )(?<!leitura de )\bhidrometro"),
     ("tampão", r"tampao.{0,40}(ferro|fofo|\bffd\b|poco de visita|\bpv\b|articulado|\bd ?400\b|\bb ?125\b|\bc ?250\b)"),
-    ("adutora", r"adutora"),
+    ("adutora", r"(tubo|pecas|conex|material|valvula|registro).{0,60}adutora|adutora.{0,30}(ferro|\bdn ?\d)"),
     ("colar de tomada", r"colar (de )?tomada"),
     ("junta de desmontagem", r"junta (de )?desmontagem|\bjdta\b|\bgibault\b|junta (de )?(dilatacao|expansao) " + r"|junta mecanica"),
-    ("ventosa", r"ventosa"),
+    ("ventosa", r"ventosa.{0,40}(triplice|simples|dupla|ferro|flange|\bdn ?\d|agua|adutora|esgoto|\bpn ?\d)|valvula ventosa"),
     ("válvula gaveta/borboleta", r"valvula (de )?(gaveta|borboleta)|registro (de )?gaveta.{0,40}(ferro|flange|cunha|" + DN + ")"),
     ("válvula de retenção", r"valvula (de )?retencao.{0,40}(ferro|flange|" + DN + ")"),
     ("conexão flangeada", r"(curva|\bte\b|luva|reducao|juncao|toco|extremidade|flange|cap)\b.{0,40}(flange|flangead|bolsa)"),
     ("tubo/conexão DN", r"(tubo|curva|\bte\b|luva|reducao|juncao|toco|extremidade|flange)\b.{0,40}" + DN),
 ]
 FORTE_RE = [(n, re.compile(p)) for n, p in FORTE]
-NAO_E_NOSSO = re.compile(r"concreto|\bpvc\b|\bpead\b|polietileno|\bppr\b|\bcpvc\b|\bpba\b|soldavel|esgoto predial|\bdefofo\b|cobre|galvaniz|inox")
+NAO_E_NOSSO = re.compile(r"ar.condicionado|climatiz|\bsplit\b|cassete|\bbtus?\b|concreto|\bpvc\b|\bpead\b|polietileno|\bppr\b|\bcpvc\b|\bpba\b|soldavel|esgoto predial|\bdefofo\b|cobre|galvaniz|inox")
 AMPLO = re.compile(
     r"material(is)? hidraulic|hidrossanit|tubos? e conex|tubulac|saneamento|abastecimento de agua|"
     r"rede(s)? (de )?(agua|distribuicao|abastecimento|esgoto)|sistema de abastecimento|esgotamento sanitario|"
@@ -53,10 +53,13 @@ AMPLO = re.compile(
     r"\bcaer\b|\bcaesa\b|\bcaerd\b|\bsanesul\b|\bcesan\b|\bcedae\b|aguas de|saneamento basico|\bsanear\b"
 )
 # Objeto de serviço (aferição, manutenção…) sem compra de material: não entra só pelo objeto, vai para os itens.
-SERVICO = re.compile(r"servico|manutencao|afericao|calibracao|instalacao|locacao|execucao de obra|pavimentacao")
-ITEM_SERVICO = re.compile(r"^\s*(servico|revisao|manutencao|afericao|calibracao|conserto|reparo|mao de obra|g ?l ?o ?b ?a ?l)")
+# Objeto de serviço (não de compra de material): "prestação de serviço", leitura de hidrômetro, obra… — "para manutenção
+# da rede" sozinho é compra e não entra aqui.
+SERVICO = re.compile(r"prestacao (integrada |continuada )?de servico|servicos? de|afericao|calibracao|locacao|execucao de obra|"
+                     r"pavimentacao|leitura|impressora|implantacao de|perfuracao")
+ITEM_SERVICO = re.compile(r"^\s*(lote \d+ ?- ?)?(servico|revisao|manutencao|afericao|calibracao|conserto|reparo|mao de obra|leitura|troca|g ?l ?o ?b ?a ?l)"
+                          r"|instalad|fornec(imento)? e inst|caixa padrao|cavalete|lacre|tubete|(para|p/) hidrometro")
 VALOR_MINIMO = 5000  # dispensas pequenas (aferição de 1 hidrômetro etc.) não interessam
-COMPRA = re.compile(r"aquisi|fornec|compra|material|registro de preco")
 
 
 def norm(s):
@@ -163,8 +166,9 @@ def filtrar(todos):
         texto = f"{x.get('objetoCompra')} {x.get('informacaoComplementar') or ''}"
         t = norm(texto)
         orgao = norm(f"{x['orgaoEntidade'].get('razaoSocial')} {(x.get('unidadeOrgao') or {}).get('nomeUnidade')}")
-        tf = [n for n in termos_fortes(texto) if n not in ("tubo/conexão DN", "conexão flangeada")]
-        if tf and not NAO_E_NOSSO.search(t) and not (SERVICO.search(t) and not COMPRA.search(t)):
+        obj = norm(x.get("objetoCompra"))
+        tf = [n for n in termos_fortes(x.get("objetoCompra")) if n not in ("tubo/conexão DN", "conexão flangeada")]
+        if tf and not NAO_E_NOSSO.search(obj) and not SERVICO.search(obj):
             fortes.append((x, tf))
         elif tf or AMPLO.search(t) or AMPLO.search(orgao):
             amplos.append(x)
