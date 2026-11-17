@@ -44,8 +44,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 
 ## Licitações
 - **Alerta de licitações** (Mais → Licitações, `/licitacoes`): coleta no PNCP 2×/dia pelo GitHub Actions
-  (`licitacoes.yml` + `scripts/licitacoes/coletar.py`, segredo SUPABASE_DB_URL); filtro de ferro fundido/saneamento
-  pelo objeto e pelos itens (sem PVC/PEAD/predial; dispensa < R$ 5 mil fora). Ajustar termos no `coletar.py`.
+  (`licitacoes.yml` + `scripts/licitacoes/coletar.py`, segredo SUPABASE_DB_URL). **Só busca tubo/toco flangeado de
+  ferro fundido** (Victor, 17/11/2026): item que começa com tubo/toco, com flange (FF, FP, BF…) e de ferro/dúctil;
+  hidrômetro, tampão, válvula, colar etc. não entram. Dispensa < R$ 5 mil fora. Ajustar no `coletar.py`.
   Gravação só por `registrar_licitacoes` (avisa Admin/Gerente/Vendas). Migração 48.
 
 ## Custos e estoque

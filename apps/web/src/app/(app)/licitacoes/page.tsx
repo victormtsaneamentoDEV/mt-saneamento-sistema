@@ -74,7 +74,7 @@ export default async function Licitacoes({ searchParams }: { searchParams: Promi
     <>
       <Titulo voltar="/mais">Licitações</Titulo>
       <p className="mb-3 text-sm text-texto-suave">
-        Editais do Portal Nacional de Contratações Públicas (PNCP) com ferro fundido, válvulas, hidrômetros, tampões e conexões. A busca
+        Editais do Portal Nacional de Contratações Públicas (PNCP) com tubos e tocos flangeados de ferro fundido. A busca
         roda sozinha duas vezes por dia (de manhã e no começo da tarde); quando chega edital novo, aparece um aviso.
       </p>
 

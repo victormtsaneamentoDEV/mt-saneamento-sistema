@@ -34,7 +34,7 @@ export const GUIA: SecaoGuia[] = [
       "Cliente fechou? Toque em “Aprovado (vendeu)”. O pedido abre sozinho e o que tem em estoque já fica reservado.",
       "No pedido, siga as etapas: Conferência, Confirmado, Pago, Enviado (com NF e transportadora, e aí o estoque baixa sozinho) e Entregue.",
       "Errou o orçamento? Use “Apagar orçamento feito errado”. Precisa mudar um que já foi enviado? Use “Nova versão”.",
-      "Licitações: em Mais, Licitações, aparecem os editais do PNCP com ferro fundido, válvulas, hidrômetros e tampões (a busca roda sozinha de manhã e no começo da tarde). Marque “Tenho interesse” ou “Descartar”.",
+      "Licitações: em Mais, Licitações, aparecem os editais do PNCP com tubos e tocos flangeados de ferro fundido (a busca roda sozinha de manhã e no começo da tarde). Marque “Tenho interesse” ou “Descartar”.",
       "Achou um produto com nome, DN ou valor errado? Abra o produto no Estoque e toque em Ajuste. O valor antigo fica guardado no histórico.",
     ],
   },

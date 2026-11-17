@@ -22,7 +22,7 @@ const ok = (m) => { n++; console.log("ok", m); };
     await page.getByRole("heading", { name: "Licitações" }).waitFor();
     const cartao = page.locator("div").filter({ hasText: "ZZ LICITAÇÃO TESTE E2E" }).last();
     await cartao.waitFor();
-    await page.getByText("VALVULA GAVETA FERRO FUNDIDO DN 100 ZZ").waitFor();
+    await page.getByText("TUBO FERRO FUNDIDO FLANGEADO DN 100 ZZ").waitFor();
     await page.getByText(/encerra em \d+ dias/).first().waitFor();
     assert.equal(await page.getByRole("link", { name: /Ver edital no PNCP/ }).first().getAttribute("href"), "https://pncp.gov.br/app/editais/00000000000000/2026/999999");
     ok("licitação aparece em Novas com prazo, itens e link do PNCP");

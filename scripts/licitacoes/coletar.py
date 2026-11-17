@@ -6,10 +6,10 @@ saneamento e grava um SQL que chama public.registrar_licitacoes(). Só usa a bib
   python3 scripts/licitacoes/coletar.py --dias 2 --saida licitacoes.sql
   psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f licitacoes.sql
 
-Filtro em duas etapas:
-  1. Objeto do edital com termo FORTE (ferro fundido, hidrômetro, válvula gaveta…) → entra (motivo OBJETO).
-  2. Objeto AMPLO (material hidráulico, saneamento, rede de água, SAAE…) → abre os itens; entra se algum item tiver
-     termo forte (motivo ITENS). Itens de PVC/PEAD/predial não contam.
+Só interessa TUBO / TOCO FLANGEADO DE FERRO FUNDIDO (Victor, 17/11/2026). Filtro em duas etapas:
+  1. Objeto do edital já fala de tubo/toco flangeado de ferro → entra (motivo OBJETO).
+  2. Objeto AMPLO (ferro fundido, material hidráulico, saneamento, rede de água, SAAE…) → abre os itens; entra se
+     algum item for tubo/toco flangeado de ferro (motivo ITENS). Itens de PVC/PEAD/aço/serviço não contam.
 """
 import argparse
 import concurrent.futures as cf
@@ -26,26 +26,32 @@ ITENS = "https://pncp.gov.br/api/pncp/v1/orgaos/{cnpj}/compras/{ano}/{seq}/itens
 # 6 pregão eletrônico, 7 pregão presencial, 8 dispensa, 4 concorrência eletrônica, 5 concorrência presencial
 MODALIDADES = (6, 8, 4, 5, 7)
 
-DN = r"\bdn ?\d{2,4}\b"
-FORTE = [
-    ("ferro fundido", r"(ferro fundido|\bfo ?fo\b|\bffd\b|ferro ductil|\bductil\b).{0,60}(tubo|conex|curva|\\bte\\b|luva|valvula|registro|tampao|flange|junta|reducao|colar|hidrante|ventosa)|(tubo|conex|curva|\\bte\\b|luva|valvula|registro|tampao|flange|junta|reducao|colar|hidrante|ventosa).{0,60}(ferro fundido|\\bfo ?fo\\b|\\bffd\\b|ferro ductil|\\bductil\\b)"),
-    ("junta elástica / JGS", r"junta elastica|\bjgs\b|ponta e bolsa|ponta bolsa"),
-    ("tubo K7/K9", r"(tubo|ferro|ductil|classe).{0,40}\bk ?(7|9)\b|\bk ?(7|9)\b.{0,40}(tubo|ferro|ductil|jgs|junta|ponta)"),
-    ("hidrômetro", r"(?<!para )(?<!p/ )(?<!instalacao de )(?<!ligacao de )(?<!leitura de )\bhidrometro"),
-    ("tampão", r"tampao.{0,40}(ferro|fofo|\bffd\b|poco de visita|\bpv\b|articulado|\bd ?400\b|\bb ?125\b|\bc ?250\b)"),
-    ("adutora", r"(tubo|pecas|conex|material|valvula|registro).{0,60}adutora|adutora.{0,30}(ferro|\bdn ?\d)"),
-    ("colar de tomada", r"colar (de )?tomada"),
-    ("junta de desmontagem", r"junta (de )?desmontagem|\bjdta\b|\bgibault\b|junta (de )?(dilatacao|expansao) " + r"|junta mecanica"),
-    ("ventosa", r"ventosa.{0,40}(triplice|simples|dupla|ferro|flange|\bdn ?\d|agua|adutora|esgoto|\bpn ?\d)|valvula ventosa"),
-    ("válvula gaveta/borboleta", r"valvula (de )?(gaveta|borboleta)|registro (de )?gaveta.{0,40}(ferro|flange|cunha|" + DN + ")"),
-    ("válvula de retenção", r"valvula (de )?retencao.{0,40}(ferro|flange|" + DN + ")"),
-    ("conexão flangeada", r"(curva|\bte\b|luva|reducao|juncao|toco|extremidade|flange|cap)\b.{0,40}(flange|flangead|bolsa)"),
-    ("tubo/conexão DN", r"(tubo|curva|\bte\b|luva|reducao|juncao|toco|extremidade|flange)\b.{0,40}" + DN),
-]
-FORTE_RE = [(n, re.compile(p)) for n, p in FORTE]
+# Só TUBO / TOCO FLANGEADO de FERRO FUNDIDO (Victor, 17/11/2026: "buscar apenas por tubos/tocos flangeados de ferro
+# fundido"). O item tem de COMEÇAR com tubo/toco/carretel (senão "registro… para tubo ferro fundido" entraria), ter
+# flange (flangeado, FF, FP/PF, BF/FB, flange-ponta…) e ser de ferro (ferro fundido, dúctil, FoFo, FFD, FD).
+PECA = r"(tubo|tubos|toco|tocos|carretel|carreteis)"
+FLANGE = r"(flange|flangead|\bf ?/ ?f\b|\bff\b|\bfp\b|\bpf\b|\bfb\b|\bbf\b|\bfl\b)"
+FERRO = r"(ferro|ductil|\bfo ?\.? ?fo\b|\bffd\b|\bfd\b)"
+TERMO = "tubo/toco flangeado de ferro fundido"
+ITEM_TUBO = re.compile(r"^\W*(lote \d+\W+)?(item \d+\W+)?" + PECA + r"\b")
+TEM_FLANGE = re.compile(FLANGE)
+TEM_FERRO = re.compile(FERRO)
+OBJ_TUBO = re.compile(r"(?<!para )(?<!p/ )\b" + PECA + r"\b.{0,80}" + FLANGE)
+
+
+def eh_tubo_flangeado(descricao):
+    d = norm(descricao)
+    return bool(ITEM_TUBO.search(d) and TEM_FLANGE.search(d) and TEM_FERRO.search(d))
+
+
+def objeto_tubo_flangeado(objeto):
+    d = norm(objeto)
+    return bool(OBJ_TUBO.search(d) and TEM_FERRO.search(d))
+
+
 NAO_E_NOSSO = re.compile(r"ar.condicionado|climatiz|\bsplit\b|cassete|\bbtus?\b|concreto|\bpvc\b|\bpead\b|polietileno|\bppr\b|\bcpvc\b|\bpba\b|soldavel|esgoto predial|\bdefofo\b|cobre|galvaniz|inox")
 AMPLO = re.compile(
-    r"material(is)? hidraulic|hidrossanit|tubos? e conex|tubulac|saneamento|abastecimento de agua|"
+    r"ferro fundido|ductil|\bfo ?\.? ?fo\b|\bffd\b|tubos? flangead|tocos?\b|material(is)? hidraulic|hidrossanit|tubos? e conex|tubulac|saneamento|abastecimento de agua|"
     r"rede(s)? (de )?(agua|distribuicao|abastecimento|esgoto)|sistema de abastecimento|esgotamento sanitario|"
     r"estacao de tratamento|ligac(ao|oes) (de agua|domiciliar|predial)|poco(s)? (tubular|artesiano)|reservatorio|"
     r"\bsaae\b|\bdae\b|\bsamae\b|\bdmae\b|\bcasan\b|\bsabesp\b|\bcopasa\b|\bembasa\b|\bcompesa\b|\bsanepar\b|\bcorsan\b|"
@@ -82,11 +88,6 @@ def baixar(url, tentativas=4):
             time.sleep(2 + 3 * t)
     print(f"falhou: {url} ({erro})", file=sys.stderr)
     return None
-
-
-def termos_fortes(texto):
-    t = norm(texto)
-    return [n for n, r in FORTE_RE if r.search(t)]
 
 
 def publicacoes(dia_ini, dia_fim):
@@ -167,10 +168,9 @@ def filtrar(todos):
         t = norm(texto)
         orgao = norm(f"{x['orgaoEntidade'].get('razaoSocial')} {(x.get('unidadeOrgao') or {}).get('nomeUnidade')}")
         obj = norm(x.get("objetoCompra"))
-        tf = [n for n in termos_fortes(x.get("objetoCompra")) if n not in ("tubo/conexão DN", "conexão flangeada")]
-        if tf and not NAO_E_NOSSO.search(obj) and not SERVICO.search(obj):
-            fortes.append((x, tf))
-        elif tf or AMPLO.search(t) or AMPLO.search(orgao):
+        if objeto_tubo_flangeado(x.get("objetoCompra")) and not NAO_E_NOSSO.search(obj) and not SERVICO.search(obj):
+            fortes.append((x, [TERMO]))
+        elif AMPLO.search(t) or AMPLO.search(orgao):
             amplos.append(x)
 
     saida = []
@@ -182,9 +182,8 @@ def filtrar(todos):
             d = i.get("descricao") or ""
             if NAO_E_NOSSO.search(norm(d)) or ITEM_SERVICO.search(norm(d)):
                 continue
-            ti = termos_fortes(d)
-            if ti:
-                palavras += ti
+            if eh_tubo_flangeado(d):
+                palavras.append(TERMO)
                 bateu.append({"numero": i.get("numeroItem"), "descricao": d.strip()[:300], "quantidade": i.get("quantidade"),
                               "unidade": i.get("unidadeMedida"), "valor": i.get("valorUnitarioEstimado")})
         if tf:
