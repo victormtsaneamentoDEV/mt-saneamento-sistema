@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronRight, Plus } from "lucide-react";
-import { formatarNumeroProposta, nomeRegistroOrcamento } from "@mt-saneamento/regras";
+import { nomeRegistroOrcamento, numeroExibido } from "@mt-saneamento/regras";
 import { Cartao, Titulo, cx } from "@/components/ui";
 import { moeda } from "@/lib/formato";
 import { COR_STATUS, NOME_STATUS } from "@/lib/orcamentos";
@@ -73,8 +73,7 @@ export default async function Orcamentos({ searchParams }: { searchParams: Promi
                   {nomeRegistroOrcamento(o.cliente_nome || "SEM CLIENTE", new Date(`${o.emitido_em}T12:00:00Z`))}
                 </p>
                 <p className="text-xs text-texto-suave">
-                  Nº {formatarNumeroProposta(o.numero!)}
-                  {o.versao! > 1 ? ` · v${o.versao}` : ""} · {o.vendedor_nome_perfil} · {o.qtd_itens} {o.qtd_itens === 1 ? "item" : "itens"}
+                  Nº {numeroExibido(o.numero!, o.numero_proposta)} · {o.vendedor_nome_perfil} · {o.qtd_itens} {o.qtd_itens === 1 ? "item" : "itens"}
                 </p>
               </div>
               <div className="text-right">

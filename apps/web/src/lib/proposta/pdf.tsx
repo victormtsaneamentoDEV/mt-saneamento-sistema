@@ -200,7 +200,7 @@ function Proposta({ d: original }: { d: DadosProposta }) {
   const s = fatorEscala(linhas);
   const C = estilos(s);
   const n = (v: number) => v * s;
-  const numero = `${fmt.numero(d.numero)}${d.versao > 1 ? `-R${d.versao - 1}` : ""}`;
+  const numero = d.numeroExibido;
   // A RIO+ não tem linha de OBRA: quando houver, vai junto da entrega.
   const entrega = [d.cliente.entregaLocal, d.cliente.obra ? `OBRA: ${d.cliente.obra}` : ""].filter(Boolean).join(" — ");
   const ce = n(B.campoEmpresa);
@@ -272,7 +272,7 @@ function Proposta({ d: original }: { d: DadosProposta }) {
 
 export function DocumentoProposta({ d }: { d: DadosProposta }) {
   return (
-    <Document title={`PROPOSTA ${fmt.numero(d.numero)}`} author="MT Saneamento" creator="Sistema MT Saneamento" language="pt-BR">
+    <Document title={`PROPOSTA ${d.numeroExibido}`} author="MT Saneamento" creator="Sistema MT Saneamento" language="pt-BR">
       <Proposta d={d} />
     </Document>
   );

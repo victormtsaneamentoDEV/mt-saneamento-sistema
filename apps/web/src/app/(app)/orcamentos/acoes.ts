@@ -144,6 +144,7 @@ const CAMPOS_TEXTO = [
   "condicao_pagamento",
   "frete",
   "observacoes",
+  "numero_proposta",
 ] as const;
 
 export async function salvarCabecalho(

@@ -33,6 +33,7 @@ const ITENS: Array<[string, number, number]> = [
 export const BRASIL_INFRA: DadosProposta = {
   numero: 2,
   versao: 1,
+  numeroExibido: "2",
   emitidoEm: "2026-10-22",
   vendedor: { nome: "Victor Monteiro", celular: "(65)98408-6505", email: "vendas3@mtsaneamento.com.br" },
   finalidade: "CONSUMO",

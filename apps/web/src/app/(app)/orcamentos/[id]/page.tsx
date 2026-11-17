@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { calcularResultadoLiquido, formatarNumeroProposta, lerConfigResultado, nomeRegistroOrcamento } from "@mt-saneamento/regras";
+import { calcularResultadoLiquido, lerConfigResultado, nomeRegistroOrcamento, numeroExibido } from "@mt-saneamento/regras";
 import { Aviso, Cartao, Titulo, cx } from "@/components/ui";
 import { moeda } from "@/lib/formato";
 import { carregarOrcamento, COR_STATUS, NOME_STATUS } from "@/lib/orcamentos";
@@ -55,8 +55,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
   return (
     <>
       <Titulo voltar="/orcamentos">
-        Nº {formatarNumeroProposta(orc.numero)}
-        {orc.versao > 1 ? <span className="text-texto-suave"> · v{orc.versao}</span> : null}
+        Nº {numeroExibido(orc.numero, orc.numero_proposta)}
       </Titulo>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <span className={cx("rounded-full px-2.5 py-1 text-xs font-semibold", COR_STATUS[orc.status])}>{NOME_STATUS[orc.status]}</span>
@@ -104,7 +103,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
         nomeArquivo={nomeArquivo(proposta)}
         celularCliente={orc.celular ?? orc.telefone ?? ""}
         totalTexto={moeda(total)}
-        numeroTexto={formatarNumeroProposta(orc.numero)}
+        numeroTexto={numeroExibido(orc.numero, orc.numero_proposta)}
         temItens={itens.length > 0}
         pedido={pedido ? { id: pedido.id, numero: pedido.numero } : null}
       />

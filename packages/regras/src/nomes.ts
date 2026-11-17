@@ -17,8 +17,9 @@ export function nomeRegistroOrcamento(cliente: string, data: Date): string {
 }
 
 /** Nome do PDF: "PROPOSTA - RAZÃO SOCIAL - 2.206 - DD.MM.AAAA.pdf". */
-export function nomeArquivoProposta(razaoSocial: string, numero: number, data: Date): string {
+export function nomeArquivoProposta(razaoSocial: string, numero: number | string, data: Date): string {
   const { dia, mes, ano } = partesDataCuiaba(data);
   const razao = limparParaArquivo(maiusculas(razaoSocial));
-  return `PROPOSTA - ${razao} - ${formatarNumeroProposta(numero)} - ${dia}.${mes}.${ano}.pdf`;
+  const n = typeof numero === "number" ? formatarNumeroProposta(numero) : limparParaArquivo(numero.trim());
+  return `PROPOSTA - ${razao} - ${n} - ${dia}.${mes}.${ano}.pdf`;
 }

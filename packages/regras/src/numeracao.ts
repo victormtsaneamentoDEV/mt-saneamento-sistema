@@ -8,6 +8,15 @@ export function formatarNumeroProposta(numero: number): string {
   return FORMATO.format(numero);
 }
 
+/**
+ * Número que aparece na proposta e na tela: o "Nº da proposta" escrito pelo vendedor, se houver; senão o número do
+ * sistema. A revisão (versão) não entra (Victor, 17/11/2026).
+ */
+export function numeroExibido(numero: number, numeroProposta?: string | null): string {
+  const escrito = numeroProposta?.trim();
+  return escrito ? escrito : formatarNumeroProposta(numero);
+}
+
 /** Aceita "2.206", "2206" ou " 2.206 " e devolve 2206. */
 export function lerNumeroProposta(texto: string | number): number {
   const s = String(texto).trim().replace(/\./g, "");

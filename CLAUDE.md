@@ -26,6 +26,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - ICMS 3% (12% com redução de 75%) vale também nas vendas **dentro de MT** (Victor confirmou em 17/11/2026).
 - **Cliente contribuinte de ICMS → tira só o ICMS.** Não contribuinte ou não informado → mantém o ICMS.
   **DIFAL não entra no preço.** O campo contribuinte não sai no PDF.
+- **Nº da proposta**: campo no cabeçalho ("Nº da proposta (sai no PDF)"); vazio → número do sistema. A revisão
+  (v2, "-R1") **não aparece** na proposta nem ao lado do número (Victor, 17/11/2026); o histórico fica na tela.
 - Card "Margem" do topo = quanto o preço está acima do custo (não é lucro). Lucro real = quadro "Resultado líquido".
 - Item novo: **entrega padrão 15 dias** (vendedor muda). Material automático: anel/arruela/borracha **BOR**,
   parafuso **AÇO**, toco **FF**.

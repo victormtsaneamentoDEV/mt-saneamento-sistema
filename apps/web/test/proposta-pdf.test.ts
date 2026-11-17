@@ -72,6 +72,7 @@ describe.skipIf(!temPdftotext())("PDF gerado", () => {
     const pdf = await gerarPdfProposta({
       ...BRASIL_INFRA,
       numero: 2174,
+      numeroExibido: "2.174",
       vendedor: { nome: "Marco Antônio", celular: "(65) 99938-4628", email: "marco@mtsaneamento.com.br" },
       cliente: { ...BRASIL_INFRA.cliente, obra: "ETA PETRÓPOLIS", celular: "(81) 99999-0000" },
       itens: [{ ...BRASIL_INFRA.itens[0]!, aliquotaIpi: 0, entrega: "IMEDIATO", material: "FF" }],
