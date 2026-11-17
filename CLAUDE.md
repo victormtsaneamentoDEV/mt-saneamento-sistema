@@ -41,8 +41,10 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - Parafuso 5/8" × 3" ≈ nosso parafuso sextavado 16/80 com porca.
 
 ## Custos e estoque
-- Custo do estoque = **tabela PAM CIF mais nova** (código igual em `produtos.codigo_sap`). Quando o código PAM
-  mudou: usar a versão sem "C" na frente (código com "E"), **nunca XP nem SP**, PN 10. VRPUS → revisão _R09.
+- Custo do estoque = **tabela PAM CIF mais nova** (código igual em `produtos.codigo_sap`).
+- **As peças que a MT compra são as versões SP** ("C…_SP", ex.: CC90JGS_NG_SP 100, TFF.10/16_SP 100 80) — Victor,
+  17/11/2026, ao ver o pedido 032 (corrige a regra antiga "nunca SP"). XP continua fora. Em 16/11 os produtos foram
+  ligados às versões sem SP (código com "E"); os 121 do pedido 032 já passaram para SP; o resto ainda não.
   Importou tabela PAM CIF nova → tela da tabela mostra "Custo do estoque" e o Admin atualiza.
 - Todo produto que existe na tabela PAM deve ter o código SAP (`codigo_sap`). Revisões novas valem como a mesma
   peça: JDTA → JDTA_R08, R23 GTW → R23FN_GTW_R08 (grupo RSGV), VRPUS → _R09, VBW.DP → VRPD_FF_R39. Custo antigo do

@@ -164,3 +164,8 @@ O produto ganha a marcação "controla estoque". Assim dá para orçar qualquer 
 - Migrações 44 (número do pedido por ano, desconto, configuração `pedido_compra_pam`) e 45 (`sugestao_pedido_pam`). Condições gerais ficam na configuração (não no repositório).
 - Estoque mostra o que está pedido: "(+100 pedido)" ao lado do saldo.
 - Quem faz o pedido PAM: Admin, Gerente e Vendas (o pedido mostra preço; Estoque não vê custo). Estoque recebe/lança a entrada.
+
+## 17/11/2026 — Pedido 032/2026 registrado; versões SP são as que a MT compra
+
+- Victor pediu para colocar no sistema o pedido 032 (planilha) como a caminho. Os 121 itens eram versões SP ("C…_SP"), que não batiam com o estoque (ligado às versões sem SP desde 16/11). Victor: "sim, compramos SP" e "cadastrar como novos".
+- `supabase/dados/2026-11-17b_pedido_032_versoes_sp.sql`: 71 produtos passaram ao código SAP da versão SP (código do produto acompanha; custo pela tabela PAM vigente); 50 produtos novos (contraflange JM, luva de correr JM, tocos e extremidades com aba, tês FF, reduções ponta-bolsa, placa de redução, flanges avulsos DN 350/700); compra PAM nº 032/2026 (121 itens, 2.426 peças, R$ 827.507,14 = total da planilha).
