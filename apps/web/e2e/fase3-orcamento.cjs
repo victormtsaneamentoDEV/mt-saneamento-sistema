@@ -163,7 +163,9 @@ async function main() {
     await page.getByRole("button", { name: "Nova versão" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Criar nova versão" }).click();
     await page.waitForURL((u) => u.pathname !== `/orcamentos/${id}`);
-    await page.getByText("· v2").waitFor();
+    // A revisão não aparece ao lado do número (Victor, 17/11/2026): só no histórico de versões.
+    await page.getByText(/^v2 · .* · atual$/).waitFor();
+    assert.equal(await page.getByText("· v2").count(), 0);
     await page.getByText(/R\$ 6\.348,00/).first().waitFor();
     ok("nova versão (v2) com os mesmos itens; v1 fica no histórico");
     await page.goto(`${URL_BASE}/orcamentos/${id}`);
