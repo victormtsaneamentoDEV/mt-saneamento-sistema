@@ -43,7 +43,7 @@ FORTE = [
     ("tubo/conexão DN", r"(tubo|curva|\bte\b|luva|reducao|juncao|toco|extremidade|flange)\b.{0,40}" + DN),
 ]
 FORTE_RE = [(n, re.compile(p)) for n, p in FORTE]
-NAO_E_NOSSO = re.compile(r"\bpvc\b|\bpead\b|polietileno|\bppr\b|\bcpvc\b|\bpba\b|soldavel|esgoto predial|\bdefofo\b|cobre|galvaniz|inox")
+NAO_E_NOSSO = re.compile(r"concreto|\bpvc\b|\bpead\b|polietileno|\bppr\b|\bcpvc\b|\bpba\b|soldavel|esgoto predial|\bdefofo\b|cobre|galvaniz|inox")
 AMPLO = re.compile(
     r"material(is)? hidraulic|hidrossanit|tubos? e conex|tubulac|saneamento|abastecimento de agua|"
     r"rede(s)? (de )?(agua|distribuicao|abastecimento|esgoto)|sistema de abastecimento|esgotamento sanitario|"
