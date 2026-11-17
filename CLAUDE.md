@@ -23,6 +23,7 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - Encargos "por dentro": PIS 0,65% + COFINS 3% + ICMS 3% (12% com redução de 75%) + IPI do item + despesas 10%
   + frete 10% (só CIF) + comissão do vendedor (padrão 2%) + **lucro 10% da nota**. Multiplicador 1 nos itens.
 - IPI de venda: conexões/tubos 3,25%; parafuso 6,5%; válvulas, tampas, anéis, arruelas e galvanizados sem IPI.
+- ICMS 3% (12% com redução de 75%) vale também nas vendas **dentro de MT** (Victor confirmou em 17/11/2026).
 - **Cliente contribuinte de ICMS → tira só o ICMS.** Não contribuinte ou não informado → mantém o ICMS.
   **DIFAL não entra no preço.** O campo contribuinte não sai no PDF.
 - Card "Margem" do topo = quanto o preço está acima do custo (não é lucro). Lucro real = quadro "Resultado líquido".
