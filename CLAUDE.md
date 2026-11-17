@@ -53,8 +53,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   c/ conexão). Não mexer em itens da planilha atualizada da PAM/Angolini na BASE.
 - Anéis de junta mecânica: custo ainda pendente (estão com o do anel JGS/AGSSBR); o Victor vai buscar o valor.
 - Flanges dos tubos fabricados saem do estoque: ao aprovar o orçamento, cada tubo com flange gera no pedido a linha
-  "FLANGE … — p/ tubo do item N" (reserva; saída no Enviado). Flanges por tubo: **flange-flange 2, flange-ponta 1**
-  (flange-bolsa 1); **aba não conta**. Produto achado pela categoria FLANGE AVULSO + DN + PN (migrações 40 e 41).
+  "FLANGE … — p/ tubo do item N" e a **saída do estoque é na própria aprovação** (Victor, 17/11/2026; o Enviado não
+  baixa de novo; cancelar não devolve — se voltar, lançar entrada). Flanges por tubo: **flange-flange 2, flange-ponta 1**
+  (flange-bolsa 1); **aba não conta**. Produto achado pela categoria FLANGE AVULSO + DN + PN (migrações 40, 41 e 46;
+  flange "10/16" serve para tubo PN 10 e PN 16).
+- Flanges avulsas PN 10 (PAM FA.10_SP / FA.10/16_SP, com furação) cadastradas em 17/11/2026 pela contagem do Victor
+  (paletes + fundo da fábrica): DN 100 a 600. A mesma flange fica em vários lugares — somar todos os paletes/pilhas.
 - **Código do produto = código SAP** da PAM quando o produto tem SAP (379 trocados em 16/11/2026; o antigo fica em
   `codigo_original`). Preencher o SAP no Ajuste troca o código sozinho (gatilho, migração 42), se não colidir.
 - Produto tem campo **PN** (`produtos.pn`: 10, 10/16, 16, 25…), mostrado como etiqueta na lista e na ficha do

@@ -169,3 +169,9 @@ O produto ganha a marcação "controla estoque". Assim dá para orçar qualquer 
 
 - Victor pediu para colocar no sistema o pedido 032 (planilha) como a caminho. Os 121 itens eram versões SP ("C…_SP"), que não batiam com o estoque (ligado às versões sem SP desde 16/11). Victor: "sim, compramos SP" e "cadastrar como novos".
 - `supabase/dados/2026-11-17b_pedido_032_versoes_sp.sql`: 71 produtos passaram ao código SAP da versão SP (código do produto acompanha; custo pela tabela PAM vigente); 50 produtos novos (contraflange JM, luva de correr JM, tocos e extremidades com aba, tês FF, reduções ponta-bolsa, placa de redução, flanges avulsos DN 350/700); compra PAM nº 032/2026 (121 itens, 2.426 peças, R$ 827.507,14 = total da planilha).
+
+## 17/11/2026 — Flanges avulsas no estoque; flange do tubo fabricado sai na aprovação
+
+- Contagem do Victor (fotos dos paletes + "contagem fundo fábrica"), todas PN 10, PAM com furação (FA.10_SP; DN 100/150 FA.10/16_SP): DN 100 = 300, 150 = 100, 200 = 137, 250 = 67, 300 = 82, 350 = 10, 400 = 59, 500 = 184, 600 = 119. Victor: "tem a mesma flange em vários lugares diferentes" — soma de todos. Script `supabase/dados/2026-11-17c_flanges_avulsas.sql` (8 produtos novos, DN 350 já existia; custo da tabela PAM vigente; saldo INICIAL na marca PAM).
+- Victor: "quando orçar um tubo que vai flange e o orçamento for aprovado, lançar a saída dele do estoque com base na sua PN e DN". Migração 46: a aprovação dá a SAÍDA das flanges na hora (reserva fica BAIXADA; o Enviado não baixa de novo). Cancelar o pedido não devolve as flanges (podem já estar soldadas): se voltarem, lançar entrada.
+- Corrigido em `produto_flange`: o nome `pn` era lido como a coluna do produto, então flange "10/16" (DN 100/150) não era achada e uma PN 10 servia para tubo PN 16. Testado com o orçamento SM7 (20 tubos) em transação desfeita: 20 flanges saíram, incluindo as DN 150.
