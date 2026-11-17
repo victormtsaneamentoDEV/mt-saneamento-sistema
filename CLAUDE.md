@@ -43,8 +43,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 ## Custos e estoque
 - Custo do estoque = **tabela PAM CIF mais nova** (código igual em `produtos.codigo_sap`).
 - **As peças que a MT compra são as versões SP** ("C…_SP", ex.: CC90JGS_NG_SP 100, TFF.10/16_SP 100 80) — Victor,
-  17/11/2026, ao ver o pedido 032 (corrige a regra antiga "nunca SP"). XP continua fora. Em 16/11 os produtos foram
-  ligados às versões sem SP (código com "E"); os 121 do pedido 032 já passaram para SP; o resto ainda não.
+  17/11/2026, ao ver o pedido 032: SP = sem pintura, é o que compram para o estoque). XP continua fora. Os 121 do
+  pedido 032 estão nas versões SP; o Victor disse para **não mexer** nos outros produtos (seguem como estão).
   Importou tabela PAM CIF nova → tela da tabela mostra "Custo do estoque" e o Admin atualiza.
 - Todo produto que existe na tabela PAM deve ter o código SAP (`codigo_sap`). Revisões novas valem como a mesma
   peça: JDTA → JDTA_R08, R23 GTW → R23FN_GTW_R08 (grupo RSGV), VRPUS → _R09, VBW.DP → VRPD_FF_R39. Custo antigo do
