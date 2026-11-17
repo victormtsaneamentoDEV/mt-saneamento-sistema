@@ -6,6 +6,8 @@ import { dataHora, moeda, qtd } from "@/lib/formato";
 import { lancaEstoque, registraCompra, veCusto } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
+import { FileSpreadsheet, FileText } from "lucide-react";
+import { nomeArquivoPedido, numeroPedido } from "@/lib/compras/dados-pedido";
 import { COR_STATUS, NOME_STATUS, dataBr } from "../status";
 import { Receber } from "./receber";
 
@@ -44,6 +46,9 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
         <div className="flex items-start justify-between gap-2">
           <div>
             <p className="text-lg font-bold">{c.fornecedor}</p>
+            {c.numero_pedido && c.ano_pedido ? (
+              <p className="text-sm font-semibold text-marca">Pedido de compra Nº {numeroPedido(c.numero_pedido, c.ano_pedido)}</p>
+            ) : null}
             <p className="text-xs text-texto-suave">Registrada em {dataHora(c.criado_em)}</p>
           </div>
           <span className={cx("rounded-full px-2.5 py-1 text-xs font-semibold", COR_STATUS[c.status])}>{NOME_STATUS[c.status]}</span>
@@ -77,6 +82,25 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
           ) : null}
         </dl>
       </Cartao>
+
+      {c.numero_pedido && custo ? (
+        <div className="mb-4 grid grid-cols-2 gap-2">
+          <a
+            href={`/estoque/compras/${c.id}/pedido?formato=xlsx`}
+            download={nomeArquivoPedido(c.numero_pedido, c.ano_pedido!, "xlsx")}
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-marca px-3 text-sm font-semibold text-sobre-marca"
+          >
+            <FileSpreadsheet className="size-5" aria-hidden /> Baixar Excel
+          </a>
+          <a
+            href={`/estoque/compras/${c.id}/pedido?formato=pdf`}
+            download={nomeArquivoPedido(c.numero_pedido, c.ano_pedido!, "pdf")}
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-borda-forte bg-superficie px-3 text-sm font-semibold"
+          >
+            <FileText className="size-5 text-marca" aria-hidden /> Baixar PDF
+          </a>
+        </div>
+      ) : null}
 
       <h2 className="mb-2 font-semibold">Itens</h2>
       <Cartao className="mb-4 divide-y divide-borda">

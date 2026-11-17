@@ -125,8 +125,11 @@ export type Database = {
           cancelada_em: string | null
           criado_em: string
           criado_por: string | null
+          desconto: number | null
           fornecedor: string
+          ano_pedido: number | null
           id: number
+          numero_pedido: number | null
           observacoes: string | null
           pedido_fornecedor: string | null
           previsao: string | null
@@ -137,8 +140,11 @@ export type Database = {
           cancelada_em?: string | null
           criado_em?: string
           criado_por?: string | null
+          desconto?: number | null
           fornecedor: string
+          ano_pedido?: number | null
           id?: never
+          numero_pedido?: number | null
           observacoes?: string | null
           pedido_fornecedor?: string | null
           previsao?: string | null
@@ -149,8 +155,11 @@ export type Database = {
           cancelada_em?: string | null
           criado_em?: string
           criado_por?: string | null
+          desconto?: number | null
           fornecedor?: string
+          ano_pedido?: number | null
           id?: never
+          numero_pedido?: number | null
           observacoes?: string | null
           pedido_fornecedor?: string | null
           previsao?: string | null
@@ -1798,6 +1807,23 @@ export type Database = {
     }
     Functions: {
       cancelar_compra: { Args: { compra: number }; Returns: undefined }
+      sugestao_pedido_pam: {
+        Args: never
+        Returns: {
+          a_caminho: number
+          codigo: string
+          codigo_sap: string
+          descricao: string
+          estoque_minimo: number
+          figura: string | null
+          pn: string | null
+          preco_tabela: number | null
+          produto_id: string
+          saldo: number
+          unidade: string
+        }[]
+      }
+      numerar_pedido_compra: { Args: { compra: number }; Returns: number }
       criar_compra: {
         Args: {
           fornecedor: string

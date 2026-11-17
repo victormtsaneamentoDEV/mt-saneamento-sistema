@@ -42,6 +42,11 @@ export function ehPapel(v: unknown): v is Papel {
   return typeof v === "string" && (PAPEIS as string[]).includes(v);
 }
 
+/** Quem faz o pedido de compra PAM (tem preço de tabela): Admin, Gerente e Vendas. */
+export function fazPedidoPam(papel: Papel | null | undefined): boolean {
+  return papel === "admin" || papel === "gerente" || papel === "vendas";
+}
+
 /** Quem registra compras (pedido de reposição ao fornecedor): Admin, Gerente, Vendas e Estoque. */
 export function registraCompra(papel: Papel | null | undefined): boolean {
   return papel === "admin" || papel === "gerente" || papel === "vendas" || papel === "estoque";

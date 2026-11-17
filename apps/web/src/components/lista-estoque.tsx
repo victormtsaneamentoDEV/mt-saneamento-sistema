@@ -52,11 +52,14 @@ export function ListaEstoque({
   itens,
   veCusto,
   reservados = {},
+  pedidos = {},
   marca = null,
 }: {
   itens: ItemEstoque[];
   veCusto: boolean;
   reservados?: Record<string, number>;
+  /** Comprado e ainda não chegou (compras abertas): aparece como "(+100 pedido)" ao lado do saldo. */
+  pedidos?: Record<string, number>;
   marca?: MarcaFiltro | null;
 }) {
   if (!itens.length) {
@@ -68,7 +71,7 @@ export function ListaEstoque({
   }
   return (
     <>
-      <TabelaEstoque itens={itens} veCusto={veCusto} reservados={reservados} marca={marca} />
+      <TabelaEstoque itens={itens} veCusto={veCusto} reservados={reservados} pedidos={pedidos} marca={marca} />
       <ul className="divide-y divide-borda overflow-hidden rounded-2xl border border-borda bg-superficie md:hidden">
         {itens.map((i) => (
           <li key={i.id}>
@@ -109,6 +112,9 @@ export function ListaEstoque({
                 <p className="num text-lg font-bold leading-tight">
                   {qtd(i.saldo)}
                 </p>
+                {pedidos[i.id!] ? (
+                  <p className="num whitespace-nowrap text-xs font-semibold text-alerta">(+{qtd(pedidos[i.id!])} pedido)</p>
+                ) : null}
                 <p className="text-xs text-texto-suave">{i.unidade}</p>
                 {veCusto ? (
                   <p className="num text-xs text-texto-suave">
@@ -143,11 +149,13 @@ function TabelaEstoque({
   itens,
   veCusto,
   reservados,
+  pedidos,
   marca,
 }: {
   itens: ItemEstoque[];
   veCusto: boolean;
   reservados: Record<string, number>;
+  pedidos: Record<string, number>;
   marca: MarcaFiltro | null;
 }) {
   const atalhos = Boolean(marca && (marca.lanca || marca.editaCusto));
@@ -218,6 +226,9 @@ function TabelaEstoque({
                   <span className="text-xs font-normal text-texto-suave">
                     {i.unidade}
                   </span>
+                  {pedidos[i.id!] ? (
+                    <span className="block whitespace-nowrap text-xs font-semibold text-alerta">(+{qtd(pedidos[i.id!])} pedido)</span>
+                  ) : null}
                 </td>
                 <td className={`${td} num text-right`}>
                   {res ? qtd(res) : <span className="text-texto-suave">—</span>}

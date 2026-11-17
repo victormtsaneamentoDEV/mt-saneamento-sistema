@@ -155,3 +155,12 @@ O produto ganha a marcação "controla estoque". Assim dá para orçar qualquer 
 - Tabelas `compras` e `compra_itens` (migração 43); visão `compras_a_caminho`; funções `criar_compra`, `receber_compra` (ENTRADA com motivo "Compra nº X — fornecedor" e a NF; parcial vira "Chegou parte") e `cancelar_compra`.
 - Telas: Estoque → Compras (a caminho / recebidas), Nova compra (fornecedor, nº do pedido, previsão, itens com marca e custo opcional), compra (receber com NF, cancelar). Ficha do produto mostra o que está a caminho. Teste e2e `compras.cjs`.
 - Pendente: PDF do pedido ao fornecedor no template que o Victor vai mandar.
+
+## 17/11/2026 — Pedido de compra PAM no template da MT
+
+- Victor mandou a planilha "PEDIDO DE COMPRA - Nº 032 - 2026 - SG": "pegue todas as fórmulas, limpe os dados; itens acabando no estoque aparecem automático; só colocar a quantidade e gerar tudo (Excel e PDF)".
+- Template limpo (sem itens, sem links externos/calcChain/caminho do OneDrive; PROCV com intervalo fixo — o original "andava" linha a linha e as últimas linhas pulavam o começo da tabela; data fixa em vez de HOJE(); Excel recalcula ao abrir) guardado em `apps/web/src/lib/compras/modelo-arquivos.ts`. O gerador (`pedido-pam.ts`) monta a aba do pedido a partir da linha modelo e a aba "TABELA DE PREÇO PAM" com a tabela PAM CIF vigente. Conferido: valores gravados = fórmulas recalculadas (0 diferenças com 5 e 130 itens).
+- PDF (`pedido-pdf.tsx`): mesmas colunas A–H, logo e rodapé da MT em toda página, totais e condições gerais.
+- Migrações 44 (número do pedido por ano, desconto, configuração `pedido_compra_pam`) e 45 (`sugestao_pedido_pam`). Condições gerais ficam na configuração (não no repositório).
+- Estoque mostra o que está pedido: "(+100 pedido)" ao lado do saldo.
+- Quem faz o pedido PAM: Admin, Gerente e Vendas (o pedido mostra preço; Estoque não vê custo). Estoque recebe/lança a entrada.

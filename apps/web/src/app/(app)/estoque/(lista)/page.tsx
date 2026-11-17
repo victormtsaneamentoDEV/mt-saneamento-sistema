@@ -101,9 +101,16 @@ async function Lista({
   const r = await buscarEstoque({ termo: sp.q, filtro, categoria, marca: marca?.id ?? null, pagina: Number(sp.p) || 1 });
   // Reservado para pedidos (só dos produtos desta página).
   const ids = r.itens.map((i) => i.id).filter((x): x is string => Boolean(x));
-  const { data: disp } = ids.length
-    ? await (await clienteServidor()).from("disponibilidade").select("produto_id, reservado").in("produto_id", ids).gt("reservado", 0)
-    : { data: [] };
+  const supabase = await clienteServidor();
+  const [{ data: disp }, { data: caminho }] = ids.length
+    ? await Promise.all([
+        supabase.from("disponibilidade").select("produto_id, reservado").in("produto_id", ids).gt("reservado", 0),
+        supabase.from("compras_a_caminho").select("produto_id, a_caminho").in("produto_id", ids),
+      ])
+    : [{ data: [] }, { data: [] }];
+  // Comprado e ainda não chegou: "(+100 pedido)" ao lado do saldo.
+  const pedidos: Record<string, number> = {};
+  for (const c of caminho ?? []) if (c.produto_id && Number(c.a_caminho) > 0) pedidos[c.produto_id] = Number(c.a_caminho);
   const reservados: Record<string, number> = {};
   for (const d of disp ?? []) reservados[d.produto_id!] = (reservados[d.produto_id!] ?? 0) + Number(d.reservado);
   const href = (p: number) => {
@@ -113,7 +120,7 @@ async function Lista({
   };
   return (
     <>
-      <ListaEstoque itens={r.itens} veCusto={custo} reservados={reservados} marca={marca} />
+      <ListaEstoque itens={r.itens} veCusto={custo} reservados={reservados} pedidos={pedidos} marca={marca} />
       <Paginacao pagina={r.pagina} paginas={r.paginas} total={r.total} href={href} />
     </>
   );

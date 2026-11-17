@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, Plus, Truck } from "lucide-react";
+import { ChevronRight, FileSpreadsheet, Plus, Truck } from "lucide-react";
 import { Cartao, Titulo, cx } from "@/components/ui";
 import { dataHora, qtd } from "@/lib/formato";
-import { registraCompra } from "@/lib/papeis";
+import { fazPedidoPam, registraCompra } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { COR_STATUS, NOME_STATUS, dataBr as data } from "./status";
@@ -16,7 +16,7 @@ export default async function Compras() {
   const supabase = await clienteServidor();
   const { data: compras } = await supabase
     .from("compras")
-    .select("id, fornecedor, pedido_fornecedor, previsao, status, criado_em, compra_itens(quantidade, recebido)")
+    .select("id, fornecedor, pedido_fornecedor, previsao, status, criado_em, numero_pedido, ano_pedido, compra_itens(quantidade, recebido)")
     .order("id", { ascending: false })
     .limit(100);
   const abertas = (compras ?? []).filter((c) => c.status === "PEDIDO" || c.status === "PARCIAL");
@@ -32,7 +32,7 @@ export default async function Compras() {
       <Link href={`/estoque/compras/${c.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-superficie-2">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">
-            Compra nº {c.id} · {c.fornecedor}
+            {c.numero_pedido ? `Pedido ${String(c.numero_pedido).padStart(3, "0")}/${c.ano_pedido}` : `Compra nº ${c.id}`} · {c.fornecedor}
           </p>
           <p className="truncate text-xs text-texto-suave">
             {dataHora(c.criado_em)} · {itens.length} {itens.length === 1 ? "item" : "itens"}
@@ -75,6 +75,20 @@ export default async function Compras() {
         Pedidos feitos aos fornecedores para abastecer o estoque. Ficam &quot;a caminho&quot; até chegar; quando chegam, a entrada no estoque é
         lançada por aqui.
       </p>
+
+      {fazPedidoPam(s.papel) ? (
+        <Link
+          href="/estoque/compras/pedido-pam"
+          className="mb-5 flex items-center gap-3 rounded-2xl border border-marca/40 bg-superficie p-4 hover:bg-superficie-2"
+        >
+          <FileSpreadsheet className="size-7 shrink-0 text-marca" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Pedido de compra PAM</span>
+            <span className="block text-xs text-texto-suave">Itens que estão acabando já aparecem. Só pôr as quantidades e baixar em Excel e PDF.</span>
+          </span>
+          <ChevronRight className="size-4 text-texto-suave" aria-hidden />
+        </Link>
+      ) : null}
 
       <h2 className="mb-2 flex items-center gap-1.5 font-semibold">
         <Truck className="size-4 text-marca" aria-hidden /> A caminho ({abertas.length})

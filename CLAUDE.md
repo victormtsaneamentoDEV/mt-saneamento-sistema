@@ -58,7 +58,13 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   estoque. Preenchido pelo código PAM ou pelo "PN" da descrição; JGS/anéis ficam sem PN.
 - **Compras** (Estoque → Compras): pedido ao fornecedor fica "a caminho" (aparece na ficha do produto); ao chegar,
   "Lançar entrada" com a NF dá ENTRADA no estoque (aceita parcial). Cria: Admin/Gerente/Vendas/Estoque; recebe:
-  Admin/Gerente/Estoque (migração 43). O Victor vai mandar o template de pedido ao fornecedor (PDF) — falta fazer.
+  Admin/Gerente/Estoque (migração 43). Pedido a caminho aparece no estoque como "50 (+100 pedido)"; o saldo só muda
+  quando confirma a chegada (entrada).
+- **Pedido de compra PAM** (Compras → Pedido de compra PAM): itens acabando (saldo ≤ mínimo, ou zerado que já teve
+  estoque, descontando o que está a caminho) aparecem sozinhos; só pôr quantidade. Gera compra a caminho com nº
+  "033/2026" (continua a planilha) e baixa Excel/PDF no template da MT (`lib/compras`: modelo limpo em base64; aba
+  "TABELA DE PREÇO PAM" com a tabela vigente; PROCV com intervalo fixo; desconto 9% e condições gerais em
+  configuracoes.pedido_compra_pam). Faz: Admin/Gerente/Vendas (tem preço); Estoque só recebe.
 - Lista do estoque em ordem alfanumérica (DN 50, 80, 100…), collation `public.alfanumerica`.
 - Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); demais 5.
 - Planilha de contagem do Leandro: aplicar diferenças só se não houve movimento depois da contagem; nunca

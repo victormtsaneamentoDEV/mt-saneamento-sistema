@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { lancaEstoque, registraCompra } from "@/lib/papeis";
+import { fazPedidoPam, lancaEstoque, registraCompra } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 
@@ -80,4 +80,54 @@ export async function cancelarCompra(compraId: number): Promise<{ erro?: string;
   revalidatePath("/estoque/compras");
   revalidatePath("/estoque");
   return { ok: "Compra cancelada. O que não chegou deixou de estar a caminho." };
+}
+
+/**
+ * Pedido de compra PAM: grava a compra (fornecedor PAM, entra na marca PAM, custo = tabela vigente com o desconto)
+ * e dá o número do pedido (continua a numeração da planilha). Só itens com código SAP da tabela PAM vigente.
+ */
+export async function criarPedidoPam(d: {
+  itens: Array<{ produtoId: string; quantidade: number }>;
+  previsao: string;
+  observacoes: string;
+}): Promise<{ erro?: string; id?: number }> {
+  const s = await exigirSessaoAtiva();
+  if (!fazPedidoPam(s.papel)) return { erro: "O pedido de compra PAM é feito por Admin, Gerente ou Vendas." };
+  const itens = d.itens.filter((i) => i.quantidade > 0);
+  if (!itens.length) return { erro: "Coloque a quantidade em pelo menos um item." };
+  if (d.previsao && !/^\d{4}-\d{2}-\d{2}$/.test(d.previsao)) return { erro: "Previsão de chegada inválida." };
+  const supabase = await clienteServidor();
+  const [{ configPedidoPam, tabelaPamVigente }, { data: prods }, { data: pam }] = await Promise.all([
+    import("@/lib/compras/dados-pedido"),
+    supabase.from("produtos").select("id, descricao, codigo_sap").in("id", itens.map((i) => i.produtoId)),
+    supabase.from("marcas").select("id").eq("nome", "PAM").maybeSingle(),
+  ]);
+  const [cfg, tab] = await Promise.all([configPedidoPam(), tabelaPamVigente()]);
+  if (!tab || !pam) return { erro: "Tabela PAM vigente não encontrada." };
+  const porId = new Map((prods ?? []).map((p) => [p.id, p]));
+  const sap = [...new Set((prods ?? []).map((p) => p.codigo_sap).filter((c): c is string => !!c))];
+  const { data: precos } = sap.length
+    ? await supabase.from("tabelas_preco_itens").select("codigo, preco_com_ipi").eq("tabela_id", tab.id).in("codigo", sap)
+    : { data: [] as Array<{ codigo: string; preco_com_ipi: number | null }> };
+  const preco = new Map((precos ?? []).map((p) => [p.codigo, Number(p.preco_com_ipi)]));
+  const fora = itens.filter((i) => !preco.has(porId.get(i.produtoId)?.codigo_sap ?? ""));
+  if (fora.length)
+    return {
+      erro: `Sem código SAP da tabela PAM: ${fora.map((i) => porId.get(i.produtoId)?.descricao ?? "?").join(", ")}. Coloque o código no Ajuste do produto ou tire do pedido.`,
+    };
+  const { data: id, error } = await supabase.rpc("criar_compra", {
+    fornecedor: "PAM",
+    itens: itens.map((i) => {
+      const t = preco.get(porId.get(i.produtoId)!.codigo_sap!)!;
+      return { produto_id: i.produtoId, marca_id: pam.id, quantidade: i.quantidade, custo_com_ipi: Math.round(t * (1 - cfg.desconto) * 10000) / 10000 };
+    }),
+    previsao: d.previsao || undefined,
+    observacoes: d.observacoes || undefined,
+  });
+  if (error || !id) return { erro: erroBanco(error?.message ?? "") };
+  const { error: e2 } = await supabase.rpc("numerar_pedido_compra", { compra: id });
+  if (e2) return { erro: "A compra foi gravada, mas o número do pedido não. Abra a compra e tente de novo." };
+  revalidatePath("/estoque/compras");
+  revalidatePath("/estoque");
+  return { id };
 }
