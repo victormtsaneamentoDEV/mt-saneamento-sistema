@@ -29,8 +29,8 @@ export async function enviarPushesPendentes(): Promise<number> {
             JSON.stringify({
               titulo: "MT Saneamento",
               corpo: p.texto,
-              url: p.pedido_id ? `/pedidos/${p.pedido_id}` : "/pedidos/avisos",
-              tag: p.pedido_id ? `pedido-${p.pedido_id}` : undefined,
+              url: p.url ?? (p.pedido_id ? `/pedidos/${p.pedido_id}` : "/pedidos/avisos"),
+              tag: p.pedido_id ? `pedido-${p.pedido_id}` : p.url ? `aviso-${p.url}` : undefined,
             }),
             { TTL: 60 * 60 * 24, urgency: "normal" },
           );

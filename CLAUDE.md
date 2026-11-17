@@ -42,6 +42,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   condições nem entregas separadas); condições ficam no padrão do sistema.
 - Parafuso 5/8" × 3" ≈ nosso parafuso sextavado 16/80 com porca.
 
+## Licitações
+- **Alerta de licitações** (Mais → Licitações, `/licitacoes`): coleta no PNCP 2×/dia pelo GitHub Actions
+  (`licitacoes.yml` + `scripts/licitacoes/coletar.py`, segredo SUPABASE_DB_URL); filtro de ferro fundido/saneamento
+  pelo objeto e pelos itens (sem PVC/PEAD/predial; dispensa < R$ 5 mil fora). Ajustar termos no `coletar.py`.
+  Gravação só por `registrar_licitacoes` (avisa Admin/Gerente/Vendas). Migração 48.
+
 ## Custos e estoque
 - Custo do estoque = **tabela PAM CIF mais nova** (código igual em `produtos.codigo_sap`).
 - **As peças que a MT compra são as versões SP** ("C…_SP", ex.: CC90JGS_NG_SP 100, TFF.10/16_SP 100 80) — Victor,

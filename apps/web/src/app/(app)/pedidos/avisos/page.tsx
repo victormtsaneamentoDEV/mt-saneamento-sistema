@@ -14,7 +14,7 @@ export default async function Avisos() {
   const supabase = await clienteServidor();
   const { data } = await supabase
     .from("notificacoes")
-    .select("id, texto, pedido_id, lida_em, criado_em")
+    .select("id, texto, pedido_id, url, lida_em, criado_em")
     .eq("usuario_id", s.usuarioId)
     .order("criado_em", { ascending: false })
     .limit(100);
@@ -37,8 +37,9 @@ export default async function Avisos() {
                 <p className="text-xs text-texto-suave">{dataHora(n.criado_em)}</p>
               </>
             );
-            return n.pedido_id ? (
-              <Link key={n.id} href={`/pedidos/${n.pedido_id}`} className="block px-4 py-3 hover:bg-superficie-2">
+            const destino = n.url ?? (n.pedido_id ? `/pedidos/${n.pedido_id}` : null);
+            return destino ? (
+              <Link key={n.id} href={destino} className="block px-4 py-3 hover:bg-superficie-2">
                 {conteudo}
               </Link>
             ) : (

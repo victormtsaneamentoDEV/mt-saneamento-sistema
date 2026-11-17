@@ -1,0 +1,41 @@
+# Alerta de licitações: busca no PNCP os editais de ferro fundido / saneamento e grava no sistema (tela "Licitações").
+# Usa o mesmo segredo do backup diário (SUPABASE_DB_URL). Roda às 7h e às 13h de Cuiabá; dá para rodar na mão em
+# Actions → "Alerta de licitações" → Run workflow.
+name: Alerta de licitações
+
+on:
+  schedule:
+    - cron: "37 10 * * *" # 06:37 em Cuiabá
+    - cron: "41 16 * * *" # 12:41 em Cuiabá
+  workflow_dispatch:
+    inputs:
+      dias:
+        description: "Quantos dias para trás (1 = só hoje)"
+        default: "2"
+
+permissions:
+  contents: read
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Conferir segredo
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Falta o segredo SUPABASE_DB_URL (o mesmo do backup diário)."
+            exit 1
+          fi
+
+      - name: Buscar no PNCP
+        run: python3 -I scripts/licitacoes/coletar.py --dias "${{ github.event.inputs.dias || '2' }}" --saida licitacoes.sql
+
+      - name: Gravar no sistema
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -f licitacoes.sql

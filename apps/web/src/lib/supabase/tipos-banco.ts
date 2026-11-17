@@ -65,6 +65,78 @@ export type Database = {
         }
         Relationships: []
       }
+      clientes: {
+        Row: {
+          atualizado_em: string
+          bairro: string | null
+          celular: string | null
+          cep: string | null
+          cidade: string | null
+          codigo_legado: string | null
+          contato: string | null
+          contribuinte_icms: boolean | null
+          criado_em: string
+          criado_por: string | null
+          documento: string | null
+          email: string | null
+          endereco: string | null
+          excluido_em: string | null
+          fantasia: string | null
+          id: number
+          ie: string | null
+          razao_social: string
+          telefone: string | null
+          uf: string | null
+          vendedor_legado: string | null
+        }
+        Insert: {
+          atualizado_em?: string
+          bairro?: string | null
+          celular?: string | null
+          cep?: string | null
+          cidade?: string | null
+          codigo_legado?: string | null
+          contato?: string | null
+          contribuinte_icms?: boolean | null
+          criado_em?: string
+          criado_por?: string | null
+          documento?: string | null
+          email?: string | null
+          endereco?: string | null
+          excluido_em?: string | null
+          fantasia?: string | null
+          id?: never
+          ie?: string | null
+          razao_social: string
+          telefone?: string | null
+          uf?: string | null
+          vendedor_legado?: string | null
+        }
+        Update: {
+          atualizado_em?: string
+          bairro?: string | null
+          celular?: string | null
+          cep?: string | null
+          cidade?: string | null
+          codigo_legado?: string | null
+          contato?: string | null
+          contribuinte_icms?: boolean | null
+          criado_em?: string
+          criado_por?: string | null
+          documento?: string | null
+          email?: string | null
+          endereco?: string | null
+          excluido_em?: string | null
+          fantasia?: string | null
+          id?: never
+          ie?: string | null
+          razao_social?: string
+          telefone?: string | null
+          uf?: string | null
+          vendedor_legado?: string | null
+        }
+        Relationships: []
+      }
       compra_itens: {
         Row: {
           compra_id: number
@@ -115,6 +187,20 @@ export type Database = {
             foreignKeyName: "compra_itens_produto_id_fkey"
             columns: ["produto_id"]
             isOneToOne: false
+            referencedRelation: "estoque_produtos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "compra_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_valorizado"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "compra_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
             referencedRelation: "produtos"
             referencedColumns: ["id"]
           },
@@ -122,12 +208,12 @@ export type Database = {
       }
       compras: {
         Row: {
+          ano_pedido: number | null
           cancelada_em: string | null
           criado_em: string
           criado_por: string | null
           desconto: number | null
           fornecedor: string
-          ano_pedido: number | null
           id: number
           numero_pedido: number | null
           observacoes: string | null
@@ -137,12 +223,12 @@ export type Database = {
           status: Database["public"]["Enums"]["status_compra"]
         }
         Insert: {
+          ano_pedido?: number | null
           cancelada_em?: string | null
           criado_em?: string
           criado_por?: string | null
           desconto?: number | null
           fornecedor: string
-          ano_pedido?: number | null
           id?: never
           numero_pedido?: number | null
           observacoes?: string | null
@@ -152,12 +238,12 @@ export type Database = {
           status?: Database["public"]["Enums"]["status_compra"]
         }
         Update: {
+          ano_pedido?: number | null
           cancelada_em?: string | null
           criado_em?: string
           criado_por?: string | null
           desconto?: number | null
           fornecedor?: string
-          ano_pedido?: number | null
           id?: never
           numero_pedido?: number | null
           observacoes?: string | null
@@ -165,78 +251,6 @@ export type Database = {
           previsao?: string | null
           recebida_em?: string | null
           status?: Database["public"]["Enums"]["status_compra"]
-        }
-        Relationships: []
-      }
-      clientes: {
-        Row: {
-          contribuinte_icms: boolean | null
-          atualizado_em: string
-          bairro: string | null
-          celular: string | null
-          cep: string | null
-          cidade: string | null
-          codigo_legado: string | null
-          contato: string | null
-          criado_em: string
-          criado_por: string | null
-          documento: string | null
-          email: string | null
-          endereco: string | null
-          excluido_em: string | null
-          fantasia: string | null
-          id: number
-          ie: string | null
-          razao_social: string
-          telefone: string | null
-          uf: string | null
-          vendedor_legado: string | null
-        }
-        Insert: {
-          contribuinte_icms?: boolean | null
-          atualizado_em?: string
-          bairro?: string | null
-          celular?: string | null
-          cep?: string | null
-          cidade?: string | null
-          codigo_legado?: string | null
-          contato?: string | null
-          criado_em?: string
-          criado_por?: string | null
-          documento?: string | null
-          email?: string | null
-          endereco?: string | null
-          excluido_em?: string | null
-          fantasia?: string | null
-          id?: never
-          ie?: string | null
-          razao_social: string
-          telefone?: string | null
-          uf?: string | null
-          vendedor_legado?: string | null
-        }
-        Update: {
-          contribuinte_icms?: boolean | null
-          atualizado_em?: string
-          bairro?: string | null
-          celular?: string | null
-          cep?: string | null
-          cidade?: string | null
-          codigo_legado?: string | null
-          contato?: string | null
-          criado_em?: string
-          criado_por?: string | null
-          documento?: string | null
-          email?: string | null
-          endereco?: string | null
-          excluido_em?: string | null
-          fantasia?: string | null
-          id?: never
-          ie?: string | null
-          razao_social?: string
-          telefone?: string | null
-          uf?: string | null
-          vendedor_legado?: string | null
         }
         Relationships: []
       }
@@ -353,6 +367,36 @@ export type Database = {
           },
         ]
       }
+      importacoes_estoque: {
+        Row: {
+          arquivo: string
+          criado_em: string
+          criado_por: string
+          grupo: string | null
+          hash: string
+          id: number
+          resumo: Json
+        }
+        Insert: {
+          arquivo: string
+          criado_em?: string
+          criado_por?: string
+          grupo?: string | null
+          hash: string
+          id?: never
+          resumo?: Json
+        }
+        Update: {
+          arquivo?: string
+          criado_em?: string
+          criado_por?: string
+          grupo?: string | null
+          hash?: string
+          id?: never
+          resumo?: Json
+        }
+        Relationships: []
+      }
       inventario_contagens: {
         Row: {
           contado_em: string
@@ -416,36 +460,6 @@ export type Database = {
           },
         ]
       }
-      importacoes_estoque: {
-        Row: {
-          arquivo: string
-          criado_em: string
-          criado_por: string
-          grupo: string | null
-          hash: string
-          id: number
-          resumo: Json
-        }
-        Insert: {
-          arquivo: string
-          criado_em?: string
-          criado_por?: string
-          grupo?: string | null
-          hash: string
-          id?: never
-          resumo?: Json
-        }
-        Update: {
-          arquivo?: string
-          criado_em?: string
-          criado_por?: string
-          grupo?: string | null
-          hash?: string
-          id?: never
-          resumo?: Json
-        }
-        Relationships: []
-      }
       inventarios: {
         Row: {
           categoria_id: number | null
@@ -486,6 +500,104 @@ export type Database = {
             columns: ["categoria_id"]
             isOneToOne: false
             referencedRelation: "categorias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      licitacoes: {
+        Row: {
+          abertura: string | null
+          ano: number
+          atualizado_em: string
+          cnpj: string
+          criado_em: string
+          encerramento: string | null
+          id: number
+          informacao: string | null
+          itens: Json
+          link_origem: string | null
+          modalidade: string | null
+          motivo: string
+          municipio: string | null
+          numero_controle: string
+          objeto: string
+          orgao: string | null
+          palavras: string[]
+          publicado_em: string | null
+          sequencial: number
+          srp: boolean | null
+          status: string
+          status_em: string | null
+          status_por: string | null
+          total_itens: number | null
+          uf: string | null
+          unidade: string | null
+          valor_estimado: number | null
+        }
+        Insert: {
+          abertura?: string | null
+          ano: number
+          atualizado_em?: string
+          cnpj: string
+          criado_em?: string
+          encerramento?: string | null
+          id?: never
+          informacao?: string | null
+          itens?: Json
+          link_origem?: string | null
+          modalidade?: string | null
+          motivo: string
+          municipio?: string | null
+          numero_controle: string
+          objeto: string
+          orgao?: string | null
+          palavras?: string[]
+          publicado_em?: string | null
+          sequencial: number
+          srp?: boolean | null
+          status?: string
+          status_em?: string | null
+          status_por?: string | null
+          total_itens?: number | null
+          uf?: string | null
+          unidade?: string | null
+          valor_estimado?: number | null
+        }
+        Update: {
+          abertura?: string | null
+          ano?: number
+          atualizado_em?: string
+          cnpj?: string
+          criado_em?: string
+          encerramento?: string | null
+          id?: never
+          informacao?: string | null
+          itens?: Json
+          link_origem?: string | null
+          modalidade?: string | null
+          motivo?: string
+          municipio?: string | null
+          numero_controle?: string
+          objeto?: string
+          orgao?: string | null
+          palavras?: string[]
+          publicado_em?: string | null
+          sequencial?: number
+          srp?: boolean | null
+          status?: string
+          status_em?: string | null
+          status_por?: string | null
+          total_itens?: number | null
+          uf?: string | null
+          unidade?: string | null
+          valor_estimado?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "licitacoes_status_por_fkey"
+            columns: ["status_por"]
+            isOneToOne: false
+            referencedRelation: "perfis"
             referencedColumns: ["id"]
           },
         ]
@@ -605,6 +717,7 @@ export type Database = {
           pedido_id: number | null
           push_em: string | null
           texto: string
+          url: string | null
           usuario_id: string
         }
         Insert: {
@@ -614,6 +727,7 @@ export type Database = {
           pedido_id?: number | null
           push_em?: string | null
           texto: string
+          url?: string | null
           usuario_id: string
         }
         Update: {
@@ -623,6 +737,7 @@ export type Database = {
           pedido_id?: number | null
           push_em?: string | null
           texto?: string
+          url?: string | null
           usuario_id?: string
         }
         Relationships: [
@@ -745,22 +860,21 @@ export type Database = {
       }
       orcamentos: {
         Row: {
-          cliente_contribuinte: boolean | null
-          comissao: number
-          encargos_no_preco: boolean
-          numero_proposta: string | null
           atual: boolean
           atualizado_em: string
           celular: string | null
+          cliente_contribuinte: boolean | null
           cliente_documento: string | null
           cliente_id: number | null
           cliente_ie: string | null
           cliente_nome: string | null
+          comissao: number
           condicao_pagamento: string
           contato: string | null
           criado_em: string
           email: string | null
           emitido_em: string
+          encargos_no_preco: boolean
           entrega_cidade: string | null
           entrega_endereco: string | null
           entrega_local: string | null
@@ -772,6 +886,7 @@ export type Database = {
           modalidade_custo: Database["public"]["Enums"]["modalidade_preco"]
           multiplicador: number
           numero: number
+          numero_proposta: string | null
           obra: string | null
           observacoes: string | null
           prazo_entrega: string
@@ -783,22 +898,21 @@ export type Database = {
           versao: number
         }
         Insert: {
-          cliente_contribuinte?: boolean | null
-          comissao?: number
-          encargos_no_preco?: boolean
-          numero_proposta?: string | null
           atual?: boolean
           atualizado_em?: string
           celular?: string | null
+          cliente_contribuinte?: boolean | null
           cliente_documento?: string | null
           cliente_id?: number | null
           cliente_ie?: string | null
           cliente_nome?: string | null
+          comissao?: number
           condicao_pagamento?: string
           contato?: string | null
           criado_em?: string
           email?: string | null
           emitido_em?: string
+          encargos_no_preco?: boolean
           entrega_cidade?: string | null
           entrega_endereco?: string | null
           entrega_local?: string | null
@@ -810,6 +924,7 @@ export type Database = {
           modalidade_custo?: Database["public"]["Enums"]["modalidade_preco"]
           multiplicador?: number
           numero: number
+          numero_proposta?: string | null
           obra?: string | null
           observacoes?: string | null
           prazo_entrega?: string
@@ -821,22 +936,21 @@ export type Database = {
           versao?: number
         }
         Update: {
-          cliente_contribuinte?: boolean | null
-          comissao?: number
-          encargos_no_preco?: boolean
-          numero_proposta?: string | null
           atual?: boolean
           atualizado_em?: string
           celular?: string | null
+          cliente_contribuinte?: boolean | null
           cliente_documento?: string | null
           cliente_id?: number | null
           cliente_ie?: string | null
           cliente_nome?: string | null
+          comissao?: number
           condicao_pagamento?: string
           contato?: string | null
           criado_em?: string
           email?: string | null
           emitido_em?: string
+          encargos_no_preco?: boolean
           entrega_cidade?: string | null
           entrega_endereco?: string | null
           entrega_local?: string | null
@@ -848,6 +962,7 @@ export type Database = {
           modalidade_custo?: Database["public"]["Enums"]["modalidade_preco"]
           multiplicador?: number
           numero?: number
+          numero_proposta?: string | null
           obra?: string | null
           observacoes?: string | null
           prazo_entrega?: string
@@ -1155,8 +1270,8 @@ export type Database = {
       }
       produtos: {
         Row: {
-          apelidos: string[]
           aliquota_ipi: number | null
+          apelidos: string[]
           ativo: boolean
           atualizado_em: string
           categoria_id: number | null
@@ -1167,7 +1282,6 @@ export type Database = {
           criado_em: string
           descricao: string
           dn: number | null
-          pn: string | null
           em_revisao: boolean
           estoque_minimo: number
           excluido_em: string | null
@@ -1176,12 +1290,13 @@ export type Database = {
           modelo: string | null
           multiplicador: number | null
           obs_revisao: string | null
+          pn: string | null
           tipo: string | null
           unidade: string
         }
         Insert: {
-          apelidos?: string[]
           aliquota_ipi?: number | null
+          apelidos?: string[]
           ativo?: boolean
           atualizado_em?: string
           categoria_id?: number | null
@@ -1192,7 +1307,6 @@ export type Database = {
           criado_em?: string
           descricao: string
           dn?: number | null
-          pn?: string | null
           em_revisao?: boolean
           estoque_minimo?: number
           excluido_em?: string | null
@@ -1201,12 +1315,13 @@ export type Database = {
           modelo?: string | null
           multiplicador?: number | null
           obs_revisao?: string | null
+          pn?: string | null
           tipo?: string | null
           unidade: string
         }
         Update: {
-          apelidos?: string[]
           aliquota_ipi?: number | null
+          apelidos?: string[]
           ativo?: boolean
           atualizado_em?: string
           categoria_id?: number | null
@@ -1217,7 +1332,6 @@ export type Database = {
           criado_em?: string
           descricao?: string
           dn?: number | null
-          pn?: string | null
           em_revisao?: boolean
           estoque_minimo?: number
           excluido_em?: string | null
@@ -1226,6 +1340,7 @@ export type Database = {
           modelo?: string | null
           multiplicador?: number | null
           obs_revisao?: string | null
+          pn?: string | null
           tipo?: string | null
           unidade?: string
         }
@@ -1484,7 +1599,29 @@ export type Database = {
           compras: number[] | null
           produto_id: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "compra_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_produtos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "compra_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_valorizado"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "compra_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       custos_vigentes: {
         Row: {
@@ -1574,13 +1711,13 @@ export type Database = {
           controla_estoque: boolean | null
           descricao: string | null
           dn: number | null
-          pn: string | null
           em_revisao: boolean | null
           estoque_minimo: number | null
           id: string | null
           medida: string | null
           modelo: string | null
           obs_revisao: string | null
+          pn: string | null
           por_marca: Json | null
           saldo: number | null
           status: string | null
@@ -1607,13 +1744,13 @@ export type Database = {
           controla_estoque: boolean | null
           descricao: string | null
           dn: number | null
-          pn: string | null
           em_revisao: boolean | null
           estoque_minimo: number | null
           id: string | null
           medida: string | null
           modelo: string | null
           obs_revisao: string | null
+          pn: string | null
           por_marca: Json | null
           saldo: number | null
           status: string | null
@@ -1638,15 +1775,18 @@ export type Database = {
           atual: boolean | null
           atualizado_em: string | null
           celular: string | null
+          cliente_contribuinte: boolean | null
           cliente_documento: string | null
           cliente_id: number | null
           cliente_ie: string | null
           cliente_nome: string | null
+          comissao: number | null
           condicao_pagamento: string | null
           contato: string | null
           criado_em: string | null
           email: string | null
           emitido_em: string | null
+          encargos_no_preco: boolean | null
           entrega_cidade: string | null
           entrega_endereco: string | null
           entrega_local: string | null
@@ -1810,40 +1950,8 @@ export type Database = {
       }
     }
     Functions: {
-      cancelar_compra: { Args: { compra: number }; Returns: undefined }
-      sugestao_pedido_pam: {
-        Args: never
-        Returns: {
-          a_caminho: number
-          codigo: string
-          codigo_sap: string
-          descricao: string
-          estoque_minimo: number
-          figura: string | null
-          pn: string | null
-          preco_tabela: number | null
-          produto_id: string
-          saldo: number
-          unidade: string
-        }[]
-      }
-      numerar_pedido_compra: { Args: { compra: number }; Returns: number }
-      criar_compra: {
-        Args: {
-          fornecedor: string
-          itens: Json
-          observacoes?: string
-          pedido_fornecedor?: string
-          previsao?: string
-        }
-        Returns: number
-      }
-      receber_compra: {
-        Args: { compra: number; itens: Json; nota: string }
-        Returns: number
-      }
-      aplicar_custos_tabela: { Args: { tabela: number }; Returns: number }
       apagar_orcamento: { Args: { orc: number }; Returns: number }
+      aplicar_custos_tabela: { Args: { tabela: number }; Returns: number }
       aprovar_orcamento: { Args: { orc: number }; Returns: number }
       atualizar_dados_pedido: {
         Args: {
@@ -1866,6 +1974,7 @@ export type Database = {
           cidade: string | null
           codigo_legado: string | null
           contato: string | null
+          contribuinte_icms: boolean | null
           criado_em: string
           criado_por: string | null
           documento: string | null
@@ -1888,7 +1997,12 @@ export type Database = {
         }
       }
       buscar_estoque: {
-        Args: { categoria_filtro?: number; filtro?: string; marca_filtro?: number; termo?: string }
+        Args: {
+          categoria_filtro?: number
+          filtro?: string
+          marca_filtro?: number
+          termo?: string
+        }
         Returns: {
           ativo: boolean | null
           categoria: string | null
@@ -1903,6 +2017,7 @@ export type Database = {
           medida: string | null
           modelo: string | null
           obs_revisao: string | null
+          pn: string | null
           por_marca: Json | null
           saldo: number | null
           status: string | null
@@ -1954,6 +2069,8 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      cancelar_compra: { Args: { compra: number }; Returns: undefined }
+      comprimento_toco_m: { Args: { descricao: string }; Returns: number }
       conferencia_do_dia: {
         Args: { dia: string }
         Returns: {
@@ -1980,7 +2097,28 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      criar_compra: {
+        Args: {
+          fornecedor: string
+          itens: Json
+          observacoes?: string
+          pedido_fornecedor?: string
+          previsao?: string
+        }
+        Returns: number
+      }
       criar_orcamento: { Args: { cliente?: number }; Returns: number }
+      custos_pela_tabela: {
+        Args: { tabela: number }
+        Returns: {
+          codigo: string
+          custo_atual: number
+          custo_novo: number
+          descricao_tabela: string
+          produto: string
+          produto_id: string
+        }[]
+      }
       dados_vendedor_proposta: {
         Args: { vendedor: string }
         Returns: {
@@ -2000,6 +2138,10 @@ export type Database = {
         Returns: number
       }
       dia_cuiaba: { Args: { t: string }; Returns: string }
+      difal_orcamento: {
+        Args: { contribuinte: boolean; uf: string }
+        Returns: number
+      }
       diferencas_inventario: {
         Args: { inv: number }
         Returns: {
@@ -2012,17 +2154,6 @@ export type Database = {
           produto_id: string
           sistema: number
           unidade: string
-        }[]
-      }
-      custos_pela_tabela: {
-        Args: { tabela: number }
-        Returns: {
-          codigo: string
-          custo_atual: number | null
-          custo_novo: number
-          descricao_tabela: string
-          produto: string
-          produto_id: string
         }[]
       }
       diferencas_tabela: {
@@ -2039,9 +2170,13 @@ export type Database = {
       }
       exigir_vendas: { Args: never; Returns: undefined }
       finalizar_inventario: { Args: { inv: number }; Returns: Json }
-      importar_planilha_estoque: {
-        Args: { arquivo: string; hash: string; itens: Json }
-        Returns: Json
+      flanges_do_tubo: {
+        Args: { descricao: string }
+        Returns: {
+          dn: number
+          flanges: number
+          pn: number
+        }[]
       }
       historico_preco: {
         Args: { codigo_item: string; marca_nome?: string }
@@ -2067,11 +2202,19 @@ export type Database = {
           tipo: Database["public"]["Enums"]["tipo_movimento"]
         }[]
       }
+      importar_planilha_estoque: {
+        Args: { arquivo: string; hash: string; itens: Json }
+        Returns: Json
+      }
       importar_tabela_preco: {
         Args: { itens: Json; meta: Json }
         Returns: number
       }
       inventario_aberto: { Args: { inv: number }; Returns: boolean }
+      ipi_venda_item: {
+        Args: { cfg: Json; descricao: string }
+        Returns: number
+      }
       lancar_movimentos: {
         Args: {
           documento?: string
@@ -2092,6 +2235,10 @@ export type Database = {
           tipo: Database["public"]["Enums"]["tipo_movimento"]
         }
         Returns: string[]
+      }
+      marcar_licitacao: {
+        Args: { lic: number; novo: string }
+        Returns: undefined
       }
       minha_sessao: {
         Args: never
@@ -2159,6 +2306,7 @@ export type Database = {
         Returns: undefined
       }
       nova_versao_orcamento: { Args: { orc: number }; Returns: number }
+      numerar_pedido_compra: { Args: { compra: number }; Returns: number }
       orcamento_editavel: { Args: { orc: number }; Returns: boolean }
       painel: { Args: { mes?: string }; Returns: Json }
       papel_atual: {
@@ -2174,10 +2322,17 @@ export type Database = {
           p256dh: string
           pedido_id: number
           texto: string
+          url: string
         }[]
       }
       pode_mexer_orcamento: { Args: { orc: number }; Returns: boolean }
+      produto_flange: { Args: { dn: number; pn: number }; Returns: string }
       proximo_numero_proposta: { Args: { vendedor: string }; Returns: number }
+      receber_compra: {
+        Args: { compra: number; itens: Json; nota: string }
+        Returns: number
+      }
+      registrar_licitacoes: { Args: { lote: Json }; Returns: number }
       remover_inscricao_push: { Args: { ep: string }; Returns: undefined }
       reservar: {
         Args: {
@@ -2197,6 +2352,22 @@ export type Database = {
       sinal_movimento: {
         Args: { t: Database["public"]["Enums"]["tipo_movimento"] }
         Returns: number
+      }
+      sugestao_pedido_pam: {
+        Args: never
+        Returns: {
+          a_caminho: number
+          codigo: string
+          codigo_sap: string
+          descricao: string
+          estoque_minimo: number
+          figura: string
+          pn: string
+          preco_tabela: number
+          produto_id: string
+          saldo: number
+          unidade: string
+        }[]
       }
       tem_papel: {
         Args: { papeis: Database["public"]["Enums"]["papel"][] }

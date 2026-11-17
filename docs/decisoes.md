@@ -179,3 +179,11 @@ O produto ganha a marcação "controla estoque". Assim dá para orçar qualquer 
 ## 17/11/2026 — Nº da proposta escolhido pelo vendedor; sem "v2/-R1"
 
 - Victor: "tire esse v2 da proposta e deixe a opção da gente colocar o Nº". Migração 47: campo `orcamentos.numero_proposta` (copiado nas novas versões). No cabeçalho, "Nº da proposta (sai no PDF)"; vazio → número do sistema. O PDF, o nome do arquivo, o título, a lista, a busca e o pedido mostram esse número, sem a revisão. O histórico de versões continua no fim da tela do orçamento.
+
+## 17/11/2026 — Alerta de licitações (PNCP)
+
+- Victor perguntou se o Sellbird (prospecção por e-mail frio) serviria; conclusão: pouco, porque a venda da MT vem de cotações e licitações. Escolheu começar pelo alerta de licitações.
+- Fonte: API pública de consulta do PNCP (`/api/consulta/v1/contratacoes/publicacao`), modalidades pregão (6, 7), dispensa (8) e concorrência (4, 5); a busca por palavra do portal (`/api/search`) não responde de servidor. Cerca de 4.500 editais por dia.
+- Filtro (`scripts/licitacoes/coletar.py`): objeto com termo forte (ferro fundido junto de tubo/conexão/válvula, hidrômetro, tampão de ferro/PV, válvula gaveta/borboleta, ventosa, junta de desmontagem/Gibault, colar de tomada, adutora) entra direto; objeto amplo (material hidráulico, saneamento, rede de água, SAAE/companhias) abre os itens e entra se algum item bate. Itens de PVC/PEAD/predial e de serviço não contam; dispensa abaixo de R$ 5 mil fica de fora. Teste com 16–17/11: 9 editais de ~5.500 (hidrômetros MS R$ 546 mil, tampões FoFo SP, colar/Gibault SP…).
+- Coleta: GitHub Actions `.github/workflows/licitacoes.yml` (06:37 e 12:41 de Cuiabá), mesmo segredo do backup (SUPABASE_DB_URL); grava com `registrar_licitacoes(jsonb)` (só o dono do banco), que avisa Admin/Gerente/Vendas (aviso com link, `notificacoes.url`). Migração 48.
+- Tela `/licitacoes` (Mais → Licitações): abas Novas / Tenho interesse / Descartadas / Encerradas, filtro por UF e busca; link para o edital no PNCP.
