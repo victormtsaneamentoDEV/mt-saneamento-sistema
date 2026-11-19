@@ -4,7 +4,7 @@ import { BotaoTema } from "@/components/botao-tema";
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, Boxes, ClipboardList, FileBarChart, House, Menu, Search, Truck, type LucideIcon } from "lucide-react";
+import { Bell, Boxes, ClipboardList, FileBarChart, House, Menu, Search, Truck, Users, type LucideIcon } from "lucide-react";
 import { cx } from "./ui";
 
 interface Item {
@@ -20,6 +20,8 @@ const ITENS: Item[] = [
   { href: "/", rotulo: "Início", icone: House },
   { href: "/estoque", rotulo: "Estoque", icone: Boxes },
   { href: "/orcamentos", rotulo: "Orçamentos", icone: ClipboardList },
+  // Clientes logo abaixo de Orçamentos (Victor, 19/11/2026); no celular fica em Mais (a barra de baixo tem 5 lugares).
+  { href: "/clientes", rotulo: "Clientes", icone: Users, soComputador: true },
   { href: "/pedidos", rotulo: "Pedidos", icone: Truck },
   { href: "/mais/relatorios", rotulo: "Relatórios", icone: FileBarChart, soComputador: true },
   { href: "/mais", rotulo: "Mais", icone: Menu },
@@ -81,7 +83,7 @@ export function BarraTopo({ nome, avisos }: { nome: string; avisos: number }) {
 export function Navegacao({ veOrcamentos = true, avisos = 0, nome = "", papel = "" }: { veOrcamentos?: boolean; avisos?: number; nome?: string; papel?: string }) {
   const caminho = usePathname();
   const router = useRouter();
-  const itens = ITENS.filter((i) => veOrcamentos || i.href !== "/orcamentos");
+  const itens = ITENS.filter((i) => veOrcamentos || (i.href !== "/orcamentos" && i.href !== "/clientes"));
   const doCelular = itens.filter((i) => !i.soComputador);
 
   // Atalho: "/" abre a busca (fora de campos de texto).

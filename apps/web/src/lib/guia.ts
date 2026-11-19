@@ -26,6 +26,7 @@ export const GUIA: SecaoGuia[] = [
     papeis: ["vendas", "gerente", "admin"],
     passos: [
       "Para começar um orçamento, vá em Orçamentos, toque em Novo e escolha o cliente (ou cadastre um).",
+      "Clientes (no computador, abaixo de Orçamentos; no celular, em Mais): busque, abra a ficha para corrigir os dados ou toque em Novo cliente. Digite o CNPJ e use “Consultar CNPJ na Receita” para achar a razão social.",
       "Para pedir à PAM: Estoque, Compras, Pedido de compra PAM. Os itens acabando já aparecem; ponha as quantidades, gere e baixe o Excel ou o PDF.",
       "Coloque os itens pela busca (tabelas e estoque), por Tubo fabricado, Item avulso, Importar planilha ou Montar com IA.",
       "O preço já vem calculado: custo mais impostos, frete, despesas, comissão e o lucro de 10%, arredondado para cima.",

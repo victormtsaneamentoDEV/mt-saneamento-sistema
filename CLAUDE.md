@@ -42,6 +42,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   condições nem entregas separadas); condições ficam no padrão do sistema.
 - Parafuso 5/8" × 3" ≈ nosso parafuso sextavado 16/80 com porca.
 
+## Clientes
+- **Aba Clientes** (`/clientes`): no menu do computador logo abaixo de Orçamentos; no celular em Mais (a barra de
+  baixo tem 5 lugares). Lista com busca (nome, CNPJ, cidade), "Novo cliente" com o atalho "Consultar CNPJ na Receita"
+  (copia o CNPJ e abre o site; tem captcha, não preenche sozinho), ficha com edição e "Novo orçamento para este
+  cliente". CNPJ/CPF nunca duplica (índice único + conferência antes de gravar). Cadastra/altera: Admin/Gerente/Vendas.
+
 ## Licitações
 - **Alerta de licitações** (Mais → Licitações, `/licitacoes`): coleta no PNCP 2×/dia pelo GitHub Actions
   (`licitacoes.yml` + `scripts/licitacoes/coletar.py`, segredo SUPABASE_DB_URL). **Só busca tubo/toco flangeado de
