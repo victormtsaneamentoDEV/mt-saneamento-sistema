@@ -47,6 +47,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   baixo tem 5 lugares). Lista com busca (nome, CNPJ, cidade), "Novo cliente" com o atalho "Consultar CNPJ na Receita"
   (copia o CNPJ e abre o site; tem captcha, não preenche sozinho), ficha com edição e "Novo orçamento para este
   cliente". CNPJ/CPF nunca duplica (índice único + conferência antes de gravar). Cadastra/altera: Admin/Gerente/Vendas.
+- 19/11/2026: os 285 clientes antigos foram apagados (Victor) e entraram os 1.329 clientes do sistema antigo
+  (arquivo CFO; só código C…, sem fornecedores F… nem o "CONSUMIDOR"). `codigo_legado` = código antigo (C00002…).
 
 ## Licitações
 - **Alerta de licitações** (Mais → Licitações, `/licitacoes`): coleta no PNCP 2×/dia pelo GitHub Actions
@@ -91,7 +93,10 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   bater"): campo "Desconto PAM (%)" no Pedido de compra PAM (padrão 9% da configuração, total ao vivo) e, no pedido
   já gerado e sem nada recebido, "Aplicar desconto" recalcula preços/Excel/PDF (migração 50). Pedido 032 ficou com
   10% (PDF final da PAM, R$ 818.014,77).
-- Lista do estoque em ordem alfanumérica (DN 50, 80, 100…), collation `public.alfanumerica`.
+- Lista do estoque em ordem alfanumérica (DN 50, 80, 100…), collation `public.alfanumerica`, pela chave
+  `chave_alfanumerica(descricao)` (ignora hífen/espaços; "C 11" = "C11", "DN 100" = "DN100"; migração 51).
+- **Junta mecânica = luva de correr JM** (Victor, 19/11/2026): as juntas foram juntadas nas luvas (saldo por marca
+  passado com ajuste; juntas inativas). Não cadastrar "JUNTA MECÂNICA" de novo: usar LUVA DE CORRER JM (CLCRJM_SP).
 - Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); demais 5.
 - Planilha de contagem do Leandro: aplicar diferenças só se não houve movimento depois da contagem; nunca
   aplicar linha de cadastro duplicado (corrigir o apelido); sem marca e saldo em 2 marcas → perguntar.

@@ -198,3 +198,9 @@ O produto ganha a marcação "controla estoque". Assim dá para orçar qualquer 
 
 - Victor mandou o PDF final do pedido 032/2026 ("ganhamos um desconto maior"): quantidades iguais; preços com 10% sobre a tabela PAM (antes 9%), TOFAV.10_SP 200/300 com 12%. Total R$ 827.507,14 → R$ 818.014,77 (`supabase/dados/2026-11-19b`).
 - Victor: "tem que apenas deixar a % para escolher e ver o que vai bater". Pedido de compra PAM ganhou o campo "Desconto PAM (%)" (padrão da configuração, 9%) com total de tabela e com desconto na hora; item posto à mão busca o preço de tabela. No pedido gerado (sem nada recebido), "Aplicar desconto" recalcula os custos (× (1 − novo) ÷ (1 − antigo)) e o Excel/PDF (migração 50: `numerar_pedido_compra(compra, desconto)` e `mudar_desconto_compra`).
+
+## 19/11/2026 — Clientes do sistema antigo; ordem do estoque; junta mecânica = luva de correr JM
+
+- Victor pediu para apagar todos os clientes (confirmou "apagar de vez"; trava `trg_clientes_sem_delete` desligada só naquela transação) e depois mandou `clientes.rar` (CFO do sistema antigo). Entraram 1.329 clientes (código C…), sem os 681 fornecedores (F…) e sem o "CONSUMIDOR". Dados pessoais fora do repositório (`supabase/dados/2026-11-19e` só descreve).
+- "Arrume o estoque por ordem alfanumérica": as descrições têm grafias diferentes ("C90 FF - DN 350" × "C90 FF- DN 50", "C 11" × "C11", "DN100" × "DN 100") e ficavam em blocos separados. Migração 51: `chave_alfanumerica` (sem acento/pontuação/espaços repetidos, letra junto do número) na ordem de `buscar_estoque`. Descrições não mudaram.
+- "Luva de correr JM é a mesma de junta mecânica; junte": 12 juntas com luva do mesmo DN passaram o saldo por marca (ajuste de saída + entrada, motivo explicando) e ficaram inativas; apelidos da planilha do Leandro foram para as luvas. DN 350, 450 e 800 (sem luva) viraram "LUVA DE CORRER JM DN …" (350/450 com código e custo PAM CLCRJM_SP; 800 sem PAM).
