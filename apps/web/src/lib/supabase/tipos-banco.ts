@@ -2278,6 +2278,10 @@ export type Database = {
           unidade: string
         }[]
       }
+      mudar_desconto_compra: {
+        Args: { compra: number; desconto: number }
+        Returns: number
+      }
       mudar_etapa_pedido: {
         Args: {
           codigo_rastreio?: string
@@ -2306,7 +2310,10 @@ export type Database = {
         Returns: undefined
       }
       nova_versao_orcamento: { Args: { orc: number }; Returns: number }
-      numerar_pedido_compra: { Args: { compra: number }; Returns: number }
+      numerar_pedido_compra: {
+        Args: { compra: number; desconto?: number }
+        Returns: number
+      }
       orcamento_editavel: { Args: { orc: number }; Returns: boolean }
       painel: { Args: { mes?: string }; Returns: Json }
       papel_atual: {

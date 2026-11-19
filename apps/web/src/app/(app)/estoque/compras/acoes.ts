@@ -90,19 +90,23 @@ export async function criarPedidoPam(d: {
   itens: Array<{ produtoId: string; quantidade: number }>;
   previsao: string;
   observacoes: string;
+  /** Desconto da PAM escolhido na tela (0,10 = 10%). */
+  desconto: number;
 }): Promise<{ erro?: string; id?: number }> {
   const s = await exigirSessaoAtiva();
   if (!fazPedidoPam(s.papel)) return { erro: "O pedido de compra PAM é feito por Admin, Gerente ou Vendas." };
   const itens = d.itens.filter((i) => i.quantidade > 0);
   if (!itens.length) return { erro: "Coloque a quantidade em pelo menos um item." };
   if (d.previsao && !/^\d{4}-\d{2}-\d{2}$/.test(d.previsao)) return { erro: "Previsão de chegada inválida." };
+  if (!(d.desconto >= 0 && d.desconto < 0.5)) return { erro: "Desconto de 0 a 49,99%." };
+  const desconto = Math.round(d.desconto * 10000) / 10000;
   const supabase = await clienteServidor();
-  const [{ configPedidoPam, tabelaPamVigente }, { data: prods }, { data: pam }] = await Promise.all([
+  const [{ tabelaPamVigente }, { data: prods }, { data: pam }] = await Promise.all([
     import("@/lib/compras/dados-pedido"),
     supabase.from("produtos").select("id, descricao, codigo_sap").in("id", itens.map((i) => i.produtoId)),
     supabase.from("marcas").select("id").eq("nome", "PAM").maybeSingle(),
   ]);
-  const [cfg, tab] = await Promise.all([configPedidoPam(), tabelaPamVigente()]);
+  const tab = await tabelaPamVigente();
   if (!tab || !pam) return { erro: "Tabela PAM vigente não encontrada." };
   const porId = new Map((prods ?? []).map((p) => [p.id, p]));
   const sap = [...new Set((prods ?? []).map((p) => p.codigo_sap).filter((c): c is string => !!c))];
@@ -119,15 +123,41 @@ export async function criarPedidoPam(d: {
     fornecedor: "PAM",
     itens: itens.map((i) => {
       const t = preco.get(porId.get(i.produtoId)!.codigo_sap!)!;
-      return { produto_id: i.produtoId, marca_id: pam.id, quantidade: i.quantidade, custo_com_ipi: Math.round(t * (1 - cfg.desconto) * 10000) / 10000 };
+      return { produto_id: i.produtoId, marca_id: pam.id, quantidade: i.quantidade, custo_com_ipi: Math.round(t * (1 - desconto) * 10000) / 10000 };
     }),
     previsao: d.previsao || undefined,
     observacoes: d.observacoes || undefined,
   });
   if (error || !id) return { erro: erroBanco(error?.message ?? "") };
-  const { error: e2 } = await supabase.rpc("numerar_pedido_compra", { compra: id });
+  const { error: e2 } = await supabase.rpc("numerar_pedido_compra", { compra: id, desconto });
   if (e2) return { erro: "A compra foi gravada, mas o número do pedido não. Abra a compra e tente de novo." };
   revalidatePath("/estoque/compras");
   revalidatePath("/estoque");
   return { id };
+}
+
+/** Pedido PAM já gerado (nada recebido): troca o desconto e recalcula os preços, para bater com o que a PAM mandou. */
+export async function mudarDescontoCompra(compraId: number, descontoPct: string): Promise<{ erro?: string; ok?: string }> {
+  const s = await exigirSessaoAtiva();
+  if (!fazPedidoPam(s.papel)) return { erro: "O desconto do pedido é mudado por Admin, Gerente ou Vendas." };
+  const pct = Number(String(descontoPct).replace("%", "").replace(",", ".").trim());
+  if (!Number.isFinite(pct) || pct < 0 || pct >= 50) return { erro: "Desconto de 0 a 49,99%." };
+  const supabase = await clienteServidor();
+  const { data, error } = await supabase.rpc("mudar_desconto_compra", { compra: compraId, desconto: Math.round(pct * 100) / 10000 });
+  if (error) return { erro: erroBanco(error.message) };
+  revalidatePath(`/estoque/compras/${compraId}`);
+  revalidatePath("/estoque/compras");
+  return { ok: `Desconto de ${String(pct).replace(".", ",")}% aplicado. Total do pedido: ${Number(data).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}.` };
+}
+
+/** Item colocado à mão no pedido PAM: preço de tabela (sem desconto) e figura pela tabela PAM vigente. */
+export async function precoPamDoProduto(produtoId: string): Promise<{ preco: number | null; figura: string; sap: string | null }> {
+  const s = await exigirSessaoAtiva();
+  if (!fazPedidoPam(s.papel)) return { preco: null, figura: "", sap: null };
+  const supabase = await clienteServidor();
+  const { tabelaPamVigente } = await import("@/lib/compras/dados-pedido");
+  const [{ data: p }, tab] = await Promise.all([supabase.from("produtos").select("codigo_sap").eq("id", produtoId).maybeSingle(), tabelaPamVigente()]);
+  if (!p?.codigo_sap || !tab) return { preco: null, figura: "", sap: p?.codigo_sap ?? null };
+  const { data: t } = await supabase.from("tabelas_preco_itens").select("preco_com_ipi, figura").eq("tabela_id", tab.id).eq("codigo", p.codigo_sap).maybeSingle();
+  return { preco: t?.preco_com_ipi == null ? null : Number(t.preco_com_ipi), figura: t?.figura ?? "", sap: p.codigo_sap };
 }

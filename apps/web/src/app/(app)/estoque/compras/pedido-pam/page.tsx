@@ -21,10 +21,11 @@ export default async function PedidoPam() {
       <Titulo voltar="/estoque/compras">Pedido de compra PAM</Titulo>
       <p className="mb-4 text-sm text-texto-suave">
         Já vêm os itens que estão acabando (saldo no mínimo ou abaixo, descontando o que já está a caminho). Coloque só as quantidades — item sem
-        quantidade fica de fora. Preços da tabela PAM de {dataBr(tab?.emitida) ?? "—"} com {Math.round(cfg.desconto * 100)}% de desconto. Ao gerar, a
+        quantidade fica de fora. Preços da tabela PAM de {dataBr(tab?.emitida) ?? "—"} com o desconto que você escolher abaixo. Ao gerar, a
         compra fica a caminho e o pedido sai em Excel e PDF no modelo da MT.
       </p>
       <FormPedidoPam
+        descontoPadrao={cfg.desconto}
         sugestao={(sugestao ?? []).map((x) => ({
           produtoId: x.produto_id,
           codigo: x.codigo_sap,
@@ -35,7 +36,7 @@ export default async function PedidoPam() {
           saldo: Number(x.saldo),
           minimo: Number(x.estoque_minimo),
           aCaminho: Number(x.a_caminho),
-          preco: x.preco_tabela !== null ? Number(x.preco_tabela) * (1 - cfg.desconto) : null,
+          preco: x.preco_tabela !== null ? Number(x.preco_tabela) : null,
         }))}
       />
     </>

@@ -85,8 +85,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **Pedido de compra PAM** (Compras → Pedido de compra PAM): itens acabando (saldo ≤ mínimo, ou zerado que já teve
   estoque, descontando o que está a caminho) aparecem sozinhos; só pôr quantidade. Gera compra a caminho com nº
   "033/2026" (continua a planilha) e baixa Excel/PDF no template da MT (`lib/compras`: modelo limpo em base64; aba
-  "TABELA DE PREÇO PAM" com a tabela vigente; PROCV com intervalo fixo; desconto 9% e condições gerais em
+  "TABELA DE PREÇO PAM" com a tabela vigente; PROCV com intervalo fixo; condições gerais em
   configuracoes.pedido_compra_pam). Faz: Admin/Gerente/Vendas (tem preço); Estoque só recebe.
+- **Desconto da PAM é escolhido em cada pedido** (Victor, 19/11/2026: "deixar a % para escolher e ver o que vai
+  bater"): campo "Desconto PAM (%)" no Pedido de compra PAM (padrão 9% da configuração, total ao vivo) e, no pedido
+  já gerado e sem nada recebido, "Aplicar desconto" recalcula preços/Excel/PDF (migração 50). Pedido 032 ficou com
+  10% (PDF final da PAM, R$ 818.014,77).
 - Lista do estoque em ordem alfanumérica (DN 50, 80, 100…), collation `public.alfanumerica`.
 - Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); demais 5.
 - Planilha de contagem do Leandro: aplicar diferenças só se não houve movimento depois da contagem; nunca

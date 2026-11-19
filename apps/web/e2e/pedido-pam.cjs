@@ -29,11 +29,27 @@ const ok = (m) => { n++; console.log("ok", m); };
     await page.getByPlaceholder("Buscar produto (código SAP, descrição, DN)").fill("ZZ TESTE");
     await page.getByRole("button", { name: /ZZ PRODUTO DE TESTE E2E/ }).click();
     await page.getByLabel("Quantidade de ZZ PRODUTO DE TESTE E2E").fill("3");
+    const comDesconto = () => page.getByText(/^Com desconto:/).innerText();
+    await page.getByLabel("Desconto PAM (%)").fill("9");
+    // O preço do item posto à mão vem da tabela PAM (espera chegar).
+    await page.waitForFunction(() => !/Com desconto: R\$\s*0,00/.test(document.body.innerText));
+    const com9 = await comDesconto();
+    await page.getByLabel("Desconto PAM (%)").fill("10");
+    await page.waitForFunction((t) => !document.body.innerText.includes(t), com9);
+    const com10 = await comDesconto();
+    const valor = (t) => Number(t.replace(/[^\d,]/g, "").replace(",", "."));
+    assert.ok(valor(com10) < valor(com9), `${com9} → ${com10}`);
+    ok(`desconto escolhido na hora: ${com9} → ${com10}`);
     await page.getByRole("button", { name: /Gerar pedido \(1 item/ }).click();
     await page.waitForURL(/\/estoque\/compras\/\d+$/);
     await page.getByText(/Pedido de compra Nº \d{3}\/\d{4}/).waitFor();
     const numero = (await page.getByText(/Pedido de compra Nº \d{3}\/\d{4}/).innerText()).match(/\d{3}\/\d{4}/)[0];
     await page.getByText("A caminho", { exact: true }).waitFor();
+    await page.getByLabel("Desconto PAM (%)").fill("12");
+    await page.getByRole("button", { name: "Aplicar desconto" }).click();
+    await page.getByText(/Desconto de 12% aplicado/).waitFor();
+    assert.equal(await page.getByLabel("Desconto PAM (%)").inputValue(), "12");
+    ok("pedido gerado: trocar o desconto recalcula o total");
     ok(`pedido ${numero} gerado: compra a caminho, só o item com quantidade`);
 
     for (const [rotulo, ext, inicio] of [["Baixar Excel", "xlsx", "PK"], ["Baixar PDF", "pdf", "%PDF"]]) {

@@ -193,3 +193,8 @@ O produto ganha a marcação "controla estoque". Assim dá para orçar qualquer 
 ## 19/11/2026 — Aba Clientes
 
 - Victor: "deixe uma aba para ver os clientes, e a opção de cadastrar um novo com aquela busca que tem no orçamento pelo CNPJ para achar a razão social; logo abaixo de orçamentos". Tela `/clientes` (lista com busca e páginas de 50, ficha com edição e orçamentos do cliente, "Novo orçamento para este cliente"), `/clientes/novo` com o mesmo "Consultar CNPJ na Receita" do orçamento. Menu do computador: logo abaixo de Orçamentos; celular: em Mais (barra de baixo já tem 5 itens). Sem migração: usa a tabela `clientes`, o índice único de CNPJ e as permissões que já existiam. e2e `clientes.cjs`.
+
+## 19/11/2026 — Pedido 032 com os preços finais; desconto da PAM escolhido em cada pedido
+
+- Victor mandou o PDF final do pedido 032/2026 ("ganhamos um desconto maior"): quantidades iguais; preços com 10% sobre a tabela PAM (antes 9%), TOFAV.10_SP 200/300 com 12%. Total R$ 827.507,14 → R$ 818.014,77 (`supabase/dados/2026-11-19b`).
+- Victor: "tem que apenas deixar a % para escolher e ver o que vai bater". Pedido de compra PAM ganhou o campo "Desconto PAM (%)" (padrão da configuração, 9%) com total de tabela e com desconto na hora; item posto à mão busca o preço de tabela. No pedido gerado (sem nada recebido), "Aplicar desconto" recalcula os custos (× (1 − novo) ÷ (1 − antigo)) e o Excel/PDF (migração 50: `numerar_pedido_compra(compra, desconto)` e `mudar_desconto_compra`).

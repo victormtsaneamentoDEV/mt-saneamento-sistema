@@ -3,12 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Cartao, Titulo, cx } from "@/components/ui";
 import { dataHora, moeda, qtd } from "@/lib/formato";
-import { lancaEstoque, registraCompra, veCusto } from "@/lib/papeis";
+import { fazPedidoPam, lancaEstoque, registraCompra, veCusto } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { FileSpreadsheet, FileText } from "lucide-react";
 import { nomeArquivoPedido, numeroPedido } from "@/lib/compras/dados-pedido";
 import { COR_STATUS, NOME_STATUS, dataBr } from "../status";
+import { DescontoPedido } from "./desconto";
 import { Receber } from "./receber";
 
 export const metadata: Metadata = { title: "Compra" };
@@ -83,6 +84,9 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
         </dl>
       </Cartao>
 
+      {c.numero_pedido && c.desconto !== null && c.status === "PEDIDO" && fazPedidoPam(s.papel) && !lista.some((i) => Number(i.recebido) > 0) ? (
+        <DescontoPedido key={`${c.desconto}`} compraId={c.id} desconto={Number(c.desconto)} total={total} />
+      ) : null}
       {c.numero_pedido && custo ? (
         <div className="mb-4 grid grid-cols-2 gap-2">
           <a
