@@ -208,3 +208,8 @@ O produto ganha a marcação "controla estoque". Assim dá para orçar qualquer 
 ## 23/11/2026 — Corrigir saldo por marca no Ajuste
 
 - Victor: "arrume para o administrador editar os itens do estoque, como nome, quantidade, marca". Nome, categoria, DN, PN, medida, unidade, mínimo, SAP, multiplicador, IPI, ativo e valor já eram editados no Ajuste. Faltava a quantidade direta: "Corrigir saldo por marca" mostra o saldo de cada marca, aceita o saldo certo (e incluir outra marca) e lança a diferença como AJUSTE_ENTRADA/SAIDA com "Correção de saldo: <motivo>" num grupo só (`corrigir_saldo`, migração 52). Estoque continua mudando só por movimento com motivo. e2e `corrigir-saldo.cjs`.
+
+## 23/11/2026 — Plano futuro: calculadora oficial da Reforma Tributária (CBS/IBS)
+
+- A Receita publicou no GitHub (Portaria Cotec nº 342/2026, licença MIT) a Calculadora de Tributos da RTC: `ReceitaFederal/calculadora-rtc-regime-regular` (API REST em Java 25/Spring Boot + SQLite: CBS, IBS e IS por item com memória de cálculo e fundamentação legal, tabelas oficiais de NCM/CST/cClassTrib/alíquotas, geração e validação do grupo IBS/CBS no XML), além de `-simples-nacional` e `-gerador-danfse`.
+- Victor: útil, mas ainda não vamos usar — **plano futuro**. Ideias quando chegar a hora: CBS/IBS no orçamento ao lado do preço atual; resultado líquido com crédito de CBS/IBS das compras; conferir CBS/IBS das NFs da PAM; consulta de classificação/alíquota por NCM. Exige rodar a API num serviço à parte (não roda na Vercel) e validação do contador.
