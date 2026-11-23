@@ -13,6 +13,8 @@ export const dynamic = "force-dynamic";
 const EXPLICACAO: Partial<Record<Filtro, string>> = {
   SEM_VALOR: "Produtos sem custo cadastrado: não entram no valor do estoque nem podem ser orçados pelo custo.",
   REVISAO: "Produtos marcados para revisar na planilha antiga (descrição, DN ou saldo).",
+  SEM_QUANTIDADE:
+    "Produtos que nunca tiveram quantidade: ficam fora da lista do estoque até alguém lançar a quantidade ou uma entrada (Estoque → Lançar acha o item).",
   NEGATIVO: "Saldo negativo no total ou em alguma marca: confira as saídas ou lance um ajuste com motivo.",
 };
 
@@ -21,7 +23,7 @@ export default async function Pendencias({ searchParams }: { searchParams: Promi
   const s = await exigirSessaoAtiva();
   if (!["admin", "estoque"].includes(s.papel)) redirect("/mais");
   const custo = veCusto(s.papel);
-  const abas: Filtro[] = custo ? ["SEM_VALOR", "REVISAO", "NEGATIVO"] : ["REVISAO", "NEGATIVO"];
+  const abas: Filtro[] = custo ? ["SEM_VALOR", "REVISAO", "SEM_QUANTIDADE", "NEGATIVO"] : ["REVISAO", "SEM_QUANTIDADE", "NEGATIVO"];
   const pedido = lerFiltro(sp.filtro);
   const filtro = pedido && abas.includes(pedido) ? pedido : abas[0]!;
   const r = await buscarEstoque({ filtro, pagina: Number(sp.p) || 1 });

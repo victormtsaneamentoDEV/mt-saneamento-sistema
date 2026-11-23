@@ -237,3 +237,7 @@ unidade M (saldo × 6 por AJUSTE_ENTRADA "Conversão barra → metro", custo por
 Os dois seletores viraram caixas de seleção com marcação múltipla (pedido do Victor). Migração 56 acrescenta listas
 em `buscar_estoque`; os parâmetros antigos (um id) continuam para relatórios e busca.
 
+## 23/11/2026 — Itens sem quantidade ocultos no estoque
+"Sem unidades" = nunca teve lançamento (saldo 0): 219 itens saem da lista do estoque e vão para Pendências → Sem
+quantidade. Os que zeraram depois de ter estoque continuam visíveis (Zerado) para não perder o aviso de repor.
+

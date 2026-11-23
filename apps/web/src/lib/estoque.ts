@@ -4,7 +4,7 @@ import type { Database } from "./supabase/tipos-banco";
 
 export type ItemEstoque = Database["public"]["Views"]["estoque_valorizado"]["Row"];
 
-export const FILTROS = ["NEGATIVO", "ZERADO", "REPOR", "OK", "SEM_VALOR", "REVISAO"] as const;
+export const FILTROS = ["NEGATIVO", "ZERADO", "REPOR", "OK", "SEM_VALOR", "REVISAO", "SEM_QUANTIDADE"] as const;
 export type Filtro = (typeof FILTROS)[number];
 
 export const NOME_FILTRO: Record<Filtro, string> = {
@@ -14,6 +14,7 @@ export const NOME_FILTRO: Record<Filtro, string> = {
   OK: "OK",
   SEM_VALOR: "Sem valor",
   REVISAO: "Em revisão",
+  SEM_QUANTIDADE: "Sem quantidade",
 };
 
 export const POR_PAGINA = 30;
@@ -30,6 +31,8 @@ export async function buscarEstoque(params: {
   /** Várias categorias/marcas ao mesmo tempo (caixas de seleção do estoque). */
   categorias?: number[];
   marcas?: number[];
+  /** Lista do estoque: esconde quem nunca teve quantidade (Victor, 23/11/2026). */
+  ocultarSemQuantidade?: boolean;
   pagina?: number;
 }) {
   const supabase = await clienteServidor();
@@ -45,6 +48,7 @@ export async function buscarEstoque(params: {
         marca_filtro: params.marca ?? undefined,
         categorias_filtro: params.categorias?.length ? params.categorias : undefined,
         marcas_filtro: params.marcas?.length ? params.marcas : undefined,
+        ocultar_sem_quantidade: params.ocultarSemQuantidade || undefined,
       },
       { count: "exact" },
     )

@@ -2003,6 +2003,7 @@ export type Database = {
           filtro?: string
           marca_filtro?: number
           marcas_filtro?: number[]
+          ocultar_sem_quantidade?: boolean
           termo?: string
         }
         Returns: {

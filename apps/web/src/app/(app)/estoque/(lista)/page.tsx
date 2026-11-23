@@ -106,7 +106,7 @@ async function Lista({
   veCusto: boolean;
   marca: MarcaFiltro | null;
 }) {
-  const r = await buscarEstoque({ termo: sp.q, filtro, categorias, marcas, pagina: Number(sp.p) || 1 });
+  const r = await buscarEstoque({ termo: sp.q, filtro, categorias, marcas, ocultarSemQuantidade: true, pagina: Number(sp.p) || 1 });
   // Reservado para pedidos (só dos produtos desta página).
   const ids = r.itens.map((i) => i.id).filter((x): x is string => Boolean(x));
   const supabase = await clienteServidor();
