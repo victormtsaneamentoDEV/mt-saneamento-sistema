@@ -108,7 +108,7 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   bolsa têm 6M"; antes ficaram por barra): categorias TUBO ÁGUA K9 JGS / TUBO ESGOTO K9, código = SAP PAM (TK9JGSAZ /
   TUBINTK9), descrição "(BARRAS DE 6 M)", custo = preço do metro da PAM, mínimo 30 M; contagem em barras → × 6.
   Entram no pedido de compra PAM normalmente. (`preco_tabela_na_unidade`, migração 55, só multiplica se algum tubo
-  voltar a UN.) Tubo água DN 50 não tem na PAM → sem valor. Tampões Koru PAM 600 (água, esgoto, sem descrição) na
+  voltar a UN.) O "tubo água DN 50" da folha era DN 80 (Victor, 23/11/2026; corrigido). Tampões Koru PAM 600 (água, esgoto, sem descrição) na
   categoria TAMPÃO, **custo R$ 390** (Victor, 23/11/2026 — não trocar pelo da tabela PAM, R$ 678,62, se a tela sugerir).
 - Item sem PAM com preço da Angolini: custo = preço **sem IPI** da tabela Angolini mais nova (como no orçamento).
 - Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); demais 5.
