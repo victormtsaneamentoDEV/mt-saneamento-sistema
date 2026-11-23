@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAvisar, useConfirmar } from "@/components/feedback";
 import { Aviso, Botao, Campo, Cartao } from "@/components/ui";
 import { moeda } from "@/lib/formato";
-import { novoValor, salvarCadastro } from "./acoes";
+import { corrigirSaldo, novoValor, salvarCadastro } from "./acoes";
 
 const campo =
   "min-h-11 w-full rounded-xl border border-borda-forte bg-superficie px-3 text-base";
@@ -274,6 +274,115 @@ export function FormValor({
             quem alterou.
           </p>
         </div>
+      </form>
+    </Cartao>
+  );
+}
+
+/** Corrigir o saldo marca a marca: digita o saldo certo; o sistema lança a diferença como ajuste com o motivo. */
+export function FormSaldo({
+  produtoId,
+  codigo,
+  unidade,
+  saldos,
+  marcas,
+}: {
+  produtoId: string;
+  codigo: string;
+  unidade: string;
+  saldos: Array<{ marcaId: number; nome: string; saldo: number }>;
+  marcas: Array<{ id: number; nome: string }>;
+}) {
+  const fmt = (n: number) => String(n).replace(".", ",");
+  const inicial = saldos.map((x) => ({ ...x, novo: fmt(x.saldo) }));
+  const [linhas, setLinhas] = useState(inicial);
+  const [motivo, setMotivo] = useState("");
+  const [extra, setExtra] = useState("");
+  const [erro, setErro] = useState<string | null>(null);
+  const [ocupado, iniciar] = useTransition();
+  const avisar = useAvisar();
+  const router = useRouter();
+  const num = (t: string) => Number(t.replace(/\./g, "").replace(",", ".").trim() || "0");
+  const mudancas = linhas.filter((l) => Number.isFinite(num(l.novo)) && num(l.novo) !== l.saldo);
+  const total = linhas.reduce((a, l) => a + (Number.isFinite(num(l.novo)) ? num(l.novo) : 0), 0);
+  const livres = marcas.filter((m) => !linhas.some((l) => l.marcaId === m.id));
+  return (
+    <Cartao className="p-4">
+      <form
+        noValidate
+        className="space-y-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setErro(null);
+          if (!mudancas.length) return setErro("Nenhum saldo mudou.");
+          if (motivo.trim().length < 3) return setErro("Escreva o motivo (ex.: recontagem de 23/11).");
+          iniciar(async () => {
+            const r = await corrigirSaldo({ produtoId, codigo, motivo, saldos: mudancas.map((l) => ({ marcaId: l.marcaId, saldo: l.novo })) });
+            if (r.erro) setErro(r.erro);
+            else {
+              avisar(r.ok ?? "Saldo corrigido.");
+              setMotivo("");
+              router.refresh();
+            }
+          });
+        }}
+      >
+        <div className="divide-y divide-borda rounded-xl border border-borda">
+          {linhas.map((l, i) => {
+            const n = num(l.novo);
+            const dif = Number.isFinite(n) ? n - l.saldo : NaN;
+            return (
+              <div key={l.marcaId} className="flex items-center gap-3 px-3 py-2">
+                <span className="min-w-0 flex-1 text-sm font-medium">{l.nome}</span>
+                <span className="num w-20 text-right text-xs text-texto-suave">hoje {fmt(l.saldo)}</span>
+                <input
+                  aria-label={`Saldo certo de ${l.nome}`}
+                  value={l.novo}
+                  inputMode="decimal"
+                  onChange={(e) => setLinhas(linhas.map((x, k) => (k === i ? { ...x, novo: e.target.value } : x)))}
+                  className="num min-h-11 w-24 rounded-xl border border-borda-forte bg-superficie px-2 text-right"
+                />
+                <span className={`num w-14 text-right text-xs font-semibold ${dif > 0 ? "text-ok" : dif < 0 ? "text-perigo" : "text-texto-suave"}`}>
+                  {Number.isNaN(dif) ? "?" : dif === 0 ? "—" : `${dif > 0 ? "+" : ""}${fmt(dif)}`}
+                </span>
+              </div>
+            );
+          })}
+          {!linhas.length ? <p className="px-3 py-3 text-sm text-texto-suave">Sem saldo em nenhuma marca. Escolha a marca abaixo.</p> : null}
+        </div>
+        {livres.length ? (
+          <div className="flex gap-2">
+            <select value={extra} onChange={(e) => setExtra(e.target.value)} aria-label="Pôr saldo em outra marca" className={campo}>
+              <option value="">Pôr saldo em outra marca…</option>
+              {livres.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.nome}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              disabled={!extra}
+              onClick={() => {
+                const m = marcas.find((x) => String(x.id) === extra);
+                if (m) setLinhas([...linhas, { marcaId: m.id, nome: m.nome, saldo: 0, novo: "" }]);
+                setExtra("");
+              }}
+              className="min-h-11 shrink-0 rounded-xl border border-borda-forte px-3 text-sm font-semibold disabled:opacity-50"
+            >
+              Incluir
+            </button>
+          </div>
+        ) : null}
+        <p className="num text-sm">
+          Total depois: <b>{fmt(total)} {unidade}</b>
+        </p>
+        <Campo rotulo="Motivo (obrigatório)" name="motivo_saldo" value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="ex.: recontagem de 23/11" />
+        {erro ? <Aviso tipo="erro">{erro}</Aviso> : null}
+        <Botao type="submit" className="w-full" disabled={ocupado || !mudancas.length}>
+          {ocupado ? "Salvando…" : `Corrigir saldo${mudancas.length ? ` (${mudancas.length} ${mudancas.length === 1 ? "marca" : "marcas"})` : ""}`}
+        </Botao>
+        <p className="text-xs text-texto-suave">A diferença vira ajuste (+/−) com o motivo e fica no histórico do produto. Para trocar a marca, ponha 0 numa e o saldo na outra.</p>
       </form>
     </Cartao>
   );

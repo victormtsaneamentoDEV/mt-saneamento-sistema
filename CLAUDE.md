@@ -93,6 +93,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   bater"): campo "Desconto PAM (%)" no Pedido de compra PAM (padrão 9% da configuração, total ao vivo) e, no pedido
   já gerado e sem nada recebido, "Aplicar desconto" recalcula preços/Excel/PDF (migração 50). Pedido 032 ficou com
   10% (PDF final da PAM, R$ 818.014,77).
+- **Corrigir saldo por marca** (Ajuste do produto; Admin/Gerente/Estoque; migração 52): digita o saldo certo de cada
+  marca (ou inclui outra marca); o sistema lança a diferença como AJUSTE (+/−) com "Correção de saldo: motivo".
+  Trocar marca = 0 numa e o saldo na outra. Nome, categoria, DN, PN, valor etc. seguem no mesmo Ajuste.
 - Lista do estoque em ordem alfanumérica (DN 50, 80, 100…), collation `public.alfanumerica`, pela chave
   `chave_alfanumerica(descricao)` (ignora hífen/espaços; "C 11" = "C11", "DN 100" = "DN100"; migração 51).
 - **Junta mecânica = luva de correr JM** (Victor, 19/11/2026): as juntas foram juntadas nas luvas (saldo por marca

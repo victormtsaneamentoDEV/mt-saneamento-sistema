@@ -149,3 +149,28 @@ export async function novoValor(d: {
   revalidar(d.codigo);
   return { ok: "Valor atualizado." };
 }
+
+/** Corrigir saldo marca a marca: grava a diferença como ajuste (+/−) com o motivo (Admin, Gerente, Estoque). */
+export async function corrigirSaldo(d: {
+  produtoId: string;
+  codigo: string;
+  saldos: Array<{ marcaId: number; saldo: string }>;
+  motivo: string;
+}): Promise<R> {
+  const s = await exigirSessaoAtiva();
+  if (!["admin", "gerente", "estoque"].includes(s.papel)) return { erro: "Só Admin, Gerente ou Estoque corrigem o saldo." };
+  const motivo = d.motivo.trim();
+  if (motivo.length < 3) return { erro: "Escreva o motivo (ex.: recontagem de 23/11)." };
+  const saldos: Array<{ marca_id: number; saldo: number }> = [];
+  for (const x of d.saldos) {
+    const v = lerQuantidade(x.saldo.trim() || "0");
+    if (v === null || v < 0) return { erro: "Saldo inválido: use 0 ou mais." };
+    saldos.push({ marca_id: x.marcaId, saldo: v });
+  }
+  const supabase = await clienteServidor();
+  const { data, error } = await supabase.rpc("corrigir_saldo", { produto: d.produtoId, saldos, motivo });
+  if (error) return { erro: error.message };
+  revalidar(d.codigo);
+  revalidatePath("/estoque");
+  return { ok: data ? `Saldo corrigido (${data} ${data === 1 ? "ajuste lançado" : "ajustes lançados"}).` : "Nada mudou: os saldos já eram esses." };
+}

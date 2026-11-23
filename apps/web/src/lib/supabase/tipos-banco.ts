@@ -2070,6 +2070,7 @@ export type Database = {
         }
       }
       cancelar_compra: { Args: { compra: number }; Returns: undefined }
+      chave_alfanumerica: { Args: { texto: string }; Returns: string }
       comprimento_toco_m: { Args: { descricao: string }; Returns: number }
       conferencia_do_dia: {
         Args: { dia: string }
@@ -2096,6 +2097,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      corrigir_saldo: {
+        Args: { motivo: string; produto: string; saldos: Json }
+        Returns: number
       }
       criar_compra: {
         Args: {

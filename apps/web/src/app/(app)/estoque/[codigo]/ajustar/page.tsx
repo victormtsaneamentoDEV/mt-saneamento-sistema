@@ -9,7 +9,7 @@ import { lancaEstoque, veCusto } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { podeEditarCadastro } from "./acoes";
-import { FormCadastro, FormValor } from "./forms";
+import { FormCadastro, FormSaldo, FormValor } from "./forms";
 
 export const metadata: Metadata = { title: "Ajustar produto" };
 export const dynamic = "force-dynamic";
@@ -38,6 +38,8 @@ export default async function Ajustar({
     { data: ev },
     { data: custos },
     { count: movs },
+    { data: saldosMarca },
+    { data: marcas },
   ] = await Promise.all([
     supabase.from("categorias").select("id, nome").order("nome"),
     supabase
@@ -57,7 +59,10 @@ export default async function Ajustar({
       .from("movimentos")
       .select("id", { count: "exact", head: true })
       .eq("produto_id", p.id),
+    supabase.from("saldos_marca").select("marca_id, saldo").eq("produto_id", p.id),
+    supabase.from("marcas").select("id, nome").eq("ativa", true).order("prioridade"),
   ]);
+  const nomeMarca = new Map((marcas ?? []).map((m) => [m.id, m.nome]));
   const href = (tipo: string) =>
     `/estoque/lancar?codigo=${encodeURIComponent(p.codigo)}&tipo=${tipo}`;
 
@@ -104,6 +109,17 @@ export default async function Ajustar({
             Ajuste de quantidade sempre pede o motivo e fica no histórico do
             produto.
           </p>
+          <h3 className="mb-2 mt-4 text-sm font-semibold">Corrigir saldo por marca</h3>
+          <FormSaldo
+            key={(saldosMarca ?? []).map((x) => `${x.marca_id}:${x.saldo}`).join("|")}
+            produtoId={p.id}
+            codigo={p.codigo}
+            unidade={p.unidade}
+            saldos={(saldosMarca ?? [])
+              .filter((x) => Number(x.saldo) !== 0)
+              .map((x) => ({ marcaId: x.marca_id!, nome: nomeMarca.get(x.marca_id!) ?? `Marca ${x.marca_id}`, saldo: Number(x.saldo) }))}
+            marcas={marcas ?? []}
+          />
         </section>
       ) : null}
 
