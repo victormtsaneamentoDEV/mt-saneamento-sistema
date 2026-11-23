@@ -222,5 +222,5 @@ O produto ganha a marcação "controla estoque". Assim dá para orçar qualquer 
 ## 23/11/2026 — Recontagem: tubos e tampões
 Tubos ponta-bolsa K9 contados por barra (UN), custo = preço/m da PAM × 6; a tela da tabela e o pedido PAM tratam
 isso (migração 55). 15 tubos + 3 tampões Koru criados com entrada INICIAL da folha do Victor (736 peças). Flanges da
-folha ficaram para confirmar (somar ou substituir).
+folha: Victor mandou somar ao saldo (AJUSTE_ENTRADA, 1.044 peças; DN 100 lançado na PAM).
 
