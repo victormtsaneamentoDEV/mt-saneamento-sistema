@@ -102,7 +102,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   desmarcar "Em revisão" no Ajuste. Item sem valor E sem quantidade fica em revisão (23/11/2026: 11 itens).
 - **Item sem quantidade fica oculto na lista do estoque** (Victor, 23/11/2026): saldo 0 e nenhum lançamento (nunca
   teve) → some da lista até alguém lançar quantidade/entrada; fica em Mais → Pendências → Sem quantidade. Lançar,
-  busca geral e orçamento continuam achando. Quem zerou depois de ter continua como "Zerado" (repor). Migração 57.
+  busca geral e orçamento continuam achando. Quem zerou depois de ter continua como "Zerado" (repor); quem tem compra
+  a caminho também aparece ("0 (+N pedido)"). Migrações 57 e 58.
 - **Filtros Marca e Categoria do estoque = caixas de seleção** (Victor, 23/11/2026): marca várias (URL `cat=1,2`,
   `marca=1,2`; nada marcado = todas); categoria tem campo de procurar. Com **uma** marca só, a lista mostra o saldo
   dela e os atalhos Entrada/Saída/Custo. `buscar_estoque(categorias_filtro, marcas_filtro)` (migração 56).
