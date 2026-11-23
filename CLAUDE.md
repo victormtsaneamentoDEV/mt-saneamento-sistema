@@ -104,11 +104,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   `chave_alfanumerica(descricao)` (ignora hífen/espaços; "C 11" = "C11", "DN 100" = "DN100"; migração 51).
 - **Junta mecânica = luva de correr JM** (Victor, 19/11/2026): as juntas foram juntadas nas luvas (saldo por marca
   passado com ajuste; juntas inativas). Não cadastrar "JUNTA MECÂNICA" de novo: usar LUVA DE CORRER JM (CLCRJM_SP); a categoria JUNTA MECÂNICA foi apagada.
-- **Tubos ponta-bolsa no estoque por barra (UN = barra de 6 m)** (Victor, 23/11/2026: "deixa por unidade msm"):
-  categorias TUBO ÁGUA K9 JGS / TUBO ESGOTO K9, código = SAP PAM (TK9JGSAZ / TUBINTK9); custo = preço do metro da
-  PAM × 6 (`preco_tabela_na_unidade`, migração 55). Não entram sozinhos no pedido de compra PAM (PAM vende por metro).
-  Tubo água DN 50 não tem na PAM → sem valor. Tampões Koru PAM 600 (água, esgoto, sem descrição) na categoria TAMPÃO,
-  **custo R$ 390** (Victor, 23/11/2026 — não trocar pelo da tabela PAM, R$ 678,62, se a tela da tabela sugerir).
+- **Tubos ponta-bolsa no estoque em METRO (M)** (Victor, 23/11/2026: "arruma por metros, todas as barras ponta
+  bolsa têm 6M"; antes ficaram por barra): categorias TUBO ÁGUA K9 JGS / TUBO ESGOTO K9, código = SAP PAM (TK9JGSAZ /
+  TUBINTK9), descrição "(BARRAS DE 6 M)", custo = preço do metro da PAM, mínimo 30 M; contagem em barras → × 6.
+  Entram no pedido de compra PAM normalmente. (`preco_tabela_na_unidade`, migração 55, só multiplica se algum tubo
+  voltar a UN.) Tubo água DN 50 não tem na PAM → sem valor. Tampões Koru PAM 600 (água, esgoto, sem descrição) na
+  categoria TAMPÃO, **custo R$ 390** (Victor, 23/11/2026 — não trocar pelo da tabela PAM, R$ 678,62, se a tela sugerir).
 - Item sem PAM com preço da Angolini: custo = preço **sem IPI** da tabela Angolini mais nova (como no orçamento).
 - Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); demais 5.
 - Planilha de contagem do Leandro: aplicar diferenças só se não houve movimento depois da contagem; nunca

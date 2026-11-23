@@ -229,3 +229,7 @@ VBW alavanca DN 50–200 e reduções 350×250/450×400 pela PAM CIF; extremidad
 200×50, 250×50, 700×700, JGSF 300×80 = BBB 300×80), redução 300×100 e luva JM 800 pela Angolini FOB 01/09/2026 sem
 IPI; volante 65/85 = PAM VOL_R23GTW_R08 80; tampões Koru 600 = R$ 390 (Victor).
 
+## 23/11/2026 — Tubos ponta-bolsa passam para metro
+Esgoto DN 80 corrigido para 114 barras; esgoto DN 100 criado com 45 barras; depois todos os 16 tubos K9 viraram
+unidade M (saldo × 6 por AJUSTE_ENTRADA "Conversão barra → metro", custo por metro da PAM CIF).
+
