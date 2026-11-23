@@ -224,3 +224,8 @@ Tubos ponta-bolsa K9 contados por barra (UN), custo = preço/m da PAM × 6; a te
 isso (migração 55). 15 tubos + 3 tampões Koru criados com entrada INICIAL da folha do Victor (736 peças). Flanges da
 folha: Victor mandou somar ao saldo (AJUSTE_ENTRADA, 1.044 peças; DN 100 lançado na PAM).
 
+## 23/11/2026 — Itens sem valor: PAM, Angolini, volante, tampões
+VBW alavanca DN 50–200 e reduções 350×250/450×400 pela PAM CIF; extremidade FB 50, tês (FF 50×50, JGS 150×75,
+200×50, 250×50, 700×700, JGSF 300×80 = BBB 300×80), redução 300×100 e luva JM 800 pela Angolini FOB 01/09/2026 sem
+IPI; volante 65/85 = PAM VOL_R23GTW_R08 80; tampões Koru 600 = R$ 390 (Victor).
+
