@@ -27,6 +27,9 @@ export async function buscarEstoque(params: {
   filtro?: Filtro | null;
   categoria?: number | null;
   marca?: number | null;
+  /** Várias categorias/marcas ao mesmo tempo (caixas de seleção do estoque). */
+  categorias?: number[];
+  marcas?: number[];
   pagina?: number;
 }) {
   const supabase = await clienteServidor();
@@ -35,7 +38,14 @@ export async function buscarEstoque(params: {
   const { data, count, error } = await supabase
     .rpc(
       "buscar_estoque",
-      { termo: params.termo || undefined, filtro: params.filtro ?? undefined, categoria_filtro: params.categoria ?? undefined, marca_filtro: params.marca ?? undefined },
+      {
+        termo: params.termo || undefined,
+        filtro: params.filtro ?? undefined,
+        categoria_filtro: params.categoria ?? undefined,
+        marca_filtro: params.marca ?? undefined,
+        categorias_filtro: params.categorias?.length ? params.categorias : undefined,
+        marcas_filtro: params.marcas?.length ? params.marcas : undefined,
+      },
       { count: "exact" },
     )
     .range(de, de + POR_PAGINA - 1);

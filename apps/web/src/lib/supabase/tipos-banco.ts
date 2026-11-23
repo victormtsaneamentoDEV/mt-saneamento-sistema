@@ -1999,8 +1999,10 @@ export type Database = {
       buscar_estoque: {
         Args: {
           categoria_filtro?: number
+          categorias_filtro?: number[]
           filtro?: string
           marca_filtro?: number
+          marcas_filtro?: number[]
           termo?: string
         }
         Returns: {

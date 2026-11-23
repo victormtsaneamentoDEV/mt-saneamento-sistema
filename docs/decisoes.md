@@ -233,3 +233,7 @@ IPI; volante 65/85 = PAM VOL_R23GTW_R08 80; tampões Koru 600 = R$ 390 (Victor).
 Esgoto DN 80 corrigido para 114 barras; esgoto DN 100 criado com 45 barras; depois todos os 16 tubos K9 viraram
 unidade M (saldo × 6 por AJUSTE_ENTRADA "Conversão barra → metro", custo por metro da PAM CIF).
 
+## 23/11/2026 — Estoque: marcas e categorias com várias seleções
+Os dois seletores viraram caixas de seleção com marcação múltipla (pedido do Victor). Migração 56 acrescenta listas
+em `buscar_estoque`; os parâmetros antigos (um id) continuam para relatórios e busca.
+

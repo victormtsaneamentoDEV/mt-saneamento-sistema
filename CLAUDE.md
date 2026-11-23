@@ -100,6 +100,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   Mais → Pendências do cadastro → Em revisão (e na aba Sem valor). **Sai sozinha** quando recebe o que falta
   (motivo com "saldo"/"quantidade" → qualquer lançamento; "valor" → custo; migração 54); revisão de DN/descrição:
   desmarcar "Em revisão" no Ajuste. Item sem valor E sem quantidade fica em revisão (23/11/2026: 11 itens).
+- **Filtros Marca e Categoria do estoque = caixas de seleção** (Victor, 23/11/2026): marca várias (URL `cat=1,2`,
+  `marca=1,2`; nada marcado = todas); categoria tem campo de procurar. Com **uma** marca só, a lista mostra o saldo
+  dela e os atalhos Entrada/Saída/Custo. `buscar_estoque(categorias_filtro, marcas_filtro)` (migração 56).
 - Lista do estoque em ordem alfanumérica (DN 50, 80, 100…), collation `public.alfanumerica`, pela chave
   `chave_alfanumerica(descricao)` (ignora hífen/espaços; "C 11" = "C11", "DN 100" = "DN100"; migração 51).
 - **Junta mecânica = luva de correr JM** (Victor, 19/11/2026): as juntas foram juntadas nas luvas (saldo por marca

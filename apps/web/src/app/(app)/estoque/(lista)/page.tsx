@@ -17,16 +17,21 @@ export const dynamic = "force-dynamic";
 
 type Busca = { q?: string; filtro?: string; cat?: string; marca?: string; p?: string };
 
+function listaIds(v?: string): number[] {
+  return [...new Set((v ?? "").split(",").map(Number).filter((n) => Number.isInteger(n) && n > 0))];
+}
+
 export default async function Estoque({ searchParams }: { searchParams: Promise<Busca> }) {
   const sp = await searchParams;
   const s = await exigirSessaoAtiva();
   const custo = veCusto(s.papel);
   const filtro = lerFiltro(sp.filtro);
-  const categoria = sp.cat ? Number(sp.cat) || null : null;
-  const marcaId = sp.marca ? Number(sp.marca) || null : null;
+  // cat=1,2,3 e marca=1,2: várias categorias/marcas marcadas nas caixas de seleção.
+  const categoriasIds = listaIds(sp.cat);
+  const marcasIds = listaIds(sp.marca);
   const [categorias, marcas, edita] = await Promise.all([listarCategorias(), listarMarcas(), podeEditarCadastro(s.papel)]);
-  // Com uma marca escolhida, cada linha mostra o saldo dela e os atalhos de entrada/saída e custo.
-  const marca = marcas.find((m) => m.id === marcaId) ?? null;
+  // Com UMA marca escolhida, cada linha mostra o saldo dela e os atalhos de entrada/saída e custo.
+  const marca = marcasIds.length === 1 ? (marcas.find((m) => m.id === marcasIds[0]) ?? null) : null;
   const chips: Filtro[] = custo ? ["NEGATIVO", "REPOR", "ZERADO", "OK", "SEM_VALOR"] : ["NEGATIVO", "REPOR", "ZERADO", "OK"];
 
   return (
@@ -76,7 +81,8 @@ export default async function Estoque({ searchParams }: { searchParams: Promise<
         <Lista
           sp={sp}
           filtro={filtro}
-          categoria={categoria}
+          categorias={categoriasIds}
+          marcas={marcasIds}
           veCusto={custo}
           marca={marca ? { ...marca, lanca: lancaEstoque(s.papel), editaCusto: custo && edita } : null}
         />
@@ -88,17 +94,19 @@ export default async function Estoque({ searchParams }: { searchParams: Promise<
 async function Lista({
   sp,
   filtro,
-  categoria,
+  categorias,
+  marcas,
   veCusto: custo,
   marca,
 }: {
   sp: Busca;
   filtro: Filtro | null;
-  categoria: number | null;
+  categorias: number[];
+  marcas: number[];
   veCusto: boolean;
   marca: MarcaFiltro | null;
 }) {
-  const r = await buscarEstoque({ termo: sp.q, filtro, categoria, marca: marca?.id ?? null, pagina: Number(sp.p) || 1 });
+  const r = await buscarEstoque({ termo: sp.q, filtro, categorias, marcas, pagina: Number(sp.p) || 1 });
   // Reservado para pedidos (só dos produtos desta página).
   const ids = r.itens.map((i) => i.id).filter((x): x is string => Boolean(x));
   const supabase = await clienteServidor();

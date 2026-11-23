@@ -25,8 +25,11 @@ async function entrar(page, email) {
     await entrar(page, process.env.E2E_ESTOQUE);
     await page.goto(`${URL_BASE}/estoque`);
     await page.waitForLoadState("networkidle"); // o seletor só reage depois que a página "acorda" (hidratação)
-    await page.getByLabel("Marca").selectOption({ label: "SEM MARCA" });
+    // Marcas e categorias são caixas de seleção (várias marcáveis).
+    await page.getByRole("button", { name: /^Marca:/ }).click();
+    await page.getByRole("listbox", { name: "Marca" }).getByLabel("SEM MARCA").check();
     await page.waitForURL(/marca=5/);
+    await page.keyboard.press("Escape");
     const tabela = page.locator("table");
     await tabela.getByRole("columnheader", { name: "Saldo SEM MARCA" }).waitFor();
     confere(true, "coluna Saldo SEM MARCA");
@@ -38,6 +41,23 @@ async function entrar(page, email) {
     await sm.waitFor();
     confere((await sm.getAttribute("aria-pressed")) === "true", "lançamento abre com SEM MARCA marcada");
     await page.screenshot({ path: process.env.E2E_PRINT ?? "/dev/null" }).catch(() => {});
+
+    // Várias categorias ao mesmo tempo: a soma das duas listas.
+    await page.goto(`${URL_BASE}/estoque`);
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: /^Categoria:/ }).click();
+    const lista = page.getByRole("listbox", { name: "Categoria" });
+    await lista.getByLabel("TOCO", { exact: true }).check();
+    await page.waitForURL(/cat=\d+$/);
+    await lista.getByLabel("TAMPÃO", { exact: true }).check();
+    await page.waitForURL(/cat=\d+%2C\d+|cat=\d+,\d+/);
+    if (process.env.E2E_PRINT2) await page.screenshot({ path: process.env.E2E_PRINT2 });
+    await page.keyboard.press("Escape");
+    confere(/TAMPÃO, TOCO|TOCO, TAMPÃO/.test((await page.getByRole("button", { name: /^Categoria:/ }).textContent()) ?? ""), "mostra as 2 categorias marcadas");
+    await page.locator("table tbody tr", { hasText: "TAMPÃO KORU" }).first().waitFor();
+    const descricoes = await page.locator("table tbody tr").allTextContents();
+    confere(descricoes.some((d) => /TAMPÃO KORU/.test(d)) && descricoes.some((d) => /TOCO/.test(d)), "lista tem toco e tampão juntos");
+    confere(descricoes.every((d) => /TAMPÃO|TOCO/.test(d)), "só toco e tampão");
     await ctx.close();
 
     // Vendas: vê Custo e vai para o valor do produto.
