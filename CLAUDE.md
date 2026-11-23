@@ -104,6 +104,10 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   `chave_alfanumerica(descricao)` (ignora hífen/espaços; "C 11" = "C11", "DN 100" = "DN100"; migração 51).
 - **Junta mecânica = luva de correr JM** (Victor, 19/11/2026): as juntas foram juntadas nas luvas (saldo por marca
   passado com ajuste; juntas inativas). Não cadastrar "JUNTA MECÂNICA" de novo: usar LUVA DE CORRER JM (CLCRJM_SP); a categoria JUNTA MECÂNICA foi apagada.
+- **Tubos ponta-bolsa no estoque por barra (UN = barra de 6 m)** (Victor, 23/11/2026: "deixa por unidade msm"):
+  categorias TUBO ÁGUA K9 JGS / TUBO ESGOTO K9, código = SAP PAM (TK9JGSAZ / TUBINTK9); custo = preço do metro da
+  PAM × 6 (`preco_tabela_na_unidade`, migração 55). Não entram sozinhos no pedido de compra PAM (PAM vende por metro).
+  Tubo água DN 50 não tem na PAM → sem valor. Tampões Koru PAM 600 (água, esgoto, sem descrição) na categoria TAMPÃO.
 - Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); demais 5.
 - Planilha de contagem do Leandro: aplicar diferenças só se não houve movimento depois da contagem; nunca
   aplicar linha de cadastro duplicado (corrigir o apelido); sem marca e saldo em 2 marcas → perguntar.

@@ -2338,8 +2338,18 @@ export type Database = {
         }[]
       }
       pode_mexer_orcamento: { Args: { orc: number }; Returns: boolean }
+      preco_tabela_na_unidade: {
+        Args: {
+          descricao: string
+          preco: number
+          unidade_produto: string
+          unidade_tabela: string
+        }
+        Returns: number
+      }
       produto_flange: { Args: { dn: number; pn: number }; Returns: string }
       proximo_numero_proposta: { Args: { vendedor: string }; Returns: number }
+      reavaliar_revisao: { Args: { produto: string }; Returns: boolean }
       receber_compra: {
         Args: { compra: number; itens: Json; nota: string }
         Returns: number

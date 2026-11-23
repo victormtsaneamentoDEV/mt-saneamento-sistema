@@ -218,3 +218,9 @@ O produto ganha a marcação "controla estoque". Assim dá para orçar qualquer 
 
 - Victor: "esses itens que estão em revisão, oculte do estoque; deixa apenas em pendências do cadastro; quando chegarem a gente coloca lá manualmente". Migração 53: `buscar_estoque` só mostra `em_revisao` com o filtro REVISAO (lista 613 → 598; os 15 ficam em Pendências → Em revisão). `corrigir_saldo` tira da revisão o item cuja revisão era de saldo; no Ajuste (cadastro) há a caixa "Em revisão" para marcar/desmarcar à mão. e2e `corrigir-saldo.cjs` cobre marcar/desmarcar.
 - 23/11/2026 (continuação): "tira do estoque os que estão nos 48 sem quantidade; deixe só os que já foram corrigidos (Ultra PEAD 150x180, C22 400)". Migração 54: `reavaliar_revisao` + gatilhos em movimentos e custos — a revisão sai sozinha quando o produto recebe o que falta (quantidade e/ou valor, pelo texto do motivo). C22 FF DN 400 (+2) e Ultra PEAD 150x180 (+20, confirmado pelo Victor) voltaram ao estoque; os 11 sem valor e sem quantidade (anel ABF 550/650, 4 reduções flangeadas, tê JGS 700×700, Ultralink G/I, Ultraquick G/I) foram para a revisão (`supabase/dados/2026-11-23a`). Os 37 sem valor com saldo continuam no estoque. Estoque: 589 itens; Pendências: 48 sem valor, 24 em revisão.
+
+## 23/11/2026 — Recontagem: tubos e tampões
+Tubos ponta-bolsa K9 contados por barra (UN), custo = preço/m da PAM × 6; a tela da tabela e o pedido PAM tratam
+isso (migração 55). 15 tubos + 3 tampões Koru criados com entrada INICIAL da folha do Victor (736 peças). Flanges da
+folha ficaram para confirmar (somar ou substituir).
+
