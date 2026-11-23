@@ -33,6 +33,8 @@ export async function salvarCadastro(d: {
   multiplicador: string;
   ipi: string;
   ativo: boolean;
+  /** Em revisão: fica fora da lista do estoque (só em Pendências). */
+  emRevisao: boolean;
 }): Promise<R> {
   const s = await exigirSessaoAtiva();
   if (!(await podeEditarCadastro(s.papel)))
@@ -108,6 +110,8 @@ export async function salvarCadastro(d: {
       multiplicador,
       aliquota_ipi: Math.round(ipiPct * 100) / 10000,
       ativo: d.ativo,
+      em_revisao: d.emRevisao,
+      ...(d.emRevisao ? {} : { obs_revisao: null }),
     })
     .eq("id", d.produtoId)
     .select("id, codigo");

@@ -96,6 +96,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **Corrigir saldo por marca** (Ajuste do produto; Admin/Gerente/Estoque; migração 52): digita o saldo certo de cada
   marca (ou inclui outra marca); o sistema lança a diferença como AJUSTE (+/−) com "Correção de saldo: motivo".
   Trocar marca = 0 numa e o saldo na outra. Nome, categoria, DN, PN, valor etc. seguem no mesmo Ajuste.
+- **Item em revisão fica fora do estoque** (Victor, 23/11/2026): some da lista, da busca e do seletor; aparece só em
+  Mais → Pendências do cadastro → Em revisão. Volta quando: corrigir o saldo (revisão de saldo sai sozinha) ou
+  desmarcar "Em revisão" no Ajuste (cadastro). Migração 53.
 - Lista do estoque em ordem alfanumérica (DN 50, 80, 100…), collation `public.alfanumerica`, pela chave
   `chave_alfanumerica(descricao)` (ignora hífen/espaços; "C 11" = "C11", "DN 100" = "DN100"; migração 51).
 - **Junta mecânica = luva de correr JM** (Victor, 19/11/2026): as juntas foram juntadas nas luvas (saldo por marca

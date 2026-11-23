@@ -213,3 +213,7 @@ O produto ganha a marcação "controla estoque". Assim dá para orçar qualquer 
 
 - A Receita publicou no GitHub (Portaria Cotec nº 342/2026, licença MIT) a Calculadora de Tributos da RTC: `ReceitaFederal/calculadora-rtc-regime-regular` (API REST em Java 25/Spring Boot + SQLite: CBS, IBS e IS por item com memória de cálculo e fundamentação legal, tabelas oficiais de NCM/CST/cClassTrib/alíquotas, geração e validação do grupo IBS/CBS no XML), além de `-simples-nacional` e `-gerador-danfse`.
 - Victor: útil, mas ainda não vamos usar — **plano futuro**. Ideias quando chegar a hora: CBS/IBS no orçamento ao lado do preço atual; resultado líquido com crédito de CBS/IBS das compras; conferir CBS/IBS das NFs da PAM; consulta de classificação/alíquota por NCM. Exige rodar a API num serviço à parte (não roda na Vercel) e validação do contador.
+
+## 23/11/2026 — Itens em revisão fora do estoque
+
+- Victor: "esses itens que estão em revisão, oculte do estoque; deixa apenas em pendências do cadastro; quando chegarem a gente coloca lá manualmente". Migração 53: `buscar_estoque` só mostra `em_revisao` com o filtro REVISAO (lista 613 → 598; os 15 ficam em Pendências → Em revisão). `corrigir_saldo` tira da revisão o item cuja revisão era de saldo; no Ajuste (cadastro) há a caixa "Em revisão" para marcar/desmarcar à mão. e2e `corrigir-saldo.cjs` cobre marcar/desmarcar.

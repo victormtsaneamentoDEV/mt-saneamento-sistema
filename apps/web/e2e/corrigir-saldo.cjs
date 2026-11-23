@@ -41,6 +41,36 @@ const ok = (m) => { n++; console.log("ok", m); };
     await page.getByText(/Correção de saldo: teste e2e recontagem 2/).first().waitFor();
     assert.ok(await page.getByText(/Correção de saldo: teste e2e recontagem$/).count() >= 1);
     ok("histórico do produto mostra os 2 ajustes com o motivo");
+    // Em revisão (cadastro: Vendas/Gerente/Admin): some do estoque, fica só em Pendências (Estoque/Admin) e volta ao desmarcar.
+    const vend = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+    await vend.goto(`${URL_BASE}/entrar`);
+    await vend.getByLabel("E-mail").fill(process.env.E2E_VENDAS);
+    await vend.getByLabel("Senha").fill(process.env.E2E_SENHA);
+    await vend.getByRole("button", { name: "Entrar" }).click();
+    await vend.waitForURL(`${URL_BASE}/`);
+    const noEstoque = async () => {
+      await vend.goto(`${URL_BASE}/estoque?q=ZZ%20TESTE`);
+      await vend.waitForLoadState("networkidle");
+      return vend.getByText("ZZ PRODUTO DE TESTE E2E").count();
+    };
+    const marcar = async (sim) => {
+      await vend.goto(`${URL_BASE}/estoque/ZZ-TESTE-E2E-1/ajustar`);
+      const cat = vend.locator("#categoria");
+      if (!(await cat.inputValue())) await cat.selectOption({ index: 1 }); // o produto de teste nasce sem categoria
+      const cx = vend.getByLabel(/Em revisão \(fica fora da lista do estoque/);
+      await (sim ? cx.check() : cx.uncheck());
+      await vend.getByRole("button", { name: "Salvar cadastro" }).click();
+      await vend.getByText(/Cadastro salvo/).first().waitFor();
+    };
+    assert.ok((await noEstoque()) > 0, "aparece no estoque antes");
+    await marcar(true);
+    assert.equal(await noEstoque(), 0, "em revisão some do estoque");
+    await page.goto(`${URL_BASE}/mais/pendencias?filtro=REVISAO`);
+    await page.getByText("ZZ PRODUTO DE TESTE E2E").first().waitFor();
+    ok("marcado em revisão: some do estoque e aparece em Pendências → Em revisão");
+    await marcar(false);
+    assert.ok((await noEstoque()) > 0, "volta para o estoque");
+    ok("desmarcado no Ajuste: volta para o estoque");
     console.log(`corrigir-saldo: ${n} verificações ok`);
   } finally {
     await browser.close();

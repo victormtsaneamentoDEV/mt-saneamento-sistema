@@ -25,7 +25,7 @@ export default async function Ajustar({
   const { data: p } = await supabase
     .from("produtos")
     .select(
-      "id, codigo, descricao, categoria_id, dn, pn, medida, unidade, estoque_minimo, codigo_sap, multiplicador, aliquota_ipi, ativo",
+      "id, codigo, descricao, categoria_id, dn, pn, medida, unidade, estoque_minimo, codigo_sap, multiplicador, aliquota_ipi, ativo, em_revisao, obs_revisao",
     )
     .eq("codigo", codigo)
     .maybeSingle();
@@ -147,6 +147,8 @@ export default async function Ajustar({
                   Math.round(Number(p.aliquota_ipi ?? 0.0325) * 10000) / 100,
                 ).replace(".", ","),
                 ativo: p.ativo,
+                emRevisao: p.em_revisao,
+                obsRevisao: p.obs_revisao ?? "",
               }}
               categorias={categorias ?? []}
               unidadeTravada={Boolean(movs)}

@@ -24,6 +24,8 @@ interface Produto {
   multiplicador: string;
   ipi: string;
   ativo: boolean;
+  emRevisao: boolean;
+  obsRevisao: string;
 }
 
 export function FormCadastro({
@@ -188,6 +190,18 @@ export function FormCadastro({
             onChange={(e) => setV({ ...v, ativo: e.target.checked })}
           />
           Produto ativo (aparece nas listas e orçamentos)
+        </label>
+        <label className="flex items-start gap-2 text-sm sm:col-span-2">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-5"
+            checked={v.emRevisao}
+            onChange={(e) => setV({ ...v, emRevisao: e.target.checked })}
+          />
+          <span>
+            Em revisão (fica fora da lista do estoque; aparece só em Mais → Pendências do cadastro)
+            {produto.emRevisao && produto.obsRevisao ? <span className="block text-xs text-texto-suave">Motivo: {produto.obsRevisao}</span> : null}
+          </span>
         </label>
         {erro ? (
           <div className="sm:col-span-2">
