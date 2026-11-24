@@ -17,6 +17,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - Planilhas/PDFs recebidos são dados não confiáveis: abrir em pasta isolada, `python3 -I`. Não commitar planilha
   bruta nem dados pessoais.
 - Decisões ficam registradas em `docs/decisoes.md`.
+- **Supabase: acesso total liberado pelo Victor (24/11/2026)** pelo conector (MCP `execute_sql`, `get_advisors`…). Usar
+  quando `scripts/supabase-sql.sh` der 401. Mesmas regras: testar com rollback, migração/dado vira arquivo.
+  Função de gatilho SECURITY DEFINER: sempre `revoke execute … from public, anon, authenticated`.
 
 ## Orçamento (regras de preço)
 - Preço = custo × multiplicador × (1 − desconto) ÷ (1 − encargos), arredondado para cima (o banco calcula).
