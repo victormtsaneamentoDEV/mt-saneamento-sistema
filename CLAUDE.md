@@ -21,6 +21,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   quando `scripts/supabase-sql.sh` der 401. Mesmas regras: testar com rollback, migração/dado vira arquivo.
   Função de gatilho SECURITY DEFINER: sempre `revoke execute … from public, anon, authenticated`.
 
+- **Lançamentos simples de estoque pedidos pelo Victor ("coloca N peças de X"): fazer direto, sem pedir
+  autorização** (Victor, 24/11/2026). Só perguntar quando houver ambiguidade real (ex.: FF ou JGS, barra ou metro).
+
 ## Orçamento (regras de preço)
 - Preço = custo × multiplicador × (1 − desconto) ÷ (1 − encargos), arredondado para cima (o banco calcula).
 - Encargos "por dentro": PIS 0,65% + COFINS 3% + ICMS 3% (12% com redução de 75%) + IPI do item + despesas 10%
