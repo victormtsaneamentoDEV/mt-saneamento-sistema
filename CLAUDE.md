@@ -42,6 +42,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   condições nem entregas separadas); condições ficam no padrão do sistema.
 - Parafuso 5/8" × 3" ≈ nosso parafuso sextavado 16/80 com porca.
 
+- **Pedidos → aba "Orçamentos perdidos/cancelados"** (Victor, 24/11/2026): lista os orçamentos (versão atual) com
+  status PERDIDO ou CANCELADO e abre o orçamento; só para quem vê orçamentos. Pedido só nasce de orçamento Aprovado.
+
 ## Clientes
 - **Aba Clientes** (`/clientes`): no menu do computador logo abaixo de Orçamentos; no celular em Mais (a barra de
   baixo tem 5 lugares). Lista com busca (nome, CNPJ, cidade), "Novo cliente" com o atalho "Consultar CNPJ na Receita"
