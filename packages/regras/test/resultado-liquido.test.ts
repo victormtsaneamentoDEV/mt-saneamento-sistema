@@ -94,19 +94,19 @@ describe("cliente contribuinte de ICMS: o ICMS continua (a MT recolhe)", () => {
     const itens = [{ descricao: "CURVA", quantidade: 1, custoComIpi: 500, precoComIpi: 1000 }];
     const icms = (contribuinte: boolean | null) =>
       calcularResultadoLiquido(itens, { cif: true, difal: 0, contribuinte, uf: "MT" }, C).descontos.find((d) => d.rotulo === "ICMS")!.valor;
-    expect(icms(true)).toBe(32.5);
-    expect(icms(false)).toBe(32.5);
-    expect(icms(null)).toBe(32.5);
+    expect(icms(true)).toBe(30);
+    expect(icms(false)).toBe(30);
+    expect(icms(null)).toBe(30);
   });
 });
 
 describe("ICMS por item (Victor, 25/11/2026)", () => {
-  it("em MT: com IPI 13% − 75% = 3,25%; sem IPI 17% − 83% = 2,89%; fora de MT: 12% − 75% = 3%", () => {
-    expect(icmsDoItem("CURVA-FLS C45FF.10 600", C)).toBeCloseTo(0.0325, 6);
-    expect(icmsDoItem("PARAFUSO SEXTAVADO 20/90", C)).toBeCloseTo(0.0325, 6);
+  it("em MT: com IPI 12% − 75% = 3%; sem IPI 17% − 83% = 2,89%; fora de MT: 12% − 75% = 3%", () => {
+    expect(icmsDoItem("CURVA-FLS C45FF.10 600", C)).toBeCloseTo(0.03, 6);
+    expect(icmsDoItem("PARAFUSO SEXTAVADO 20/90", C)).toBeCloseTo(0.03, 6);
     expect(icmsDoItem("VÁLVULA GAVETA EURO 23 DN 150", C)).toBeCloseTo(0.0289, 6);
     expect(icmsDoItem("ANEL ABF DN 100", C)).toBeCloseTo(0.0289, 6);
-    expect(icmsDoItem("CURVA", C, "MT")).toBeCloseTo(0.0325, 6);
+    expect(icmsDoItem("CURVA", C, "MT")).toBeCloseTo(0.03, 6);
     expect(icmsDoItem("CURVA", C, "SP")).toBeCloseTo(0.03, 6);
     expect(icmsDoItem("VALVULA", C, "PE")).toBeCloseTo(0.03, 6);
   });
@@ -119,7 +119,7 @@ describe("ICMS por item (Victor, 25/11/2026)", () => {
       { cif: true, difal: 0 },
       C,
     );
-    expect(r.descontos.find((d) => d.rotulo === "ICMS")!.valor).toBe(32.5 + 28.9);
+    expect(r.descontos.find((d) => d.rotulo === "ICMS")!.valor).toBe(30 + 28.9);
   });
 });
 

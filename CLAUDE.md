@@ -29,9 +29,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - Encargos "por dentro": PIS 0,65% + COFINS 3% + ICMS do item + IPI do item + despesas 10% + frete 10% (só CIF)
   + comissão do vendedor (padrão 2%) + **lucro 10% da nota**. Multiplicador 1 nos itens.
 - **ICMS pela UF de entrega (Victor, 25/11/2026, "a parte certa pela lei"; % provisórios até o contador confirmar)**:
-  entrega **em MT** (ou sem UF) → por item: **com IPI** 13% − 75% (= 3,25%), **sem IPI** (válvulas, tampas, anéis,
+  entrega **em MT** (ou sem UF) → por item: **com IPI** 12% − 75% (= 3%; Victor corrigiu os 13%), **sem IPI** (válvulas, tampas, anéis,
   arruelas, galvanizados) 17% − 83% (= 2,89%); entrega **fora de MT** → interestadual 12% − 75% (= 3%).
-  `icms_venda_item_uf`, migrações 60 e 61. Tudo em Mais → Impostos e custos.
+  `icms_venda_item_uf`, migrações 60, 61 e 62. Tudo em Mais → Impostos e custos.
 - **Frete e despesas editáveis por orçamento** (Victor, 25/11/2026): campos "Frete (% da nota)" e "Despesas da empresa
   (%)" em Cliente, entrega e condições; vazio = padrão 10%; 0 = remove. Frete só vale com CIF. Mudar recalcula os preços.
 - IPI de venda: conexões/tubos 3,25%; parafuso 6,5%; válvulas, tampas, anéis, arruelas e galvanizados sem IPI.

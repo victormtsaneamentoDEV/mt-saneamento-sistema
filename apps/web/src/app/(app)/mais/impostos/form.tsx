@@ -9,7 +9,7 @@ const ROTULOS: Array<[keyof ConfigResultado, string, string?]> = [
   ["pis", "PIS"],
   ["cofins", "COFINS"],
   ["icms", "ICMS em MT: itens com IPI"],
-  ["reducao_icms", "Redução em MT: com IPI", "75 = paga só 25% dos 13%"],
+  ["reducao_icms", "Redução em MT: com IPI", "75 = paga só 25% dos 12%"],
   ["icms_sem_ipi", "ICMS em MT: itens sem IPI", "válvulas, tampas, anéis…"],
   ["reducao_icms_sem_ipi", "Redução em MT: sem IPI", "83 = paga só 17% dos 17%"],
   ["icms_interestadual", "ICMS para fora de MT", "interestadual; base do DIFAL"],

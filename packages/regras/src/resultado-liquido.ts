@@ -3,8 +3,8 @@
  *
  *   lucro = nota − custo do material − PIS − COFINS − ICMS efetivo − IPI − frete (só CIF) − despesas − DIFAL
  *
- * - ICMS pela UF de entrega (Victor, 25/11/2026, "a parte certa pela lei"): em MT, por item — com IPI 13% com redução
- *   de 75% (3,25%), sem IPI 17% com redução de 83% (2,89%); fora de MT, interestadual 12% com redução de 75% (3%).
+ * - ICMS pela UF de entrega (Victor, 25/11/2026, "a parte certa pela lei"): em MT, por item — com IPI 12% com redução
+ *   de 75% (3%), sem IPI 17% com redução de 83% (2,89%); fora de MT, interestadual 12% com redução de 75% (3%).
  *   Vale para cliente contribuinte também (a MT recolhe do mesmo jeito).
  * - IPI (custo da MT): 3,25% por item; parafuso 6,5%; válvulas, tampas, anéis e peças galvanizadas sem IPI.
  * - Frete: 10% da nota só quando o frete é CIF; FOB = 0. Pode ser mudado/removido em cada orçamento (25/11/2026).
@@ -37,7 +37,7 @@ export interface ConfigResultado {
 export const CONFIG_RESULTADO_PADRAO: ConfigResultado = {
   pis: 0.0065,
   cofins: 0.03,
-  icms: 0.13,
+  icms: 0.12,
   reducao_icms: 0.75,
   icms_sem_ipi: 0.17,
   reducao_icms_sem_ipi: 0.83,
