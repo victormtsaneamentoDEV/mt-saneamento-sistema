@@ -49,7 +49,10 @@ export function QuadroResultado({
               <td className="num py-1.5 text-right font-semibold">{moeda(r.nota)}</td>
             </tr>
             <tr>
-              <td className="py-1.5">Custo do material</td>
+              <td className="py-1.5">
+                Custo do material
+                <span className="block text-xs text-texto-suave">sem o IPI da compra (volta como crédito: a MT é indústria)</span>
+              </td>
               <td className="num py-1.5 text-right">− {moeda(r.custo)}</td>
             </tr>
             {r.descontos.map((d) => (
@@ -71,7 +74,7 @@ export function QuadroResultado({
           {foraDeMt ? `Entrega em ${uf!.toUpperCase()}: ICMS interestadual.` : "Entrega em MT: ICMS interno."}{" "}
           {difal > 0 ? `DIFAL de ${pct(difal)} (cliente não contribuinte) somado nos preços.` : ""}{" "}
           {encargosNoPreco
-            ? "Impostos, frete, despesas e o lucro já estão somados nos preços."
+            ? "Impostos, frete, despesas e o lucro já estão somados nos preços (IPI por fora, conta da indústria no lucro presumido)."
             : "Impostos, frete e despesas NÃO estão somados nos preços (ligue no cabeçalho para somar)."}{" "}
           Lucro alvo: {pct(meta)} da nota.
         </p>

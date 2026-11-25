@@ -26,8 +26,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 
 ## Orçamento (regras de preço)
 - Preço = custo × multiplicador × (1 − desconto) ÷ (1 − encargos), arredondado para cima (o banco calcula).
-- Encargos "por dentro": PIS 0,65% + COFINS 3% + ICMS do item + IPI do item + despesas 10% + frete 10% (só CIF)
-  + comissão do vendedor (padrão 2%) + **lucro 10% da nota**. Multiplicador 1 nos itens.
+- **Conta pela lei (Victor, 25/11/2026): a MT é INDÚSTRIA (CNAE 25.99) no LUCRO PRESUMIDO** e credita o IPI das
+  compras. Por item, P = valor sem IPI: nota = P × (1 + IPI venda) (**IPI por fora**); custo = custo com IPI ÷ (1 + IPI
+  compra) (crédito); **ICMS** = t × P × (1 + IPI) para consumidor final / t × P para contribuinte; **PIS 0,65% + COFINS
+  3% sobre (P − ICMS)** (cumulativo); frete, despesas, comissão (padrão 2%), **lucro 10%** e DIFAL = % da nota.
+  P = custo sem IPI ÷ [1 − t·k − 3,65%·(1 − t·k) − (frete+despesas+comissão+lucro+DIFAL)·(1 + IPI)]. Crédito de ICMS
+  das compras não entra (conservador). `encargos` guarda o equivalente (10 casas). Migração 63. Multiplicador 1.
 - **ICMS pela UF de entrega (Victor, 25/11/2026, "a parte certa pela lei"; % provisórios até o contador confirmar)**:
   entrega **em MT** (ou sem UF) → por item: **com IPI** 12% − 75% (= 3%; Victor corrigiu os 13%), **sem IPI** (válvulas, tampas, anéis,
   arruelas, galvanizados) 17% − 83% (= 2,89%); entrega **fora de MT** → interestadual 12% − 75% (= 3%).

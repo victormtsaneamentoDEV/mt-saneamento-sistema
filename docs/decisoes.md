@@ -252,3 +252,9 @@ contribuinte não tira mais o ICMS do preço (a MT recolhe); DIFAL volta ao pre�
 Percentuais provisórios até o contador confirmar alíquota interna, benefício e regime especial. Migração 61.
 Orçamentos existentes só recalculam quando o cabeçalho é salvo.
 
+## 25/11/2026 — Preço pela lei (indústria, lucro presumido)
+Victor confirmou: MT é indústria, lucro presumido, aproveita crédito de IPI/ICMS das compras; ICMS com IPI em MT é
+12% − 75%. Nova conta: IPI por fora com crédito do IPI da compra; ICMS sobre P ou P+IPI (contribuinte ou consumidor
+final); PIS/COFINS sobre P − ICMS. Resultado: preços ~3,7% menores que a conta antiga (curva R$ 644 → R$ 620) com o
+mesmo lucro de 10% da nota. Crédito de ICMS das compras fica de fora até o contador confirmar o estorno pela redução.
+

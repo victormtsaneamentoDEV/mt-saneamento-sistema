@@ -111,6 +111,29 @@ export interface ItemResultado {
   quantidade: number;
   custoComIpi: number;
   precoComIpi: number;
+  /** IPI pago na compra (fração) — volta como crédito, porque a MT é indústria. */
+  aliquotaIpi?: number;
+}
+
+/**
+ * Conta de UM item pela lei (indústria no lucro presumido, 25/11/2026), em R$ por unidade:
+ * nota = P × (1 + IPI); IPI por fora (repassado); custo sem o IPI da compra (crédito);
+ * ICMS = t × P × (1 + IPI) se consumidor final, t × P se contribuinte; PIS/COFINS sobre (P − ICMS).
+ */
+function contaItem(
+  item: { descricao: string; custoComIpi: number; precoComIpi: number; aliquotaIpi?: number },
+  cfg: ConfigResultado,
+  o: { contribuinte?: boolean | null; uf?: string | null },
+) {
+  const ipiV = ipiDoItem(item.descricao, cfg);
+  const nota = item.precoComIpi;
+  const p = nota / (1 + ipiV);
+  const ipi = nota - p;
+  const icms = icmsDoItem(item.descricao, cfg, o.uf) * p * (o.contribuinte === true ? 1 : 1 + ipiV);
+  const pis = cfg.pis * (p - icms);
+  const cofins = cfg.cofins * (p - icms);
+  const custo = item.custoComIpi / (1 + (item.aliquotaIpi ?? ipiV));
+  return { nota, ipi, icms, pis, cofins, custo };
 }
 
 export interface LinhaResultado {
@@ -139,13 +162,18 @@ export function calcularResultadoLiquido(
 ): Resultado {
   const fd = freteDespesas(cfg, opcoes);
   const foraDeMt = !!opcoes.uf && opcoes.uf.trim().toUpperCase() !== "MT";
-  const nota = r2(itens.reduce((a, i) => a + i.precoComIpi * i.quantidade, 0));
-  const custo = r2(itens.reduce((a, i) => a + i.custoComIpi * i.quantidade, 0));
-  const ipi = r2(itens.reduce((a, i) => a + i.precoComIpi * i.quantidade * ipiDoItem(i.descricao, cfg), 0));
-  const icms = r2(itens.reduce((a, i) => a + i.precoComIpi * i.quantidade * icmsDoItem(i.descricao, cfg, opcoes.uf), 0));
+  const soma = { nota: 0, ipi: 0, icms: 0, pis: 0, cofins: 0, custo: 0 };
+  for (const it of itens) {
+    const c = contaItem(it, cfg, opcoes);
+    for (const k of Object.keys(soma) as Array<keyof typeof soma>) soma[k] += c[k] * it.quantidade;
+  }
+  const nota = r2(soma.nota);
+  const custo = r2(soma.custo);
+  const ipi = r2(soma.ipi);
+  const icms = r2(soma.icms);
   const descontos: LinhaResultado[] = [
-    { rotulo: "PIS", valor: r2(nota * cfg.pis), detalhe: pct(cfg.pis) },
-    { rotulo: "COFINS", valor: r2(nota * cfg.cofins), detalhe: pct(cfg.cofins) },
+    { rotulo: "PIS", valor: r2(soma.pis), detalhe: `${pct(cfg.pis)} sobre a mercadoria sem IPI e sem ICMS` },
+    { rotulo: "COFINS", valor: r2(soma.cofins), detalhe: `${pct(cfg.cofins)} sobre a mercadoria sem IPI e sem ICMS` },
     {
       rotulo: "ICMS",
       valor: icms,
@@ -153,7 +181,7 @@ export function calcularResultadoLiquido(
         ? `fora de MT: ${pct(cfg.icms_interestadual)} − ${pct(cfg.reducao_icms_interestadual)} = ${pct(cfg.icms_interestadual * (1 - cfg.reducao_icms_interestadual))}`
         : `MT: com IPI ${pct(cfg.icms)} − ${pct(cfg.reducao_icms)} = ${pct(cfg.icms * (1 - cfg.reducao_icms))}; sem IPI ${pct(cfg.icms_sem_ipi)} − ${pct(cfg.reducao_icms_sem_ipi)} = ${pct(cfg.icms_sem_ipi * (1 - cfg.reducao_icms_sem_ipi))}`,
     },
-    { rotulo: "IPI", valor: ipi, detalhe: `${pct(cfg.ipi)} (parafuso ${pct(cfg.ipi_parafuso)}; válvulas, tampas, anéis e galvanizados sem IPI)` },
+    { rotulo: "IPI destacado na nota", valor: ipi, detalhe: `${pct(cfg.ipi)} por fora (parafuso ${pct(cfg.ipi_parafuso)}; válvulas, tampas, anéis e galvanizados sem IPI) — o IPI da compra volta como crédito no custo` },
     {
       rotulo: "Frete",
       valor: opcoes.cif ? r2(nota * fd.frete) : 0,
@@ -184,18 +212,19 @@ export interface OpcoesComposicao {
 
 /** Como o preço de UM item se divide: custo + impostos + frete + despesas + comissão + DIFAL + lucro (por unidade). */
 export function composicaoItem(
-  item: { descricao: string; custoComIpi: number; precoComIpi: number },
+  item: { descricao: string; custoComIpi: number; precoComIpi: number; aliquotaIpi?: number },
   opcoes: OpcoesComposicao,
   cfg: ConfigResultado,
 ) {
   const p = item.precoComIpi;
   const fd = freteDespesas(cfg, opcoes);
-  const icms = icmsDoItem(item.descricao, cfg, opcoes.uf);
-  const impostos = r2(p * (cfg.pis + cfg.cofins + icms + ipiDoItem(item.descricao, cfg)));
+  const c = contaItem(item, cfg, opcoes);
+  const impostos = r2(c.ipi + c.icms + c.pis + c.cofins);
   const frete = opcoes.cif ? r2(p * fd.frete) : 0;
   const despesas = r2(p * fd.despesas);
   const comissao = r2(p * opcoes.comissao);
   const difal = r2(p * opcoes.difal);
-  const lucro = r2(p - item.custoComIpi - impostos - frete - despesas - comissao - difal);
-  return { custo: item.custoComIpi, impostos, frete, despesas, comissao, difal, lucro, percentual: p > 0 ? lucro / p : 0 };
+  const custo = r2(c.custo);
+  const lucro = r2(p - custo - impostos - frete - despesas - comissao - difal);
+  return { custo, impostos, frete, despesas, comissao, difal, lucro, percentual: p > 0 ? lucro / p : 0 };
 }

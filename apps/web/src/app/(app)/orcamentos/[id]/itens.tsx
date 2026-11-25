@@ -296,7 +296,7 @@ export function ListaItens({
 
 /** "custo + impostos + frete + despesas + comissão + lucro = preço" (por unidade). */
 function ContaItem({ i, c }: { i: ItemOrcamento; c: Composicao }) {
-  const k = composicaoItem({ descricao: i.descricao, custoComIpi: Number(i.custo_com_ipi), precoComIpi: Number(i.preco_com_ipi) }, c, c.cfg);
+  const k = composicaoItem({ descricao: i.descricao, custoComIpi: Number(i.custo_com_ipi), precoComIpi: Number(i.preco_com_ipi), aliquotaIpi: Number(i.aliquota_ipi) }, c, c.cfg);
   const partes: Array<[string, number]> = [
     ["custo", k.custo],
     ["impostos", k.impostos],
