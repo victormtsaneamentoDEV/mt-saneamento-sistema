@@ -144,6 +144,10 @@ function LinhaItem({ i, editavel, n, composicao }: { i: ItemOrcamento; editavel:
             <p className={cx("text-xs font-semibold", contaNova.lucro < 0 ? "text-perigo" : contaNova.percentual < composicao!.cfg.meta_lucro ? "text-alerta" : "text-ok")}>
               Lucro líquido do item: {(contaNova.percentual * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% ({moeda(contaNova.lucro)} por {i.unidade})
               {contaNova.lucro < 0 ? " — prejuízo" : ""}
+              <span className="block font-normal text-texto-suave">
+                frete {moeda(contaNova.frete)} · despesas {moeda(contaNova.despesas)} · lucro {moeda(contaNova.lucro)}
+                {contaNova.fator < 1 ? " (o desconto saiu desses três)" : ""}
+              </span>
             </p>
           ) : valorMudou ? (
             <p className="text-xs text-texto-suave">Margem sobre o custo: {((valorLido! / Number(i.custo_com_ipi) - 1) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</p>

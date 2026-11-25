@@ -264,3 +264,9 @@ Victor pediu para editar o total direto no topo e deixou a forma de distribuir a
 proporção em todos os itens (mexendo só no multiplicador), porque mantém a relação de preços entre as peças e não
 estoura o limite de 5% do desconto por item. Bloqueia abaixo do custo; o lucro resultante aparece no quadro
 "Resultado líquido". Testado no orçamento 459 (R$ 26.296 → R$ 24.000 exato, com rollback).
+
+## 25/11/2026 — Desconto sai de frete, despesas e lucro
+Victor: ao baixar o preço (editar total ou valor do item), tirar da margem de frete, despesas e lucro, que a empresa
+tem liberdade de mexer. Impostos (PIS, COFINS, ICMS, IPI), comissão e DIFAL continuam pela lei/percentual. A sobra
+é repartida proporcionalmente entre frete, despesas e lucro; acima do preço cheio, o excedente vai todo para o lucro.
+"Mín. sem prejuízo" virou "Mín. (zera frete, despesas e lucro)".

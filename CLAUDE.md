@@ -56,6 +56,10 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   valor" (mesma lógica: só o multiplicador do item muda, reais inteiros, não aceita abaixo do custo, mostra o lucro
   líquido do item) e "Voltar ao começo" do item. O "Voltar ao começo" do total desfaz também os valores de itens.
   Ações `ajustarPrecoItem` / `voltarPrecoItem` (`multiplicadorParaPreco`).
+- **Desconto sai de frete, despesas e lucro** (Victor, 25/11/2026: "a gente tem liberdade de mexer"): impostos,
+  comissão e DIFAL ficam pela lei; a sobra (nota − custo − impostos − comissão − DIFAL) é repartida: cheia → frete e
+  despesas cheios, resto lucro; menor → os três encolhem na mesma proporção; negativa → frete/despesas 0, lucro
+  negativo. `repartirSobra` em `resultado-liquido.ts` (quadro Resultado líquido, conta do item e prévias).
 - Card "Margem" do topo = quanto o preço está acima do custo (não é lucro). Lucro real = quadro "Resultado líquido".
 - Item novo: **entrega padrão 15 dias** (vendedor muda). Material automático: anel/arruela/borracha **BOR**,
   parafuso **AÇO**, toco **FF**.

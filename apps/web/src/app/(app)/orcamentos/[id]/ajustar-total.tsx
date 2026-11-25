@@ -161,6 +161,16 @@ export function TotalEditavel({
           {lucro.situacao === "prejuizo" ? " — prejuízo" : lucro.situacao === "abaixo" ? ` — abaixo da meta de ${pctBr(previa.cfg.meta_lucro)}` : ""}
         </p>
       ) : null}
+      {lucro && lucro.nota > 0 ? (
+        // O desconto sai de frete, despesas e lucro (Victor, 25/11/2026): mostra quanto sobrou de cada um.
+        <p className="text-[11px] text-texto-suave">
+          {["Frete", "Despesas da empresa"].map((r) => {
+            const v = lucro.descontos.find((d) => d.rotulo === r)?.valor ?? 0;
+            return `${r === "Frete" ? "Frete" : "Despesas"} ${pctBr(v / lucro.nota)}`;
+          }).join(" · ")}{" "}
+          · Lucro {pctBr(lucro.percentual)}
+        </p>
+      ) : null}
       {minimos ? (
         <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px]">
           {minimos.meta !== null ? (
@@ -170,7 +180,7 @@ export function TotalEditavel({
           ) : null}
           {minimos.zero !== null ? (
             <button type="button" onClick={() => preencher(minimos.zero!)} className="text-alerta underline">
-              Mín. sem prejuízo: {moeda(minimos.zero)}
+              Mín. (zera frete, despesas e lucro): {moeda(minimos.zero)}
             </button>
           ) : null}
         </div>

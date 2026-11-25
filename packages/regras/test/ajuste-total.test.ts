@@ -42,7 +42,7 @@ describe("prévia do lucro ao editar o total", () => {
   const op = { cif: true, difal: 0, comissao: 0.02, uf: "MT" };
   it("no total do sistema o lucro fica na meta; baixando, cai", () => {
     expect(previaLucro(curva, 620, op, C).percentual).toBeGreaterThanOrEqual(0.1);
-    expect(previaLucro(curva, 560, op, C).percentual).toBeLessThan(0.05);
+    expect(previaLucro(curva, 560, op, C).percentual).toBeLessThan(0.09); // frete e despesas também cedem
   });
   it("menor total com lucro de 10% é o preço do sistema; sem prejuízo é menor", () => {
     expect(menorTotalComLucro(curva, 0.1, op, C)).toBe(620);

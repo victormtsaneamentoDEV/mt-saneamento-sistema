@@ -155,6 +155,21 @@ export interface Resultado {
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const pct = (f: number) => `${(f * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
 
+/**
+ * Desconto sai de frete, despesas e lucro (Victor, 25/11/2026: "tirar da margem de frete, despesas e lucro, que a
+ * gente tem liberdade de mexer"). `sobra` = nota − custo − impostos − comissão − DIFAL (o que é lei/fixo).
+ * Sobra ≥ cheio (frete + despesas + lucro da meta): frete e despesas cheios, o resto é lucro.
+ * Sobra menor: os três encolhem na mesma proporção. Sobra negativa: frete e despesas zeram e o lucro fica negativo.
+ */
+export function repartirSobra(sobra: number, cheio: { frete: number; despesas: number; lucro: number }) {
+  const total = cheio.frete + cheio.despesas + cheio.lucro;
+  // Tolerância de centavos: o preço cheio (arredondado para cima) sempre cobre os três; arredondar não pode "reduzir".
+  if (sobra >= total - 0.05) return { frete: cheio.frete, despesas: cheio.despesas, lucro: sobra - cheio.frete - cheio.despesas, fator: 1 };
+  if (sobra <= 0 || total <= 0) return { frete: 0, despesas: 0, lucro: sobra, fator: 0 };
+  const f = sobra / total;
+  return { frete: cheio.frete * f, despesas: cheio.despesas * f, lucro: cheio.lucro * f, fator: f };
+}
+
 export function calcularResultadoLiquido(
   itens: ItemResultado[],
   opcoes: { cif: boolean; difal: number; comissao?: number; contribuinte?: boolean | null; uf?: string | null; fretePct?: number | null; despesasPct?: number | null },
@@ -182,22 +197,34 @@ export function calcularResultadoLiquido(
         : `MT: com IPI ${pct(cfg.icms)} − ${pct(cfg.reducao_icms)} = ${pct(cfg.icms * (1 - cfg.reducao_icms))}; sem IPI ${pct(cfg.icms_sem_ipi)} − ${pct(cfg.reducao_icms_sem_ipi)} = ${pct(cfg.icms_sem_ipi * (1 - cfg.reducao_icms_sem_ipi))}`,
     },
     { rotulo: "IPI destacado na nota", valor: ipi, detalhe: `${pct(cfg.ipi)} por fora (parafuso ${pct(cfg.ipi_parafuso)}; válvulas, tampas, anéis e galvanizados sem IPI) — o IPI da compra volta como crédito no custo` },
+  ];
+  const comissao = opcoes.comissao ? r2(nota * opcoes.comissao) : 0;
+  const difal = opcoes.difal > 0 ? r2(nota * opcoes.difal) : 0;
+  const impostos = descontos.reduce((a, d) => a + d.valor, 0);
+  const rep = repartirSobra(nota - custo - impostos - comissao - difal, {
+    frete: opcoes.cif ? nota * fd.frete : 0,
+    despesas: nota * fd.despesas,
+    lucro: nota * cfg.meta_lucro,
+  });
+  const reduzido = rep.fator < 1 ? ` → ${pct(nota > 0 ? rep.frete / nota : 0)} (desconto)` : "";
+  const reduzidoD = rep.fator < 1 ? ` → ${pct(nota > 0 ? rep.despesas / nota : 0)} (desconto)` : "";
+  descontos.push(
     {
       rotulo: "Frete",
-      valor: opcoes.cif ? r2(nota * fd.frete) : 0,
-      detalhe: !opcoes.cif ? "FOB: por conta do cliente" : fd.frete === 0 ? "removido neste orçamento" : `${pct(fd.frete)} (CIF)${fd.frete !== cfg.frete_cif ? " · deste orçamento" : ""}`,
+      valor: r2(rep.frete),
+      detalhe: !opcoes.cif ? "FOB: por conta do cliente" : fd.frete === 0 ? "removido neste orçamento" : `${pct(fd.frete)} (CIF)${fd.frete !== cfg.frete_cif ? " · deste orçamento" : ""}${reduzido}`,
     },
     {
       rotulo: "Despesas da empresa",
-      valor: r2(nota * fd.despesas),
-      detalhe: fd.despesas === 0 ? "removidas neste orçamento" : `${pct(fd.despesas)}${fd.despesas !== cfg.despesas ? " · deste orçamento" : ""}`,
+      valor: r2(rep.despesas),
+      detalhe: fd.despesas === 0 ? "removidas neste orçamento" : `${pct(fd.despesas)}${fd.despesas !== cfg.despesas ? " · deste orçamento" : ""}${reduzidoD}`,
     },
-  ];
-  if (opcoes.comissao) descontos.push({ rotulo: "Comissão do vendedor", valor: r2(nota * opcoes.comissao), detalhe: pct(opcoes.comissao) });
-  if (opcoes.difal > 0) descontos.push({ rotulo: "DIFAL", valor: r2(nota * opcoes.difal), detalhe: `${pct(opcoes.difal)} (não contribuinte fora de MT: a MT paga; somado nos preços)` });
+  );
+  if (opcoes.comissao) descontos.push({ rotulo: "Comissão do vendedor", valor: comissao, detalhe: pct(opcoes.comissao) });
+  if (opcoes.difal > 0) descontos.push({ rotulo: "DIFAL", valor: difal, detalhe: `${pct(opcoes.difal)} (não contribuinte fora de MT: a MT paga; somado nos preços)` });
   const lucro = r2(nota - custo - descontos.reduce((a, d) => a + d.valor, 0));
   const percentual = nota > 0 ? lucro / nota : 0;
-  return { nota, custo, descontos, lucro, percentual, situacao: lucro < 0 ? "prejuizo" : percentual < cfg.meta_lucro ? "abaixo" : "ok" };
+  return { nota, custo, descontos, lucro, percentual, situacao: lucro < 0 ? "prejuizo" : percentual < cfg.meta_lucro - 1e-9 ? "abaixo" : "ok" };
 }
 
 export interface OpcoesComposicao {
@@ -220,11 +247,13 @@ export function composicaoItem(
   const fd = freteDespesas(cfg, opcoes);
   const c = contaItem(item, cfg, opcoes);
   const impostos = r2(c.ipi + c.icms + c.pis + c.cofins);
-  const frete = opcoes.cif ? r2(p * fd.frete) : 0;
-  const despesas = r2(p * fd.despesas);
   const comissao = r2(p * opcoes.comissao);
   const difal = r2(p * opcoes.difal);
   const custo = r2(c.custo);
+  // Desconto sai de frete, despesas e lucro (repartirSobra).
+  const rep = repartirSobra(p - custo - impostos - comissao - difal, { frete: opcoes.cif ? p * fd.frete : 0, despesas: p * fd.despesas, lucro: p * cfg.meta_lucro });
+  const frete = r2(rep.frete);
+  const despesas = r2(rep.despesas);
   const lucro = r2(p - custo - impostos - frete - despesas - comissao - difal);
-  return { custo, impostos, frete, despesas, comissao, difal, lucro, percentual: p > 0 ? lucro / p : 0 };
+  return { custo, impostos, frete, despesas, comissao, difal, lucro, percentual: p > 0 ? lucro / p : 0, fator: rep.fator };
 }
