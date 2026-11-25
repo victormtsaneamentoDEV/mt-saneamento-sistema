@@ -39,8 +39,8 @@ export function totalAtual(itens: ItemAjuste[]): number {
   return somar(itens, (i) => precoAjuste(i, i.multiplicador));
 }
 
-/** Menor multiplicador (8 casas) que dá exatamente o preço `alvo` (ou null se não existir). */
-function multiplicadorParaPreco(i: ItemAjuste, alvo: number): number | null {
+/** Menor multiplicador (8 casas) que dá exatamente o preço `alvo` (ou null se não existir). Também usado no "Editar valor" do item. */
+export function multiplicadorParaPreco(i: ItemAjuste, alvo: number): number | null {
   const base = i.custoComIpi * (1 - i.desconto);
   if (!(base > 0) || alvo < 1) return null;
   // Logo acima de (alvo − 1): o arredondamento para cima leva para `alvo`.

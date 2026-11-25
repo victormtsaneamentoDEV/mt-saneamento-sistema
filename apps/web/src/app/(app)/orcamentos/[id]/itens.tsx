@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Trash2 } from "lucide-react";
+import { RotateCcw, Trash2 } from "lucide-react";
 import { composicaoItem, desmembrarIpi, formatarMultiplicador, OPCOES_DESCONTO, totalItem, type ConfigResultado, type OpcoesComposicao } from "@mt-saneamento/regras";
 import { useAvisar, useConfirmar } from "@/components/feedback";
 import { Aviso, Botao, Cartao, cx } from "@/components/ui";
 import { moeda, qtd } from "@/lib/formato";
 import type { ItemOrcamento } from "@/lib/orcamentos";
-import { atualizarItem, descontoParaTodos, entregaParaTodos, multiplicadorParaTodos, removerItem } from "../acoes";
+import { ajustarPrecoItem, atualizarItem, descontoParaTodos, voltarPrecoItem, entregaParaTodos, multiplicadorParaTodos, removerItem } from "../acoes";
 import { plural } from "@/lib/plural";
 
 const br = (n: number) => String(n).replace(".", ",");
@@ -48,6 +48,20 @@ function LinhaItem({ i, editavel, n, composicao }: { i: ItemOrcamento; editavel:
   const preco = Number(i.preco_com_ipi);
   const { precoSemIpi, ipiUnitario } = desmembrarIpi(preco, Number(i.aliquota_ipi));
   const margem = (preco / Number(i.custo_com_ipi) - 1) * 100;
+  // "Editar valor" do item (Victor, 25/11/2026): digita o valor unitário c/ IPI; só o multiplicador muda.
+  const [valor, setValor] = useState(preco.toLocaleString("pt-BR", { minimumFractionDigits: 2 }));
+  const valorLido = (() => {
+    let t = valor.replace(/R\$|\s/g, "");
+    if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+    const x = Number(t);
+    return Number.isFinite(x) && x > 0 ? Math.ceil(x - 1e-9) : null;
+  })();
+  const valorMudou = valorLido !== null && valorLido !== preco;
+  const contaNova =
+    valorMudou && composicao
+      ? composicaoItem({ descricao: i.descricao, custoComIpi: Number(i.custo_com_ipi), precoComIpi: valorLido, aliquotaIpi: Number(i.aliquota_ipi) }, composicao, composicao.cfg)
+      : null;
+  const editado = i.multiplicador_antes_ajuste !== null;
 
   return (
     <div className="p-3">
@@ -76,6 +90,64 @@ function LinhaItem({ i, editavel, n, composicao }: { i: ItemOrcamento; editavel:
 
       {aberto && editavel ? (
         <div className="mt-3 space-y-2 rounded-xl bg-superficie-2 p-3">
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="block text-xs font-medium">
+              Valor unitário c/ IPI (R$)
+              <input
+                aria-label="Valor unitário com IPI"
+                inputMode="decimal"
+                value={valor}
+                onChange={(e) => setValor(e.target.value)}
+                className="num mt-1 min-h-10 w-36 rounded-lg border border-borda bg-superficie px-2 text-right font-semibold"
+              />
+            </label>
+            <button
+              type="button"
+              disabled={!valorMudou || ocupado}
+              onClick={async () => {
+                if (valorLido === null) return;
+                if (valorLido < Number(i.custo_com_ipi)) return setErro(`Abaixo do custo (${moeda(Number(i.custo_com_ipi))}).`);
+                const ok = await confirmar({
+                  titulo: `Mudar o valor do item para ${moeda(valorLido)}?`,
+                  texto: `Era ${moeda(preco)}. Só o multiplicador deste item muda; custo, desconto e impostos ficam.${contaNova ? ` Lucro líquido do item: ${(contaNova.percentual * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%.` : ""}`,
+                  botao: "Aplicar valor",
+                });
+                if (!ok) return;
+                iniciar(async () => {
+                  const r = await ajustarPrecoItem(i.id, valor);
+                  setErro(r.erro ?? null);
+                  if (r.ok) avisar(r.ok);
+                });
+              }}
+              className="min-h-10 rounded-lg bg-marca px-3 text-sm font-semibold text-white disabled:opacity-50"
+            >
+              Aplicar valor
+            </button>
+            {editado ? (
+              <button
+                type="button"
+                disabled={ocupado}
+                onClick={() =>
+                  iniciar(async () => {
+                    const r = await voltarPrecoItem(i.id);
+                    setErro(r.erro ?? null);
+                    if (r.ok) avisar(r.ok);
+                  })
+                }
+                className="flex min-h-10 items-center gap-1 rounded-lg border border-borda bg-superficie px-3 text-sm font-medium text-texto-suave disabled:opacity-50"
+              >
+                <RotateCcw className="size-3.5" aria-hidden /> Voltar ao começo
+              </button>
+            ) : null}
+          </div>
+          {contaNova ? (
+            <p className={cx("text-xs font-semibold", contaNova.lucro < 0 ? "text-perigo" : contaNova.percentual < composicao!.cfg.meta_lucro ? "text-alerta" : "text-ok")}>
+              Lucro líquido do item: {(contaNova.percentual * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% ({moeda(contaNova.lucro)} por {i.unidade})
+              {contaNova.lucro < 0 ? " — prejuízo" : ""}
+            </p>
+          ) : valorMudou ? (
+            <p className="text-xs text-texto-suave">Margem sobre o custo: {((valorLido! / Number(i.custo_com_ipi) - 1) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</p>
+          ) : null}
           <label className="block text-xs font-medium">
             Descrição na proposta
             <input value={v.descricao} onChange={(e) => setV({ ...v, descricao: e.target.value })} className="mt-1 min-h-10 w-full rounded-lg border border-borda bg-superficie px-2 text-sm" />

@@ -52,3 +52,11 @@ describe("prévia do lucro ao editar o total", () => {
     expect(previaLucro(curva, zero - 1, op, C).lucro).toBeLessThan(0);
   });
 });
+
+import { multiplicadorParaPreco } from "../src";
+describe("editar o valor de um item", () => {
+  it("acha o multiplicador que dá exatamente o preço digitado", () => {
+    const i = { id: 1, quantidade: 3, custoComIpi: 551.7061, multiplicador: 1, desconto: 0.02, encargos: 0.3967444125 };
+    for (const alvo of [759, 900, 551, 1200]) expect(precoAjuste(i, multiplicadorParaPreco(i, alvo)!)).toBe(alvo);
+  });
+});

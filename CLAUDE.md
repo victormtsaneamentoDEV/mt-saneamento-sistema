@@ -52,6 +52,10 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   total" (`orcamento_itens.multiplicador_antes_ajuste`, migração 64). Mudar o multiplicador à mão limpa o "começo".
   Ao digitar o total aparece o **lucro líquido** (verde na meta, amarelo abaixo, vermelho prejuízo) e os atalhos
   "Mín. com lucro de 10%" e "Mín. sem prejuízo" (`previaLucro`, `menorTotalComLucro`).
+- **Editar o valor de cada item** (Victor, 25/11/2026): ao abrir o item, campo "Valor unitário c/ IPI" + "Aplicar
+  valor" (mesma lógica: só o multiplicador do item muda, reais inteiros, não aceita abaixo do custo, mostra o lucro
+  líquido do item) e "Voltar ao começo" do item. O "Voltar ao começo" do total desfaz também os valores de itens.
+  Ações `ajustarPrecoItem` / `voltarPrecoItem` (`multiplicadorParaPreco`).
 - Card "Margem" do topo = quanto o preço está acima do custo (não é lucro). Lucro real = quadro "Resultado líquido".
 - Item novo: **entrega padrão 15 dias** (vendedor muda). Material automático: anel/arruela/borracha **BOR**,
   parafuso **AÇO**, toco **FF**.

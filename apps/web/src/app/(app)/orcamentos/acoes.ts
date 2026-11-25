@@ -29,6 +29,7 @@ import {
   normalizarMultiplicador,
   resolverMultiplicador,
   ajustarParaTotal,
+  multiplicadorParaPreco,
   totalAtual,
   type ItemAjuste,
 } from "@mt-saneamento/regras";
@@ -819,6 +820,73 @@ export async function voltarTotalOriginal(orcamentoId: number): Promise<{ erro?:
   const { data: depois } = await supabase.from("orcamento_itens").select("quantidade, preco_com_ipi").eq("orcamento_id", orcamentoId);
   const total = (depois ?? []).reduce((a, i) => a + Number(i.quantidade) * Number(i.preco_com_ipi), 0);
   return { ok: `Total voltou ao de começo: ${total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}.` };
+}
+
+/**
+ * Editar o VALOR UNITÁRIO de um item (Victor, 25/11/2026), igual ao "Editar total": só o multiplicador do item muda
+ * (custo, desconto e encargos ficam). Valor em reais inteiros (fração sobe). Guarda o multiplicador de começo.
+ */
+export async function ajustarPrecoItem(itemId: number, valor: string): Promise<{ erro?: string; ok?: string }> {
+  try {
+    await exigirVendas();
+  } catch (e) {
+    return { erro: (e as Error).message };
+  }
+  const lido = lerValor(valor);
+  if (lido === null) return { erro: "Digite o valor unitário (ex.: 759,00)." };
+  const alvo = Math.ceil(lido - 1e-9);
+  const supabase = await clienteServidor();
+  let orcId = 0;
+  for (let passada = 0; passada < 2; passada++) {
+    const { data: it } = await supabase
+      .from("orcamento_itens")
+      .select("orcamento_id, quantidade, custo_com_ipi, multiplicador, desconto, encargos, preco_com_ipi, multiplicador_antes_ajuste")
+      .eq("id", itemId)
+      .single();
+    if (!it) return { erro: "Item não encontrado." };
+    orcId = it.orcamento_id;
+    if (Number(it.preco_com_ipi) === alvo) break;
+    if (alvo < Number(it.custo_com_ipi))
+      return { erro: `Abaixo do custo (${Number(it.custo_com_ipi).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}).` };
+    const m = multiplicadorParaPreco(
+      { id: itemId, quantidade: Number(it.quantidade), custoComIpi: Number(it.custo_com_ipi), multiplicador: Number(it.multiplicador), desconto: Number(it.desconto), encargos: Number(it.encargos) },
+      alvo,
+    );
+    if (m === null || m > 10) return { erro: "Não deu para chegar nesse valor com o custo deste item." };
+    const { error } = await supabase
+      .from("orcamento_itens")
+      .update({
+        multiplicador: m,
+        preco_com_ipi: alvo,
+        multiplicador_antes_ajuste: it.multiplicador_antes_ajuste === null ? Number(it.multiplicador) : Number(it.multiplicador_antes_ajuste),
+      })
+      .eq("id", itemId);
+    if (error) return { erro: "Não deu para alterar. Este orçamento talvez não possa mais ser alterado." };
+  }
+  revalidatePath(`/orcamentos/${orcId}`);
+  const fra = lido !== alvo ? " (preço em reais inteiros)" : "";
+  return { ok: `Valor do item: ${alvo.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}${fra}.` };
+}
+
+/** Volta um item ao multiplicador de começo (antes de "Editar valor"/"Editar total"). */
+export async function voltarPrecoItem(itemId: number): Promise<{ erro?: string; ok?: string }> {
+  try {
+    await exigirVendas();
+  } catch (e) {
+    return { erro: (e as Error).message };
+  }
+  const supabase = await clienteServidor();
+  const { data: it } = await supabase.from("orcamento_itens").select("orcamento_id, multiplicador_antes_ajuste").eq("id", itemId).single();
+  if (!it || it.multiplicador_antes_ajuste === null) return { erro: "O valor deste item não foi editado." };
+  const { data, error } = await supabase
+    .from("orcamento_itens")
+    .update({ multiplicador: Number(it.multiplicador_antes_ajuste), multiplicador_antes_ajuste: null })
+    .eq("id", itemId)
+    .select("preco_com_ipi")
+    .single();
+  if (error || !data) return { erro: "Não deu para voltar. Este orçamento talvez não possa mais ser alterado." };
+  revalidatePath(`/orcamentos/${it.orcamento_id}`);
+  return { ok: `Item voltou ao valor de começo: ${Number(data.preco_com_ipi).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}.` };
 }
 
 export async function removerItem(itemId: number): Promise<{ erro?: string }> {

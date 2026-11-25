@@ -72,7 +72,7 @@ export function TotalEditavel({
                 onClick={async () => {
                   const ok = await confirmar({
                     titulo: "Voltar ao total de começo?",
-                    texto: "Desfaz o \"Editar total\": cada item volta ao preço que tinha antes. Itens com multiplicador mudado à mão depois ficam como estão.",
+                    texto: "Desfaz o \"Editar total\" e o \"Editar valor\" dos itens: cada item volta ao preço que tinha antes. Itens com multiplicador mudado à mão depois ficam como estão.",
                     botao: "Voltar",
                   });
                   if (!ok) return;
