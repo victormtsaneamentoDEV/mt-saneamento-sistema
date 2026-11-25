@@ -592,6 +592,8 @@ export async function atualizarItem(d: {
     .update({
       quantidade: qtd,
       multiplicador: mult,
+      // Multiplicador mudado à mão: a escolha nova vira a "de começo" deste item (o Voltar não desfaz).
+      ...(multIgual ? {} : { multiplicador_antes_ajuste: null }),
       desconto,
       aplicacao: d.aplicacao,
       entrega,
@@ -666,7 +668,7 @@ export async function multiplicadorParaTodos(
     }).precoComIpi;
     const { error } = await supabase
       .from("orcamento_itens")
-      .update({ multiplicador: m, preco_com_ipi: preco })
+      .update({ multiplicador: m, preco_com_ipi: preco, multiplicador_antes_ajuste: null })
       .eq("id", i.id);
     if (error) return { erro: "Alguns itens não foram recalculados. Tente de novo." };
   }
@@ -738,11 +740,14 @@ export async function ajustarTotal(orcamentoId: number, valor: string): Promise<
   const alvo = lerValor(valor);
   if (alvo === null) return { erro: "Digite o total (ex.: 24.000,00)." };
   const supabase = await clienteServidor();
+  // Multiplicador de começo de cada item (antes do primeiro "Editar total"), para o botão "Voltar ao começo".
+  const comeco = new Map<number, number>();
   const ler = async (): Promise<ItemAjuste[] | null> => {
     const { data } = await supabase
       .from("orcamento_itens")
-      .select("id, quantidade, custo_com_ipi, multiplicador, desconto, encargos")
+      .select("id, quantidade, custo_com_ipi, multiplicador, desconto, encargos, multiplicador_antes_ajuste")
       .eq("orcamento_id", orcamentoId);
+    for (const i of data ?? []) comeco.set(i.id, i.multiplicador_antes_ajuste === null ? Number(i.multiplicador) : Number(i.multiplicador_antes_ajuste));
     return (data ?? []).map((i) => ({
       id: i.id,
       quantidade: Number(i.quantidade),
@@ -772,7 +777,7 @@ export async function ajustarTotal(orcamentoId: number, valor: string): Promise<
       if (m === i.multiplicador) continue;
       const { error } = await supabase
         .from("orcamento_itens")
-        .update({ multiplicador: m, preco_com_ipi: r.precos.get(i.id)! })
+        .update({ multiplicador: m, preco_com_ipi: r.precos.get(i.id)!, multiplicador_antes_ajuste: comeco.get(i.id)! })
         .eq("id", i.id);
       if (error) return { erro: "Não deu para alterar. Este orçamento talvez não possa mais ser alterado." };
     }
@@ -787,6 +792,33 @@ export async function ajustarTotal(orcamentoId: number, valor: string): Promise<
       `Total ${brl(antes)} → ${brl(total)} (${pct}% em todos os itens). Confira o lucro no quadro "Resultado líquido".` +
       (Math.abs(total - alvo) >= 0.01 ? ` Ficou ${brl(total)} porque os preços são em reais inteiros.` : ""),
   };
+}
+
+/** Desfaz o "Editar total": cada item volta ao multiplicador de começo (Victor, 25/11/2026). */
+export async function voltarTotalOriginal(orcamentoId: number): Promise<{ erro?: string; ok?: string }> {
+  try {
+    await exigirVendas();
+  } catch (e) {
+    return { erro: (e as Error).message };
+  }
+  const supabase = await clienteServidor();
+  const { data: itens } = await supabase
+    .from("orcamento_itens")
+    .select("id, multiplicador_antes_ajuste")
+    .eq("orcamento_id", orcamentoId)
+    .not("multiplicador_antes_ajuste", "is", null);
+  if (!itens?.length) return { erro: "O total não foi editado." };
+  for (const i of itens) {
+    const { error } = await supabase
+      .from("orcamento_itens")
+      .update({ multiplicador: Number(i.multiplicador_antes_ajuste), multiplicador_antes_ajuste: null })
+      .eq("id", i.id);
+    if (error) return { erro: "Não deu para voltar. Este orçamento talvez não possa mais ser alterado." };
+  }
+  revalidatePath(`/orcamentos/${orcamentoId}`);
+  const { data: depois } = await supabase.from("orcamento_itens").select("quantidade, preco_com_ipi").eq("orcamento_id", orcamentoId);
+  const total = (depois ?? []).reduce((a, i) => a + Number(i.quantidade) * Number(i.preco_com_ipi), 0);
+  return { ok: `Total voltou ao de começo: ${total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}.` };
 }
 
 export async function removerItem(itemId: number): Promise<{ erro?: string }> {

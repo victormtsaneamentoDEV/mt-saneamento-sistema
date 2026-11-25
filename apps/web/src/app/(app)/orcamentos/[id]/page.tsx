@@ -87,7 +87,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
       <Cartao className="mb-4 grid grid-cols-3 gap-2 p-4 text-center">
         <div>
           <p className="text-xs text-texto-suave">Total (c/ IPI)</p>
-          <TotalEditavel orcamentoId={orc.id} total={total} custo={Math.round(custoTotal * 100) / 100} editavel={editavel && itens.length > 0} />
+          <TotalEditavel orcamentoId={orc.id} total={total} custo={Math.round(custoTotal * 100) / 100} editavel={editavel && itens.length > 0} editado={itens.some((i) => i.multiplicador_antes_ajuste !== null)} />
         </div>
         <div>
           <p className="text-xs text-texto-suave">Custo</p>

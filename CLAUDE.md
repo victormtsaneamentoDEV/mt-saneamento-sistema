@@ -48,6 +48,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   itens sobem/descem na **mesma proporção** (só o multiplicador de cada item muda; custo, desconto e encargos ficam),
   sobra de centavos/reais vai R$ 1 por vez nos itens de quantidade inteira para bater exato. Não aceita abaixo do
   custo. `ajustarParaTotal` (packages/regras) + ação `ajustarTotal` (2 passadas: o banco recalcula os encargos).
+  **"Voltar ao começo"** ao lado (aparece depois de editar): cada item volta ao multiplicador de antes do 1º "Editar
+  total" (`orcamento_itens.multiplicador_antes_ajuste`, migração 64). Mudar o multiplicador à mão limpa o "começo".
 - Card "Margem" do topo = quanto o preço está acima do custo (não é lucro). Lucro real = quadro "Resultado líquido".
 - Item novo: **entrega padrão 15 dias** (vendedor muda). Material automático: anel/arruela/borracha **BOR**,
   parafuso **AÇO**, toco **FF**.

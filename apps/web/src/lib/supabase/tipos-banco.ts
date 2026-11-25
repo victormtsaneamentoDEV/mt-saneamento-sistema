@@ -765,6 +765,7 @@ export type Database = {
           marca: string | null
           material: string
           multiplicador: number
+          multiplicador_antes_ajuste: number | null
           orcamento_id: number
           ordem: number
           origem: string
@@ -788,6 +789,7 @@ export type Database = {
           marca?: string | null
           material?: string
           multiplicador: number
+          multiplicador_antes_ajuste?: number | null
           orcamento_id: number
           ordem: number
           origem: string
@@ -811,6 +813,7 @@ export type Database = {
           marca?: string | null
           material?: string
           multiplicador?: number
+          multiplicador_antes_ajuste?: number | null
           orcamento_id?: number
           ordem?: number
           origem?: string
