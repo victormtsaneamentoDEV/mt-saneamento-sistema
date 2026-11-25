@@ -26,10 +26,13 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 
 ## Orçamento (regras de preço)
 - Preço = custo × multiplicador × (1 − desconto) ÷ (1 − encargos), arredondado para cima (o banco calcula).
-- Encargos "por dentro": PIS 0,65% + COFINS 3% + ICMS 3% (12% com redução de 75%) + IPI do item + despesas 10%
-  + frete 10% (só CIF) + comissão do vendedor (padrão 2%) + **lucro 10% da nota**. Multiplicador 1 nos itens.
+- Encargos "por dentro": PIS 0,65% + COFINS 3% + ICMS do item + IPI do item + despesas 10% + frete 10% (só CIF)
+  + comissão do vendedor (padrão 2%) + **lucro 10% da nota**. Multiplicador 1 nos itens.
+- **ICMS por item (Victor, 25/11/2026)**: item **com IPI** → 13% com redução de 75% (= 3,25%); item **sem IPI**
+  (válvulas, tampas, anéis, arruelas, galvanizados) → 17% com redução de 83% (= 2,89%). `icms_venda_item`, migração 60.
+- **Frete e despesas editáveis por orçamento** (Victor, 25/11/2026): campos "Frete (% da nota)" e "Despesas da empresa
+  (%)" em Cliente, entrega e condições; vazio = padrão 10%; 0 = remove. Frete só vale com CIF. Mudar recalcula os preços.
 - IPI de venda: conexões/tubos 3,25%; parafuso 6,5%; válvulas, tampas, anéis, arruelas e galvanizados sem IPI.
-- ICMS 3% (12% com redução de 75%) vale também nas vendas **dentro de MT** (Victor confirmou em 17/11/2026).
 - **Cliente contribuinte de ICMS → tira só o ICMS.** Não contribuinte ou não informado → mantém o ICMS.
   **DIFAL não entra no preço.** O campo contribuinte não sai no PDF.
 - **Nº da proposta**: campo no cabeçalho ("Nº da proposta (sai no PDF)"); vazio → número do sistema. A revisão

@@ -27,6 +27,9 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
   // voltaria ao valor de quando a página abriu (um segundo "Salvar" apagava o "contribuinte").
   const [contribuinte, setContribuinte] = useState(orc.cliente_contribuinte === true ? "sim" : orc.cliente_contribuinte === false ? "nao" : "");
   const [comissao, setComissao] = useState(String(Math.round(Number(orc.comissao) * 100)));
+  const pctTexto = (v: number | null) => (v === null ? "" : String(Math.round(Number(v) * 10000) / 100).replace(".", ","));
+  const [fretePct, setFretePct] = useState(pctTexto(orc.frete_pct));
+  const [despesasPct, setDespesasPct] = useState(pctTexto(orc.despesas_pct));
   const [encargos, setEncargos] = useState(orc.encargos_no_preco);
   const [modalidade, setModalidade] = useState(orc.modalidade_custo);
   const doc = orc.cliente_documento ?? "";
@@ -99,6 +102,33 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
               <option value="3">3% (margem boa)</option>
             </select>
           </label>
+          {/* Frete e despesas só deste orçamento (Victor, 25/11/2026): vazio = padrão (10%); 0 = remove. */}
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block">
+              <span className="mb-1 block text-sm font-medium">Frete (% da nota)</span>
+              <input
+                name="frete_pct"
+                inputMode="decimal"
+                value={fretePct}
+                onChange={(e) => setFretePct(e.target.value)}
+                placeholder="padrão 10"
+                className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-3"
+              />
+              <span className="mt-1 block text-xs text-texto-suave">Só vale com frete CIF. 0 = sem frete.</span>
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-sm font-medium">Despesas da empresa (%)</span>
+              <input
+                name="despesas_pct"
+                inputMode="decimal"
+                value={despesasPct}
+                onChange={(e) => setDespesasPct(e.target.value)}
+                placeholder="padrão 10"
+                className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-3"
+              />
+              <span className="mt-1 block text-xs text-texto-suave">Vazio = padrão. 0 = sem despesas.</span>
+            </label>
+          </div>
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" name="encargos_no_preco" checked={encargos} onChange={(e) => setEncargos(e.target.checked)} className="mt-0.5 size-4" />
             <span>

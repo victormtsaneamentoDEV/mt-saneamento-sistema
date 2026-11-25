@@ -8,12 +8,14 @@ import { salvarImpostos } from "./acoes";
 const ROTULOS: Array<[keyof ConfigResultado, string, string?]> = [
   ["pis", "PIS"],
   ["cofins", "COFINS"],
-  ["icms", "ICMS (alíquota)"],
-  ["reducao_icms", "Redução do ICMS (benefício)", "75 = paga só 25% dos 12%"],
+  ["icms", "ICMS dos itens com IPI"],
+  ["reducao_icms", "Redução do ICMS com IPI", "75 = paga só 25% dos 13%"],
+  ["icms_sem_ipi", "ICMS dos itens sem IPI", "válvulas, tampas, anéis…"],
+  ["reducao_icms_sem_ipi", "Redução do ICMS sem IPI", "83 = paga só 17% dos 17%"],
   ["ipi", "IPI (conexões e tubos)"],
   ["ipi_parafuso", "IPI dos parafusos"],
-  ["frete_cif", "Frete (só CIF)"],
-  ["despesas", "Despesas da empresa"],
+  ["frete_cif", "Frete (só CIF)", "padrão; dá para mudar em cada orçamento"],
+  ["despesas", "Despesas da empresa", "padrão; dá para mudar em cada orçamento"],
   ["meta_lucro", "Lucro líquido na nota", "somado no preço dos orçamentos novos; abaixo disso fica amarelo"],
 ];
 

@@ -185,6 +185,17 @@ export async function salvarCabecalho(
   dados.encargos_no_preco = form.get("encargos_no_preco") === "on";
   const comissao = Number(so(form.get("comissao")));
   if ([0, 1, 2, 3].includes(comissao)) dados.comissao = comissao / 100;
+  // Frete e despesas só deste orçamento: vazio = padrão da configuração; 0 = remove (Victor, 25/11/2026).
+  for (const campo of ["frete_pct", "despesas_pct"] as const) {
+    const t = so(form.get(campo)).replace("%", "").replace(",", ".").trim();
+    if (t === "") dados[campo] = null;
+    else {
+      const n = Number(t);
+      if (!Number.isFinite(n) || n < 0 || n >= 50)
+        return { erro: `${campo === "frete_pct" ? "Frete" : "Despesas"}: informe a % de 0 a 49 (ex.: 8 ou 7,5), ou deixe vazio para o padrão.` };
+      dados[campo] = Math.round(n * 100) / 10000;
+    }
+  }
 
   const { data: orc, error } = await supabase
     .from("orcamentos")

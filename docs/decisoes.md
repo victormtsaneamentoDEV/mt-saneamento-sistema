@@ -241,3 +241,8 @@ em `buscar_estoque`; os parâmetros antigos (um id) continuam para relatórios e
 "Sem unidades" = nunca teve lançamento (saldo 0): 219 itens saem da lista do estoque e vão para Pendências → Sem
 quantidade. Os que zeraram depois de ter estoque continuam visíveis (Zerado) para não perder o aviso de repor.
 
+## 25/11/2026 — ICMS por item; frete e despesas por orçamento
+ICMS deixou de ser 3% fixo: com IPI 13% − 75% (3,25%), sem IPI 17% − 83% (2,89%). Frete e despesas da empresa podem ser
+mudados ou zerados em cada orçamento (`orcamentos.frete_pct`, `despesas_pct`; vazio = padrão). Orçamentos já feitos
+só mudam de preço quando alguém altera algo no cabeçalho (o banco recalcula). Migração 60.
+

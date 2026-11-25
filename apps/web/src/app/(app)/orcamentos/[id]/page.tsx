@@ -49,7 +49,14 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
   const difal = Number(itens[0]?.difal ?? 0);
   const resultado = calcularResultadoLiquido(
     itens.map((i) => ({ descricao: i.descricao, quantidade: Number(i.quantidade), custoComIpi: Number(i.custo_com_ipi), precoComIpi: Number(i.preco_com_ipi) })),
-    { cif: /^\s*CIF/i.test(orc.frete ?? ""), difal, comissao: Number(orc.comissao), contribuinte: orc.cliente_contribuinte },
+    {
+      cif: /^\s*CIF/i.test(orc.frete ?? ""),
+      difal,
+      comissao: Number(orc.comissao),
+      contribuinte: orc.cliente_contribuinte,
+      fretePct: orc.frete_pct === null ? null : Number(orc.frete_pct),
+      despesasPct: orc.despesas_pct === null ? null : Number(orc.despesas_pct),
+    },
     cfgResultado,
   );
   return (
@@ -115,7 +122,19 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
         editavel={editavel}
         orcamentoId={orc.id}
         multiplicador={Number(orc.multiplicador)}
-        composicao={orc.encargos_no_preco ? { cif: /^\s*CIF/i.test(orc.frete ?? ""), difal, comissao: Number(orc.comissao), contribuinte: orc.cliente_contribuinte, cfg: cfgResultado } : null}
+        composicao={
+          orc.encargos_no_preco
+            ? {
+                cif: /^\s*CIF/i.test(orc.frete ?? ""),
+                difal,
+                comissao: Number(orc.comissao),
+                contribuinte: orc.cliente_contribuinte,
+                fretePct: orc.frete_pct === null ? null : Number(orc.frete_pct),
+                despesasPct: orc.despesas_pct === null ? null : Number(orc.despesas_pct),
+                cfg: cfgResultado,
+              }
+            : null
+        }
       />
 
       <h2 className="mb-2 mt-6 font-semibold">Cliente, entrega e condições</h2>

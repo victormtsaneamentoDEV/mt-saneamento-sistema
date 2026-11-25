@@ -881,6 +881,8 @@ export type Database = {
           entrega_uf: string | null
           finalidade: string
           frete: string
+          despesas_pct: number | null
+          frete_pct: number | null
           id: number
           impostos: string
           modalidade_custo: Database["public"]["Enums"]["modalidade_preco"]
@@ -919,6 +921,8 @@ export type Database = {
           entrega_uf?: string | null
           finalidade?: string
           frete?: string
+          despesas_pct?: number | null
+          frete_pct?: number | null
           id?: never
           impostos?: string
           modalidade_custo?: Database["public"]["Enums"]["modalidade_preco"]
@@ -957,6 +961,8 @@ export type Database = {
           entrega_uf?: string | null
           finalidade?: string
           frete?: string
+          despesas_pct?: number | null
+          frete_pct?: number | null
           id?: never
           impostos?: string
           modalidade_custo?: Database["public"]["Enums"]["modalidade_preco"]
