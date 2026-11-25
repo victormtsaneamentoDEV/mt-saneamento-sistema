@@ -1,19 +1,51 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
+import { menorTotalComLucro, previaLucro, type ConfigResultado, type ItemPrevia, type OpcoesPrevia } from "@mt-saneamento/regras";
 import { Pencil, RotateCcw } from "lucide-react";
 import { useAvisar, useConfirmar } from "@/components/feedback";
 import { moeda } from "@/lib/formato";
+import { cx } from "@/components/ui";
 import { ajustarTotal, voltarTotalOriginal } from "../acoes";
 
 /** Total do topo do orçamento; quem pode editar toca no lápis e digita o total que quer (Victor, 25/11/2026). */
-export function TotalEditavel({ orcamentoId, total, custo, editavel, editado }: { orcamentoId: number; total: number; custo: number; editavel: boolean; editado: boolean }) {
+type Previa = { itens: ItemPrevia[]; opcoes: OpcoesPrevia; cfg: ConfigResultado };
+
+const pctBr = (f: number) => `${(f * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+
+export function TotalEditavel({
+  orcamentoId,
+  total,
+  custo,
+  editavel,
+  editado,
+  previa,
+}: {
+  orcamentoId: number;
+  total: number;
+  custo: number;
+  editavel: boolean;
+  editado: boolean;
+  previa: Previa;
+}) {
   const [abrindo, setAbrindo] = useState(false);
   const [valor, setValor] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
   const confirmar = useConfirmar();
   const avisar = useAvisar();
+  // Atalhos: menor total que ainda dá o lucro da meta e menor total sem prejuízo (só calcula com o campo aberto).
+  const minimos = useMemo(() => {
+    if (!abrindo) return null;
+    try {
+      return {
+        meta: menorTotalComLucro(previa.itens, previa.cfg.meta_lucro, previa.opcoes, previa.cfg),
+        zero: menorTotalComLucro(previa.itens, 0, previa.opcoes, previa.cfg),
+      };
+    } catch {
+      return null;
+    }
+  }, [abrindo, previa]);
 
   if (!abrindo)
     return (
@@ -68,6 +100,15 @@ export function TotalEditavel({ orcamentoId, total, custo, editavel, editado }: 
     return Number.isFinite(n) && n > 0 ? n : null;
   })();
   const pct = lido ? (lido / total - 1) * 100 : 0;
+  const lucro = (() => {
+    if (lido === null || lido < custo) return null;
+    try {
+      return previaLucro(previa.itens, lido, previa.opcoes, previa.cfg);
+    } catch {
+      return null;
+    }
+  })();
+  const preencher = (n: number) => setValor(n.toLocaleString("pt-BR", { minimumFractionDigits: 2 }));
 
   return (
     <form
@@ -78,7 +119,7 @@ export function TotalEditavel({ orcamentoId, total, custo, editavel, editado }: 
         if (lido < custo) return setErro(`Abaixo do custo (${moeda(custo)}).`);
         const ok = await confirmar({
           titulo: `${pct < 0 ? "Baixar" : "Subir"} o total para ${moeda(lido)}?`,
-          texto: `Todos os itens ${pct < 0 ? "descem" : "sobem"} ${Math.abs(pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% (mesma proporção em cada um). Custo, desconto e impostos ficam como estão; o lucro aparece no quadro "Resultado líquido".`,
+          texto: `Todos os itens ${pct < 0 ? "descem" : "sobem"} ${Math.abs(pct).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% (mesma proporção em cada um). Custo, desconto e impostos ficam como estão.${lucro ? ` Lucro líquido: ${pctBr(lucro.percentual)} (${moeda(lucro.lucro)}).` : ""}`,
           botao: "Aplicar",
         });
         if (!ok) return;
@@ -114,6 +155,26 @@ export function TotalEditavel({ orcamentoId, total, custo, editavel, editado }: 
           Cancelar
         </button>
       </div>
+      {lucro ? (
+        <p className={cx("text-xs font-semibold", lucro.situacao === "prejuizo" ? "text-perigo" : lucro.situacao === "abaixo" ? "text-alerta" : "text-ok")}>
+          Lucro líquido: {pctBr(lucro.percentual)} ({moeda(lucro.lucro)})
+          {lucro.situacao === "prejuizo" ? " — prejuízo" : lucro.situacao === "abaixo" ? ` — abaixo da meta de ${pctBr(previa.cfg.meta_lucro)}` : ""}
+        </p>
+      ) : null}
+      {minimos ? (
+        <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px]">
+          {minimos.meta !== null ? (
+            <button type="button" onClick={() => preencher(minimos.meta!)} className="text-ok underline">
+              Mín. com lucro de {pctBr(previa.cfg.meta_lucro)}: {moeda(minimos.meta)}
+            </button>
+          ) : null}
+          {minimos.zero !== null ? (
+            <button type="button" onClick={() => preencher(minimos.zero!)} className="text-alerta underline">
+              Mín. sem prejuízo: {moeda(minimos.zero)}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {erro ? <p className="text-xs text-perigo">{erro}</p> : null}
     </form>
   );

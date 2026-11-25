@@ -35,3 +35,20 @@ describe("ajustar o total do orçamento", () => {
     expect(r.total).toBeGreaterThan(100000 - 187);
   });
 });
+
+import { CONFIG_RESULTADO_PADRAO as C, menorTotalComLucro, previaLucro } from "../src";
+describe("prévia do lucro ao editar o total", () => {
+  const curva = [{ id: 1, descricao: "CURVA 45 JGS DN 200", quantidade: 1, custoComIpi: 373.8683, multiplicador: 1, desconto: 0, encargos: 0.3967444125, aliquotaIpi: 0.0325 }];
+  const op = { cif: true, difal: 0, comissao: 0.02, uf: "MT" };
+  it("no total do sistema o lucro fica na meta; baixando, cai", () => {
+    expect(previaLucro(curva, 620, op, C).percentual).toBeGreaterThanOrEqual(0.1);
+    expect(previaLucro(curva, 560, op, C).percentual).toBeLessThan(0.05);
+  });
+  it("menor total com lucro de 10% é o preço do sistema; sem prejuízo é menor", () => {
+    expect(menorTotalComLucro(curva, 0.1, op, C)).toBe(620);
+    const zero = menorTotalComLucro(curva, 0, op, C)!;
+    expect(zero).toBeLessThan(620);
+    expect(previaLucro(curva, zero, op, C).lucro).toBeGreaterThanOrEqual(0);
+    expect(previaLucro(curva, zero - 1, op, C).lucro).toBeLessThan(0);
+  });
+});

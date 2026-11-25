@@ -1,4 +1,5 @@
 import { arredondarParaCimaReais } from "./dinheiro";
+import { calcularResultadoLiquido, type ConfigResultado, type Resultado } from "./resultado-liquido";
 
 /**
  * "Editar o total" do orçamento (Victor, 25/11/2026): o vendedor digita o total que quer e o sistema muda o preço de
@@ -88,4 +89,33 @@ export function ajustarParaTotal(itens: ItemAjuste[], alvo: number): ResultadoAj
   }
   const total = somar(itens, (i) => precos.get(i.id)!);
   return { multiplicadores, precos, total, variacao: total / atual - 1 };
+}
+
+/** Prévia do "Editar total" (Victor, 25/11/2026): o lucro líquido que o orçamento teria com o total digitado. */
+export type ItemPrevia = ItemAjuste & { descricao: string; aliquotaIpi?: number };
+export type OpcoesPrevia = Parameters<typeof calcularResultadoLiquido>[1];
+
+export function previaLucro(itens: ItemPrevia[], alvo: number, opcoes: OpcoesPrevia, cfg: ConfigResultado): Resultado & { total: number } {
+  const r = ajustarParaTotal(itens, alvo);
+  const res = calcularResultadoLiquido(
+    itens.map((i) => ({ descricao: i.descricao, quantidade: i.quantidade, custoComIpi: i.custoComIpi, precoComIpi: r.precos.get(i.id)!, aliquotaIpi: i.aliquotaIpi })),
+    opcoes,
+    cfg,
+  );
+  return { ...res, total: r.total };
+}
+
+/** Menor total (em reais inteiros) com lucro líquido ≥ `minimo` (fração da nota); null se nem o dobro do total chega. */
+export function menorTotalComLucro(itens: ItemPrevia[], minimo: number, opcoes: OpcoesPrevia, cfg: ConfigResultado): number | null {
+  const custo = itens.reduce((a, i) => a + i.quantidade * i.custoComIpi, 0);
+  let lo = Math.floor(custo);
+  let hi = Math.ceil(totalAtual(itens) * 2);
+  const ok = (t: number) => previaLucro(itens, t, opcoes, cfg).percentual >= minimo;
+  if (!ok(hi)) return null;
+  while (hi - lo > 1) {
+    const meio = Math.floor((lo + hi) / 2);
+    if (ok(meio)) hi = meio;
+    else lo = meio;
+  }
+  return hi;
 }

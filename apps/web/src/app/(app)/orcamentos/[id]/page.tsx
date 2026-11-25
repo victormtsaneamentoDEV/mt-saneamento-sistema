@@ -48,19 +48,31 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
   // Resultado líquido: impostos, frete (só CIF), despesas e DIFAL sobre a nota (Marco e Victor, 13/11/2026).
   const cfgResultado = lerConfigResultado(cfgs?.[0]?.valor);
   const difal = Number(itens[0]?.difal ?? 0);
+  const opcoesResultado = {
+    cif: /^\s*CIF/i.test(orc.frete ?? ""),
+    difal,
+    comissao: Number(orc.comissao),
+    contribuinte: orc.cliente_contribuinte,
+    uf: orc.entrega_uf,
+    fretePct: orc.frete_pct === null ? null : Number(orc.frete_pct),
+    despesasPct: orc.despesas_pct === null ? null : Number(orc.despesas_pct),
+  };
   const resultado = calcularResultadoLiquido(
     itens.map((i) => ({ descricao: i.descricao, quantidade: Number(i.quantidade), custoComIpi: Number(i.custo_com_ipi), precoComIpi: Number(i.preco_com_ipi), aliquotaIpi: Number(i.aliquota_ipi) })),
-    {
-      cif: /^\s*CIF/i.test(orc.frete ?? ""),
-      difal,
-      comissao: Number(orc.comissao),
-      contribuinte: orc.cliente_contribuinte,
-      uf: orc.entrega_uf,
-      fretePct: orc.frete_pct === null ? null : Number(orc.frete_pct),
-      despesasPct: orc.despesas_pct === null ? null : Number(orc.despesas_pct),
-    },
+    opcoesResultado,
     cfgResultado,
   );
+  // Para a prévia do lucro no "Editar total".
+  const itensPrevia = itens.map((i) => ({
+    id: i.id,
+    descricao: i.descricao,
+    quantidade: Number(i.quantidade),
+    custoComIpi: Number(i.custo_com_ipi),
+    multiplicador: Number(i.multiplicador),
+    desconto: Number(i.desconto),
+    encargos: Number(i.encargos),
+    aliquotaIpi: Number(i.aliquota_ipi),
+  }));
   return (
     <>
       <Titulo voltar="/orcamentos">
@@ -87,7 +99,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
       <Cartao className="mb-4 grid grid-cols-3 gap-2 p-4 text-center">
         <div>
           <p className="text-xs text-texto-suave">Total (c/ IPI)</p>
-          <TotalEditavel orcamentoId={orc.id} total={total} custo={Math.round(custoTotal * 100) / 100} editavel={editavel && itens.length > 0} editado={itens.some((i) => i.multiplicador_antes_ajuste !== null)} />
+          <TotalEditavel orcamentoId={orc.id} total={total} custo={Math.round(custoTotal * 100) / 100} editavel={editavel && itens.length > 0} editado={itens.some((i) => i.multiplicador_antes_ajuste !== null)} previa={{ itens: itensPrevia, opcoes: opcoesResultado, cfg: cfgResultado }} />
         </div>
         <div>
           <p className="text-xs text-texto-suave">Custo</p>
