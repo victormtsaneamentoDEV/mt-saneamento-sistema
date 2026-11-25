@@ -72,7 +72,10 @@ def norm(s):
     return unicodedata.normalize("NFKD", (s or "").lower()).encode("ascii", "ignore").decode()
 
 
-def baixar(url, tentativas=4):
+FALHAS = []
+
+
+def baixar(url, tentativas=7):
     erro = None
     for t in range(tentativas):
         try:
@@ -83,9 +86,16 @@ def baixar(url, tentativas=4):
                 return json.load(r)
         except Exception as e:  # rede instável no PNCP: tenta de novo com pausa
             erro = e
-            if getattr(e, "code", None) == 404:
+            codigo = getattr(e, "code", None)
+            if codigo == 404:
                 return None
-            time.sleep(2 + 3 * t)
+            if codigo == 429:
+                # PNCP limita pedidos por minuto (24/11/2026 perdia ~1/3 das páginas): espera o que ele pedir, ou 15 s, 30 s…
+                espera = getattr(e, "headers", None) and e.headers.get("Retry-After")
+                time.sleep(int(espera) if espera and str(espera).isdigit() else min(15 * (t + 1), 90))
+            else:
+                time.sleep(2 + 3 * t)
+    FALHAS.append(url)
     print(f"falhou: {url} ({erro})", file=sys.stderr)
     return None
 
@@ -99,7 +109,7 @@ def publicacoes(dia_ini, dia_fim):
     for m in MODALIDADES:
         primeira = pag(m, 1)
         todos += primeira["data"]
-        with cf.ThreadPoolExecutor(6) as ex:
+        with cf.ThreadPoolExecutor(2) as ex:  # 2 de cada vez: com 6 o PNCP devolvia 429
             for r in ex.map(lambda p: pag(m, p), range(2, (primeira.get("totalPaginas") or 1) + 1)):
                 todos += r["data"]
     return todos
@@ -192,12 +202,12 @@ def filtrar(todos):
             return montar(x, "ITENS", palavras, bateu, len(itens))
         return None
 
-    with cf.ThreadPoolExecutor(6) as ex:
+    with cf.ThreadPoolExecutor(2) as ex:
         for r in ex.map(lambda par: ver(*par), [(x, tf) for x, tf in fortes] + [(x, None) for x in amplos]):
             if r:
                 saida.append(r)
     print(f"publicações: {len(vistos)} · objeto forte: {len(fortes)} · amplos (itens conferidos): {len(amplos)} · "
-          f"entram: {len(saida)}", file=sys.stderr)
+          f"entram: {len(saida)} · páginas que falharam: {len(FALHAS)}", file=sys.stderr)
     return saida
 
 
