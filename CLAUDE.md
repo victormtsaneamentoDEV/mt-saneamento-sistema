@@ -44,6 +44,10 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   "não informado" = sem DIFAL (a tela avisa quando é fora de MT). O campo contribuinte não sai no PDF.
 - **Nº da proposta**: campo no cabeçalho ("Nº da proposta (sai no PDF)"); vazio → número do sistema. A revisão
   (v2, "-R1") **não aparece** na proposta nem ao lado do número (Victor, 17/11/2026); o histórico fica na tela.
+- **Editar o total** (Victor, 25/11/2026): no card "Total" do topo, "Editar total" → digita o total desejado; todos os
+  itens sobem/descem na **mesma proporção** (só o multiplicador de cada item muda; custo, desconto e encargos ficam),
+  sobra de centavos/reais vai R$ 1 por vez nos itens de quantidade inteira para bater exato. Não aceita abaixo do
+  custo. `ajustarParaTotal` (packages/regras) + ação `ajustarTotal` (2 passadas: o banco recalcula os encargos).
 - Card "Margem" do topo = quanto o preço está acima do custo (não é lucro). Lucro real = quadro "Resultado líquido".
 - Item novo: **entrega padrão 15 dias** (vendedor muda). Material automático: anel/arruela/borracha **BOR**,
   parafuso **AÇO**, toco **FF**.

@@ -14,6 +14,7 @@ import { AdicionarItem } from "./adicionar";
 import { Cabecalho } from "./cabecalho";
 import { ListaItens } from "./itens";
 import { QuadroResultado } from "./resultado";
+import { TotalEditavel } from "./ajustar-total";
 
 export const dynamic = "force-dynamic";
 // "Montar com IA" (ação deste orçamento) pode levar 1–2 minutos num pedido grande.
@@ -86,7 +87,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
       <Cartao className="mb-4 grid grid-cols-3 gap-2 p-4 text-center">
         <div>
           <p className="text-xs text-texto-suave">Total (c/ IPI)</p>
-          <p className="num text-lg font-bold">{moeda(total)}</p>
+          <TotalEditavel orcamentoId={orc.id} total={total} custo={Math.round(custoTotal * 100) / 100} editavel={editavel && itens.length > 0} />
         </div>
         <div>
           <p className="text-xs text-texto-suave">Custo</p>

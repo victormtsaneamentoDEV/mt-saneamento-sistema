@@ -28,6 +28,9 @@ import {
   type CustoAngoliniDn,
   normalizarMultiplicador,
   resolverMultiplicador,
+  ajustarParaTotal,
+  totalAtual,
+  type ItemAjuste,
 } from "@mt-saneamento/regras";
 import { lerLinhasXlsx } from "@mt-saneamento/importacao/ler-linhas";
 import { lerCsv, lerListaItens } from "@mt-saneamento/importacao/lista-itens";
@@ -711,6 +714,78 @@ export async function descontoParaTodos(
     ok: desconto
       ? `Desconto de ${Math.round(desconto * 100)}% aplicado em ${plural(itens.length, "item", "itens")}. Cada um manteve o seu multiplicador.`
       : `Desconto retirado de ${plural(itens.length, "item", "itens")}.`,
+  };
+}
+
+/** "26.296,00", "R$ 24.000" ou "24000" → 24000. */
+function lerValor(v: string): number | null {
+  let t = String(v ?? "").replace(/R\$|\s/g, "");
+  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+  const n = Number(t);
+  return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null;
+}
+
+/**
+ * Editar o TOTAL do orçamento (Victor, 25/11/2026): todos os itens sobem/descem na mesma proporção (só o multiplicador
+ * de cada item muda; custo, desconto e encargos ficam). Não deixa ficar abaixo do custo.
+ */
+export async function ajustarTotal(orcamentoId: number, valor: string): Promise<{ erro?: string; ok?: string }> {
+  try {
+    await exigirVendas();
+  } catch (e) {
+    return { erro: (e as Error).message };
+  }
+  const alvo = lerValor(valor);
+  if (alvo === null) return { erro: "Digite o total (ex.: 24.000,00)." };
+  const supabase = await clienteServidor();
+  const ler = async (): Promise<ItemAjuste[] | null> => {
+    const { data } = await supabase
+      .from("orcamento_itens")
+      .select("id, quantidade, custo_com_ipi, multiplicador, desconto, encargos")
+      .eq("orcamento_id", orcamentoId);
+    return (data ?? []).map((i) => ({
+      id: i.id,
+      quantidade: Number(i.quantidade),
+      custoComIpi: Number(i.custo_com_ipi),
+      multiplicador: Number(i.multiplicador),
+      desconto: Number(i.desconto),
+      encargos: Number(i.encargos),
+    }));
+  };
+  let itens = await ler();
+  if (!itens?.length) return { erro: "Orçamento sem itens." };
+  const antes = totalAtual(itens);
+  const custo = Math.round(itens.reduce((a, i) => a + i.quantidade * i.custoComIpi, 0) * 100) / 100;
+  if (alvo < custo)
+    return { erro: `Abaixo do custo (${custo.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}). Não dá para vender por menos.` };
+  // Duas passadas: o banco recalcula os encargos ao salvar; se mudaram desde que o item entrou, a segunda acerta.
+  let total = antes;
+  for (let passada = 0; passada < 2 && total !== alvo; passada++) {
+    let r;
+    try {
+      r = ajustarParaTotal(itens, alvo);
+    } catch (e) {
+      return { erro: (e as Error).message };
+    }
+    for (const i of itens) {
+      const m = r.multiplicadores.get(i.id)!;
+      if (m === i.multiplicador) continue;
+      const { error } = await supabase
+        .from("orcamento_itens")
+        .update({ multiplicador: m, preco_com_ipi: r.precos.get(i.id)! })
+        .eq("id", i.id);
+      if (error) return { erro: "Não deu para alterar. Este orçamento talvez não possa mais ser alterado." };
+    }
+    itens = (await ler()) ?? [];
+    total = totalAtual(itens);
+  }
+  revalidatePath(`/orcamentos/${orcamentoId}`);
+  const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const pct = ((total / antes - 1) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1, signDisplay: "always" });
+  return {
+    ok:
+      `Total ${brl(antes)} → ${brl(total)} (${pct}% em todos os itens). Confira o lucro no quadro "Resultado líquido".` +
+      (Math.abs(total - alvo) >= 0.01 ? ` Ficou ${brl(total)} porque os preços são em reais inteiros.` : ""),
   };
 }
 

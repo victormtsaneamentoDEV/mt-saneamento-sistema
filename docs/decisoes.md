@@ -258,3 +258,9 @@ Victor confirmou: MT é indústria, lucro presumido, aproveita crédito de IPI/I
 final); PIS/COFINS sobre P − ICMS. Resultado: preços ~3,7% menores que a conta antiga (curva R$ 644 → R$ 620) com o
 mesmo lucro de 10% da nota. Crédito de ICMS das compras fica de fora até o contador confirmar o estorno pela redução.
 
+
+## 25/11/2026 — Editar o total do orçamento
+Victor pediu para editar o total direto no topo e deixou a forma de distribuir a critério do sistema. Escolha: mesma
+proporção em todos os itens (mexendo só no multiplicador), porque mantém a relação de preços entre as peças e não
+estoura o limite de 5% do desconto por item. Bloqueia abaixo do custo; o lucro resultante aparece no quadro
+"Resultado líquido". Testado no orçamento 459 (R$ 26.296 → R$ 24.000 exato, com rollback).

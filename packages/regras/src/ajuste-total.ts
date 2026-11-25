@@ -1,0 +1,91 @@
+import { arredondarParaCimaReais } from "./dinheiro";
+
+/**
+ * "Editar o total" do orçamento (Victor, 25/11/2026): o vendedor digita o total que quer e o sistema muda o preço de
+ * TODOS os itens na mesma proporção (mesmo % em cada um), mexendo só no multiplicador de cada item — custo, desconto,
+ * impostos e encargos ficam como estão. Como cada preço é arredondado para cima em reais, a sobra de poucos reais vai
+ * para um item de quantidade inteira, para o total bater exato.
+ */
+export interface ItemAjuste {
+  id: number;
+  quantidade: number;
+  custoComIpi: number;
+  multiplicador: number;
+  desconto: number;
+  encargos: number;
+}
+
+export interface ResultadoAjuste {
+  /** Multiplicador novo de cada item (8 casas, como no banco). */
+  multiplicadores: Map<number, number>;
+  /** Preço unitário novo de cada item. */
+  precos: Map<number, number>;
+  total: number;
+  /** Variação média dos preços (ex.: −0,08 = 8% mais barato). */
+  variacao: number;
+}
+
+/** Mesmo cálculo do banco: ceil(round(custo × multiplicador × (1 − desconto) ÷ (1 − encargos), 4)). */
+export function precoAjuste(i: ItemAjuste, multiplicador: number): number {
+  return arredondarParaCimaReais((i.custoComIpi * multiplicador * (1 - i.desconto)) / (1 - i.encargos));
+}
+
+const oito = (m: number) => Math.round(m * 1e8) / 1e8;
+const somar = (itens: ItemAjuste[], preco: (i: ItemAjuste) => number) =>
+  Math.round(itens.reduce((a, i) => a + i.quantidade * preco(i), 0) * 1000) / 1000;
+
+export function totalAtual(itens: ItemAjuste[]): number {
+  return somar(itens, (i) => precoAjuste(i, i.multiplicador));
+}
+
+/** Menor multiplicador (8 casas) que dá exatamente o preço `alvo` (ou null se não existir). */
+function multiplicadorParaPreco(i: ItemAjuste, alvo: number): number | null {
+  const base = i.custoComIpi * (1 - i.desconto);
+  if (!(base > 0) || alvo < 1) return null;
+  // Logo acima de (alvo − 1): o arredondamento para cima leva para `alvo`.
+  let m = oito(((alvo - 1 + 0.001) * (1 - i.encargos)) / base);
+  for (let k = 0; k < 5 && precoAjuste(i, m) < alvo; k++) m = oito(m + 1e-8 * 10 ** k);
+  return m > 0 && precoAjuste(i, m) === alvo ? m : null;
+}
+
+export function ajustarParaTotal(itens: ItemAjuste[], alvo: number): ResultadoAjuste {
+  const atual = totalAtual(itens);
+  const ajustaveis = itens.filter((i) => i.custoComIpi > 0 && i.quantidade > 0);
+  if (!ajustaveis.length || atual <= 0) throw new Error("Orçamento sem itens com custo para ajustar.");
+  // Fator f: preço de cada item = custo × (multiplicador × f) … ; procura o maior f com total ≤ alvo.
+  const totalCom = (f: number) => somar(itens, (i) => (ajustaveis.includes(i) ? precoAjuste(i, oito(i.multiplicador * f)) : precoAjuste(i, i.multiplicador)));
+  let lo = 0;
+  let hi = Math.max(2, (alvo / atual) * 2);
+  for (let k = 0; k < 80; k++) {
+    const meio = (lo + hi) / 2;
+    if (totalCom(meio) <= alvo) lo = meio;
+    else hi = meio;
+  }
+  const multiplicadores = new Map<number, number>();
+  const precos = new Map<number, number>();
+  for (const i of itens) {
+    const m = ajustaveis.includes(i) ? oito(i.multiplicador * lo) : i.multiplicador;
+    multiplicadores.set(i.id, m);
+    precos.set(i.id, precoAjuste(i, m));
+  }
+  // Sobra (poucos reais): R$ 1 de cada vez nos itens de quantidade inteira, do mais caro para o mais barato, em rodízio,
+  // para nenhum item ficar fora da proporção.
+  let sobra = Math.round((alvo - somar(itens, (i) => precos.get(i.id)!)) * 1000) / 1000;
+  const candidatos = ajustaveis.filter((i) => Number.isInteger(i.quantidade)).sort((a, b) => precos.get(b.id)! - precos.get(a.id)!);
+  for (let mexeu = true; sobra > 0 && mexeu; ) {
+    mexeu = false;
+    for (const i of candidatos) {
+      if (sobra < i.quantidade) continue;
+      const novo = precos.get(i.id)! + 1;
+      const m = multiplicadorParaPreco(i, novo);
+      if (m === null) continue;
+      multiplicadores.set(i.id, m);
+      precos.set(i.id, novo);
+      sobra = Math.round((sobra - i.quantidade) * 1000) / 1000;
+      mexeu = true;
+      if (sobra <= 0) break;
+    }
+  }
+  const total = somar(itens, (i) => precos.get(i.id)!);
+  return { multiplicadores, precos, total, variacao: total / atual - 1 };
+}

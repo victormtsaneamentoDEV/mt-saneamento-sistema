@@ -12,3 +12,4 @@ export * from "./fabricacao";
 export * from "./pagamento";
 export * from "./tubos-angolini";
 export * from "./resultado-liquido";
+export * from "./ajuste-total";
