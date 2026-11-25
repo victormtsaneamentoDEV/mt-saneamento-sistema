@@ -8,10 +8,12 @@ import { salvarImpostos } from "./acoes";
 const ROTULOS: Array<[keyof ConfigResultado, string, string?]> = [
   ["pis", "PIS"],
   ["cofins", "COFINS"],
-  ["icms", "ICMS dos itens com IPI"],
-  ["reducao_icms", "Redução do ICMS com IPI", "75 = paga só 25% dos 13%"],
-  ["icms_sem_ipi", "ICMS dos itens sem IPI", "válvulas, tampas, anéis…"],
-  ["reducao_icms_sem_ipi", "Redução do ICMS sem IPI", "83 = paga só 17% dos 17%"],
+  ["icms", "ICMS em MT: itens com IPI"],
+  ["reducao_icms", "Redução em MT: com IPI", "75 = paga só 25% dos 13%"],
+  ["icms_sem_ipi", "ICMS em MT: itens sem IPI", "válvulas, tampas, anéis…"],
+  ["reducao_icms_sem_ipi", "Redução em MT: sem IPI", "83 = paga só 17% dos 17%"],
+  ["icms_interestadual", "ICMS para fora de MT", "interestadual; base do DIFAL"],
+  ["reducao_icms_interestadual", "Redução para fora de MT", "75 = paga só 25% dos 12%"],
   ["ipi", "IPI (conexões e tubos)"],
   ["ipi_parafuso", "IPI dos parafusos"],
   ["frete_cif", "Frete (só CIF)", "padrão; dá para mudar em cada orçamento"],
@@ -42,11 +44,18 @@ export function FormImpostos({ cfg, uf, ufs, pode }: { cfg: ConfigResultado; uf:
           <span className="mt-0.5 block text-xs font-normal text-texto-suave">Parafuso sempre usa o IPI dos parafusos.</span>
         </label>
       </fieldset>
-      {/* DIFAL fora do preço desde 16/11/2026: ICMS por estado e interestadual ficam guardados, sem aparecer na tela. */}
-      <input type="hidden" name="icms_interestadual" value={n(cfg.icms_interestadual)} />
-      {ufs.map((u) => (
-        <input key={u} type="hidden" name={`uf_${u}`} value={n(uf[u] ?? 0)} />
-      ))}
+      {/* DIFAL de volta ao preço (25/11/2026): ICMS interno de cada estado, para cliente não contribuinte fora de MT. */}
+      <fieldset disabled={!pode}>
+        <legend className="mb-1 text-sm font-medium">ICMS interno de cada estado (%) — DIFAL = estado − interestadual</legend>
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+          {ufs.map((u) => (
+            <label key={u} className="block text-xs font-medium">
+              {u}
+              <input name={`uf_${u}`} defaultValue={n(uf[u] ?? 0)} inputMode="decimal" className={campo} />
+            </label>
+          ))}
+        </div>
+      </fieldset>
       {pode ? (
         <Botao type="submit" className="w-full" disabled={salvando}>
           {salvando ? "Salvando…" : "Salvar"}

@@ -68,11 +68,11 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
               className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-2"
             >
               <option value="">Não informado</option>
-              <option value="sim">Sim, contribuinte: sem ICMS no preço</option>
-              <option value="nao">Não contribuinte: com ICMS no preço</option>
+              <option value="sim">Sim, contribuinte (tem IE)</option>
+              <option value="nao">Não contribuinte (prefeitura, órgão público, sem IE)</option>
             </select>
             <span className="mt-1 block text-xs text-texto-suave">
-              Não sai na proposta. Contribuinte: o ICMS (3%) sai do preço de cada item. Não contribuinte ou não informado: o ICMS fica.
+              Não sai na proposta. O ICMS fica no preço nos dois casos. Entrega fora de MT + não contribuinte: a MT paga o DIFAL e ele entra no preço.
               Fica guardado no cadastro do cliente.
             </span>
           </label>

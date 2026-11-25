@@ -28,13 +28,16 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - Preço = custo × multiplicador × (1 − desconto) ÷ (1 − encargos), arredondado para cima (o banco calcula).
 - Encargos "por dentro": PIS 0,65% + COFINS 3% + ICMS do item + IPI do item + despesas 10% + frete 10% (só CIF)
   + comissão do vendedor (padrão 2%) + **lucro 10% da nota**. Multiplicador 1 nos itens.
-- **ICMS por item (Victor, 25/11/2026)**: item **com IPI** → 13% com redução de 75% (= 3,25%); item **sem IPI**
-  (válvulas, tampas, anéis, arruelas, galvanizados) → 17% com redução de 83% (= 2,89%). `icms_venda_item`, migração 60.
+- **ICMS pela UF de entrega (Victor, 25/11/2026, "a parte certa pela lei"; % provisórios até o contador confirmar)**:
+  entrega **em MT** (ou sem UF) → por item: **com IPI** 13% − 75% (= 3,25%), **sem IPI** (válvulas, tampas, anéis,
+  arruelas, galvanizados) 17% − 83% (= 2,89%); entrega **fora de MT** → interestadual 12% − 75% (= 3%).
+  `icms_venda_item_uf`, migrações 60 e 61. Tudo em Mais → Impostos e custos.
 - **Frete e despesas editáveis por orçamento** (Victor, 25/11/2026): campos "Frete (% da nota)" e "Despesas da empresa
   (%)" em Cliente, entrega e condições; vazio = padrão 10%; 0 = remove. Frete só vale com CIF. Mudar recalcula os preços.
 - IPI de venda: conexões/tubos 3,25%; parafuso 6,5%; válvulas, tampas, anéis, arruelas e galvanizados sem IPI.
-- **Cliente contribuinte de ICMS → tira só o ICMS.** Não contribuinte ou não informado → mantém o ICMS.
-  **DIFAL não entra no preço.** O campo contribuinte não sai no PDF.
+- **Contribuinte de ICMS NÃO tira mais o ICMS do preço** (25/11/2026: a MT recolhe do mesmo jeito). **DIFAL volta ao
+  preço** só para cliente **não contribuinte com entrega fora de MT** (interna do destino − 12%; a MT paga). Contribuinte
+  "não informado" = sem DIFAL (a tela avisa quando é fora de MT). O campo contribuinte não sai no PDF.
 - **Nº da proposta**: campo no cabeçalho ("Nº da proposta (sai no PDF)"); vazio → número do sistema. A revisão
   (v2, "-R1") **não aparece** na proposta nem ao lado do número (Victor, 17/11/2026); o histórico fica na tela.
 - Card "Margem" do topo = quanto o preço está acima do custo (não é lucro). Lucro real = quadro "Resultado líquido".

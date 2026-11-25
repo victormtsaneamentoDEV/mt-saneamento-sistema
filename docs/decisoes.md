@@ -246,3 +246,9 @@ ICMS deixou de ser 3% fixo: com IPI 13% − 75% (3,25%), sem IPI 17% − 83% (2,
 mudados ou zerados em cada orçamento (`orcamentos.frete_pct`, `despesas_pct`; vazio = padrão). Orçamentos já feitos
 só mudam de preço quando alguém altera algo no cabeçalho (o banco recalcula). Migração 60.
 
+## 25/11/2026 — ICMS pela lei (UF de entrega, contribuinte, DIFAL)
+Revisão com o Victor: ICMS passa a depender da UF de entrega (MT: interna com benefício por item; fora: 12% − 75%);
+contribuinte não tira mais o ICMS do preço (a MT recolhe); DIFAL volta ao preço para não contribuinte fora de MT.
+Percentuais provisórios até o contador confirmar alíquota interna, benefício e regime especial. Migração 61.
+Orçamentos existentes só recalculam quando o cabeçalho é salvo.
+

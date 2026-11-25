@@ -7,7 +7,7 @@ import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { UFS } from "./ufs";
 
-const CAMPOS = ["pis", "cofins", "icms", "reducao_icms", "icms_sem_ipi", "reducao_icms_sem_ipi", "ipi", "ipi_parafuso", "frete_cif", "despesas", "meta_lucro", "icms_interestadual"] as const;
+const CAMPOS = ["pis", "cofins", "icms", "reducao_icms", "icms_sem_ipi", "reducao_icms_sem_ipi", "ipi", "ipi_parafuso", "frete_cif", "despesas", "meta_lucro", "icms_interestadual", "reducao_icms_interestadual"] as const;
 
 /** "0,65" (%) → 0.0065. Aceita "12", "3,25", "0,65". */
 function pct(v: FormDataEntryValue | null): number | null {

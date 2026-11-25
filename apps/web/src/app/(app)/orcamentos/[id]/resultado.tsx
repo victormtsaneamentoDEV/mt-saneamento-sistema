@@ -20,13 +20,15 @@ export function QuadroResultado({
   encargosNoPreco: boolean;
   contribuinte: boolean | null;
 }) {
-  const faltaContribuinte = contribuinte === null && encargosNoPreco;
+  // Só importa fora de MT: não contribuinte paga DIFAL (a MT recolhe e soma no preço).
+  const foraDeMt = !!uf && uf.trim().toUpperCase() !== "MT";
+  const faltaContribuinte = contribuinte === null && encargosNoPreco && foraDeMt;
   const cor = r.situacao === "prejuizo" ? "text-perigo" : r.situacao === "abaixo" ? "text-alerta" : "text-ok";
   return (
     <Cartao className="mb-4 p-4">
       {faltaContribuinte ? (
         <p className="mb-3 rounded-lg bg-alerta-fundo px-3 py-2 text-sm font-medium text-alerta">
-          Informe se o cliente é contribuinte de ICMS (em “Cliente, entrega e condições”). Se for, o ICMS sai do preço.
+          Entrega fora de MT: informe se o cliente é contribuinte de ICMS (em “Cliente, entrega e condições”). Se não for, a MT paga o DIFAL e ele entra no preço.
         </p>
       ) : null}
       <details>
@@ -66,11 +68,8 @@ export function QuadroResultado({
           </tbody>
         </table>
         <p className="mt-2 text-xs text-texto-suave">
-          {difal > 0
-            ? `DIFAL de ${pct(difal)}${uf ? ` (${uf})` : ""} somado nos preços.`
-            : contribuinte
-              ? "Cliente contribuinte de ICMS: sem ICMS no preço."
-              : "Cliente não contribuinte (ou não informado): ICMS no preço."}{" "}
+          {foraDeMt ? `Entrega em ${uf!.toUpperCase()}: ICMS interestadual.` : "Entrega em MT: ICMS interno."}{" "}
+          {difal > 0 ? `DIFAL de ${pct(difal)} (cliente não contribuinte) somado nos preços.` : ""}{" "}
           {encargosNoPreco
             ? "Impostos, frete, despesas e o lucro já estão somados nos preços."
             : "Impostos, frete e despesas NÃO estão somados nos preços (ligue no cabeçalho para somar)."}{" "}

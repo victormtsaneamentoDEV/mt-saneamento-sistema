@@ -89,27 +89,26 @@ describe("composição do preço de um item", () => {
   });
 });
 
-describe("cliente contribuinte de ICMS: sem ICMS", () => {
-  it("encargos 38,9% (sem os 3% de ICMS) e lucro continua 10%", () => {
-    const enc = 0.0065 + 0.03 + 0.0325 + 0.1 + 0.1 + 0.1 + 0.02;
-    const p = calcularPrecoItem({ custoComIpi: 6780, multiplicador: 1, aliquotaIpi: 0.0325, encargos: enc }).precoComIpi;
-    expect(p).toBe(11097);
-    const r = calcularResultadoLiquido([{ descricao: "CURVA", quantidade: 1, custoComIpi: 6780, precoComIpi: p }], { cif: true, difal: 0, comissao: 0.02, contribuinte: true }, ANTIGO);
-    expect(r.descontos.find((d) => d.rotulo === "ICMS")!.valor).toBe(0);
-    expect(r.percentual).toBeGreaterThanOrEqual(0.1);
-    expect(r.percentual).toBeLessThan(0.1001);
-    const k = composicaoItem({ descricao: "CURVA", custoComIpi: 6780, precoComIpi: p }, { cif: true, difal: 0, comissao: 0.02, contribuinte: true }, ANTIGO);
-    expect(k.percentual).toBeGreaterThanOrEqual(0.1);
+describe("cliente contribuinte de ICMS: o ICMS continua (a MT recolhe)", () => {
+  it("contribuinte em MT paga o mesmo ICMS que o não contribuinte", () => {
+    const itens = [{ descricao: "CURVA", quantidade: 1, custoComIpi: 500, precoComIpi: 1000 }];
+    const icms = (contribuinte: boolean | null) =>
+      calcularResultadoLiquido(itens, { cif: true, difal: 0, contribuinte, uf: "MT" }, C).descontos.find((d) => d.rotulo === "ICMS")!.valor;
+    expect(icms(true)).toBe(32.5);
+    expect(icms(false)).toBe(32.5);
+    expect(icms(null)).toBe(32.5);
   });
 });
 
 describe("ICMS por item (Victor, 25/11/2026)", () => {
-  it("com IPI 13% − 75% = 3,25%; sem IPI 17% − 83% = 2,89%; contribuinte sem ICMS", () => {
+  it("em MT: com IPI 13% − 75% = 3,25%; sem IPI 17% − 83% = 2,89%; fora de MT: 12% − 75% = 3%", () => {
     expect(icmsDoItem("CURVA-FLS C45FF.10 600", C)).toBeCloseTo(0.0325, 6);
     expect(icmsDoItem("PARAFUSO SEXTAVADO 20/90", C)).toBeCloseTo(0.0325, 6);
     expect(icmsDoItem("VÁLVULA GAVETA EURO 23 DN 150", C)).toBeCloseTo(0.0289, 6);
     expect(icmsDoItem("ANEL ABF DN 100", C)).toBeCloseTo(0.0289, 6);
-    expect(icmsDoItem("CURVA", C, true)).toBe(0);
+    expect(icmsDoItem("CURVA", C, "MT")).toBeCloseTo(0.0325, 6);
+    expect(icmsDoItem("CURVA", C, "SP")).toBeCloseTo(0.03, 6);
+    expect(icmsDoItem("VALVULA", C, "PE")).toBeCloseTo(0.03, 6);
   });
   it("resultado soma o ICMS de cada item", () => {
     const r = calcularResultadoLiquido(
