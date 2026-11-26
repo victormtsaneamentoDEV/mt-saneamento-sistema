@@ -82,7 +82,7 @@ export async function carregarPedido(compraId: number) {
   if (!c || (!rascunho && (!c.numero_pedido || !c.ano_pedido)) || !tab) return null;
   const tabela = await itensTabelaPam(tab.id);
   const dados: DadosPedido = {
-    numero: rascunho ? "RASCUNHO" : numeroPedido(c.numero_pedido!, c.ano_pedido!),
+    numero: c.numero_pedido && c.ano_pedido ? numeroPedido(c.numero_pedido, c.ano_pedido) : "RASCUNHO",
     data: new Date(c.criado_em),
     desconto: Number(c.desconto ?? cfg.desconto),
     condicoes: cfg.condicoes,

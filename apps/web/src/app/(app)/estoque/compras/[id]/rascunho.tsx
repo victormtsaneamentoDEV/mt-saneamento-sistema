@@ -19,7 +19,7 @@ export function ConfirmarRascunho({ compraId }: { compraId: number }) {
     <div className="mb-4 rounded-2xl border border-marca/40 bg-marca-suave p-3">
       <p className="text-sm font-semibold text-marca">Rascunho — ainda não foi pedido</p>
       <p className="mt-0.5 text-xs text-texto-suave">
-        Confira itens, quantidades e descontos (do pedido todo ou de cada item). Ao confirmar, ganha o número do pedido e passa a aparecer como “a caminho” no estoque.
+        Confira itens, quantidades e descontos (do pedido todo ou de cada item). Ao gerar o PDF/Excel o número do pedido já fica reservado; ao confirmar, passa a aparecer como “a caminho” no estoque.
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
         <button

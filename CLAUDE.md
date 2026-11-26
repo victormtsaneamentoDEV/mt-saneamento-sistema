@@ -130,7 +130,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   10% (PDF final da PAM, R$ 818.014,77).
 - **Pedido de compra em RASCUNHO** (Victor, 26/11/2026): status `RASCUNHO` (migrações 65–66) — não conta como a
   caminho, não tem número, não recebe; tela da compra mostra "Confirmar pedido" (ganha o nº e vira a caminho) e
-  "Descartar"; Excel/PDF saem como "RASCUNHO". **Desconto por item e do pedido todo** (migração 67):
+  "Descartar"; ao gerar o Excel/PDF do rascunho o **número do pedido já é reservado** (continua rascunho; confirmar
+  mantém o número). **Desconto por item e do pedido todo** (migração 67):
   `compra_itens.desconto` (vazio = o do pedido); `mudar_desconto_item` e `mudar_desconto_compra` (o do pedido todo
   tira o desconto próprio dos itens); valem em rascunho ou a caminho sem nada recebido. Excel mostra "DESCONTO POR
   ITEM" quando difere. O desconto quem decide é o Victor (negocia com o fornecedor).
