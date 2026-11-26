@@ -2,12 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { RotateCcw, Trash2 } from "lucide-react";
-import { composicaoItem, desmembrarIpi, formatarMultiplicador, OPCOES_DESCONTO, totalItem, type ConfigResultado, type OpcoesComposicao } from "@mt-saneamento/regras";
+import { bolsasDoItem, composicaoItem, desmembrarIpi, formatarMultiplicador, OPCOES_DESCONTO, totalItem, type ConfigResultado, type OpcoesComposicao } from "@mt-saneamento/regras";
 import { useAvisar, useConfirmar } from "@/components/feedback";
 import { Aviso, Botao, Cartao, cx } from "@/components/ui";
 import { moeda, qtd } from "@/lib/formato";
 import type { ItemOrcamento } from "@/lib/orcamentos";
-import { ajustarPrecoItem, atualizarItem, descontoParaTodos, voltarPrecoItem, entregaParaTodos, multiplicadorParaTodos, removerItem } from "../acoes";
+import { ajustarPrecoItem, alternarJunta, atualizarItem, descontoParaTodos, voltarPrecoItem, entregaParaTodos, multiplicadorParaTodos, removerItem } from "../acoes";
 import { plural } from "@/lib/plural";
 
 const br = (n: number) => String(n).replace(".", ",");
@@ -28,7 +28,23 @@ function SelectDesconto({ valor, onChange, className, id }: { valor: string; onC
 
 export type Composicao = OpcoesComposicao & { cfg: ConfigResultado };
 
-function LinhaItem({ i, editavel, n, composicao }: { i: ItemOrcamento; editavel: boolean; n: number; composicao: Composicao | null }) {
+function LinhaItem({
+  i,
+  editavel,
+  n,
+  composicao,
+  juntas,
+  paiN,
+}: {
+  i: ItemOrcamento;
+  editavel: boolean;
+  n: number;
+  composicao: Composicao | null;
+  /** Item com bolsa JGS: quais juntas travadas já estão no orçamento (null = sem a opção). */
+  juntas: { JTI: boolean; JTE: boolean } | null;
+  /** Linha de junta: número do item da bolsa. */
+  paiN: number | null;
+}) {
   const inicial = {
     quantidade: br(Number(i.quantidade)),
     multiplicador: formatarMultiplicador(Number(i.multiplicador)),
@@ -71,6 +87,8 @@ function LinhaItem({ i, editavel, n, composicao }: { i: ItemOrcamento; editavel:
           <span className="block text-sm font-medium leading-snug">{i.descricao}</span>
           <span className="block text-xs text-texto-suave">
             {[i.marca ?? (i.origem === "FABRICADO" ? "tubo fabricado" : i.origem.toLowerCase()), i.codigo_fornecedor && `cód. ${i.codigo_fornecedor}`, i.material, i.aplicacao.toLowerCase()].filter(Boolean).join(" · ")}
+            {paiN ? <span className="font-semibold text-marca"> · p/ item {paiN}</span> : null}
+            {juntas && (juntas.JTI || juntas.JTE) ? <span className="font-semibold text-marca"> · c/ {[juntas.JTI && "JTI", juntas.JTE && "JTE"].filter(Boolean).join(" e ")}</span> : null}
           </span>
           <span className="num block text-xs text-texto-suave">
             {qtd(Number(i.quantidade))} {i.unidade} × {moeda(preco)} · s/IPI {moeda(precoSemIpi)} · IPI {moeda(ipiUnitario)}
@@ -151,6 +169,31 @@ function LinhaItem({ i, editavel, n, composicao }: { i: ItemOrcamento; editavel:
             </p>
           ) : valorMudou ? (
             <p className="text-xs text-texto-suave">Margem sobre o custo: {((valorLido! / Number(i.custo_com_ipi) - 1) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</p>
+          ) : null}
+          {juntas ? (
+            // Junta travada por bolsa (Victor, 26/11/2026): marca e o sistema põe a junta do mesmo DN logo abaixo.
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-borda bg-superficie px-3 py-2 text-sm">
+              <span className="text-xs font-medium text-texto-suave">Juntas travadas (1 por bolsa):</span>
+              {(["JTI", "JTE"] as const).map((t) => (
+                <label key={t} className="flex items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    checked={juntas[t]}
+                    disabled={ocupado}
+                    onChange={(e) => {
+                      const marcar = e.target.checked;
+                      iniciar(async () => {
+                        const r = await alternarJunta(i.id, t, marcar);
+                        setErro(r.erro ?? null);
+                        if (r.ok) avisar(r.ok);
+                      });
+                    }}
+                    className="size-4 accent-marca"
+                  />
+                  {t === "JTI" ? "Interna (JTI)" : "Externa (JTE, DN 300+)"}
+                </label>
+              ))}
+            </div>
           ) : null}
           <label className="block text-xs font-medium">
             Descrição na proposta
@@ -256,7 +299,19 @@ export function ListaItens({
     <>
       <Cartao className="divide-y divide-borda">
         {itens.map((i, k) => (
-          <LinhaItem key={`${i.id}-${i.desconto}-${i.multiplicador}-${i.preco_com_ipi}-${i.quantidade}-${i.aplicacao}-${i.entrega}-${i.material}-${i.descricao}`} i={i} editavel={editavel} n={k + 1} composicao={composicao} />
+          <LinhaItem
+            key={`${i.id}-${i.desconto}-${i.multiplicador}-${i.preco_com_ipi}-${i.quantidade}-${i.aplicacao}-${i.entrega}-${i.material}-${i.descricao}`}
+            i={i}
+            editavel={editavel}
+            n={k + 1}
+            composicao={composicao}
+            juntas={
+              !i.junta_de_item_id && bolsasDoItem(i.descricao).length
+                ? { JTI: itens.some((j) => j.junta_de_item_id === i.id && j.junta_tipo === "JTI"), JTE: itens.some((j) => j.junta_de_item_id === i.id && j.junta_tipo === "JTE") }
+                : null
+            }
+            paiN={i.junta_de_item_id ? itens.findIndex((j) => j.id === i.junta_de_item_id) + 1 || null : null}
+          />
         ))}
       </Cartao>
       <datalist id="materiais">

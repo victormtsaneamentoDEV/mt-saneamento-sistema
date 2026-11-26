@@ -29,6 +29,12 @@ import {
   normalizarMultiplicador,
   resolverMultiplicador,
   ajustarParaTotal,
+  bolsasDoItem,
+  dnsDaDescricao,
+  ehJuntaPam,
+  NOME_JUNTA,
+  quantidadeJuntas,
+  type TipoJunta,
   multiplicadorParaPreco,
   totalAtual,
   type ItemAjuste,
@@ -609,6 +615,8 @@ export async function atualizarItem(d: {
     return {
       erro: "Não deu para salvar. Este orçamento talvez não possa mais ser alterado.",
     };
+  // Quantidade mudou: as juntas travadas do item acompanham.
+  if (qtd !== Number(it.quantidade)) await sincronizarJuntas(supabase, d.itemId);
   revalidatePath(`/orcamentos/${it.orcamento_id}`);
   return {};
 }
@@ -887,6 +895,125 @@ export async function voltarPrecoItem(itemId: number): Promise<{ erro?: string; 
   if (error || !data) return { erro: "Não deu para voltar. Este orçamento talvez não possa mais ser alterado." };
   revalidatePath(`/orcamentos/${it.orcamento_id}`);
   return { ok: `Item voltou ao valor de começo: ${Number(data.preco_com_ipi).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}.` };
+}
+
+/** Juntas que o item pede (DN e quantidade), pela descrição/DN do cadastro e a quantidade. */
+async function juntasPedidas(
+  supabase: Awaited<ReturnType<typeof clienteServidor>>,
+  it: { descricao: string; unidade: string; quantidade: number; produto_id: string | null },
+) {
+  let dnCad: number | null = null;
+  if (it.produto_id) {
+    const { data: p } = await supabase.from("produtos").select("dn").eq("id", it.produto_id).maybeSingle();
+    dnCad = p?.dn == null ? null : Number(p.dn);
+  }
+  return bolsasDoItem(it.descricao, dnCad).map((b) => ({ dn: b.dn, qtd: quantidadeJuntas(b, it.quantidade, it.unidade, it.descricao) }));
+}
+
+/** Acerta a quantidade das juntas travadas de um item (quando muda a quantidade do item). */
+async function sincronizarJuntas(supabase: Awaited<ReturnType<typeof clienteServidor>>, itemId: number) {
+  const { data: it } = await supabase.from("orcamento_itens").select("descricao, unidade, quantidade, produto_id").eq("id", itemId).maybeSingle();
+  if (!it) return;
+  const { data: filhas } = await supabase.from("orcamento_itens").select("id, descricao, quantidade").eq("junta_de_item_id", itemId);
+  if (!filhas?.length) return;
+  const pedidas = await juntasPedidas(supabase, { ...it, quantidade: Number(it.quantidade) });
+  for (const f of filhas) {
+    const dn = dnsDaDescricao(f.descricao)[0];
+    const q = pedidas.find((x) => x.dn === dn)?.qtd;
+    if (q && q !== Number(f.quantidade)) await supabase.from("orcamento_itens").update({ quantidade: q }).eq("id", f.id);
+  }
+}
+
+/**
+ * Junta travada interna (JTI) / externa (JTE) do item com bolsa (Victor, 26/11/2026): marcar cria uma linha por DN de
+ * bolsa (logo depois do item), com a junta da tabela PAM do mesmo DN e quantidade = peças × bolsas; desmarcar apaga.
+ */
+export async function alternarJunta(itemId: number, tipo: TipoJunta, marcar: boolean): Promise<{ erro?: string; ok?: string }> {
+  try {
+    await exigirVendas();
+  } catch (e) {
+    return { erro: (e as Error).message };
+  }
+  if (tipo !== "JTI" && tipo !== "JTE") return { erro: "Tipo de junta inválido." };
+  const supabase = await clienteServidor();
+  const { data: it } = await supabase
+    .from("orcamento_itens")
+    .select("id, orcamento_id, ordem, descricao, unidade, quantidade, produto_id, aplicacao, entrega, junta_de_item_id, orcamentos(multiplicador, modalidade_custo, atual, status)")
+    .eq("id", itemId)
+    .maybeSingle();
+  const orc = it?.orcamentos;
+  if (!it || !orc || !orc.atual || !["RASCUNHO", "ENVIADO"].includes(orc.status)) return { erro: "Este orçamento não pode mais ser alterado." };
+  if (it.junta_de_item_id) return { erro: "Esta linha já é uma junta." };
+  const nome = NOME_JUNTA[tipo];
+  if (!marcar) {
+    const { error } = await supabase.from("orcamento_itens").delete().eq("junta_de_item_id", itemId).eq("junta_tipo", tipo);
+    if (error) return { erro: "Não deu para tirar a junta. Tente de novo." };
+    await renumerarItens(supabase, it.orcamento_id);
+    revalidatePath(`/orcamentos/${it.orcamento_id}`);
+    return { ok: `${nome} retirada.` };
+  }
+  const { count } = await supabase.from("orcamento_itens").select("id", { count: "exact", head: true }).eq("junta_de_item_id", itemId).eq("junta_tipo", tipo);
+  if (count) return { ok: `${nome} já está no orçamento.` };
+  const pedidas = await juntasPedidas(supabase, { ...it, quantidade: Number(it.quantidade) });
+  if (!pedidas.length) return { erro: "Este item não tem bolsa JGS." };
+  // Junta da tabela PAM de cada DN.
+  const { data: tab } = await supabase
+    .from("precos_vigentes")
+    .select("codigo, descricao")
+    .eq("marca", "PAM")
+    .eq("modalidade", orc.modalidade_custo as "CIF" | "FOB")
+    .like("descricao", tipo === "JTI" ? "ANEL-DE-TRAVA-INTERN%" : "KIT-DE-TRAV-EXT%");
+  const faltam = pedidas.filter((p) => !(tab ?? []).some((t) => ehJuntaPam(tipo, t.descricao ?? "", p.dn)));
+  if (faltam.length)
+    return { erro: `A tabela PAM não tem ${tipo} DN ${faltam.map((f) => f.dn).join(", ")}${tipo === "JTE" ? " (a JTE só existe do DN 300 para cima)" : ""}.` };
+  // Abre espaço logo depois do item (e das juntas que ele já tem).
+  const { data: depois } = await supabase
+    .from("orcamento_itens")
+    .select("id, ordem, junta_de_item_id")
+    .eq("orcamento_id", it.orcamento_id)
+    .gt("ordem", it.ordem)
+    .order("ordem", { ascending: false });
+  const jaDele = (depois ?? []).filter((d) => d.junta_de_item_id === itemId).length;
+  const base = it.ordem + jaDele;
+  for (const d of depois ?? []) if (d.ordem > base) await supabase.from("orcamento_itens").update({ ordem: d.ordem + pedidas.length }).eq("id", d.id);
+  let k = 0;
+  for (const p of pedidas) {
+    const t = (tab ?? []).find((x) => ehJuntaPam(tipo, x.descricao ?? "", p.dn))!;
+    const c = await custoTabela(supabase, "PAM", orc.modalidade_custo, t.codigo!, it.aplicacao);
+    if (!c) return { erro: "Junta não encontrada na tabela vigente." };
+    const mult = resolverMultiplicador({ global: Number(orc.multiplicador) });
+    const preco = calcularPrecoItem({ custoComIpi: c.custo, multiplicador: mult, aliquotaIpi: c.ipi });
+    k++;
+    const { error } = await supabase.from("orcamento_itens").insert({
+      orcamento_id: it.orcamento_id,
+      ordem: base + k,
+      origem: "TABELA",
+      marca: "PAM",
+      codigo_fornecedor: t.codigo,
+      produto_id: null,
+      descricao: `${nome} DN ${p.dn}`,
+      material: tipo === "JTI" ? "BOR" : "FFD",
+      aplicacao: it.aplicacao,
+      unidade: "UN",
+      quantidade: p.qtd,
+      custo_com_ipi: c.custo,
+      aliquota_ipi: c.ipi,
+      multiplicador: mult,
+      preco_com_ipi: preco.precoComIpi,
+      entrega: it.entrega,
+      junta_de_item_id: itemId,
+      junta_tipo: tipo,
+    });
+    if (error) return { erro: "A junta não entrou. Tente de novo." };
+  }
+  revalidatePath(`/orcamentos/${it.orcamento_id}`);
+  return { ok: `${nome}: ${pedidas.map((p) => `${p.qtd} × DN ${p.dn}`).join(" + ")} no orçamento.` };
+}
+
+/** Renumera a ordem dos itens (1, 2, 3…) depois de tirar linhas. */
+async function renumerarItens(supabase: Awaited<ReturnType<typeof clienteServidor>>, orcId: number) {
+  const { data: rest } = await supabase.from("orcamento_itens").select("id, ordem").eq("orcamento_id", orcId).order("ordem");
+  for (const [i, r] of (rest ?? []).entries()) if (r.ordem !== i + 1) await supabase.from("orcamento_itens").update({ ordem: i + 1 }).eq("id", r.id);
 }
 
 export async function removerItem(itemId: number): Promise<{ erro?: string }> {

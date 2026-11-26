@@ -60,6 +60,14 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   comissão e DIFAL ficam pela lei; a sobra (nota − custo − impostos − comissão − DIFAL) é repartida: cheia → frete e
   despesas cheios, resto lucro; menor → os três encolhem na mesma proporção; negativa → frete/despesas 0, lucro
   negativo. `repartirSobra` em `resultado-liquido.ts` (quadro Resultado líquido, conta do item e prévias).
+- **Junta travada interna (JTI) / externa (JTE)** (Victor, 26/11/2026): item com bolsa JGS (curva, tê, cruzeta,
+  luva, redução, extremidade flange-bolsa, cap, tubo ponta-bolsa…) tem as caixas "Interna (JTI)" / "Externa (JTE)" ao
+  abrir o item. Marcar cria **linha separada** logo abaixo ("JUNTA TRAVADA INTERNA (JTI) DN 200", "p/ item N"), da
+  tabela PAM do mesmo DN (JTI = ANEL-DE-TRAVA-INTERN ATIEPDM[_BR]; JTE = KIT-DE-TRAV-EXT KIT_JTE, só DN 300+),
+  **1 por bolsa** × quantidade (curva 2, tê 2+1 da derivação, tê JGSF 2, redução PB 1, tubo PB 1 por barra de 6 m).
+  Mudar a quantidade do item acompanha; apagar o item apaga as juntas. `bolsasDoItem` (packages/regras/juntas.ts),
+  `alternarJunta`; `orcamento_itens.junta_de_item_id/junta_tipo` (migração 68, que também passou a copiar frete/
+  despesas do orçamento na nova versão).
 - Card "Margem" do topo = quanto o preço está acima do custo (não é lucro). Lucro real = quadro "Resultado líquido".
 - Item novo: **entrega padrão 15 dias** (vendedor muda). Material automático: anel/arruela/borracha **BOR**,
   parafuso **AÇO**, toco **FF**.
