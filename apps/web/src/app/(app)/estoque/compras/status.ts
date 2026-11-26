@@ -1,5 +1,6 @@
-export const NOME_STATUS = { PEDIDO: "A caminho", PARCIAL: "Chegou parte", RECEBIDA: "Recebida", CANCELADA: "Cancelada" } as const;
+export const NOME_STATUS = { RASCUNHO: "Rascunho", PEDIDO: "A caminho", PARCIAL: "Chegou parte", RECEBIDA: "Recebida", CANCELADA: "Cancelada" } as const;
 export const COR_STATUS = {
+  RASCUNHO: "bg-marca-suave text-marca",
   PEDIDO: "bg-alerta-fundo text-alerta",
   PARCIAL: "bg-alerta-fundo text-alerta",
   RECEBIDA: "bg-ok-fundo text-ok",

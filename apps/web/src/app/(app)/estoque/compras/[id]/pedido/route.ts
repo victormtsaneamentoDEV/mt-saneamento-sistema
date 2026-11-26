@@ -15,8 +15,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const id = Number((await params).id);
   const formato = new URL(req.url).searchParams.get("formato") === "pdf" ? "pdf" : "xlsx";
   const p = Number.isInteger(id) ? await carregarPedido(id) : null;
-  if (!p) return new NextResponse("Pedido não encontrado (a compra precisa ter número de pedido).", { status: 404 });
-  const nome = nomeArquivoPedido(p.compra.numero_pedido!, p.compra.ano_pedido!, formato);
+  if (!p) return new NextResponse("Pedido não encontrado (a compra precisa ser pedido PAM).", { status: 404 });
+  const nome = p.compra.numero_pedido
+    ? nomeArquivoPedido(p.compra.numero_pedido, p.compra.ano_pedido!, formato)
+    : `PEDIDO DE COMPRA - RASCUNHO ${p.compra.id} - SG.${formato}`;
   const corpo =
     formato === "pdf"
       ? await gerarPdfPedido({

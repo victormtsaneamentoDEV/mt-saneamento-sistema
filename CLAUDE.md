@@ -128,6 +128,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   bater"): campo "Desconto PAM (%)" no Pedido de compra PAM (padrão 9% da configuração, total ao vivo) e, no pedido
   já gerado e sem nada recebido, "Aplicar desconto" recalcula preços/Excel/PDF (migração 50). Pedido 032 ficou com
   10% (PDF final da PAM, R$ 818.014,77).
+- **Pedido de compra em RASCUNHO** (Victor, 26/11/2026): status `RASCUNHO` (migrações 65–66) — não conta como a
+  caminho, não tem número, não recebe; tela da compra mostra "Confirmar pedido" (ganha o nº e vira a caminho) e
+  "Descartar"; Excel/PDF saem como "RASCUNHO". **Desconto por item e do pedido todo** (migração 67):
+  `compra_itens.desconto` (vazio = o do pedido); `mudar_desconto_item` e `mudar_desconto_compra` (o do pedido todo
+  tira o desconto próprio dos itens); valem em rascunho ou a caminho sem nada recebido. Excel mostra "DESCONTO POR
+  ITEM" quando difere. O desconto quem decide é o Victor (negocia com o fornecedor).
 - **Corrigir saldo por marca** (Ajuste do produto; Admin/Gerente/Estoque; migração 52): digita o saldo certo de cada
   marca (ou inclui outra marca); o sistema lança a diferença como AJUSTE (+/−) com "Correção de saldo: motivo".
   Trocar marca = 0 numa e o saldo na outra. Nome, categoria, DN, PN, valor etc. seguem no mesmo Ajuste.

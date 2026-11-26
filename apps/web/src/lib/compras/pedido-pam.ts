@@ -22,6 +22,8 @@ export interface ItemTabelaPam {
 export interface LinhaPedido {
   codigo: string;
   quantidade: number;
+  /** Desconto próprio do item (Victor, 26/11/2026); vazio = desconto do pedido. */
+  desconto?: number | null;
 }
 
 export interface DadosPedido {
@@ -42,6 +44,7 @@ export interface LinhaCalculada {
   peso: number | null;
   tabela: number | null; // R$ c/ IPI da tabela
   precoUnit: number | null; // com desconto
+  desconto: number; // o deste item
   totalKg: number | null;
   totalR: number | null;
 }
@@ -49,7 +52,8 @@ export interface LinhaCalculada {
 export function calcularPedido(itens: LinhaPedido[], tabela: Map<string, ItemTabelaPam>, desconto: number) {
   const linhas: LinhaCalculada[] = itens.map((l, i) => {
     const t = tabela.get(l.codigo);
-    const preco = t?.comIpi == null ? null : t.comIpi - t.comIpi * desconto;
+    const d = l.desconto ?? desconto;
+    const preco = t?.comIpi == null ? null : t.comIpi - t.comIpi * d;
     return {
       item: i + 1,
       codigo: l.codigo,
@@ -58,6 +62,7 @@ export function calcularPedido(itens: LinhaPedido[], tabela: Map<string, ItemTab
       peso: t?.peso ?? null,
       tabela: t?.comIpi ?? null,
       precoUnit: preco,
+      desconto: d,
       totalKg: t?.peso == null ? null : t.peso * l.quantidade,
       totalR: preco == null ? null : preco * l.quantidade,
     };
@@ -139,7 +144,8 @@ export async function gerarExcelPedido(dados: DadosPedido, tabela: ItemTabelaPam
   s2 = s2.replace(/<c r="A2" s="(\d+)"><f ca="1">TODAY\(\)<\/f><v>\d+<\/v><\/c>/, `<c r="A2" s="$1"><v>${serialExcel(dados.data)}</v></c>`);
   s2 = s2.replace(/<c r="A3" s="(\d+)" t="s"><v>\d+<\/v><\/c>/, (_, s) => txt("A3", s, `PEDIDO DE COMPRA Nº ${dados.numero}`));
   const pct = `${Math.round(dados.desconto * 10000) / 100}`.replace(".", ",");
-  s2 = s2.replace(/<c r="K4" s="(\d+)" t="s"><v>\d+<\/v><\/c>/, (_, s) => txt("K4", s, `DESCONTO DE ${pct}%`));
+  const porItem = calc.linhas.some((l) => Math.abs(l.desconto - dados.desconto) > 1e-9);
+  s2 = s2.replace(/<c r="K4" s="(\d+)" t="s"><v>\d+<\/v><\/c>/, (_, s) => txt("K4", s, porItem ? "DESCONTO POR ITEM" : `DESCONTO DE ${pct}%`));
 
   // Linhas dos itens a partir da linha 5 do modelo.
   const modelo5 = s2.match(/<row r="5"[^>]*>[\s\S]*?<\/row>/)![0];
@@ -155,7 +161,7 @@ export async function gerarExcelPedido(dados: DadosPedido, tabela: ItemTabelaPam
   const linhasItens = calc.linhas
     .map((l) => {
       const r = 4 + l.item;
-      const k = l.tabela === null ? null : l.tabela * dados.desconto;
+      const k = l.tabela === null ? null : l.tabela * l.desconto;
       return (
         `<row r="${r}" spans="1:17" ht="15.6">` +
         num(`A${r}`, st2.A!, l.item) +
@@ -168,7 +174,7 @@ export async function gerarExcelPedido(dados: DadosPedido, tabela: ItemTabelaPam
         f(`H${r}`, st2.H!, `IFERROR(F${r}*D${r}," ")`, l.totalR) +
         `<c r="I${r}" s="${st2.I}"/>` +
         f(`J${r}`, st2.J!, procv(r, 14), l.tabela) +
-        f(`K${r}`, st2.K!, `J${r}*${dados.desconto}`, k) +
+        f(`K${r}`, st2.K!, `J${r}*${l.desconto}`, k) +
         f(`L${r}`, st2.L!, `J${r}-K${r}`, l.precoUnit) +
         f(`M${r}`, st2.M!, `L${r}*D${r}`, l.totalR) +
         f(`N${r}`, st2.N!, `J${r}*D${r}`, l.tabela === null ? null : l.tabela * l.quantidade) +

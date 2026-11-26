@@ -10,7 +10,7 @@ import { mudarDescontoCompra } from "../acoes";
  * Desconto do pedido PAM já gerado (nada recebido): muda a % e recalcula os preços, o Excel e o PDF. Mostra antes o
  * total que vai dar, para conferir com o valor que a PAM mandou (Victor, 19/11/2026).
  */
-export function DescontoPedido({ compraId, desconto, total }: { compraId: number; desconto: number; total: number }) {
+export function DescontoPedido({ compraId, desconto, total, cheio }: { compraId: number; desconto: number; total: number; cheio: number }) {
   const router = useRouter();
   const atual = Math.round(desconto * 10000) / 100;
   const [txt, setTxt] = useState(String(atual).replace(".", ","));
@@ -18,13 +18,14 @@ export function DescontoPedido({ compraId, desconto, total }: { compraId: number
   const [salvando, iniciar] = useTransition();
   const pct = Number(txt.replace(",", ".").trim());
   const ok = txt.trim() !== "" && Number.isFinite(pct) && pct >= 0 && pct < 50;
-  const previa = ok ? total * (1 - pct / 100) / (1 - desconto) : null;
+  // Prévia pelo valor cheio da tabela (os itens podem ter desconto próprio).
+  const previa = ok ? cheio * (1 - pct / 100) : null;
   const mudou = ok && Math.abs(pct - atual) > 1e-9;
   return (
     <div className="mb-4 rounded-2xl border border-borda bg-superficie p-3">
       <div className="flex flex-wrap items-end gap-3">
         <label className="block">
-          <span className="mb-1 block text-sm font-medium">Desconto PAM (%)</span>
+          <span className="mb-1 block text-sm font-medium">Desconto do pedido todo (%)</span>
           <input
             aria-label="Desconto PAM (%)"
             value={txt}
@@ -55,7 +56,7 @@ export function DescontoPedido({ compraId, desconto, total }: { compraId: number
           {salvando ? "Aplicando…" : "Aplicar desconto"}
         </button>
       </div>
-      <p className="mt-1.5 text-xs text-texto-suave">Mude a % até o total bater com o da PAM. Os preços dos itens, o Excel e o PDF seguem o desconto aplicado.</p>
+      <p className="mt-1.5 text-xs text-texto-suave">Vale para todos os itens (tira o desconto próprio de cada um). Para um item só, use o campo no item. O Excel e o PDF seguem os descontos aplicados.</p>
       {msg.erro ? <Aviso tipo="erro">{msg.erro}</Aviso> : null}
       {msg.ok ? <Aviso tipo="ok">{msg.ok}</Aviso> : null}
     </div>

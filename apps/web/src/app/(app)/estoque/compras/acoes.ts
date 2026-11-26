@@ -13,7 +13,7 @@ export interface ItemCompraNovo {
 }
 
 const erroBanco = (m: string) =>
-  /papel|Admin|nota fiscal|falta chegar|recebida ou cancelada|pelo menos|Nenhuma quantidade|não é desta/i.test(m)
+  /papel|Admin|nota fiscal|falta chegar|recebida ou cancelada|pelo menos|Nenhuma quantidade|não é desta|rascunho|Desconto|desconto/i.test(m)
     ? m.replace(/^.*?ERROR:\s*/i, "")
     : "Não foi possível gravar. Tente de novo.";
 
@@ -160,4 +160,31 @@ export async function precoPamDoProduto(produtoId: string): Promise<{ preco: num
   if (!p?.codigo_sap || !tab) return { preco: null, figura: "", sap: p?.codigo_sap ?? null };
   const { data: t } = await supabase.from("tabelas_preco_itens").select("preco_com_ipi, figura").eq("tabela_id", tab.id).eq("codigo", p.codigo_sap).maybeSingle();
   return { preco: t?.preco_com_ipi == null ? null : Number(t.preco_com_ipi), figura: t?.figura ?? "", sap: p.codigo_sap };
+}
+
+/** Rascunho → pedido "a caminho" com número (Victor, 26/11/2026: "coloque como rascunho para eu analisar e depois confirmar"). */
+export async function confirmarCompra(compraId: number): Promise<{ erro?: string; ok?: string }> {
+  const s = await exigirSessaoAtiva();
+  if (!fazPedidoPam(s.papel)) return { erro: "O pedido é confirmado por Admin, Gerente ou Vendas." };
+  const supabase = await clienteServidor();
+  const { data, error } = await supabase.rpc("confirmar_compra", { compra: compraId });
+  if (error) return { erro: erroBanco(error.message) };
+  revalidatePath(`/estoque/compras/${compraId}`);
+  revalidatePath("/estoque/compras");
+  revalidatePath("/estoque");
+  return { ok: data ? `Pedido confirmado: nº ${String(data).padStart(3, "0")}. Agora está a caminho.` : "Pedido confirmado. Agora está a caminho." };
+}
+
+/** Desconto de UM item do pedido (vazio = volta ao desconto do pedido). */
+export async function mudarDescontoItem(itemId: number, compraId: number, descontoPct: string): Promise<{ erro?: string; ok?: string }> {
+  const s = await exigirSessaoAtiva();
+  if (!fazPedidoPam(s.papel)) return { erro: "O desconto do pedido é mudado por Admin, Gerente ou Vendas." };
+  const t = String(descontoPct).replace("%", "").replace(",", ".").trim();
+  const pct = t === "" ? null : Number(t);
+  if (pct !== null && (!Number.isFinite(pct) || pct < 0 || pct >= 60)) return { erro: "Desconto de 0 a 59,99% (vazio = o do pedido)." };
+  const supabase = await clienteServidor();
+  const { data, error } = await supabase.rpc("mudar_desconto_item", { item: itemId, desconto: pct === null ? null : Math.round(pct * 1e6) / 1e8 });
+  if (error) return { erro: erroBanco(error.message) };
+  revalidatePath(`/estoque/compras/${compraId}`);
+  return { ok: `Desconto do item aplicado. Total do pedido: ${Number(data).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}.` };
 }

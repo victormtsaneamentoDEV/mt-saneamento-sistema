@@ -141,6 +141,7 @@ export type Database = {
         Row: {
           compra_id: number
           custo_com_ipi: number | null
+          desconto: number | null
           id: number
           marca_id: number
           ordem: number
@@ -151,6 +152,7 @@ export type Database = {
         Insert: {
           compra_id: number
           custo_com_ipi?: number | null
+          desconto?: number | null
           id?: never
           marca_id: number
           ordem: number
@@ -161,6 +163,7 @@ export type Database = {
         Update: {
           compra_id?: number
           custo_com_ipi?: number | null
+          desconto?: number | null
           id?: never
           marca_id?: number
           ordem?: number
@@ -2299,6 +2302,14 @@ export type Database = {
         Args: { compra: number; desconto: number }
         Returns: number
       }
+      mudar_desconto_item: {
+        Args: { item: number; desconto: number | null }
+        Returns: number
+      }
+      confirmar_compra: {
+        Args: { compra: number }
+        Returns: number | null
+      }
       mudar_etapa_pedido: {
         Args: {
           codigo_rastreio?: string
@@ -2444,7 +2455,7 @@ export type Database = {
         | "logistica"
         | "leitura"
       situacao_item_pedido: "PENDENTE" | "ESTOQUE" | "ENCOMENDAR" | "FABRICAR"
-      status_compra: "PEDIDO" | "PARCIAL" | "RECEBIDA" | "CANCELADA"
+      status_compra: "RASCUNHO" | "PEDIDO" | "PARCIAL" | "RECEBIDA" | "CANCELADA"
       status_inventario: "ABERTO" | "FINALIZADO" | "CANCELADO"
       status_orcamento:
         | "RASCUNHO"
@@ -2608,7 +2619,7 @@ export const Constants = {
         "leitura",
       ],
       situacao_item_pedido: ["PENDENTE", "ESTOQUE", "ENCOMENDAR", "FABRICAR"],
-      status_compra: ["PEDIDO", "PARCIAL", "RECEBIDA", "CANCELADA"],
+      status_compra: ["RASCUNHO", "PEDIDO", "PARCIAL", "RECEBIDA", "CANCELADA"],
       status_inventario: ["ABERTO", "FINALIZADO", "CANCELADO"],
       status_orcamento: [
         "RASCUNHO",

@@ -19,7 +19,7 @@ export default async function Compras() {
     .select("id, fornecedor, pedido_fornecedor, previsao, status, criado_em, numero_pedido, ano_pedido, compra_itens(quantidade, recebido)")
     .order("id", { ascending: false })
     .limit(100);
-  const abertas = (compras ?? []).filter((c) => c.status === "PEDIDO" || c.status === "PARCIAL");
+  const abertas = (compras ?? []).filter((c) => c.status === "RASCUNHO" || c.status === "PEDIDO" || c.status === "PARCIAL");
   const fechadas = (compras ?? []).filter((c) => c.status === "RECEBIDA" || c.status === "CANCELADA").slice(0, 30);
   const hoje = new Date().toISOString().slice(0, 10);
 

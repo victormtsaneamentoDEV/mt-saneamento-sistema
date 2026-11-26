@@ -11,6 +11,7 @@ import { nomeArquivoPedido, numeroPedido } from "@/lib/compras/dados-pedido";
 import { COR_STATUS, NOME_STATUS, dataBr } from "../status";
 import { DescontoPedido } from "./desconto";
 import { Receber } from "./receber";
+import { ConfirmarRascunho, DescontoItem } from "./rascunho";
 
 export const metadata: Metadata = { title: "Compra" };
 export const dynamic = "force-dynamic";
@@ -24,7 +25,7 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
     supabase.from("compras").select("*").eq("id", id).maybeSingle(),
     supabase
       .from("compra_itens")
-      .select("id, ordem, quantidade, recebido, custo_com_ipi, produtos(codigo, descricao, unidade), marcas(nome)")
+      .select("id, ordem, quantidade, recebido, custo_com_ipi, desconto, produtos(codigo, descricao, unidade), marcas(nome)")
       .eq("compra_id", id)
       .order("ordem"),
     supabase
@@ -38,6 +39,8 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
   const custo = veCusto(s.papel);
   const lista = itens ?? [];
   const total = lista.reduce((a, i) => a + (i.custo_com_ipi === null ? 0 : Number(i.custo_com_ipi) * Number(i.quantidade)), 0);
+  // Valor cheio de tabela (antes dos descontos), para a prévia do desconto do pedido todo.
+  const cheio = lista.reduce((a, i) => a + (i.custo_com_ipi === null ? 0 : (Number(i.custo_com_ipi) / (1 - Number(i.desconto ?? c?.desconto ?? 0))) * Number(i.quantidade)), 0);
   const notas = [...new Map((movs ?? []).map((m) => [m.documento, m.ocorrido_em])).entries()];
 
   return (
@@ -84,21 +87,22 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
         </dl>
       </Cartao>
 
-      {c.numero_pedido && c.desconto !== null && c.status === "PEDIDO" && fazPedidoPam(s.papel) && !lista.some((i) => Number(i.recebido) > 0) ? (
-        <DescontoPedido key={`${c.desconto}`} compraId={c.id} desconto={Number(c.desconto)} total={total} />
+      {c.status === "RASCUNHO" && fazPedidoPam(s.papel) ? <ConfirmarRascunho compraId={c.id} /> : null}
+      {c.desconto !== null && (c.status === "PEDIDO" || c.status === "RASCUNHO") && fazPedidoPam(s.papel) && !lista.some((i) => Number(i.recebido) > 0) ? (
+        <DescontoPedido key={`${c.desconto}-${total}`} compraId={c.id} desconto={Number(c.desconto)} total={total} cheio={cheio} />
       ) : null}
-      {c.numero_pedido && custo ? (
+      {(c.numero_pedido || (c.status === "RASCUNHO" && c.desconto !== null)) && custo ? (
         <div className="mb-4 grid grid-cols-2 gap-2">
           <a
             href={`/estoque/compras/${c.id}/pedido?formato=xlsx`}
-            download={nomeArquivoPedido(c.numero_pedido, c.ano_pedido!, "xlsx")}
+            download={c.numero_pedido ? nomeArquivoPedido(c.numero_pedido, c.ano_pedido!, "xlsx") : `PEDIDO DE COMPRA - RASCUNHO ${c.id} - SG.xlsx`}
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-marca px-3 text-sm font-semibold text-sobre-marca"
           >
             <FileSpreadsheet className="size-5" aria-hidden /> Baixar Excel
           </a>
           <a
             href={`/estoque/compras/${c.id}/pedido?formato=pdf`}
-            download={nomeArquivoPedido(c.numero_pedido, c.ano_pedido!, "pdf")}
+            download={c.numero_pedido ? nomeArquivoPedido(c.numero_pedido, c.ano_pedido!, "pdf") : `PEDIDO DE COMPRA - RASCUNHO ${c.id} - SG.pdf`}
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-borda-forte bg-superficie px-3 text-sm font-semibold"
           >
             <FileText className="size-5 text-marca" aria-hidden /> Baixar PDF
@@ -119,7 +123,11 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
                 <p className="text-xs text-texto-suave">
                   {i.produtos?.codigo} · {i.marcas?.nome}
                   {custo && i.custo_com_ipi !== null ? ` · ${moeda(i.custo_com_ipi)} un.` : ""}
+                  {custo && c.desconto !== null ? ` · desc. ${(Math.round(Number(i.desconto ?? c.desconto) * 1e6) / 1e4).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%${i.desconto !== null ? " (do item)" : ""}` : ""}
                 </p>
+                {c.desconto !== null && (c.status === "RASCUNHO" || c.status === "PEDIDO") && Number(i.recebido) === 0 && fazPedidoPam(s.papel) ? (
+                  <DescontoItem key={`${i.desconto}`} itemId={i.id} compraId={c.id} proprio={i.desconto === null ? null : Number(i.desconto)} doPedido={Number(c.desconto)} />
+                ) : null}
               </div>
               <div className="num shrink-0 text-right text-sm">
                 <p className="font-semibold">

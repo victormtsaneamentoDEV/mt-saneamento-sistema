@@ -72,19 +72,25 @@ export const nomeArquivoPedido = (numero: number, ano: number, ext: string) =>
 export async function carregarPedido(compraId: number) {
   const supabase = await clienteServidor();
   const [{ data: c }, { data: itens }, cfg, tab] = await Promise.all([
-    supabase.from("compras").select("id, numero_pedido, ano_pedido, desconto, criado_em").eq("id", compraId).maybeSingle(),
-    supabase.from("compra_itens").select("ordem, quantidade, produtos(codigo, codigo_sap)").eq("compra_id", compraId).order("ordem"),
+    supabase.from("compras").select("id, numero_pedido, ano_pedido, desconto, criado_em, status").eq("id", compraId).maybeSingle(),
+    supabase.from("compra_itens").select("ordem, quantidade, desconto, produtos(codigo, codigo_sap)").eq("compra_id", compraId).order("ordem"),
     configPedidoPam(),
     tabelaPamVigente(),
   ]);
-  if (!c?.numero_pedido || !c.ano_pedido || !tab) return null;
+  // Rascunho ainda não tem número: o arquivo sai como "RASCUNHO" para conferir (Victor, 26/11/2026).
+  const rascunho = c?.status === "RASCUNHO";
+  if (!c || (!rascunho && (!c.numero_pedido || !c.ano_pedido)) || !tab) return null;
   const tabela = await itensTabelaPam(tab.id);
   const dados: DadosPedido = {
-    numero: numeroPedido(c.numero_pedido, c.ano_pedido),
+    numero: rascunho ? "RASCUNHO" : numeroPedido(c.numero_pedido!, c.ano_pedido!),
     data: new Date(c.criado_em),
     desconto: Number(c.desconto ?? cfg.desconto),
     condicoes: cfg.condicoes,
-    itens: (itens ?? []).map((i) => ({ codigo: i.produtos?.codigo_sap ?? i.produtos?.codigo ?? "", quantidade: Number(i.quantidade) })),
+    itens: (itens ?? []).map((i) => ({
+      codigo: i.produtos?.codigo_sap ?? i.produtos?.codigo ?? "",
+      quantidade: Number(i.quantidade),
+      desconto: i.desconto === null ? null : Number(i.desconto),
+    })),
   };
   const calc = calcularPedido(dados.itens, new Map(tabela.map((t) => [t.codigo, t])), dados.desconto);
   return { compra: c, dados, tabela, calc };
