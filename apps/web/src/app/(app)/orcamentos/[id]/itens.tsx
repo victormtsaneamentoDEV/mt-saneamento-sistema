@@ -173,7 +173,7 @@ function LinhaItem({
           {juntas ? (
             // Junta travada por bolsa (Victor, 26/11/2026): marca e o sistema põe a junta do mesmo DN logo abaixo.
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-borda bg-superficie px-3 py-2 text-sm">
-              <span className="text-xs font-medium text-texto-suave">Juntas travadas (1 por bolsa):</span>
+              <span className="text-xs font-medium text-texto-suave">Juntas travadas no preço do item (1 por bolsa):</span>
               {(["JTI", "JTE"] as const).map((t) => (
                 <label key={t} className="flex items-center gap-1.5">
                   <input
@@ -307,7 +307,7 @@ export function ListaItens({
             composicao={composicao}
             juntas={
               !i.junta_de_item_id && bolsasDoItem(i.descricao).length
-                ? { JTI: itens.some((j) => j.junta_de_item_id === i.id && j.junta_tipo === "JTI"), JTE: itens.some((j) => j.junta_de_item_id === i.id && j.junta_tipo === "JTE") }
+                ? { JTI: i.custo_jti !== null, JTE: i.custo_jte !== null }
                 : null
             }
             paiN={i.junta_de_item_id ? itens.findIndex((j) => j.id === i.junta_de_item_id) + 1 || null : null}

@@ -771,6 +771,8 @@ export type Database = {
           multiplicador_antes_ajuste: number | null
           junta_de_item_id: number | null
           junta_tipo: string | null
+          custo_jti: number | null
+          custo_jte: number | null
           orcamento_id: number
           ordem: number
           origem: string
@@ -797,6 +799,8 @@ export type Database = {
           multiplicador_antes_ajuste?: number | null
           junta_de_item_id?: number | null
           junta_tipo?: string | null
+          custo_jti?: number | null
+          custo_jte?: number | null
           orcamento_id: number
           ordem: number
           origem: string
@@ -823,6 +827,8 @@ export type Database = {
           multiplicador_antes_ajuste?: number | null
           junta_de_item_id?: number | null
           junta_tipo?: string | null
+          custo_jti?: number | null
+          custo_jte?: number | null
           orcamento_id?: number
           ordem?: number
           origem?: string

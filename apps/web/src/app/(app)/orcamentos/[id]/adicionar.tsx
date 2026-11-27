@@ -187,7 +187,7 @@ export function AdicionarItem({ orcamentoId, modalidade }: { orcamentoId: number
 
       {((modo === "TABELA" && escolhido) || avulso) && temBolsa ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-borda px-3 py-2 text-sm">
-          <span className="text-xs font-medium text-texto-suave">Juntas travadas (1 por bolsa, mesmo DN):</span>
+          <span className="text-xs font-medium text-texto-suave">Juntas travadas no preço (1 por bolsa, mesmo DN):</span>
           {(["JTI", "JTE"] as const).map((t) => (
             <label key={t} className="flex items-center gap-1.5">
               <input type="checkbox" checked={juntas[t]} onChange={(e) => setJuntas({ ...juntas, [t]: e.target.checked })} className="size-4 accent-marca" />
