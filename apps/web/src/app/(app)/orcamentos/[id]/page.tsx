@@ -100,7 +100,13 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
         </div>
       ) : null}
 
-      <Cartao className="mb-4 grid grid-cols-3 gap-2 p-4 text-center">
+      {(orc.impostos_removidos ?? []).length ? (
+        // Aviso para ninguém mandar proposta sem imposto sem perceber (27/11/2026).
+        <div className="mb-3 rounded-xl border border-alerta/40 bg-alerta-fundo px-3 py-2 text-sm font-semibold text-alerta">
+          Sem {(orc.impostos_removidos ?? []).map((k) => (k === "IRPJ_CSLL" ? "IRPJ + CSLL" : k)).join(", ")} nesta proposta
+        </div>
+      ) : null}
+      <Cartao className="mb-4 grid grid-cols-2 gap-2 p-4 text-center sm:grid-cols-4">
         <div>
           <p className="text-xs text-texto-suave">Total (c/ IPI)</p>
           <TotalEditavel orcamentoId={orc.id} total={total} custo={Math.round(custoTotal * 100) / 100} editavel={editavel && itens.length > 0} editado={itens.some((i) => i.multiplicador_antes_ajuste !== null)} previa={{ itens: itensPrevia, opcoes: opcoesResultado, cfg: cfgResultado }} />
@@ -114,6 +120,13 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
           {/* Mesmas cores dos itens: negativa vermelho, abaixo de 30% amarelo, a partir de 30% verde. */}
           <p className={cx("num text-lg font-semibold", margemTotal === null ? "text-texto-suave" : margemTotal < 0 ? "text-perigo" : margemTotal < 30 ? "text-alerta" : "text-ok")}>
             {margemTotal === null ? "—" : `${margemTotal.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`}
+          </p>
+        </div>
+        <div>
+          <p className="text-xs text-texto-suave">Lucro líquido</p>
+          {/* Lucro de verdade (depois de impostos, frete, despesas e comissão) — o mesmo do quadro abaixo. */}
+          <p className={cx("num text-lg font-semibold", !itens.length ? "text-texto-suave" : resultado.situacao === "prejuizo" ? "text-perigo" : resultado.situacao === "abaixo" ? "text-alerta" : "text-ok")}>
+            {itens.length ? `${(resultado.percentual * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%` : "—"}
           </p>
         </div>
       </Cartao>
