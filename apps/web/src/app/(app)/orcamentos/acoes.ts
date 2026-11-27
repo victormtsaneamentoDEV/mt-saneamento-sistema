@@ -330,6 +330,8 @@ interface NovoItem {
   quantidade: string;
   /** Item avulso (fora das tabelas): descrição, unidade, custo com IPI e IPI digitados. */
   avulso?: { descricao: string; unidade: string; custo: string; ipi: string };
+  /** Juntas travadas marcadas no "Adicionar item" (item com bolsa JGS). */
+  juntas?: TipoJunta[];
 }
 
 /** Custo com IPI vigente de um item de tabela (água/esgoto) — sempre lido do banco, nunca do navegador. */
@@ -500,7 +502,7 @@ export async function adicionarItem(
     .order("ordem", { ascending: false })
     .limit(1)
     .maybeSingle();
-  const { error } = await supabase.from("orcamento_itens").insert({
+  const { data: novo, error } = await supabase.from("orcamento_itens").insert({
     orcamento_id: orc.id,
     ordem: (ult?.ordem ?? 0) + 1,
     origem: item.origem,
@@ -516,10 +518,17 @@ export async function adicionarItem(
     multiplicador: mult,
     preco_com_ipi: preco.precoComIpi,
     entrega: null,
-  });
-  if (error) return { erro: "O item não entrou. Tente de novo." };
+  }).select("id").single();
+  if (error || !novo) return { erro: "O item não entrou. Tente de novo." };
+  // Juntas travadas marcadas junto (Victor, 26/11/2026: "coloca no adicionar item").
+  const avisos = aviso ? [aviso] : [];
+  for (const t of [...new Set(n.juntas ?? [])]) {
+    const r = await alternarJunta(novo.id, t, true);
+    if (r.erro) avisos.push(`Item entrou, mas sem a ${t}: ${r.erro}`);
+    else if (r.ok) avisos.push(r.ok);
+  }
   revalidatePath(`/orcamentos/${orc.id}`);
-  return { aviso };
+  return { aviso: avisos.length ? avisos.join(" ") : undefined };
 }
 
 export async function atualizarItem(d: {

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Search } from "lucide-react";
 import { Aviso, Botao, Campo, Cartao, cx } from "@/components/ui";
 import { moeda } from "@/lib/formato";
+import { bolsasDoItem } from "@mt-saneamento/regras";
 import { adicionarItem, buscarItensOrcamento, type OpcaoItem } from "../acoes";
 import { ImportarPlanilha } from "./importar-planilha";
 import { MontarComIa } from "./montar-ia";
@@ -29,6 +30,8 @@ export function AdicionarItem({ orcamentoId, modalidade }: { orcamentoId: number
   const avulso = modo === "AVULSO";
   const [av, setAv] = useState({ descricao: "", unidade: "UN", custo: "", ipi: "3,25" });
   const [msg, setMsg] = useState<{ erro?: string; aviso?: string }>({});
+  // Juntas travadas por bolsa, marcadas já ao adicionar (como a aba de vedação do tubo fabricado).
+  const [juntas, setJuntas] = useState({ JTI: false, JTE: false });
   const [ocupado, iniciar] = useTransition();
   const qtdRef = useRef<HTMLInputElement>(null);
 
@@ -56,16 +59,20 @@ export function AdicionarItem({ orcamentoId, modalidade }: { orcamentoId: number
         aplicacao,
         quantidade,
         avulso: avulso ? av : undefined,
+        juntas: temBolsa ? (["JTI", "JTE"] as const).filter((t) => juntas[t]) : [],
       });
       setMsg(r);
       if (!r.erro) {
         setEscolhido(null);
         setQuantidade("");
         setAv({ descricao: "", unidade: "UN", custo: "", ipi: "3,25" });
+        setJuntas({ JTI: false, JTE: false });
       }
     });
   }
 
+  const descricaoAtual = avulso ? av.descricao : (escolhido?.descricao ?? "");
+  const temBolsa = descricaoAtual.trim() !== "" && bolsasDoItem(descricaoAtual).length > 0;
   const custo = escolhido ? (aplicacao === "ESGOTO" && escolhido.custoEsgoto !== null ? escolhido.custoEsgoto : escolhido.custoAgua) : null;
 
   return (
@@ -178,6 +185,17 @@ export function AdicionarItem({ orcamentoId, modalidade }: { orcamentoId: number
         </div>
       ) : null}
 
+      {((modo === "TABELA" && escolhido) || avulso) && temBolsa ? (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-borda px-3 py-2 text-sm">
+          <span className="text-xs font-medium text-texto-suave">Juntas travadas (1 por bolsa, mesmo DN):</span>
+          {(["JTI", "JTE"] as const).map((t) => (
+            <label key={t} className="flex items-center gap-1.5">
+              <input type="checkbox" checked={juntas[t]} onChange={(e) => setJuntas({ ...juntas, [t]: e.target.checked })} className="size-4 accent-marca" />
+              {t === "JTI" ? "Interna (JTI)" : "Externa (JTE, DN 300+)"}
+            </label>
+          ))}
+        </div>
+      ) : null}
       {modo === "TABELA" || avulso ? (msg.erro ? <Aviso tipo="erro">{msg.erro}</Aviso> : null) : null}
       {msg.aviso ? <Aviso>{msg.aviso}</Aviso> : null}
       {(modo === "TABELA" && escolhido) || avulso ? (
