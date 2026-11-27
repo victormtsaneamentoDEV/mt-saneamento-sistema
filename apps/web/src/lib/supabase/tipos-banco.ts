@@ -878,6 +878,7 @@ export type Database = {
       }
       orcamentos: {
         Row: {
+          impostos_removidos: string[]
           atual: boolean
           atualizado_em: string
           celular: string | null
@@ -918,6 +919,7 @@ export type Database = {
           versao: number
         }
         Insert: {
+          impostos_removidos?: string[]
           atual?: boolean
           atualizado_em?: string
           celular?: string | null
@@ -958,6 +960,7 @@ export type Database = {
           versao?: number
         }
         Update: {
+          impostos_removidos?: string[]
           atual?: boolean
           atualizado_em?: string
           celular?: string | null

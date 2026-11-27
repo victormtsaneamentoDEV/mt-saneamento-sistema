@@ -204,6 +204,8 @@ export async function salvarCabecalho(
     }
   }
 
+  // Impostos tirados só desta proposta (Victor, 27/11/2026).
+  dados.impostos_removidos = ["PIS", "COFINS", "ICMS", "IRPJ_CSLL"].filter((k) => form.get(`tirar_${k}`) === "on");
   const { data: orc, error } = await supabase
     .from("orcamentos")
     .update(dados as unknown as AtualizaOrcamento)
@@ -758,7 +760,7 @@ export async function ajustarTotal(orcamentoId: number, valor: string): Promise<
   const ler = async (): Promise<ItemAjuste[] | null> => {
     const { data } = await supabase
       .from("orcamento_itens")
-      .select("id, quantidade, custo_com_ipi, multiplicador, desconto, encargos, multiplicador_antes_ajuste")
+      .select("id, quantidade, custo_com_ipi, multiplicador, desconto, encargos, multiplicador_antes_ajuste, custo_jti, custo_jte")
       .eq("orcamento_id", orcamentoId);
     for (const i of data ?? []) comeco.set(i.id, i.multiplicador_antes_ajuste === null ? Number(i.multiplicador) : Number(i.multiplicador_antes_ajuste));
     return (data ?? []).map((i) => ({
@@ -768,6 +770,7 @@ export async function ajustarTotal(orcamentoId: number, valor: string): Promise<
       multiplicador: Number(i.multiplicador),
       desconto: Number(i.desconto),
       encargos: Number(i.encargos),
+      extra: Number(i.custo_jti ?? 0) + Number(i.custo_jte ?? 0),
     }));
   };
   let itens = await ler();
@@ -852,7 +855,7 @@ export async function ajustarPrecoItem(itemId: number, valor: string): Promise<{
   for (let passada = 0; passada < 2; passada++) {
     const { data: it } = await supabase
       .from("orcamento_itens")
-      .select("orcamento_id, quantidade, custo_com_ipi, multiplicador, desconto, encargos, preco_com_ipi, multiplicador_antes_ajuste")
+      .select("orcamento_id, quantidade, custo_com_ipi, multiplicador, desconto, encargos, preco_com_ipi, multiplicador_antes_ajuste, custo_jti, custo_jte")
       .eq("id", itemId)
       .single();
     if (!it) return { erro: "Item não encontrado." };
@@ -861,7 +864,7 @@ export async function ajustarPrecoItem(itemId: number, valor: string): Promise<{
     if (alvo < Number(it.custo_com_ipi))
       return { erro: `Abaixo do custo (${Number(it.custo_com_ipi).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}).` };
     const m = multiplicadorParaPreco(
-      { id: itemId, quantidade: Number(it.quantidade), custoComIpi: Number(it.custo_com_ipi), multiplicador: Number(it.multiplicador), desconto: Number(it.desconto), encargos: Number(it.encargos) },
+      { id: itemId, quantidade: Number(it.quantidade), custoComIpi: Number(it.custo_com_ipi), multiplicador: Number(it.multiplicador), desconto: Number(it.desconto), encargos: Number(it.encargos), extra: Number(it.custo_jti ?? 0) + Number(it.custo_jte ?? 0) },
       alvo,
     );
     if (m === null || m > 10) return { erro: "Não deu para chegar nesse valor com o custo deste item." };
@@ -928,7 +931,6 @@ export async function alternarJunta(itemId: number, tipo: TipoJunta, marcar: boo
     const { error } = await supabase
       .from("orcamento_itens")
       .update({
-        custo_com_ipi: Math.round((Number(it.custo_com_ipi) - Number(atual)) * 1e4) / 1e4,
         ...(tipo === "JTI" ? { custo_jti: null } : { custo_jte: null }),
         descricao: it.descricao.replace(sufixo, ""),
       })
@@ -967,7 +969,7 @@ export async function alternarJunta(itemId: number, tipo: TipoJunta, marcar: boo
   const { error } = await supabase
     .from("orcamento_itens")
     .update({
-      custo_com_ipi: Math.round((Number(it.custo_com_ipi) + porUnidade) * 1e4) / 1e4,
+      // Só o valor da junta, sem impostos/encargos em cima (Victor, 27/11/2026): o banco soma direto no preço.
       ...(tipo === "JTI" ? { custo_jti: porUnidade } : { custo_jte: porUnidade }),
       descricao: it.descricao.includes(sufixo) ? it.descricao : it.descricao + sufixo,
     })
@@ -975,7 +977,7 @@ export async function alternarJunta(itemId: number, tipo: TipoJunta, marcar: boo
   if (error) return { erro: "Não deu para pôr a junta. Tente de novo." };
   revalidatePath(`/orcamentos/${it.orcamento_id}`);
   const q = bolsas.map((b) => `${b.porPeca} × DN ${b.dn}`).join(" + ");
-  return { ok: `${tipo} somada no preço do item (${q} por ${tuboMetro ? "barra" : "peça"}; +${porUnidade.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} de custo por ${it.unidade}).` };
+  return { ok: `${tipo} somada no preço do item (${q} por ${tuboMetro ? "barra" : "peça"}; +${porUnidade.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} por ${it.unidade}, sem impostos em cima).` };
 }
 
 

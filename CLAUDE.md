@@ -37,10 +37,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   entra no denominador sobre P (migração 70) e como linha no Resultado líquido; o lucro de 10% fica depois do IR
   (curva C45 JGS DN 200: R$ 620 → R$ 654). **Todo imposto/percentual em Mais → Impostos e custos tem chave
   liga/desliga ao lado**: desligado = 0 na conta e o número fica em `guardados` para religar.
-- **ICMS pela UF de entrega (Victor, 25/11/2026, "a parte certa pela lei"; % provisórios até o contador confirmar)**:
-  entrega **em MT** (ou sem UF) → por item: **com IPI** 12% − 75% (= 3%; Victor corrigiu os 13%), **sem IPI** (válvulas, tampas, anéis,
-  arruelas, galvanizados) 17% − 83% (= 2,89%); entrega **fora de MT** → interestadual 12% − 75% (= 3%).
-  `icms_venda_item_uf`, migrações 60, 61 e 62. Tudo em Mais → Impostos e custos.
+- **ICMS pela UF de entrega (Victor, 27/11/2026; antes 12%−75% / 17%−83%)**: entrega **em MT** (ou sem UF) → **17%
+  com redução de 85%** (= 2,55%) para todos os itens; entrega **fora de MT** → **12% com redução de 70%** (= 3,6%).
+  `icms_venda_item_uf`; valores em Mais → Impostos e custos (migração 71 atualizou a config).
+- **Tirar imposto de uma proposta** (Victor, 27/11/2026): em "Cliente, entrega e condições", caixas "Tirar imposto desta
+  proposta" (PIS, COFINS, ICMS, IRPJ + CSLL) → `orcamentos.impostos_removidos`; o gatilho zera esse imposto na conta
+  do preço e o Resultado líquido também (migração 71).
 - **Frete e despesas editáveis por orçamento** (Victor, 25/11/2026): campos "Frete (% da nota)" e "Despesas da empresa
   (%)" em Cliente, entrega e condições; vazio = padrão 10%; 0 = remove. Frete só vale com CIF. Mudar recalcula os preços.
 - IPI de venda: conexões/tubos 3,25%; parafuso 6,5%; válvulas, tampas, anéis, arruelas e galvanizados sem IPI.
@@ -67,10 +69,10 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   negativo. `repartirSobra` em `resultado-liquido.ts` (quadro Resultado líquido, conta do item e prévias).
 - **Junta travada interna (JTI) / externa (JTE)** (Victor, 26–27/11/2026): item com bolsa JGS (curva, tê, cruzeta,
   luva, redução, extremidade flange-bolsa, cap, tubo ponta-bolsa…) tem as caixas "Interna (JTI)" / "Externa (JTE)" no
-  **Adicionar item** e ao abrir o item. Marcar **soma o valor da junta no preço do item** (Victor, 27/11: não é linha
-  separada): custo da junta da tabela PAM do mesmo DN (JTI = ANEL-DE-TRAVA-INTERN ATIEPDM[_BR]; JTE = KIT-DE-TRAV-EXT
+  **Adicionar item** e ao abrir o item. Marcar **soma só o valor da junta no preço do item, sem impostos/encargos em cima** (Victor, 27/11: não é
+  linha separada; `preco_regra` = conta da peça + custo_jti + custo_jte, migração 71): custo da junta da tabela PAM do mesmo DN (JTI = ANEL-DE-TRAVA-INTERN ATIEPDM[_BR]; JTE = KIT-DE-TRAV-EXT
   KIT_JTE, só DN 300+) × bolsas da peça (curva 2, tê 2+1 da derivação, tê JGSF 2, redução PB 1) entra no custo de cada
-  unidade; tubo PB em metro = 1 junta por barra ÷ 6 m. Descrição ganha " C/ JTI". Desmarcar tira o mesmo valor
+  unidade (custo_com_ipi fica só o da peça); tubo PB em metro = 1 junta por barra ÷ 6 m. Descrição ganha " C/ JTI". Desmarcar tira
   (`orcamento_itens.custo_jti/custo_jte`, migração 69). `bolsasDoItem` (packages/regras/juntas.ts), `alternarJunta`.
   Migração 68 (colunas de linha separada, não usadas mais) também passou a copiar frete/despesas na nova versão.
 - Card "Margem" do topo = quanto o preço está acima do custo (não é lucro). Lucro real = quadro "Resultado líquido".

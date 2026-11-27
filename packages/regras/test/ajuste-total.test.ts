@@ -38,7 +38,7 @@ describe("ajustar o total do orçamento", () => {
 
 import { CONFIG_RESULTADO_PADRAO as CP, menorTotalComLucro, previaLucro } from "../src";
 // Testes da conta de 25/11 (sem IRPJ/CSLL); o IRPJ/CSLL tem testes próprios.
-const C = { ...CP, irpj_csll: 0 };
+const C = { ...CP, irpj_csll: 0, icms: 0.12, reducao_icms: 0.75, reducao_icms_sem_ipi: 0.83, reducao_icms_interestadual: 0.75 };
 describe("prévia do lucro ao editar o total", () => {
   const curva = [{ id: 1, descricao: "CURVA 45 JGS DN 200", quantidade: 1, custoComIpi: 373.8683, multiplicador: 1, desconto: 0, encargos: 0.3967444125, aliquotaIpi: 0.0325 }];
   const op = { cif: true, difal: 0, comissao: 0.02, uf: "MT" };
@@ -60,5 +60,13 @@ describe("editar o valor de um item", () => {
   it("acha o multiplicador que dá exatamente o preço digitado", () => {
     const i = { id: 1, quantidade: 3, custoComIpi: 551.7061, multiplicador: 1, desconto: 0.02, encargos: 0.3967444125 };
     for (const alvo of [759, 900, 551, 1200]) expect(precoAjuste(i, multiplicadorParaPreco(i, alvo)!)).toBe(alvo);
+  });
+});
+
+describe("junta (valor sem encargos) no preço", () => {
+  it("preço = conta da peça + valor da junta", () => {
+    const i = { id: 1, quantidade: 1, custoComIpi: 373.8683, multiplicador: 1, desconto: 0, encargos: 0.4, extra: 305.08 };
+    expect(precoAjuste(i, 1)).toBe(Math.ceil(373.8683 / 0.6 + 305.08));
+    expect(precoAjuste(i, multiplicadorParaPreco(i, 1000)!)).toBe(1000);
   });
 });

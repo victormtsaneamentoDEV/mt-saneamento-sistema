@@ -41,10 +41,10 @@ export interface ConfigResultado {
 export const CONFIG_RESULTADO_PADRAO: ConfigResultado = {
   pis: 0.0065,
   cofins: 0.03,
-  icms: 0.12,
-  reducao_icms: 0.75,
+  icms: 0.17,
+  reducao_icms: 0.85,
   icms_sem_ipi: 0.17,
-  reducao_icms_sem_ipi: 0.83,
+  reducao_icms_sem_ipi: 0.85,
   ipi: 0.0325,
   ipi_parafuso: 0.065,
   sem_ipi: ["VALVULA", "VÁLVULA", "REGISTRO", "TAMPA", "TAMPÃO", "TAMPAO", "ANEL", "ARRUELA", "GALVANIZ"],
@@ -52,7 +52,7 @@ export const CONFIG_RESULTADO_PADRAO: ConfigResultado = {
   despesas: 0.1,
   meta_lucro: 0.1,
   icms_interestadual: 0.12,
-  reducao_icms_interestadual: 0.75,
+  reducao_icms_interestadual: 0.7,
   irpj_csll: 0.0308,
 };
 
@@ -132,17 +132,18 @@ export interface ItemResultado {
 function contaItem(
   item: { descricao: string; custoComIpi: number; precoComIpi: number; aliquotaIpi?: number },
   cfg: ConfigResultado,
-  o: { contribuinte?: boolean | null; uf?: string | null },
+  o: { contribuinte?: boolean | null; uf?: string | null; removidos?: string[] | null },
 ) {
+  const fora = (x: string) => (o.removidos ?? []).includes(x);
   const ipiV = ipiDoItem(item.descricao, cfg);
   const nota = item.precoComIpi;
   const p = nota / (1 + ipiV);
   const ipi = nota - p;
-  const icms = icmsDoItem(item.descricao, cfg, o.uf) * p * (o.contribuinte === true ? 1 : 1 + ipiV);
-  const pis = cfg.pis * (p - icms);
-  const cofins = cfg.cofins * (p - icms);
+  const icms = fora("ICMS") ? 0 : icmsDoItem(item.descricao, cfg, o.uf) * p * (o.contribuinte === true ? 1 : 1 + ipiV);
+  const pis = fora("PIS") ? 0 : cfg.pis * (p - icms);
+  const cofins = fora("COFINS") ? 0 : cfg.cofins * (p - icms);
   const custo = item.custoComIpi / (1 + (item.aliquotaIpi ?? ipiV));
-  const irpj = (cfg.irpj_csll ?? 0) * p;
+  const irpj = fora("IRPJ_CSLL") ? 0 : (cfg.irpj_csll ?? 0) * p;
   return { nota, ipi, icms, pis, cofins, irpj, custo };
 }
 
@@ -182,7 +183,7 @@ export function repartirSobra(sobra: number, cheio: { frete: number; despesas: n
 
 export function calcularResultadoLiquido(
   itens: ItemResultado[],
-  opcoes: { cif: boolean; difal: number; comissao?: number; contribuinte?: boolean | null; uf?: string | null; fretePct?: number | null; despesasPct?: number | null },
+  opcoes: { cif: boolean; difal: number; comissao?: number; contribuinte?: boolean | null; uf?: string | null; fretePct?: number | null; despesasPct?: number | null; removidos?: string[] | null },
   cfg: ConfigResultado,
 ): Resultado {
   const fd = freteDespesas(cfg, opcoes);
@@ -246,6 +247,8 @@ export interface OpcoesComposicao {
   uf?: string | null;
   fretePct?: number | null;
   despesasPct?: number | null;
+  /** Impostos tirados deste orçamento (PIS, COFINS, ICMS, IRPJ_CSLL). */
+  removidos?: string[] | null;
 }
 
 /** Como o preço de UM item se divide: custo + impostos + frete + despesas + comissão + DIFAL + lucro (por unidade). */

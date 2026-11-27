@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { calcularPrecoItem, calcularResultadoLiquido, CONFIG_RESULTADO_PADRAO as CP, difalPara, icmsDoItem, ipiDoItem, lerConfigResultado } from "../src";
 // Testes da conta de 25/11 (sem IRPJ/CSLL); o IRPJ/CSLL tem testes próprios.
-const C = { ...CP, irpj_csll: 0 };
+const C = { ...CP, irpj_csll: 0, icms: 0.12, reducao_icms: 0.75, reducao_icms_sem_ipi: 0.83, reducao_icms_interestadual: 0.75 };
 
 
 const UF = { PE: 0.205, MT: 0.17, SP: 0.18, ES: 0.17 };
@@ -169,5 +169,20 @@ describe("IRPJ + CSLL do lucro presumido (DARFs, 27/11/2026)", () => {
   it("desligado (0) = conta antiga", () => {
     const r = calcularResultadoLiquido([{ descricao: "CURVA", quantidade: 1, custoComIpi: 373.8683, precoComIpi: 620, aliquotaIpi: 0.0325 }], { cif: true, difal: 0, comissao: 0.02, uf: "MT" }, { ...CP, irpj_csll: 0 });
     expect(r.percentual).toBeGreaterThanOrEqual(0.1);
+  });
+});
+
+describe("ICMS 17% − 85% em MT e 12% − 70% fora (Victor, 27/11/2026)", () => {
+  it("todos os itens em MT 2,55%; fora 3,6%", () => {
+    expect(icmsDoItem("CURVA C90 JGS DN 200", CP, "MT")).toBeCloseTo(0.0255, 6);
+    expect(icmsDoItem("VALVULA EURO 23 DN 100", CP, "MT")).toBeCloseTo(0.0255, 6);
+    expect(icmsDoItem("CURVA", CP, "SP")).toBeCloseTo(0.036, 6);
+  });
+  it("imposto tirado do orçamento some da conta", () => {
+    const itens = [{ descricao: "CURVA", quantidade: 1, custoComIpi: 500, precoComIpi: 1000, aliquotaIpi: 0.0325 }];
+    const r = calcularResultadoLiquido(itens, { cif: true, difal: 0, uf: "MT", removidos: ["ICMS", "IRPJ_CSLL"] }, CP);
+    expect(r.descontos.find((d) => d.rotulo === "ICMS")!.valor).toBe(0);
+    expect(r.descontos.find((d) => d.rotulo === "IRPJ + CSLL")!.valor).toBe(0);
+    expect(r.descontos.find((d) => d.rotulo === "PIS")!.valor).toBeGreaterThan(0);
   });
 });

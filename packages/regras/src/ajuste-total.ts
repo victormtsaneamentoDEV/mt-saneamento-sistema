@@ -14,6 +14,8 @@ export interface ItemAjuste {
   multiplicador: number;
   desconto: number;
   encargos: number;
+  /** Valor somado direto no preço, sem encargos (juntas JTI/JTE). */
+  extra?: number;
 }
 
 export interface ResultadoAjuste {
@@ -28,7 +30,7 @@ export interface ResultadoAjuste {
 
 /** Mesmo cálculo do banco: ceil(round(custo × multiplicador × (1 − desconto) ÷ (1 − encargos), 4)). */
 export function precoAjuste(i: ItemAjuste, multiplicador: number): number {
-  return arredondarParaCimaReais((i.custoComIpi * multiplicador * (1 - i.desconto)) / (1 - i.encargos));
+  return arredondarParaCimaReais((i.custoComIpi * multiplicador * (1 - i.desconto)) / (1 - i.encargos) + (i.extra ?? 0));
 }
 
 const oito = (m: number) => Math.round(m * 1e8) / 1e8;
@@ -44,7 +46,7 @@ export function multiplicadorParaPreco(i: ItemAjuste, alvo: number): number | nu
   const base = i.custoComIpi * (1 - i.desconto);
   if (!(base > 0) || alvo < 1) return null;
   // Logo acima de (alvo − 1): o arredondamento para cima leva para `alvo`.
-  let m = oito(((alvo - 1 + 0.001) * (1 - i.encargos)) / base);
+  let m = oito(((alvo - (i.extra ?? 0) - 1 + 0.001) * (1 - i.encargos)) / base);
   for (let k = 0; k < 5 && precoAjuste(i, m) < alvo; k++) m = oito(m + 1e-8 * 10 ** k);
   return m > 0 && precoAjuste(i, m) === alvo ? m : null;
 }

@@ -129,6 +129,24 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
               <span className="mt-1 block text-xs text-texto-suave">Vazio = padrão. 0 = sem despesas.</span>
             </label>
           </div>
+          {/* Tirar um imposto só desta proposta (Victor, 27/11/2026); o preço recalcula ao salvar. */}
+          <fieldset className="rounded-xl border border-borda px-3 py-2">
+            <legend className="px-1 text-sm font-medium">Tirar imposto desta proposta</legend>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+              {([
+                ["PIS", "PIS"],
+                ["COFINS", "COFINS"],
+                ["ICMS", "ICMS"],
+                ["IRPJ_CSLL", "IRPJ + CSLL"],
+              ] as const).map(([k, r]) => (
+                <label key={k} className="flex items-center gap-1.5">
+                  <input type="checkbox" name={`tirar_${k}`} defaultChecked={(orc.impostos_removidos ?? []).includes(k)} className="size-4 accent-marca" />
+                  {r}
+                </label>
+              ))}
+            </div>
+            <span className="mt-1 block text-xs text-texto-suave">Marcado = esse imposto não entra no preço nem no resultado deste orçamento.</span>
+          </fieldset>
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" name="encargos_no_preco" checked={encargos} onChange={(e) => setEncargos(e.target.checked)} className="mt-0.5 size-4" />
             <span>

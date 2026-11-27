@@ -63,7 +63,8 @@ function LinhaItem({
   const mudou = JSON.stringify(v) !== JSON.stringify(inicial);
   const preco = Number(i.preco_com_ipi);
   const { precoSemIpi, ipiUnitario } = desmembrarIpi(preco, Number(i.aliquota_ipi));
-  const margem = (preco / Number(i.custo_com_ipi) - 1) * 100;
+  const custoReal = Number(i.custo_com_ipi) + Number(i.custo_jti ?? 0) + Number(i.custo_jte ?? 0);
+  const margem = (preco / custoReal - 1) * 100;
   // "Editar valor" do item (Victor, 25/11/2026): digita o valor unitário c/ IPI; só o multiplicador muda.
   const [valor, setValor] = useState(preco.toLocaleString("pt-BR", { minimumFractionDigits: 2 }));
   const valorLido = (() => {
@@ -75,7 +76,7 @@ function LinhaItem({
   const valorMudou = valorLido !== null && valorLido !== preco;
   const contaNova =
     valorMudou && composicao
-      ? composicaoItem({ descricao: i.descricao, custoComIpi: Number(i.custo_com_ipi), precoComIpi: valorLido, aliquotaIpi: Number(i.aliquota_ipi) }, composicao, composicao.cfg)
+      ? composicaoItem({ descricao: i.descricao, custoComIpi: custoReal, precoComIpi: valorLido, aliquotaIpi: Number(i.aliquota_ipi) }, composicao, composicao.cfg)
       : null;
   const editado = i.multiplicador_antes_ajuste !== null;
 
@@ -124,7 +125,7 @@ function LinhaItem({
               disabled={!valorMudou || ocupado}
               onClick={async () => {
                 if (valorLido === null) return;
-                if (valorLido < Number(i.custo_com_ipi)) return setErro(`Abaixo do custo (${moeda(Number(i.custo_com_ipi))}).`);
+                if (valorLido < custoReal) return setErro(`Abaixo do custo (${moeda(custoReal)}).`);
                 const ok = await confirmar({
                   titulo: `Mudar o valor do item para ${moeda(valorLido)}?`,
                   texto: `Era ${moeda(preco)}. Só o multiplicador deste item muda; custo, desconto e impostos ficam.${contaNova ? ` Lucro líquido do item: ${(contaNova.percentual * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%.` : ""}`,
@@ -168,7 +169,7 @@ function LinhaItem({
               </span>
             </p>
           ) : valorMudou ? (
-            <p className="text-xs text-texto-suave">Margem sobre o custo: {((valorLido! / Number(i.custo_com_ipi) - 1) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</p>
+            <p className="text-xs text-texto-suave">Margem sobre o custo: {((valorLido! / custoReal - 1) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</p>
           ) : null}
           {juntas ? (
             // Junta travada por bolsa (Victor, 26/11/2026): marca e o sistema põe a junta do mesmo DN logo abaixo.
@@ -427,7 +428,7 @@ export function ListaItens({
 
 /** "custo + impostos + frete + despesas + comissão + lucro = preço" (por unidade). */
 function ContaItem({ i, c }: { i: ItemOrcamento; c: Composicao }) {
-  const k = composicaoItem({ descricao: i.descricao, custoComIpi: Number(i.custo_com_ipi), precoComIpi: Number(i.preco_com_ipi), aliquotaIpi: Number(i.aliquota_ipi) }, c, c.cfg);
+  const k = composicaoItem({ descricao: i.descricao, custoComIpi: Number(i.custo_com_ipi) + Number(i.custo_jti ?? 0) + Number(i.custo_jte ?? 0), precoComIpi: Number(i.preco_com_ipi), aliquotaIpi: Number(i.aliquota_ipi) }, c, c.cfg);
   const partes: Array<[string, number]> = [
     ["custo", k.custo],
     ["impostos", k.impostos],

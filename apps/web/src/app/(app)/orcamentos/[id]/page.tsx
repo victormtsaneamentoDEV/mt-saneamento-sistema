@@ -41,7 +41,9 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
   const editavel = dono && orc.atual && (orc.status === "RASCUNHO" || orc.status === "ENVIADO");
   const proposta = montarDadosPropostaSeguro(orc, itens, vendedor);
   const { total } = calcularLinhas(proposta.itens);
-  const custoTotal = itens.reduce((a, i) => a + Number(i.custo_com_ipi) * Number(i.quantidade), 0);
+  // Juntas JTI/JTE entram no custo pelo valor delas (são custo real da MT).
+  const juntasItem = (i: (typeof itens)[number]) => Number(i.custo_jti ?? 0) + Number(i.custo_jte ?? 0);
+  const custoTotal = itens.reduce((a, i) => a + (Number(i.custo_com_ipi) + juntasItem(i)) * Number(i.quantidade), 0);
   const registro = nomeRegistroOrcamento(orc.cliente_nome || "SEM CLIENTE", new Date(`${orc.emitido_em}T12:00:00Z`));
 
   const margemTotal = custoTotal > 0 ? ((total - custoTotal) / custoTotal) * 100 : null;
@@ -56,9 +58,10 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
     uf: orc.entrega_uf,
     fretePct: orc.frete_pct === null ? null : Number(orc.frete_pct),
     despesasPct: orc.despesas_pct === null ? null : Number(orc.despesas_pct),
+    removidos: orc.impostos_removidos ?? [],
   };
   const resultado = calcularResultadoLiquido(
-    itens.map((i) => ({ descricao: i.descricao, quantidade: Number(i.quantidade), custoComIpi: Number(i.custo_com_ipi), precoComIpi: Number(i.preco_com_ipi), aliquotaIpi: Number(i.aliquota_ipi) })),
+    itens.map((i) => ({ descricao: i.descricao, quantidade: Number(i.quantidade), custoComIpi: Number(i.custo_com_ipi) + juntasItem(i), precoComIpi: Number(i.preco_com_ipi), aliquotaIpi: Number(i.aliquota_ipi) })),
     opcoesResultado,
     cfgResultado,
   );
@@ -71,6 +74,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
     multiplicador: Number(i.multiplicador),
     desconto: Number(i.desconto),
     encargos: Number(i.encargos),
+    extra: juntasItem(i),
     aliquotaIpi: Number(i.aliquota_ipi),
   }));
   return (
@@ -146,6 +150,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
                 uf: orc.entrega_uf,
                 fretePct: orc.frete_pct === null ? null : Number(orc.frete_pct),
                 despesasPct: orc.despesas_pct === null ? null : Number(orc.despesas_pct),
+                removidos: orc.impostos_removidos ?? [],
                 cfg: cfgResultado,
               }
             : null
