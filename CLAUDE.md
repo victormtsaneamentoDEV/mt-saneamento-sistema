@@ -40,6 +40,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **ICMS pela UF de entrega (Victor, 27/11/2026; antes 12%−75% / 17%−83%)**: entrega **em MT** (ou sem UF) → **17%
   com redução de 85%** (= 2,55%) para todos os itens; entrega **fora de MT** → **12% com redução de 70%** (= 3,6%).
   `icms_venda_item_uf`; valores em Mais → Impostos e custos (migração 71 atualizou a config).
+- **Orçamentos já feitos não são recalculados em massa** (Victor, 27/11/2026: "os que estão feitos não mexe, apenas
+  nos novos"). Mudança de imposto/regra vale para orçamentos novos.
 - **Tirar imposto de uma proposta** (Victor, 27/11/2026): em "Cliente, entrega e condições", caixas "Tirar imposto desta
   proposta" (PIS, COFINS, ICMS, IRPJ + CSLL) → `orcamentos.impostos_removidos`; o gatilho zera esse imposto na conta
   do preço e o Resultado líquido também (migração 71).
