@@ -24,8 +24,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return { title: `Orçamento ${(await params).id}` };
 }
 
-export default async function Orcamento({ params }: { params: Promise<{ id: string }> }) {
+type Aba = "itens" | "cliente" | "resultado" | "versoes";
+
+export default async function Orcamento({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ aba?: string }> }) {
   const id = Number((await params).id);
+  const abaPedida = (await searchParams).aba;
+  const aba: Aba = abaPedida === "cliente" || abaPedida === "resultado" || abaPedida === "versoes" ? abaPedida : "itens";
   const s = await exigirSessaoAtiva();
   if (!veCusto(s.papel)) redirect("/");
   const dados = await carregarOrcamento(id);
@@ -84,8 +88,10 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
       </Titulo>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <span className={cx("rounded-full px-2.5 py-1 text-xs font-semibold", COR_STATUS[orc.status])}>{NOME_STATUS[orc.status]}</span>
-        <span className="truncate text-sm text-texto-suave">{registro}</span>
-        <span className="text-sm text-texto-suave">· {vendedor.nome}</span>
+        <span className="min-w-0 truncate text-sm text-texto-suave">
+          <b className="font-semibold text-texto">{orc.cliente_nome || registro}</b>
+          {[orc.entrega_cidade && `${orc.entrega_cidade}${orc.entrega_uf ? `/${orc.entrega_uf}` : ""}`, orc.frete?.split(",")[0], orc.condicao_pagamento, vendedor.nome].filter(Boolean).map((x) => ` · ${x}`).join("")}
+        </span>
       </div>
 
       {!dono && s.papel === "vendas" ? (
@@ -106,47 +112,60 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
           Sem {(orc.impostos_removidos ?? []).map((k) => (k === "IRPJ_CSLL" ? "IRPJ + CSLL" : k)).join(", ")} nesta proposta
         </div>
       ) : null}
-      <Cartao className="mb-4 grid grid-cols-2 gap-2 p-4 text-center sm:grid-cols-4">
-        <div>
+      {/* Topo enxuto (Victor, 27/11/2026): só Total e Lucro líquido; o resto na aba Resultado. */}
+      <div className="mb-3 grid grid-cols-2 gap-2">
+        <Cartao className="p-3">
           <p className="text-xs text-texto-suave">Total (c/ IPI)</p>
           <TotalEditavel orcamentoId={orc.id} total={total} custo={Math.round(custoTotal * 100) / 100} editavel={editavel && itens.length > 0} editado={itens.some((i) => i.multiplicador_antes_ajuste !== null)} previa={{ itens: itensPrevia, opcoes: opcoesResultado, cfg: cfgResultado }} />
-        </div>
-        <div>
-          <p className="text-xs text-texto-suave">Custo</p>
-          <p className="num text-lg font-semibold text-texto-suave">{moeda(Math.round(custoTotal * 100) / 100)}</p>
-        </div>
-        <div>
-          <p className="text-xs text-texto-suave">Margem</p>
-          {/* Mesmas cores dos itens: negativa vermelho, abaixo de 30% amarelo, a partir de 30% verde. */}
-          <p className={cx("num text-lg font-semibold", margemTotal === null ? "text-texto-suave" : margemTotal < 0 ? "text-perigo" : margemTotal < 30 ? "text-alerta" : "text-ok")}>
-            {margemTotal === null ? "—" : `${margemTotal.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`}
-          </p>
-        </div>
-        <div>
+        </Cartao>
+        <Cartao className="p-3 text-center">
           <p className="text-xs text-texto-suave">Lucro líquido</p>
-          {/* Lucro de verdade (depois de impostos, frete, despesas e comissão) — o mesmo do quadro abaixo. */}
-          <p className={cx("num text-lg font-semibold", !itens.length ? "text-texto-suave" : resultado.situacao === "prejuizo" ? "text-perigo" : resultado.situacao === "abaixo" ? "text-alerta" : "text-ok")}>
+          <p className={cx("num text-lg font-bold", !itens.length ? "text-texto-suave" : resultado.situacao === "prejuizo" ? "text-perigo" : resultado.situacao === "abaixo" ? "text-alerta" : "text-ok")}>
             {itens.length ? `${(resultado.percentual * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%` : "—"}
           </p>
+          <Link href={`/orcamentos/${orc.id}?aba=resultado`} className="text-xs font-medium text-marca">
+            Ver conta
+          </Link>
+        </Cartao>
+      </div>
+
+      <nav className="mb-3 flex gap-1 overflow-x-auto rounded-xl bg-superficie-2 p-1 text-sm" aria-label="Seções do orçamento">
+        {([
+          ["itens", `Itens (${itens.length})`],
+          ["cliente", "Cliente e condições"],
+          ["resultado", "Resultado"],
+          ["versoes", `Versões (${versoes.length})`],
+        ] as const).map(([k, r]) => (
+          <Link
+            key={k}
+            href={k === "itens" ? `/orcamentos/${orc.id}` : `/orcamentos/${orc.id}?aba=${k}`}
+            aria-current={aba === k ? "page" : undefined}
+            className={cx("flex-1 whitespace-nowrap rounded-lg px-3 py-2 text-center font-semibold", aba === k ? "bg-superficie shadow-sm" : "text-texto-suave")}
+          >
+            {r}
+          </Link>
+        ))}
+      </nav>
+
+      {aba === "resultado" ? (
+        <div className="mb-4 space-y-3">
+          <Cartao className="grid grid-cols-2 gap-2 p-3 text-center">
+            <div>
+              <p className="text-xs text-texto-suave">Custo</p>
+              <p className="num font-semibold">{moeda(Math.round(custoTotal * 100) / 100)}</p>
+            </div>
+            <div>
+              <p className="text-xs text-texto-suave">Margem sobre o custo</p>
+              <p className="num font-semibold">{margemTotal === null ? "—" : `${margemTotal.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`}</p>
+            </div>
+          </Cartao>
+          {itens.length ? <QuadroResultado r={resultado} difal={difal} uf={orc.entrega_uf} meta={cfgResultado.meta_lucro} encargosNoPreco={orc.encargos_no_preco} contribuinte={orc.cliente_contribuinte} /> : null}
         </div>
-      </Cartao>
+      ) : null}
 
-      {itens.length ? <QuadroResultado r={resultado} difal={difal} uf={orc.entrega_uf} meta={cfgResultado.meta_lucro} encargosNoPreco={orc.encargos_no_preco} contribuinte={orc.cliente_contribuinte} /> : null}
 
-      <AcoesOrcamento
-        id={orc.id}
-        status={orc.status}
-        atual={orc.atual}
-        podeEditar={dono}
-        nomeArquivo={nomeArquivo(proposta)}
-        celularCliente={orc.celular ?? orc.telefone ?? ""}
-        totalTexto={moeda(total)}
-        numeroTexto={numeroExibido(orc.numero, orc.numero_proposta)}
-        temItens={itens.length > 0}
-        pedido={pedido ? { id: pedido.id, numero: pedido.numero } : null}
-      />
-
-      <h2 className="mb-2 mt-6 font-semibold">Itens ({itens.length})</h2>
+      {aba === "itens" ? (
+        <>
       {editavel ? <AdicionarItem orcamentoId={orc.id} modalidade={orc.modalidade_custo} /> : null}
       <ListaItens
         itens={itens}
@@ -169,13 +188,13 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
             : null
         }
       />
+        </>
+      ) : null}
 
-      <h2 className="mb-2 mt-6 font-semibold">Cliente, entrega e condições</h2>
-      <Cabecalho orc={orc} editavel={editavel} />
+      {aba === "cliente" ? <Cabecalho orc={orc} editavel={editavel} /> : null}
 
-      {versoes.length > 1 ? (
+      {aba === "versoes" ? (
         <>
-          <h2 className="mb-2 mt-6 font-semibold">Versões</h2>
           <Cartao className="divide-y divide-borda">
             {versoes.map((v) => (
               <Link key={v.id} href={`/orcamentos/${v.id}`} className={cx("flex items-center justify-between px-4 py-2.5 text-sm hover:bg-superficie-2", v.id === orc.id && "font-semibold")}>
@@ -188,6 +207,33 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
             ))}
           </Cartao>
         </>
+      ) : null}
+
+      {/* Ações do orçamento (status, WhatsApp, nova versão…) no fim; PDF preso embaixo no celular (Victor, 27/11/2026). */}
+      <h2 className="mb-2 mt-6 font-semibold">Ações</h2>
+      <div>
+      <AcoesOrcamento
+        id={orc.id}
+        status={orc.status}
+        atual={orc.atual}
+        podeEditar={dono}
+        nomeArquivo={nomeArquivo(proposta)}
+        celularCliente={orc.celular ?? orc.telefone ?? ""}
+        totalTexto={moeda(total)}
+        numeroTexto={numeroExibido(orc.numero, orc.numero_proposta)}
+        temItens={itens.length > 0}
+        pedido={pedido ? { id: pedido.id, numero: pedido.numero } : null}
+      />
+      </div>
+      {itens.length ? (
+        <div className="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom,0px))] z-10 -mx-4 mt-4 grid grid-cols-2 gap-2 border-t border-borda bg-superficie/95 px-4 py-2 backdrop-blur md:hidden">
+          <a href={`/orcamentos/${orc.id}/pdf`} target="_blank" rel="noopener" className="flex min-h-11 items-center justify-center rounded-xl border border-borda bg-superficie text-sm font-semibold">
+            Ver PDF
+          </a>
+          <a href={`/orcamentos/${orc.id}/pdf`} download={nomeArquivo(proposta)} className="flex min-h-11 items-center justify-center rounded-xl bg-marca text-sm font-semibold text-sobre-marca">
+            Baixar PDF
+          </a>
+        </div>
       ) : null}
     </>
   );

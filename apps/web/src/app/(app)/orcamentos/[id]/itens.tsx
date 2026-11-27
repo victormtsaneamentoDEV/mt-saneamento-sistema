@@ -86,13 +86,28 @@ function LinhaItem({
         <span className="num mt-0.5 w-5 shrink-0 text-xs text-texto-suave">{n}</span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-medium leading-snug">{i.descricao}</span>
+          {/* Linha enxuta (Victor, 27/11/2026): descrição, qtd × preço e total; o resto ao tocar. */}
+          <span className="num block text-xs text-texto-suave">
+            {qtd(Number(i.quantidade))} {i.unidade} × {moeda(preco)}
+            {paiN ? <span className="font-semibold text-marca"> · p/ item {paiN}</span> : null}
+            {juntas && (juntas.JTI || juntas.JTE) ? (
+              <span className="ml-1 rounded bg-marca-suave px-1 text-[10.5px] font-bold text-marca">{[juntas.JTI && "JTI", juntas.JTE && "JTE"].filter(Boolean).join(" + ")}</span>
+            ) : null}
+            {Number(i.desconto) > 0 ? <span className="font-semibold text-alerta"> · −{pct(Number(i.desconto))}%</span> : null}
+          </span>
+        </span>
+        <span className="num text-sm font-bold">{moeda(totalItem(preco, Number(i.quantidade)))}</span>
+      </button>
+
+      {aberto ? (
+        <div className="mt-2 space-y-0.5 rounded-xl border border-dashed border-borda px-3 py-2">
           <span className="block text-xs text-texto-suave">
             {[i.marca ?? (i.origem === "FABRICADO" ? "tubo fabricado" : i.origem.toLowerCase()), i.codigo_fornecedor && `cód. ${i.codigo_fornecedor}`, i.material, i.aplicacao.toLowerCase()].filter(Boolean).join(" · ")}
             {paiN ? <span className="font-semibold text-marca"> · p/ item {paiN}</span> : null}
             {juntas && (juntas.JTI || juntas.JTE) ? <span className="font-semibold text-marca"> · c/ {[juntas.JTI && "JTI", juntas.JTE && "JTE"].filter(Boolean).join(" e ")}</span> : null}
           </span>
           <span className="num block text-xs text-texto-suave">
-            {qtd(Number(i.quantidade))} {i.unidade} × {moeda(preco)} · s/IPI {moeda(precoSemIpi)} · IPI {moeda(ipiUnitario)}
+            s/IPI {moeda(precoSemIpi)} · IPI {moeda(ipiUnitario)}
           </span>
           {composicao ? <ContaItem i={i} c={composicao} /> : null}
           <span className="num block text-xs">
@@ -103,9 +118,8 @@ function LinhaItem({
             </span>
             {i.entrega ? ` · entrega ${/^\d/.test(i.entrega) ? `${i.entrega} dias` : i.entrega.toLowerCase()}` : ""}
           </span>
-        </span>
-        <span className="num text-sm font-bold">{moeda(totalItem(preco, Number(i.quantidade)))}</span>
-      </button>
+        </div>
+      ) : null}
 
       {aberto && editavel ? (
         <div className="mt-3 space-y-2 rounded-xl bg-superficie-2 p-3">
@@ -329,6 +343,11 @@ export function ListaItens({
         <option value="30" />
       </datalist>
       {editavel ? (
+        // Ações em massa num menu (Victor, 27/11/2026: tela mais limpa).
+        <details className="mt-2 rounded-xl border border-borda bg-superficie px-3 py-2">
+          <summary className="cursor-pointer text-sm font-semibold text-marca">⋯ Ações em todos os itens</summary>
+          <div className="pb-1">
+      {true ? (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
           <span className="text-texto-suave">Entrega para todos:</span>
           <input value={entrega} onChange={(e) => setEntrega(e.target.value)} list="entregas" placeholder="dias ou IMEDIATO" className="min-h-9 w-36 rounded-lg border border-borda bg-superficie px-2" />
@@ -351,7 +370,7 @@ export function ListaItens({
           {erro ? <span className="text-perigo">{erro}</span> : null}
         </div>
       ) : null}
-      {editavel ? (
+      {true ? (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
           <label htmlFor="mult-todos" className="text-texto-suave">
             Multiplicador para todos:
@@ -399,7 +418,7 @@ export function ListaItens({
           </datalist>
         </div>
       ) : null}
-      {editavel ? (
+      {true ? (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
           <label htmlFor="desc-todos" className="text-texto-suave">
             Desconto para todos:
@@ -421,6 +440,9 @@ export function ListaItens({
           </button>
           <span className="text-xs text-texto-suave">cada item mantém o seu multiplicador</span>
         </div>
+      ) : null}
+          </div>
+        </details>
       ) : null}
     </>
   );

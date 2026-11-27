@@ -77,6 +77,10 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   unidade (custo_com_ipi fica só o da peça); tubo PB em metro = 1 junta por barra ÷ 6 m. Descrição ganha " C/ JTI". Desmarcar tira
   (`orcamento_itens.custo_jti/custo_jte`, migração 69). `bolsasDoItem` (packages/regras/juntas.ts), `alternarJunta`.
   Migração 68 (colunas de linha separada, não usadas mais) também passou a copiar frete/despesas na nova versão.
+- **Página do orçamento enxuta** (Victor, 27/11/2026, aprovou o exemplo): topo só com Total (Editar total) e Lucro
+  líquido ("Ver conta"); abas por `?aba=` — Itens (padrão), Cliente e condições, Resultado (custo, margem e quadro),
+  Versões; item mostra só descrição, qtd × preço e total (detalhes e edição ao tocar); ações em massa em "⋯ Ações
+  em todos os itens"; ações do orçamento no fim e Ver/Baixar PDF presos embaixo no celular.
 - Card "Margem" do topo = quanto o preço está acima do custo (não é lucro). Lucro real = quadro "Resultado líquido".
 - Item novo: **entrega padrão 15 dias** (vendedor muda). Material automático: anel/arruela/borracha **BOR**,
   parafuso **AÇO**, toco **FF**.
