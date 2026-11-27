@@ -32,6 +32,10 @@ export interface ConfigResultado {
   icms_interestadual: number;
   /** Redução do benefício na venda para fora de MT. */
   reducao_icms_interestadual: number;
+  /** IRPJ + CSLL do lucro presumido sobre a receita sem IPI (Victor, 27/11/2026, pelos DARFs: ≈ 3,08%). */
+  irpj_csll: number;
+  /** Itens desligados na tela (valor guardado para religar); desligado = 0 na conta. */
+  guardados?: Record<string, number>;
 }
 
 export const CONFIG_RESULTADO_PADRAO: ConfigResultado = {
@@ -49,6 +53,7 @@ export const CONFIG_RESULTADO_PADRAO: ConfigResultado = {
   meta_lucro: 0.1,
   icms_interestadual: 0.12,
   reducao_icms_interestadual: 0.75,
+  irpj_csll: 0.0308,
 };
 
 /** Junta a configuração salva com o padrão (campo faltando ou inválido usa o padrão). */
@@ -56,6 +61,10 @@ export function lerConfigResultado(valor: unknown): ConfigResultado {
   const v = (valor && typeof valor === "object" ? valor : {}) as Record<string, unknown>;
   const c = { ...CONFIG_RESULTADO_PADRAO };
   for (const k of Object.keys(c) as Array<keyof ConfigResultado>) {
+    if (k === "guardados") {
+      if (v.guardados && typeof v.guardados === "object") c.guardados = v.guardados as Record<string, number>;
+      continue;
+    }
     if (k === "sem_ipi") {
       if (Array.isArray(v.sem_ipi)) c.sem_ipi = v.sem_ipi.map(String).filter(Boolean);
     } else if (typeof v[k] === "number" && Number.isFinite(v[k]) && (v[k] as number) >= 0 && (v[k] as number) < 1) {
@@ -133,7 +142,8 @@ function contaItem(
   const pis = cfg.pis * (p - icms);
   const cofins = cfg.cofins * (p - icms);
   const custo = item.custoComIpi / (1 + (item.aliquotaIpi ?? ipiV));
-  return { nota, ipi, icms, pis, cofins, custo };
+  const irpj = (cfg.irpj_csll ?? 0) * p;
+  return { nota, ipi, icms, pis, cofins, irpj, custo };
 }
 
 export interface LinhaResultado {
@@ -177,7 +187,7 @@ export function calcularResultadoLiquido(
 ): Resultado {
   const fd = freteDespesas(cfg, opcoes);
   const foraDeMt = !!opcoes.uf && opcoes.uf.trim().toUpperCase() !== "MT";
-  const soma = { nota: 0, ipi: 0, icms: 0, pis: 0, cofins: 0, custo: 0 };
+  const soma = { nota: 0, ipi: 0, icms: 0, pis: 0, cofins: 0, irpj: 0, custo: 0 };
   for (const it of itens) {
     const c = contaItem(it, cfg, opcoes);
     for (const k of Object.keys(soma) as Array<keyof typeof soma>) soma[k] += c[k] * it.quantidade;
@@ -196,6 +206,7 @@ export function calcularResultadoLiquido(
         ? `fora de MT: ${pct(cfg.icms_interestadual)} − ${pct(cfg.reducao_icms_interestadual)} = ${pct(cfg.icms_interestadual * (1 - cfg.reducao_icms_interestadual))}`
         : `MT: com IPI ${pct(cfg.icms)} − ${pct(cfg.reducao_icms)} = ${pct(cfg.icms * (1 - cfg.reducao_icms))}; sem IPI ${pct(cfg.icms_sem_ipi)} − ${pct(cfg.reducao_icms_sem_ipi)} = ${pct(cfg.icms_sem_ipi * (1 - cfg.reducao_icms_sem_ipi))}`,
     },
+    { rotulo: "IRPJ + CSLL", valor: r2(soma.irpj), detalhe: `${pct(cfg.irpj_csll ?? 0)} sobre a mercadoria sem IPI (lucro presumido)` },
     { rotulo: "IPI destacado na nota", valor: ipi, detalhe: `${pct(cfg.ipi)} por fora (parafuso ${pct(cfg.ipi_parafuso)}; válvulas, tampas, anéis e galvanizados sem IPI) — o IPI da compra volta como crédito no custo` },
   ];
   const comissao = opcoes.comissao ? r2(nota * opcoes.comissao) : 0;
@@ -246,7 +257,7 @@ export function composicaoItem(
   const p = item.precoComIpi;
   const fd = freteDespesas(cfg, opcoes);
   const c = contaItem(item, cfg, opcoes);
-  const impostos = r2(c.ipi + c.icms + c.pis + c.cofins);
+  const impostos = r2(c.ipi + c.icms + c.pis + c.cofins + c.irpj);
   const comissao = r2(p * opcoes.comissao);
   const difal = r2(p * opcoes.difal);
   const custo = r2(c.custo);

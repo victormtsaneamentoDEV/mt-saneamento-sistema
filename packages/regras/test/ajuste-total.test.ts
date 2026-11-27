@@ -36,7 +36,9 @@ describe("ajustar o total do orçamento", () => {
   });
 });
 
-import { CONFIG_RESULTADO_PADRAO as C, menorTotalComLucro, previaLucro } from "../src";
+import { CONFIG_RESULTADO_PADRAO as CP, menorTotalComLucro, previaLucro } from "../src";
+// Testes da conta de 25/11 (sem IRPJ/CSLL); o IRPJ/CSLL tem testes próprios.
+const C = { ...CP, irpj_csll: 0 };
 describe("prévia do lucro ao editar o total", () => {
   const curva = [{ id: 1, descricao: "CURVA 45 JGS DN 200", quantidade: 1, custoComIpi: 373.8683, multiplicador: 1, desconto: 0, encargos: 0.3967444125, aliquotaIpi: 0.0325 }];
   const op = { cif: true, difal: 0, comissao: 0.02, uf: "MT" };

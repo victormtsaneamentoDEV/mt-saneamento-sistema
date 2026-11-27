@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { calcularPrecoItem, calcularResultadoLiquido, CONFIG_RESULTADO_PADRAO as C, difalPara, icmsDoItem, ipiDoItem, lerConfigResultado } from "../src";
+import { calcularPrecoItem, calcularResultadoLiquido, CONFIG_RESULTADO_PADRAO as CP, difalPara, icmsDoItem, ipiDoItem, lerConfigResultado } from "../src";
+// Testes da conta de 25/11 (sem IRPJ/CSLL); o IRPJ/CSLL tem testes próprios.
+const C = { ...CP, irpj_csll: 0 };
 
 
 const UF = { PE: 0.205, MT: 0.17, SP: 0.18, ES: 0.17 };
@@ -69,7 +71,7 @@ describe("resultado líquido", () => {
     expect(calcularResultadoLiquido([{ descricao: "X", quantidade: 1, custoComIpi: 650, precoComIpi: 1000 }], { cif: true, difal: 0 }, C).situacao).toBe("abaixo");
   });
   it("config salva incompleta usa o padrão", () => {
-    expect(lerConfigResultado({ frete_cif: 0.08, pis: "x" })).toEqual({ ...C, frete_cif: 0.08 });
+    expect(lerConfigResultado({ frete_cif: 0.08, pis: "x" })).toEqual({ ...CP, frete_cif: 0.08 });
   });
 });
 
@@ -155,5 +157,17 @@ describe("desconto sai de frete, despesas e lucro (Victor, 25/11/2026)", () => {
   it("no preço cheio nada é reduzido", () => {
     const r = calcularResultadoLiquido([{ descricao: "CURVA", quantidade: 1, custoComIpi: 373.8683, precoComIpi: 620, aliquotaIpi: 0.0325 }], { cif: true, difal: 0, comissao: 0.02, uf: "MT" }, C);
     expect(r.descontos.find((d) => d.rotulo === "Frete")!.detalhe).not.toContain("desconto");
+  });
+});
+
+describe("IRPJ + CSLL do lucro presumido (DARFs, 27/11/2026)", () => {
+  it("entra como linha e o lucro de 10% fica depois do IR", () => {
+    const r = calcularResultadoLiquido([{ descricao: "CURVA 45 JGS DN 200", quantidade: 1, custoComIpi: 373.8683, precoComIpi: 654, aliquotaIpi: 0.0325 }], { cif: true, difal: 0, comissao: 0.02, uf: "MT" }, CP);
+    expect(r.descontos.find((d) => d.rotulo === "IRPJ + CSLL")!.valor).toBeCloseTo(0.0308 * (654 / 1.0325), 1);
+    expect(r.percentual).toBeGreaterThanOrEqual(0.1);
+  });
+  it("desligado (0) = conta antiga", () => {
+    const r = calcularResultadoLiquido([{ descricao: "CURVA", quantidade: 1, custoComIpi: 373.8683, precoComIpi: 620, aliquotaIpi: 0.0325 }], { cif: true, difal: 0, comissao: 0.02, uf: "MT" }, { ...CP, irpj_csll: 0 });
+    expect(r.percentual).toBeGreaterThanOrEqual(0.1);
   });
 });

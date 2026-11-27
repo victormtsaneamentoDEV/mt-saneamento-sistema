@@ -7,7 +7,7 @@ import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { UFS } from "./ufs";
 
-const CAMPOS = ["pis", "cofins", "icms", "reducao_icms", "icms_sem_ipi", "reducao_icms_sem_ipi", "ipi", "ipi_parafuso", "frete_cif", "despesas", "meta_lucro", "icms_interestadual", "reducao_icms_interestadual"] as const;
+const CAMPOS = ["pis", "cofins", "icms", "reducao_icms", "icms_sem_ipi", "reducao_icms_sem_ipi", "ipi", "ipi_parafuso", "frete_cif", "despesas", "meta_lucro", "icms_interestadual", "reducao_icms_interestadual", "irpj_csll"] as const;
 
 /** "0,65" (%) → 0.0065. Aceita "12", "3,25", "0,65". */
 function pct(v: FormDataEntryValue | null): number | null {
@@ -21,11 +21,18 @@ export async function salvarImpostos(_: unknown, fd: FormData): Promise<{ erro?:
   const s = await exigirSessaoAtiva();
   if (s.papel !== "admin") return { erro: "Só o administrador muda os impostos." };
   const cfg: ConfigResultado = { ...CONFIG_RESULTADO_PADRAO };
+  // Chave liga/desliga ao lado de cada um (Victor, 27/11/2026): desligado = 0 na conta; o número fica guardado.
+  const guardados: Record<string, number> = {};
   for (const c of CAMPOS) {
     const v = pct(fd.get(c));
     if (v === null) return { erro: `Percentual inválido em "${c}". Use número, ex.: 3,25` };
-    cfg[c] = v;
+    if (fd.get(`liga_${c}`) === "on") cfg[c] = v;
+    else {
+      cfg[c] = 0;
+      guardados[c] = v;
+    }
   }
+  cfg.guardados = guardados;
   cfg.sem_ipi = String(fd.get("sem_ipi") ?? "")
     .split(/[\n,;]+/)
     .map((x) => x.trim().toUpperCase())

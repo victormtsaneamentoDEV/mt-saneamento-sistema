@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import type { ConfigResultado } from "@mt-saneamento/regras";
 import { Aviso, Botao } from "@/components/ui";
 import { salvarImpostos } from "./acoes";
@@ -16,6 +16,7 @@ const ROTULOS: Array<[keyof ConfigResultado, string, string?]> = [
   ["reducao_icms_interestadual", "Redução para fora de MT", "75 = paga só 25% dos 12%"],
   ["ipi", "IPI (conexões e tubos)"],
   ["ipi_parafuso", "IPI dos parafusos"],
+  ["irpj_csll", "IRPJ + CSLL (lucro presumido)", "≈ 3,08% da receita sem IPI (DARF 3º tri/2026)"],
   ["frete_cif", "Frete (só CIF)", "padrão; dá para mudar em cada orçamento"],
   ["despesas", "Despesas da empresa", "padrão; dá para mudar em cada orçamento"],
   ["meta_lucro", "Lucro líquido na nota", "somado no preço dos orçamentos novos; abaixo disso fica amarelo"],
@@ -30,11 +31,7 @@ export function FormImpostos({ cfg, uf, ufs, pode }: { cfg: ConfigResultado; uf:
     <form action={acao} className="space-y-5">
       <fieldset disabled={!pode} className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {ROTULOS.map(([k, r, dica]) => (
-          <label key={k} className="block text-sm font-medium">
-            {r} (%)
-            <input name={k} defaultValue={n(cfg[k] as number)} inputMode="decimal" className={campo} />
-            {dica ? <span className="mt-0.5 block text-xs font-normal text-texto-suave">{dica}</span> : null}
-          </label>
+          <CampoLiga key={k} k={k} rotulo={r} dica={dica} cfg={cfg} campo={campo} />
         ))}
       </fieldset>
       <fieldset disabled={!pode}>
@@ -64,5 +61,25 @@ export function FormImpostos({ cfg, uf, ufs, pode }: { cfg: ConfigResultado; uf:
       {estado.erro ? <Aviso tipo="erro">{estado.erro}</Aviso> : null}
       {estado.ok ? <Aviso tipo="ok">{estado.ok}</Aviso> : null}
     </form>
+  );
+}
+
+/** Percentual com chave liga/desliga ao lado (desligado = 0 na conta; o número fica guardado para religar). */
+function CampoLiga({ k, rotulo, dica, cfg, campo }: { k: keyof ConfigResultado; rotulo: string; dica?: string; cfg: ConfigResultado; campo: string }) {
+  const guardado = cfg.guardados?.[k];
+  const [ligado, setLigado] = useState(guardado === undefined);
+  const valor = guardado ?? (cfg[k] as number);
+  return (
+    <div className="block text-sm font-medium">
+      <div className="flex items-center justify-between gap-2">
+        <span>{rotulo} (%)</span>
+        <label className="flex items-center gap-1 text-xs font-normal text-texto-suave" title={ligado ? "Desligar (fica 0 na conta)" : "Ligar"}>
+          <input type="checkbox" name={`liga_${k}`} checked={ligado} onChange={(e) => setLigado(e.target.checked)} className="size-4 accent-marca" />
+          {ligado ? "ligado" : "desligado"}
+        </label>
+      </div>
+      <input name={k} defaultValue={n(valor)} inputMode="decimal" className={`${campo} ${ligado ? "" : "opacity-50 line-through"}`} />
+      {dica ? <span className="mt-0.5 block text-xs font-normal text-texto-suave">{dica}</span> : null}
+    </div>
   );
 }

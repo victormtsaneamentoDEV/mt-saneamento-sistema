@@ -32,6 +32,11 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   3% sobre (P − ICMS)** (cumulativo); frete, despesas, comissão (padrão 2%), **lucro 10%** e DIFAL = % da nota.
   P = custo sem IPI ÷ [1 − t·k − 3,65%·(1 − t·k) − (frete+despesas+comissão+lucro+DIFAL)·(1 + IPI)]. Crédito de ICMS
   das compras não entra (conservador). `encargos` guarda o equivalente (10 casas). Migração 63. Multiplicador 1.
+- **IRPJ + CSLL no preço** (Victor, 27/11/2026, pelos DARFs: PIS/COFINS cumulativo e crédito de IPI confirmados;
+  IRPJ 15% + 10% adicional sobre 8% e CSLL 9% sobre 12% ≈ **3,08% da receita sem IPI**): `irpj_csll` na config,
+  entra no denominador sobre P (migração 70) e como linha no Resultado líquido; o lucro de 10% fica depois do IR
+  (curva C45 JGS DN 200: R$ 620 → R$ 654). **Todo imposto/percentual em Mais → Impostos e custos tem chave
+  liga/desliga ao lado**: desligado = 0 na conta e o número fica em `guardados` para religar.
 - **ICMS pela UF de entrega (Victor, 25/11/2026, "a parte certa pela lei"; % provisórios até o contador confirmar)**:
   entrega **em MT** (ou sem UF) → por item: **com IPI** 12% − 75% (= 3%; Victor corrigiu os 13%), **sem IPI** (válvulas, tampas, anéis,
   arruelas, galvanizados) 17% − 83% (= 2,89%); entrega **fora de MT** → interestadual 12% − 75% (= 3%).
