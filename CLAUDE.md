@@ -103,6 +103,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   baixo tem 5 lugares). Lista com busca (nome, CNPJ, cidade), "Novo cliente" com o atalho "Consultar CNPJ na Receita"
   (copia o CNPJ e abre o site; tem captcha, não preenche sozinho), ficha com edição e "Novo orçamento para este
   cliente". CNPJ/CPF nunca duplica (índice único + conferência antes de gravar). Cadastra/altera: Admin/Gerente/Vendas.
+- **Contribuinte de ICMS pela IE** (30/11/2026): cliente com Inscrição Estadual preenchida foi marcado como
+  contribuinte; sem IE fica "não informado" (vendedor confirma no orçamento).
 - 19/11/2026: os 285 clientes antigos foram apagados (Victor) e entraram os 1.329 clientes do sistema antigo
   (arquivo CFO; só código C…, sem fornecedores F… nem o "CONSUMIDOR"). `codigo_legado` = código antigo (C00002…).
 
