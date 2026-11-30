@@ -197,6 +197,7 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   voltar a UN.) O "tubo água DN 50" da folha era DN 80 (Victor, 23/11/2026; corrigido). Tampões Koru PAM 600 (água, esgoto, sem descrição) na
   categoria TAMPÃO, **custo R$ 390** (Victor, 23/11/2026 — não trocar pelo da tabela PAM, R$ 678,62, se a tela sugerir).
 - Item sem PAM com preço da Angolini: custo = preço **sem IPI** da tabela Angolini mais nova (como no orçamento).
-- Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); demais 5.
+- Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); **demais 20** (Victor, 30/11/2026: os 719 que
+  estavam com 5 passaram a 20; `supabase/dados/2026-11-30d`). O padrão da coluna para produto novo ainda é 5.
 - Planilha de contagem do Leandro: aplicar diferenças só se não houve movimento depois da contagem; nunca
   aplicar linha de cadastro duplicado (corrigir o apelido); sem marca e saldo em 2 marcas → perguntar.
