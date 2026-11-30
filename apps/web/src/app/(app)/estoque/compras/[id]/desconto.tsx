@@ -22,7 +22,7 @@ export function DescontoPedido({ compraId, desconto, total, cheio }: { compraId:
   const previa = ok ? cheio * (1 - pct / 100) : null;
   const mudou = ok && Math.abs(pct - atual) > 1e-9;
   return (
-    <div className="mb-4 rounded-2xl border border-borda bg-superficie p-3">
+    <div className="mb-4 rounded-[10px] border border-borda bg-superficie p-3">
       <div className="flex flex-wrap items-end gap-3">
         <label className="block">
           <span className="mb-1 block text-sm font-medium">Desconto do pedido todo (%)</span>

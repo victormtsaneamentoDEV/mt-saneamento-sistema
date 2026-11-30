@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, Boxes, ClipboardList, FileBarChart, House, Menu, Search, Truck, Users, type LucideIcon } from "lucide-react";
-import { cx } from "./ui";
+import { cx, iniciais } from "./ui";
 
 interface Item {
   href: string;
@@ -33,10 +33,6 @@ export function ativo(caminho: string, href: string) {
   return caminho === href || caminho.startsWith(`${href}/`);
 }
 
-export function iniciais(nome: string): string {
-  const p = nome.trim().split(/\s+/).filter(Boolean);
-  return ((p[0]?.[0] ?? "") + (p.length > 1 ? p[p.length - 1]![0] : (p[0]?.[1] ?? ""))).toUpperCase();
-}
 
 function Selo({ n, className }: { n: number; className?: string }) {
   return (

@@ -212,7 +212,7 @@ function JanelaEnvio(p: {
     return () => d.removeEventListener("cancel", cancelar);
   }, [fechar]);
   return (
-    <dialog ref={ref} aria-labelledby="envio-titulo" className="janela m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-0 bg-superficie p-0 text-texto shadow-[var(--sombra)]">
+    <dialog ref={ref} aria-labelledby="envio-titulo" className="janela m-auto w-[calc(100%-2rem)] max-w-md rounded-[10px] border-0 bg-superficie p-0 text-texto shadow-[var(--sombra)]">
       <form
         noValidate
         className="space-y-3 p-5"

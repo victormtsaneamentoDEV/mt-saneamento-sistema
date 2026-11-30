@@ -64,7 +64,7 @@ export function ListaEstoque({
 }) {
   if (!itens.length) {
     return (
-      <p className="rounded-2xl border border-dashed border-borda p-8 text-center text-sm text-texto-suave">
+      <p className="rounded-[10px] border border-dashed border-borda p-8 text-center text-sm text-texto-suave">
         {marca ? `Nenhum produto com entrada ou saída na marca ${marca.nome} ainda.` : "Nada encontrado."}
       </p>
     );
@@ -72,7 +72,7 @@ export function ListaEstoque({
   return (
     <>
       <TabelaEstoque itens={itens} veCusto={veCusto} reservados={reservados} pedidos={pedidos} marca={marca} />
-      <ul className="divide-y divide-borda overflow-hidden rounded-2xl border border-borda bg-superficie md:hidden">
+      <ul className="divide-y divide-borda overflow-hidden rounded-[10px] border border-borda bg-superficie md:hidden">
         {itens.map((i) => (
           <li key={i.id}>
             <Link
@@ -162,7 +162,7 @@ function TabelaEstoque({
   const th = "px-3 py-3 text-xs font-semibold text-texto-suave";
   const td = "px-3 py-2.5 border-t border-borda";
   return (
-    <div className="hidden overflow-x-auto rounded-2xl border border-borda bg-superficie md:block">
+    <div className="hidden overflow-x-auto rounded-[10px] border border-borda bg-superficie md:block">
       <table className="w-full min-w-[900px] border-collapse text-sm">
         <thead>
           <tr className="text-left">

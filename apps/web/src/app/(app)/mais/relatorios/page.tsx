@@ -18,9 +18,10 @@ export default async function Relatorios() {
   const lista = RELATORIOS.filter((r) => podeRelatorio(r.tipo, s.papel));
   return (
     <>
-      <Titulo voltar="/mais">Relatórios</Titulo>
-      <p className="mb-4 text-sm text-texto-suave">Escolha o relatório e baixe em PDF (para imprimir ou enviar) ou Excel (para mexer nos números).</p>
-      <div className="space-y-3">
+      <Titulo voltar="/mais" subtitulo="Escolha o relatório e baixe em PDF (para imprimir ou enviar) ou Excel (para mexer nos números).">
+        Relatórios
+      </Titulo>
+      <div className="grid gap-3 lg:grid-cols-2">
         {lista.map((r) => (
           <CartaoRelatorio
             key={r.tipo}

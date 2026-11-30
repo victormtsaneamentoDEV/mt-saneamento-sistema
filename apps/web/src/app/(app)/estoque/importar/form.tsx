@@ -74,7 +74,7 @@ export function ImportarPlanilha() {
   return (
     <div className="space-y-4">
       <form action={acao} className="space-y-3" onSubmit={() => setResultado(null)}>
-        <label className="flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-borda bg-superficie p-4 text-center hover:border-marca">
+        <label className="flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-[10px] border-2 border-dashed border-borda bg-superficie p-4 text-center hover:border-marca">
           <Upload className="size-6 text-marca" aria-hidden />
           <span className="text-sm font-medium">{nome || "Escolher a planilha do estoque (.xlsx)"}</span>
           <span className="text-xs text-texto-suave">Código ou descrição, marca e quantidade contada. Custo é opcional.</span>
@@ -114,7 +114,7 @@ export function ImportarPlanilha() {
             <Aviso key={a}>{a}</Aviso>
           ))}
           {c.rejeitadas.length ? (
-            <details className="rounded-2xl border border-alerta/40 bg-alerta-fundo p-4 text-sm" open={c.rejeitadas.length <= 10}>
+            <details className="rounded-[10px] border border-alerta/40 bg-alerta-fundo p-4 text-sm" open={c.rejeitadas.length <= 10}>
               <summary className="cursor-pointer font-semibold text-alerta">
                 {plural(c.rejeitadas.length, "linha não entra", "linhas não entram")} (o resto pode ser gravado)
               </summary>
@@ -135,7 +135,7 @@ export function ImportarPlanilha() {
             <input type="checkbox" checked={soMuda} onChange={(e) => setSoMuda(e.target.checked)} className="size-4" />
             Mostrar só o que muda
           </label>
-          <div className="overflow-x-auto rounded-2xl border border-borda bg-superficie">
+          <div className="overflow-x-auto rounded-[10px] border border-borda bg-superficie">
             <table className="w-full min-w-[640px] border-collapse text-sm">
               <thead>
                 <tr className="text-left text-xs text-texto-suave">

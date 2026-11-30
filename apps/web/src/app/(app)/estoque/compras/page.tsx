@@ -79,7 +79,7 @@ export default async function Compras() {
       {fazPedidoPam(s.papel) ? (
         <Link
           href="/estoque/compras/pedido-pam"
-          className="mb-5 flex items-center gap-3 rounded-2xl border border-marca/40 bg-superficie p-4 hover:bg-superficie-2"
+          className="mb-5 flex items-center gap-3 rounded-[10px] border border-marca/40 bg-superficie p-4 hover:bg-superficie-2"
         >
           <FileSpreadsheet className="size-7 shrink-0 text-marca" aria-hidden />
           <span className="min-w-0 flex-1">

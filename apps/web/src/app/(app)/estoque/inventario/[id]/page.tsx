@@ -92,7 +92,7 @@ export default async function Inventario({
         {produtos.length ? (
           produtos.map((p) => <ContagemProduto key={p.id} inventarioId={id} produto={p} marcas={marcas ?? []} editavel={editavel} />)
         ) : (
-          <p className="rounded-2xl border border-dashed border-borda p-6 text-center text-sm text-texto-suave">
+          <p className="rounded-[10px] border border-dashed border-borda p-6 text-center text-sm text-texto-suave">
             Busque acima o primeiro produto que vai contar.
           </p>
         )}

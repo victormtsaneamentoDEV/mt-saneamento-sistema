@@ -1,11 +1,9 @@
-import { Suspense } from "react";
 import Link from "next/link";
-import { Search } from "lucide-react";
-import { Cartao, cx } from "@/components/ui";
-import { carregarInicio, type Grafico, type Numero, type Tom } from "@/lib/inicio";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { Cartao, Painel, cx } from "@/components/ui";
+import { carregarInicio, type Grafico, type MesInicio, type Numero, type Tom } from "@/lib/inicio";
 import { inteiro } from "@/lib/formato";
 import { exigirSessaoAtiva } from "@/lib/sessao";
-import { ResumoMes } from "./resumo-mes";
 import { SuaVezLista } from "./sua-vez-lista";
 
 export const dynamic = "force-dynamic";
@@ -48,18 +46,23 @@ function CartaoNumero({ n }: { n: Numero }) {
   );
 }
 
-function Painel({ titulo, extra, children }: { titulo: string; extra?: React.ReactNode; children: React.ReactNode }) {
-  const idTitulo = `t-${titulo.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+/** Setinha do mês (‹ Novembro de 2026 ›): muda os números "do mês" e o gráfico. */
+function SeletorMes({ m }: { m: MesInicio }) {
+  const seta = "inline-flex size-9 items-center justify-center rounded-full hover:bg-superficie-2";
   return (
-    <section aria-labelledby={idTitulo} className="min-w-0 rounded-[10px] border border-borda bg-superficie">
-      <div className="flex items-baseline justify-between gap-2 border-b border-borda px-4 py-4 md:px-[18px]">
-        <h2 id={idTitulo} className="text-[17px] font-semibold">
-          {titulo}
-        </h2>
-        {extra ? <span className="num text-[13px] text-texto-suave">{extra}</span> : null}
-      </div>
-      {children}
-    </section>
+    <nav aria-label="Mês do Início" className="flex items-center gap-1 rounded-full border border-borda bg-superficie px-1">
+      <Link href={`/?mes=${m.anterior}`} aria-label="Mês anterior" className={seta} scroll={false}>
+        <ChevronLeft className="size-4" aria-hidden />
+      </Link>
+      <span className="min-w-36 text-center text-sm font-semibold">{m.nome}</span>
+      {m.proximo ? (
+        <Link href={`/?mes=${m.proximo}`} aria-label="Próximo mês" className={seta} scroll={false}>
+          <ChevronRight className="size-4" aria-hidden />
+        </Link>
+      ) : (
+        <span className="size-9" aria-hidden />
+      )}
+    </nav>
   );
 }
 
@@ -116,7 +119,7 @@ function GraficoDias({ g }: { g: Grafico }) {
 export default async function Inicio({ searchParams }: { searchParams: Promise<{ mes?: string }> }) {
   const sp = await searchParams;
   const s = await exigirSessaoAtiva();
-  const d = await carregarInicio(s.papel, s.usuarioId);
+  const d = await carregarInicio(s.papel, s.usuarioId, sp.mes);
 
   return (
     <>
@@ -128,6 +131,7 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
             </h1>
             <p className="mt-1 text-texto-suave">{hoje()}</p>
           </div>
+          <SeletorMes m={d.mes} />
         </div>
 
         <Link
@@ -180,9 +184,6 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
         </div>
       </div>
 
-      <Suspense fallback={<div className="esqueleto mt-10 h-64" aria-label="Carregando o resumo do mês" />}>
-        <ResumoMes mes={sp.mes} papel={s.papel} />
-      </Suspense>
     </>
   );
 }

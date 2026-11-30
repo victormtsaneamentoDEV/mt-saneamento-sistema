@@ -102,7 +102,10 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **Início por setor** (Victor aprovou a prévia em 30/11/2026): `lib/inicio.ts` monta 4 números, pendências
   (`minhas_pendencias()` + resumos para gerente), gráfico do mês e atalhos conforme o papel; respeita o RLS (cartão
   que o papel não enxerga some, nunca zero falso). Visual: superfícies sólidas, **sem vidro/desfoque**; barra grafite
-  com menu em pílulas no computador. O "Resumo do mês" antigo fica abaixo.
+  com menu em pílulas no computador. **"Resumo do mês" removido** (Victor, 30/11/2026); no topo do Início fica a
+  setinha de mês (‹ Novembro de 2026 ›, `?mes=AAAA-MM`) que muda os números "do mês" e o gráfico.
+- **Mesmo visual nas outras abas** (Victor, 30/11/2026): `Titulo` com subtítulo, `Painel` (cabeçalho + contagem) e
+  `Pilula` de filtro em `components/ui.tsx`; cantos de 10 px; azul da marca = azul epóxi #1C4FA0.
 
 ## Clientes
 - **Aba Clientes** (`/clientes`): no menu do computador logo abaixo de Orçamentos; no celular em Mais (a barra de

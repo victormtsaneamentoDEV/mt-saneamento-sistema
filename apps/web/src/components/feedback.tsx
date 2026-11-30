@@ -88,7 +88,7 @@ export function Feedback({ children }: { children: ReactNode }) {
             key={t.id}
             role={t.tipo === "erro" ? "alert" : "status"}
             className={cx(
-              "toast-entra pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-2xl px-4 py-3 text-sm shadow-[var(--sombra)]",
+              "toast-entra pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-[10px] px-4 py-3 text-sm shadow-[var(--sombra)]",
               t.tipo === "erro" ? "border border-perigo/30 bg-perigo-fundo text-perigo" : "bg-toast text-sobre-toast",
             )}
           >
@@ -152,7 +152,7 @@ function Janela({ p, responder }: { p: PedidoConfirmacao; responder: (r: Respost
     <dialog
       ref={ref}
       aria-labelledby="janela-titulo"
-      className="janela m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-0 bg-superficie p-0 text-texto shadow-[var(--sombra)]"
+      className="janela m-auto w-[calc(100%-2rem)] max-w-md rounded-[10px] border-0 bg-superficie p-0 text-texto shadow-[var(--sombra)]"
       onClick={(e) => {
         if (e.target === ref.current) responder(false); // clique fora
       }}

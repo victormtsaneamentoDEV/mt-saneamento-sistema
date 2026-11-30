@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight, Plus, Users } from "lucide-react";
 import { formatarCnpj } from "@mt-saneamento/regras";
-import { Cartao, Titulo } from "@/components/ui";
+import { Painel, Titulo } from "@/components/ui";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 
@@ -44,11 +44,12 @@ export default async function Clientes({ searchParams }: { searchParams: Promise
       <Titulo
         acao={
           cadastra ? (
-            <Link href="/clientes/novo" className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-marca px-3 text-sm font-semibold text-sobre-marca">
+            <Link href="/clientes/novo" className="inline-flex min-h-10 items-center gap-1 rounded-lg bg-marca px-3.5 text-sm font-semibold text-sobre-marca hover:bg-marca-forte">
               <Plus className="size-4" aria-hidden /> Novo cliente
             </Link>
           ) : null
         }
+        subtitulo="Cadastro de clientes, CNPJ e contatos"
       >
         Clientes
       </Titulo>
@@ -60,15 +61,20 @@ export default async function Clientes({ searchParams }: { searchParams: Promise
           aria-label="Buscar cliente"
           className="min-h-11 min-w-0 flex-1 rounded-xl border border-borda bg-superficie px-3 text-sm"
         />
-        <button className="min-h-11 rounded-xl bg-marca px-4 text-sm font-semibold text-sobre-marca">Buscar</button>
+        <button className="min-h-11 rounded-lg bg-marca px-4 text-sm font-semibold text-sobre-marca hover:bg-marca-forte">Buscar</button>
       </form>
-      <p className="mb-2 text-sm text-texto-suave">
-        {total} {total === 1 ? "cliente" : "clientes"}
-        {q ? ` para “${q}”` : ""}
-      </p>
-      <Cartao className="divide-y divide-borda">
+      <Painel
+        titulo={q ? "Resultado da busca" : "Clientes cadastrados"}
+        extra={
+          <>
+            {total} {total === 1 ? "cliente" : "clientes"}
+            {q ? ` para “${q}”` : ""}
+          </>
+        }
+      >
+        <div className="divide-y divide-borda">
         {lista.map((c) => (
-          <Link key={c.id} href={`/clientes/${c.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-superficie-2">
+          <Link key={c.id} href={`/clientes/${c.id}`} className="flex items-center gap-3 px-4 py-3.5 hover:bg-superficie-2 md:px-[18px]">
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{c.razao_social}</p>
               <p className="truncate text-xs text-texto-suave">
@@ -91,7 +97,8 @@ export default async function Clientes({ searchParams }: { searchParams: Promise
             ) : null}
           </div>
         ) : null}
-      </Cartao>
+        </div>
+      </Painel>
       {total > POR_PAGINA ? (
         <nav className="mt-3 flex items-center justify-between text-sm" aria-label="Páginas">
           {pagina > 1 ? <Link href={link(pagina - 1)} className="font-medium text-marca">← Anteriores</Link> : <span />}
