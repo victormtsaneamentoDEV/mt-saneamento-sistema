@@ -94,7 +94,7 @@ export async function criarPedidoPam(d: {
   desconto: number;
 }): Promise<{ erro?: string; id?: number }> {
   const s = await exigirSessaoAtiva();
-  if (!fazPedidoPam(s.papel)) return { erro: "O pedido de compra PAM é feito por Admin, Gerente ou Vendas." };
+  if (!fazPedidoPam(s.papel)) return { erro: "O pedido de compra PAM é feito por Admin ou Gerente." };
   const itens = d.itens.filter((i) => i.quantidade > 0);
   if (!itens.length) return { erro: "Coloque a quantidade em pelo menos um item." };
   if (d.previsao && !/^\d{4}-\d{2}-\d{2}$/.test(d.previsao)) return { erro: "Previsão de chegada inválida." };
@@ -139,7 +139,7 @@ export async function criarPedidoPam(d: {
 /** Pedido PAM já gerado (nada recebido): troca o desconto e recalcula os preços, para bater com o que a PAM mandou. */
 export async function mudarDescontoCompra(compraId: number, descontoPct: string): Promise<{ erro?: string; ok?: string }> {
   const s = await exigirSessaoAtiva();
-  if (!fazPedidoPam(s.papel)) return { erro: "O desconto do pedido é mudado por Admin, Gerente ou Vendas." };
+  if (!fazPedidoPam(s.papel)) return { erro: "O desconto do pedido é mudado por Admin ou Gerente." };
   const pct = Number(String(descontoPct).replace("%", "").replace(",", ".").trim());
   if (!Number.isFinite(pct) || pct < 0 || pct >= 50) return { erro: "Desconto de 0 a 49,99%." };
   const supabase = await clienteServidor();
@@ -165,7 +165,7 @@ export async function precoPamDoProduto(produtoId: string): Promise<{ preco: num
 /** Rascunho → pedido "a caminho" com número (Victor, 26/11/2026: "coloque como rascunho para eu analisar e depois confirmar"). */
 export async function confirmarCompra(compraId: number): Promise<{ erro?: string; ok?: string }> {
   const s = await exigirSessaoAtiva();
-  if (!fazPedidoPam(s.papel)) return { erro: "O pedido é confirmado por Admin, Gerente ou Vendas." };
+  if (!fazPedidoPam(s.papel)) return { erro: "O pedido é confirmado por Admin ou Gerente." };
   const supabase = await clienteServidor();
   const { data, error } = await supabase.rpc("confirmar_compra", { compra: compraId });
   if (error) return { erro: erroBanco(error.message) };
@@ -178,7 +178,7 @@ export async function confirmarCompra(compraId: number): Promise<{ erro?: string
 /** Desconto de UM item do pedido (vazio = volta ao desconto do pedido). */
 export async function mudarDescontoItem(itemId: number, compraId: number, descontoPct: string): Promise<{ erro?: string; ok?: string }> {
   const s = await exigirSessaoAtiva();
-  if (!fazPedidoPam(s.papel)) return { erro: "O desconto do pedido é mudado por Admin, Gerente ou Vendas." };
+  if (!fazPedidoPam(s.papel)) return { erro: "O desconto do pedido é mudado por Admin ou Gerente." };
   const t = String(descontoPct).replace("%", "").replace(",", ".").trim();
   const pct = t === "" ? null : Number(t);
   if (pct !== null && (!Number.isFinite(pct) || pct < 0 || pct >= 60)) return { erro: "Desconto de 0 a 59,99% (vazio = o do pedido)." };

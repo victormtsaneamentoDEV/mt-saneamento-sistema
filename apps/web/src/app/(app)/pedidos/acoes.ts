@@ -97,7 +97,8 @@ export async function comentar(d: { pedidoId: number; texto: string }): Promise<
 
 /* ------------------------------------------------ Pagamentos ------------------------------------------------ */
 
-const PAGA = new Set(["admin", "gerente", "vendas", "financeiro"]);
+// Igual ao banco (permissões por setor, 30/11/2026): Admin, Gerente e Financeiro.
+const PAGA = new Set(["admin", "gerente", "financeiro"]);
 
 /** À vista, ou entrada + N parcelas mensais (3 a 12); valores fecham o total centavo a centavo. */
 export async function gerarPagamentos(d: { pedidoId: number; forma: "A_VISTA" | "ENTRADA_PARCELAS"; entrada: string; parcelas: string; primeiroVencimento: string }): Promise<R> {

@@ -42,12 +42,20 @@ export function ehPapel(v: unknown): v is Papel {
   return typeof v === "string" && (PAPEIS as string[]).includes(v);
 }
 
-/** Quem faz o pedido de compra PAM (tem preço de tabela): Admin, Gerente e Vendas. */
+/**
+ * Quem faz o pedido de compra PAM (tem preço de tabela): Admin e Gerente.
+ * Permissões por setor (30/11/2026): no banco só Admin, Gerente e Estoque criam compras; Estoque não vê preço.
+ */
 export function fazPedidoPam(papel: Papel | null | undefined): boolean {
-  return papel === "admin" || papel === "gerente" || papel === "vendas";
+  return papel === "admin" || papel === "gerente";
 }
 
-/** Quem registra compras (pedido de reposição ao fornecedor): Admin, Gerente, Vendas e Estoque. */
+/** Quem registra compras (pedido de reposição ao fornecedor): Admin, Gerente e Estoque (igual ao banco). */
 export function registraCompra(papel: Papel | null | undefined): boolean {
-  return papel === "admin" || papel === "gerente" || papel === "vendas" || papel === "estoque";
+  return papel === "admin" || papel === "gerente" || papel === "estoque";
+}
+
+/** Quem lança e baixa pagamentos dos pedidos: Admin, Gerente e Financeiro (igual ao banco). */
+export function lancaPagamento(papel: Papel | null | undefined): boolean {
+  return papel === "admin" || papel === "gerente" || papel === "financeiro";
 }

@@ -8,9 +8,9 @@ import { clienteServidor } from "@/lib/supabase/servidor";
 
 type R = { erro?: string; ok?: string; codigo?: string };
 
-/** Quem altera cadastro e valor (mesma regra do banco: produtos_alterar / custos_inserir). */
+/** Quem altera cadastro e valor (mesma regra do banco: produtos_alterar / custos_inserir = Admin e Gerente). */
 export async function podeEditarCadastro(papel: string) {
-  return papel === "admin" || papel === "gerente" || papel === "vendas";
+  return papel === "admin" || papel === "gerente";
 }
 
 function revalidar(codigo: string) {
@@ -38,7 +38,7 @@ export async function salvarCadastro(d: {
 }): Promise<R> {
   const s = await exigirSessaoAtiva();
   if (!(await podeEditarCadastro(s.papel)))
-    return { erro: "Só Admin, Gerente ou Vendas alteram o cadastro." };
+    return { erro: "Só Admin ou Gerente alteram o cadastro." };
   const descricao = d.descricao.trim().replace(/\s+/g, " ").toUpperCase();
   if (descricao.length < 3) return { erro: "Escreva o nome do produto." };
   if (descricao.length > 200)
@@ -133,7 +133,7 @@ export async function novoValor(d: {
 }): Promise<R> {
   const s = await exigirSessaoAtiva();
   if (!(await podeEditarCadastro(s.papel)))
-    return { erro: "Só Admin, Gerente ou Vendas alteram o valor." };
+    return { erro: "Só Admin ou Gerente alteram o valor." };
   const valor = lerQuantidade(d.valor.replace(/^R\$\s*/i, ""));
   if (valor === null || valor <= 0)
     return { erro: "Digite o valor (ex.: 125,40)." };
