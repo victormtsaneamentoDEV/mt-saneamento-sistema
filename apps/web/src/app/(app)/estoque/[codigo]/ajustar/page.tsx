@@ -84,7 +84,7 @@ export default async function Ajustar({
 
       {lanca ? (
         <section className="mb-6">
-          <h2 className="mb-2 font-semibold">Ajustar quantidade</h2>
+          <h2 className="mb-3 text-[17px] font-semibold">Ajustar quantidade</h2>
           <div className="grid grid-cols-3 gap-2">
             <Link
               href={href("AJUSTE_ENTRADA")}
@@ -126,7 +126,7 @@ export default async function Ajustar({
       {edita ? (
         <>
           <section className="mb-6">
-            <h2 className="mb-2 font-semibold">Cadastro</h2>
+            <h2 className="mb-3 text-[17px] font-semibold">Cadastro</h2>
             <FormCadastro
               produto={{
                 id: p.id,
@@ -156,7 +156,7 @@ export default async function Ajustar({
           </section>
 
           <section id="valor" className="mb-6 scroll-mt-20">
-            <h2 className="mb-2 font-semibold">Valor (custo com IPI)</h2>
+            <h2 className="mb-3 text-[17px] font-semibold">Valor (custo com IPI)</h2>
             <FormValor
               produtoId={p.id}
               codigo={p.codigo}

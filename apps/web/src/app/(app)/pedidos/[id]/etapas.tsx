@@ -146,7 +146,7 @@ export function BarraAcao(p: PropsAcao) {
   return (
     <>
       <div className="h-36 md:h-28" aria-hidden />
-      <div className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-10 border-t border-borda bg-superficie/95 shadow-[0_-6px_16px_rgb(15_27_51/0.06)] backdrop-blur md:sticky md:bottom-0 md:-mx-8 md:mt-6 md:px-8">
+      <div className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-10 border-t border-borda bg-superficie shadow-[0_-6px_16px_rgb(15_27_51/0.06)] md:sticky md:bottom-0 md:-mx-8 md:mt-6 md:px-8">
         <div className="mx-auto max-w-6xl space-y-2 px-4 py-3 md:px-0">
           {ajuda ? (
             <p className={cx("flex items-start gap-1.5 text-[13px]", bloqueio ? "text-alerta" : "text-texto-suave")}>

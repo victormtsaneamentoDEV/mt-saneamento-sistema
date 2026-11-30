@@ -84,9 +84,6 @@ export function BarraTopo({ nome, avisos, papel = "", veOrcamentos = true }: { n
       <div className="mx-auto hidden max-w-6xl items-center gap-3 px-8 py-2.5 md:flex">
         <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Início da MT Saneamento">
           <Marca className="size-8" />
-          <span className="whitespace-nowrap text-sm font-bold uppercase tracking-[0.14em] max-2xl:hidden">
-            MT<span className="text-obra">·</span>Saneamento
-          </span>
         </Link>
         <nav aria-label="Principal" className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]">
           <ul className="flex gap-1">
@@ -115,7 +112,7 @@ export function BarraTopo({ nome, avisos, papel = "", veOrcamentos = true }: { n
           className="flex min-h-9 shrink-0 items-center gap-2 rounded-full border border-white/15 px-3 text-sm text-grafite-suave hover:border-white/40 hover:text-white"
         >
           <Search className="size-4" aria-hidden />
-          <span className="max-2xl:hidden">Buscar em tudo</span>
+          <span className="sr-only">Buscar em tudo</span>
           <kbd className="rounded border border-white/20 px-1.5 text-[11px] font-semibold">/</kbd>
         </Link>
         <BotaoTema className="barra-botao size-9 shrink-0" />
@@ -148,7 +145,7 @@ export function Navegacao({ veOrcamentos = true, avisos = 0 }: { veOrcamentos?: 
 
   return (
     <>
-      <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-20 border-t border-borda bg-superficie/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-20 border-t border-borda bg-superficie pb-[env(safe-area-inset-bottom)] md:hidden">
         <ul className={cx("mx-auto grid max-w-lg", doCelular.length === 5 ? "grid-cols-5" : "grid-cols-4")}>
           {doCelular.map(({ href, rotulo, icone: Icone }) => {
             const on = ativo(caminho, href);

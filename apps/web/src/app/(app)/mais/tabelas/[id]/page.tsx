@@ -138,7 +138,7 @@ export default async function Tabela({
         </div>
       </Cartao>
 
-      <h2 className="mb-2 font-semibold">
+      <h2 className="mb-3 text-[17px] font-semibold">
         O que mudou em relação à tabela anterior
       </h2>
       {r.tem_anterior ? (
@@ -231,7 +231,7 @@ export default async function Tabela({
 
       {vigente && t.modalidade === "CIF" ? (
         <section className="mt-6">
-          <h2 className="mb-2 font-semibold">Custo do estoque</h2>
+          <h2 className="mb-3 text-[17px] font-semibold">Custo do estoque</h2>
           {custosNovos?.length ? (
             <>
               <p className="mb-3 text-sm text-texto-suave">

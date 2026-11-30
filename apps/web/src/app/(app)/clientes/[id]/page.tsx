@@ -48,7 +48,7 @@ export default async function Cliente({ params, searchParams }: { params: Promis
       <FormCliente c={c} editavel={vendas} />
       {orcs?.length ? (
         <>
-          <h2 className="mb-2 mt-6 font-semibold">Orçamentos</h2>
+          <h2 className="mb-3 mt-8 text-[17px] font-semibold">Orçamentos</h2>
           <Cartao className="divide-y divide-borda">
             {orcs.map((o) => (
               <Link key={o.id} href={`/orcamentos/${o.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-superficie-2">

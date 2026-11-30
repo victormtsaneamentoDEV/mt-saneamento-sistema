@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, FileText, MessageSquare } from "lucide-react";
 import { numeroExibido } from "@mt-saneamento/regras";
-import { Aviso, Cartao, cx } from "@/components/ui";
+import { Abas, Aviso, Cartao, cx } from "@/components/ui";
 import { dataHora, moeda } from "@/lib/formato";
 import { COR_ETAPA, NOME_ETAPA, NOME_SITUACAO, conduzPedidos, vePagamentos } from "@/lib/pedidos";
 import { veCusto } from "@/lib/papeis";
@@ -84,7 +84,7 @@ export default async function Pedido({ params, searchParams }: { params: Promise
       <Cartao className="mb-4 space-y-4 p-4">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-lg font-bold leading-snug">{p.cliente_nome || "Sem cliente"}</p>
+            <p className="text-xl font-bold leading-snug tracking-tight">{p.cliente_nome || "Sem cliente"}</p>
             <p className="mt-0.5 text-[13px] text-texto-suave">
               {nomes.get(p.vendedor_id)?.split(" ")[0] ?? "—"} · aberto em {dataHora(p.criado_em).slice(0, 5)}
               {p.prazo_entrega ? ` · entrega ${p.prazo_entrega.split("-").reverse().slice(0, 2).join("/")}` : ""}
@@ -95,29 +95,20 @@ export default async function Pedido({ params, searchParams }: { params: Promise
               </Link>
             ) : null}
           </div>
-          {mostraValor ? <p className="num text-lg font-bold">{moeda(p.total)}</p> : null}
+          {mostraValor ? <p className="num text-xl font-bold">{moeda(p.total)}</p> : null}
         </div>
         <Progresso etapa={p.etapa} />
       </Cartao>
 
-      <nav aria-label="Seções do pedido" className="mb-4 flex border-b border-borda">
-        {abas.map((x) => (
-          <Link
-            key={x.chave}
-            href={`?aba=${x.chave}`}
-            replace
-            scroll={false}
-            aria-current={aba === x.chave ? "page" : undefined}
-            className={cx(
-              "-mb-px flex flex-1 items-center justify-center gap-1.5 border-b-[3px] py-3 text-sm md:flex-none md:px-5",
-              aba === x.chave ? "border-marca font-semibold text-marca" : "border-transparent font-medium text-texto-suave hover:text-texto",
-            )}
-          >
-            {x.rotulo}
-            {x.extra ? <span className="rounded-full bg-alerta-fundo px-1.5 text-[11px] font-bold text-alerta">{x.extra}</span> : null}
-          </Link>
-        ))}
-      </nav>
+      <Abas
+        rotulo="Seções do pedido"
+        itens={abas.map((x) => ({
+          href: `?aba=${x.chave}`,
+          rotulo: x.rotulo,
+          ativa: aba === x.chave,
+          extra: x.extra ? <span className="rounded-full bg-alerta-fundo px-1.5 text-[11px] font-bold text-alerta">{x.extra}</span> : null,
+        }))}
+      />
 
       {aba === "itens" ? (
         <ItensPedido

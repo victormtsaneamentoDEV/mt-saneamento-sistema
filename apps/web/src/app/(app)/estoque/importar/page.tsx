@@ -46,7 +46,7 @@ export default async function ImportarEstoque() {
       <ImportarPlanilha />
       {historico?.length ? (
         <section className="mt-8">
-          <h2 className="mb-2 font-semibold">Últimas importações</h2>
+          <h2 className="mb-3 text-[17px] font-semibold">Últimas importações</h2>
           <Cartao className="divide-y divide-borda">
             {historico.map((h) => {
               const r = (h.resumo ?? {}) as Resumo;

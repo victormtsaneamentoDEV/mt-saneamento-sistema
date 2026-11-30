@@ -104,8 +104,13 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   que o papel não enxerga some, nunca zero falso). Visual: superfícies sólidas, **sem vidro/desfoque**; barra grafite
   com menu em pílulas no computador. **"Resumo do mês" removido** (Victor, 30/11/2026); no topo do Início fica a
   setinha de mês (‹ Novembro de 2026 ›, `?mes=AAAA-MM`) que muda os números "do mês" e o gráfico.
+  Embaixo de "O que precisa de você hoje": gráfico de barras do setor (Victor, 30/11/2026: "o que achar melhor") —
+  gerente: valor em estoque por categoria; vendas: meus orçamentos por situação; estoque: abaixo do mínimo por
+  categoria; demais: pedidos por etapa (`barrasDaVisao` em lib/inicio.ts).
 - **Mesmo visual nas outras abas** (Victor, 30/11/2026): `Titulo` com subtítulo, `Painel` (cabeçalho + contagem) e
   `Pilula` de filtro em `components/ui.tsx`; cantos de 10 px; azul da marca = azul epóxi #1C4FA0.
+  Telas de dentro também (Victor, 30/11/2026): `Abas` (faixa com a ativa cheia) no orçamento, pedido e licitações;
+  seções com título de 17 px; nada de `backdrop-blur`/vidro. Barra do computador só com o símbolo e a busca compacta.
 
 ## Clientes
 - **Aba Clientes** (`/clientes`): no menu do computador logo abaixo de Orçamentos; no celular em Mais (a barra de

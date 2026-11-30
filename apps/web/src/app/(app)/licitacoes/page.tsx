@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ExternalLink, Gavel } from "lucide-react";
-import { Cartao, Titulo, cx } from "@/components/ui";
+import { Abas, Cartao, Titulo, cx } from "@/components/ui";
 import { dataHora, moeda, qtd } from "@/lib/formato";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
@@ -72,27 +71,14 @@ export default async function Licitacoes({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <Titulo voltar="/mais">Licitações</Titulo>
-      <p className="mb-3 text-sm text-texto-suave">
-        Editais do Portal Nacional de Contratações Públicas (PNCP) com tubos e tocos flangeados de ferro fundido. A busca
-        roda sozinha duas vezes por dia (de manhã e no começo da tarde); quando chega edital novo, aparece um aviso.
-      </p>
+      <Titulo
+        voltar="/mais"
+        subtitulo="Editais do PNCP com tubos e tocos flangeados de ferro fundido. A busca roda sozinha duas vezes por dia; quando chega edital novo, aparece um aviso."
+      >
+        Licitações
+      </Titulo>
 
-      <nav className="mb-3 flex gap-1 overflow-x-auto" aria-label="Situação">
-        {ABAS.map((a) => (
-          <Link
-            key={a.chave}
-            href={url({ aba: a.chave })}
-            aria-current={a.chave === aba ? "page" : undefined}
-            className={cx(
-              "whitespace-nowrap rounded-full border px-3 py-1.5 text-sm",
-              a.chave === aba ? "border-marca bg-marca font-semibold text-sobre-marca" : "border-borda bg-superficie",
-            )}
-          >
-            {a.rotulo}
-          </Link>
-        ))}
-      </nav>
+      <Abas rotulo="Situação" itens={ABAS.map((a) => ({ href: url({ aba: a.chave }), rotulo: a.rotulo, ativa: a.chave === aba }))} />
 
       <form className="mb-4 flex flex-wrap gap-2" action="/licitacoes">
         <input type="hidden" name="aba" value={aba} />

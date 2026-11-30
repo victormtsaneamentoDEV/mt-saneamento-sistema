@@ -42,6 +42,36 @@ export function Painel({
   );
 }
 
+/** Abas da tela (Itens, Cliente, Resultado…): faixa com a aba ativa cheia na cor da marca. */
+export function Abas({
+  rotulo,
+  itens,
+}: {
+  rotulo: string;
+  itens: Array<{ href: string; rotulo: ReactNode; ativa: boolean; extra?: ReactNode }>;
+}) {
+  return (
+    <nav aria-label={rotulo} className="mb-4 flex gap-1 overflow-x-auto rounded-full border border-borda bg-superficie p-1 [scrollbar-width:none]">
+      {itens.map((x) => (
+        <Link
+          key={x.href}
+          href={x.href}
+          replace
+          scroll={false}
+          aria-current={x.ativa ? "page" : undefined}
+          className={cx(
+            "inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors",
+            x.ativa ? "bg-marca text-sobre-marca" : "text-texto-suave hover:bg-superficie-2 hover:text-texto",
+          )}
+        >
+          {x.rotulo}
+          {x.extra}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 /** Pílula de filtro (Meus/Todos, etapas…): a ativa fica cheia na cor da marca. */
 export function Pilula({ href, ativa, children, replace = true }: { href: string; ativa: boolean; children: ReactNode; replace?: boolean }) {
   return (
@@ -117,9 +147,9 @@ export function Campo({
 
 export function Aviso({ tipo = "info", children }: { tipo?: "info" | "erro" | "ok"; children: ReactNode }) {
   const cor =
-    tipo === "erro" ? "bg-perigo-fundo text-perigo" : tipo === "ok" ? "bg-ok-fundo text-ok" : "bg-superficie-2 text-texto";
+    tipo === "erro" ? "bg-perigo-fundo text-perigo" : tipo === "ok" ? "bg-ok-fundo text-ok" : "border border-borda bg-superficie text-texto";
   return (
-    <div role={tipo === "erro" ? "alert" : "status"} className={cx("rounded-xl px-3 py-2 text-sm", cor)}>
+    <div role={tipo === "erro" ? "alert" : "status"} className={cx("rounded-[10px] px-4 py-3 text-sm", cor)}>
       {children}
     </div>
   );
