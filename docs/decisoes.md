@@ -298,3 +298,8 @@ subtítulo, painéis com cabeçalho, pílulas de filtro, cantos de 10 px, azul e
 Victor pediu que, ao escolher o cliente, o sistema já saiba se é contribuinte e se a entrega é fora de MT, para os
 impostos entrarem sozinhos. Decidiu: empresa sem IE = NÃO contribuinte (fora de MT entra DIFAL). Gatilho no cadastro
 + acerto dos 564 sem informação. Orçamentos já feitos não mudam.
+
+## 30/11/2026 — Planilha TABELA_ANGOLINI.xls é a tabela antiga
+A planilha enviada (fev/2025) é a tabela Angolini anterior: a de 09/2026 do sistema = planilha × 1,10. Os custos
+Angolini 2026 ficaram como estão; 4 itens sem SAP que ainda tinham o custo antigo do AppSheet foram para a 2026
+(`supabase/dados/2026-11-30f`). Não importar essa planilha como tabela nova.
