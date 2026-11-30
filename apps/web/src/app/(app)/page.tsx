@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { BarrasHorizontais } from "@/components/graficos";
 import { Cartao, Painel, cx } from "@/components/ui";
-import { carregarInicio, type Grafico, type MesInicio, type Numero, type Tom } from "@/lib/inicio";
+import { carregarInicio, type BarrasInicio, type Grafico, type MesInicio, type Numero, type Tom } from "@/lib/inicio";
 import { inteiro } from "@/lib/formato";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { SuaVezLista } from "./sua-vez-lista";
@@ -63,6 +64,31 @@ function SeletorMes({ m }: { m: MesInicio }) {
         <span className="size-9" aria-hidden />
       )}
     </nav>
+  );
+}
+
+/** Barras horizontais do setor (embaixo das pendências). */
+function PainelBarras({ b }: { b: BarrasInicio }) {
+  return (
+    <Painel titulo={b.titulo} extra={b.extra}>
+      <div className="p-4 md:p-[18px]">
+        {b.dados.length ? (
+          <BarrasHorizontais titulo={b.titulo} dados={b.dados} />
+        ) : (
+          <p className="py-6 text-center text-sm text-texto-suave">{b.vazio}</p>
+        )}
+        {b.rodape || b.href ? (
+          <p className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[13px] text-texto-suave">
+            <span>{b.rodape}</span>
+            {b.href ? (
+              <Link href={b.href} className="font-semibold text-epoxi">
+                Ver detalhes
+              </Link>
+            ) : null}
+          </p>
+        ) : null}
+      </div>
+    </Painel>
   );
 }
 
@@ -156,6 +182,7 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
         ) : null}
 
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <div className="grid min-w-0 gap-6">
           {s.papel !== "leitura" ? (
             <Painel
               titulo="O que precisa de você hoje"
@@ -164,6 +191,8 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
               <SuaVezLista itens={d.pendencias} />
             </Painel>
           ) : null}
+          {d.barras ? <PainelBarras b={d.barras} /> : null}
+          </div>
           <div className="grid min-w-0 gap-6">
             {d.grafico ? <GraficoDias g={d.grafico} /> : null}
             <Painel titulo="Atalhos">

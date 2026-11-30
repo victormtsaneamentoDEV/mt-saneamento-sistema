@@ -1,6 +1,8 @@
 import "server-only";
 import { hojeCuiaba, somarDias } from "./datas";
 import { inteiro, moeda } from "./formato";
+import { NOME_STATUS } from "./orcamentos";
+import { NOME_ETAPA, type Etapa } from "./pedidos";
 import type { Papel } from "./papeis";
 import { clienteServidor } from "./supabase/servidor";
 
@@ -42,12 +44,23 @@ export interface Grafico {
   dias: Array<{ dia: string; valor: number }>;
 }
 
+/** Gráfico de barras embaixo de "O que precisa de você hoje" (muda por setor). */
+export interface BarrasInicio {
+  titulo: string;
+  extra?: string;
+  dados: Array<{ rotulo: string; valor: number; texto: string }>;
+  rodape?: string;
+  vazio: string;
+  href?: string;
+}
+
 export interface DadosInicio {
   visao: Visao;
   mes: MesInicio;
   numeros: Numero[];
   pendencias: PendenciaInicio[];
   grafico: Grafico | null;
+  barras?: BarrasInicio | null;
   atalhos: Atalho[];
   aviso?: string;
 }
@@ -589,6 +602,71 @@ async function visaoConsulta(sb: Cliente, p: Periodo, papel: Papel): Promise<Omi
   };
 }
 
+/** Agrupa e soma; devolve as N maiores e o que sobrou. */
+function agrupar<T>(linhas: T[], chave: (l: T) => string, valor: (l: T) => number, n: number) {
+  const m = new Map<string, number>();
+  for (const l of linhas) m.set(chave(l), (m.get(chave(l)) ?? 0) + valor(l));
+  const tudo = [...m.entries()].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const resto = tudo.slice(n);
+  return { topo: tudo.slice(0, n), restoQtd: resto.length, restoSoma: resto.reduce((a, [, v]) => a + v, 0) };
+}
+
+async function barrasDaVisao(sb: Cliente, visao: Visao): Promise<BarrasInicio | null> {
+  if (visao === "gerente") {
+    const l = await todas<{ categoria: string | null; valor_total: number | null }>((de, ate) =>
+      sb.from("estoque_valorizado").select("categoria, valor_total").gt("saldo", 0).order("id").range(de, ate),
+    );
+    if (!l || !l.some((x) => x.valor_total !== null)) return null;
+    const g = agrupar(l, (x) => x.categoria ?? "Sem categoria", (x) => Number(x.valor_total ?? 0), 6);
+    return {
+      titulo: "Valor em estoque por categoria",
+      extra: "custo com IPI",
+      dados: g.topo.map(([r, v]) => ({ rotulo: r, valor: v, texto: moedaCurta(v) })),
+      rodape: g.restoQtd ? `+ ${plural(g.restoQtd, "outra categoria", "outras categorias")}: ${moedaCurta(g.restoSoma)}` : undefined,
+      vazio: "Nenhum produto com saldo e custo.",
+      href: "/mais/relatorios",
+    };
+  }
+  if (visao === "vendas") {
+    const l = await todas<{ status: string }>((de, ate) => sb.from("orcamentos").select("status").eq("atual", true).order("id").range(de, ate));
+    if (!l) return null;
+    const g = agrupar(l, (x) => x.status, () => 1, 5);
+    return {
+      titulo: "Meus orçamentos por situação",
+      extra: plural(l.length, "orçamento", "orçamentos"),
+      dados: g.topo.map(([r, v]) => ({ rotulo: NOME_STATUS[r as keyof typeof NOME_STATUS] ?? r, valor: v, texto: inteiro(v) })),
+      vazio: "Você ainda não tem orçamentos.",
+      href: "/orcamentos",
+    };
+  }
+  if (visao === "estoque") {
+    const l = await todas<{ categoria: string | null }>((de, ate) =>
+      sb.from("estoque_produtos").select("categoria").eq("status", "REPOR").eq("em_revisao", false).order("id").range(de, ate),
+    );
+    if (!l) return null;
+    const g = agrupar(l, (x) => x.categoria ?? "Sem categoria", () => 1, 6);
+    return {
+      titulo: "Abaixo do mínimo por categoria",
+      extra: plural(l.length, "produto", "produtos"),
+      dados: g.topo.map(([r, v]) => ({ rotulo: r, valor: v, texto: inteiro(v) })),
+      rodape: g.restoQtd ? `+ ${plural(g.restoQtd, "outra categoria", "outras categorias")}: ${inteiro(g.restoSoma)}` : undefined,
+      vazio: "Nenhum produto abaixo do mínimo.",
+      href: "/estoque?filtro=REPOR",
+    };
+  }
+  // Financeiro, Logística e Só leitura: pedidos abertos por etapa.
+  const l = await todas<{ etapa: Etapa }>((de, ate) => sb.from("pedidos").select("etapa").not("etapa", "in", "(ENTREGUE,CANCELADO)").order("id").range(de, ate));
+  if (!l) return null;
+  const ordem: Etapa[] = ["VENDIDO", "CONFERENCIA", "CONFIRMADO", "PAGO", "ENVIADO"];
+  return {
+    titulo: "Pedidos em andamento por etapa",
+    extra: plural(l.length, "pedido", "pedidos"),
+    dados: l.length ? ordem.map((e) => ({ rotulo: NOME_ETAPA[e], valor: l.filter((x) => x.etapa === e).length, texto: inteiro(l.filter((x) => x.etapa === e).length) })) : [],
+    vazio: "Nenhum pedido em andamento. O pedido nasce quando um orçamento é marcado como “Aprovado (vendeu)”.",
+    href: "/pedidos",
+  };
+}
+
 /** Pendências da função minhas_pendencias() (já filtradas por papel no banco). */
 async function pendenciasDoBanco(sb: Cliente): Promise<PendenciaInicio[]> {
   const { data } = await sb.rpc("minhas_pendencias");
@@ -605,7 +683,7 @@ export async function carregarInicio(papel: Papel, usuarioId: string, mes?: stri
   const sb = await clienteServidor();
   const p = periodo(mes);
   const visao = visaoDoPapel(papel);
-  const [dados, doBanco] = await Promise.all([
+  const [dados, doBanco, barras] = await Promise.all([
     visao === "gerente"
       ? visaoGerente(sb, p, papel, usuarioId)
       : visao === "vendas"
@@ -616,6 +694,7 @@ export async function carregarInicio(papel: Papel, usuarioId: string, mes?: stri
             ? visaoFinanceiro(sb, p)
             : visaoConsulta(sb, p, papel),
     pendenciasDoBanco(sb),
+    barrasDaVisao(sb, visao),
   ]);
   // Função do banco primeiro (pedidos e orçamentos um a um), depois os resumos; ordenado por severidade.
   // O banco já avisa saldo negativo para o Estoque: não repetir.
@@ -624,5 +703,5 @@ export async function carregarInicio(papel: Papel, usuarioId: string, mes?: stri
     .map((x, i) => ({ x, i }))
     .sort((a, b) => ORDEM_TOM[a.x.tom] - ORDEM_TOM[b.x.tom] || a.i - b.i)
     .map(({ x }) => x);
-  return { visao, mes: mesDoPeriodo(p), ...dados, pendencias };
+  return { visao, mes: mesDoPeriodo(p), ...dados, barras, pendencias };
 }
