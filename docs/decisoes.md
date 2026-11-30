@@ -293,3 +293,8 @@ subtítulo, painéis com cabeçalho, pílulas de filtro, cantos de 10 px, azul e
 - CI no GitHub (tipos, lint, testes). "Baixar PDF" passa o rascunho para Enviado. Ficha do cliente com histórico.
 - Fica com o Victor: ligar a proteção de senha vazada no Supabase (Auth); conferir se mínimo 20 serve para tudo;
   completar contribuinte (564 clientes) e SAP (162 produtos).
+
+## 30/11/2026 — Contribuinte de ICMS automático
+Victor pediu que, ao escolher o cliente, o sistema já saiba se é contribuinte e se a entrega é fora de MT, para os
+impostos entrarem sozinhos. Decidiu: empresa sem IE = NÃO contribuinte (fora de MT entra DIFAL). Gatilho no cadastro
++ acerto dos 564 sem informação. Orçamentos já feitos não mudam.

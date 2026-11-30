@@ -127,8 +127,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   (copia o CNPJ e abre o site; tem captcha, não preenche sozinho), ficha com edição e "Novo orçamento para este
   cliente". CNPJ/CPF nunca duplica (índice único + conferência antes de gravar). Cadastra/altera: Admin/Gerente/Vendas.
 - Ficha do cliente mostra o histórico: nº de orçamentos, em aberto, quanto comprou, pedidos e orçamentos.
-- **Contribuinte de ICMS pela IE** (30/11/2026): cliente com Inscrição Estadual preenchida foi marcado como
-  contribuinte; sem IE fica "não informado" (vendedor confirma no orçamento).
+- **Contribuinte de ICMS automático pela IE** (Victor, 30/11/2026: "sem IE = não contribuinte"): com IE (8+ dígitos) =
+  contribuinte; sem IE, "ISENTO", CPF sem IE ou órgão público = não contribuinte. Gatilho no cadastro
+  (`contribuinte_pela_ie`, migração 74): cliente novo já entra marcado; preencher a IE depois troca sozinho; escolha
+  manual é respeitada. Os 564 "não informado" foram acertados (33 sim / 531 não). O orçamento copia do cadastro e o
+  banco aplica ICMS pela UF e DIFAL; no "Novo orçamento" a busca mostra Contribuinte / Dentro ou Fora de MT / DIFAL.
+  No cabeçalho, "Automático pela IE" usa a mesma regra (`contribuintePelaIe` em packages/regras).
 - 19/11/2026: os 285 clientes antigos foram apagados (Victor) e entraram os 1.329 clientes do sistema antigo
   (arquivo CFO; só código C…, sem fornecedores F… nem o "CONSUMIDOR"). `codigo_legado` = código antigo (C00002…).
 

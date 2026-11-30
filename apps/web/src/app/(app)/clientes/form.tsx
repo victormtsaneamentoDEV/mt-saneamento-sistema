@@ -56,9 +56,9 @@ export function FormCliente({ c = {}, editavel }: { c?: DadosCliente; editavel: 
                 defaultValue={c.contribuinte_icms === true ? "sim" : c.contribuinte_icms === false ? "nao" : ""}
                 className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-2"
               >
-                <option value="">Não sei</option>
-                <option value="sim">Sim (sem ICMS no preço)</option>
-                <option value="nao">Não (com ICMS no preço)</option>
+                <option value="">Automático pela IE</option>
+                <option value="sim">Sim (tem IE)</option>
+                <option value="nao">Não (sem IE, CPF ou órgão público)</option>
               </select>
             </label>
           </div>

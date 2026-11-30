@@ -67,13 +67,13 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
               onChange={(e) => setContribuinte(e.target.value)}
               className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-2"
             >
-              <option value="">Não informado</option>
+              <option value="">Automático pela IE</option>
               <option value="sim">Sim, contribuinte (tem IE)</option>
               <option value="nao">Não contribuinte (prefeitura, órgão público, sem IE)</option>
             </select>
             <span className="mt-1 block text-xs text-texto-suave">
-              Não sai na proposta. O ICMS fica no preço nos dois casos. Entrega fora de MT + não contribuinte: a MT paga o DIFAL e ele entra no preço.
-              Fica guardado no cadastro do cliente.
+              Vem do cadastro do cliente: com IE = contribuinte; sem IE, CPF ou órgão público = não contribuinte. Não sai na proposta. O ICMS
+              fica no preço nos dois casos (pela UF de entrega). Entrega fora de MT + não contribuinte: a MT paga o DIFAL e ele entra no preço.
             </span>
           </label>
           <div className="grid grid-cols-2 gap-3">

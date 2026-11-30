@@ -14,3 +14,4 @@ export * from "./tubos-angolini";
 export * from "./resultado-liquido";
 export * from "./ajuste-total";
 export * from "./juntas";
+export * from "./contribuinte";
