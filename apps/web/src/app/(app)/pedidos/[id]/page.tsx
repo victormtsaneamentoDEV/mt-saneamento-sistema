@@ -6,7 +6,7 @@ import { numeroExibido } from "@mt-saneamento/regras";
 import { Abas, Aviso, Cartao, cx } from "@/components/ui";
 import { dataHora, moeda } from "@/lib/formato";
 import { COR_ETAPA, NOME_ETAPA, NOME_SITUACAO, conduzPedidos, vePagamentos } from "@/lib/pedidos";
-import { veCusto } from "@/lib/papeis";
+import { lancaPagamento, veCusto } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { Comentar } from "./comentar";
@@ -130,7 +130,7 @@ export default async function Pedido({ params, searchParams }: { params: Promise
         <Pagamentos
           pedidoId={p.id}
           total={Number(p.total)}
-          podeEditar={s.papel !== "leitura" && !encerrado}
+          podeEditar={lancaPagamento(s.papel) && !encerrado}
           pagamentos={(pagamentos ?? []).map((x) => ({
             id: x.id,
             tipo: x.tipo as "A_VISTA" | "ENTRADA" | "PARCELA",

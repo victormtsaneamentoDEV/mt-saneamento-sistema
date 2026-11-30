@@ -1,0 +1,35 @@
+# Confere o código a cada PR e a cada push na main (revisão de 30/11/2026): tipos, lint e testes.
+# Não acessa o banco nem publica nada; a Vercel continua fazendo a prévia e a publicação.
+name: Verificar código
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verificar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalar dependências
+        run: npm ci
+      - name: Tipos (tsc)
+        run: npm run typecheck
+      - name: Lint do app
+        run: npx eslint src
+        working-directory: apps/web
+      - name: Testes (vitest)
+        run: npm test

@@ -9,7 +9,7 @@ import { calcularLinhas, nomeArquivo, montarDadosPropostaSeguro } from "./util";
 import { veCusto } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
-import { AcoesOrcamento } from "./acoes-ui";
+import { AcoesOrcamento, BaixarPdf } from "./acoes-ui";
 import { AdicionarItem } from "./adicionar";
 import { Cabecalho } from "./cabecalho";
 import { ListaItens } from "./itens";
@@ -226,9 +226,14 @@ export default async function Orcamento({ params, searchParams }: { params: Prom
           <a href={`/orcamentos/${orc.id}/pdf`} target="_blank" rel="noopener" className="flex min-h-11 items-center justify-center rounded-xl border border-borda bg-superficie text-sm font-semibold">
             Ver PDF
           </a>
-          <a href={`/orcamentos/${orc.id}/pdf`} download={nomeArquivo(proposta)} className="flex min-h-11 items-center justify-center rounded-xl bg-marca text-sm font-semibold text-sobre-marca">
+          <BaixarPdf
+            id={orc.id}
+            nomeArquivo={nomeArquivo(proposta)}
+            marcarEnviado={dono && orc.atual && orc.status === "RASCUNHO"}
+            className="flex min-h-11 items-center justify-center rounded-xl bg-marca text-sm font-semibold text-sobre-marca"
+          >
             Baixar PDF
-          </a>
+          </BaixarPdf>
         </div>
       ) : null}
     </>

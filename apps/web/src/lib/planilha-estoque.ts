@@ -8,7 +8,7 @@ import { clienteServidor } from "./supabase/servidor";
 
 /** Quem importa a planilha do estoque (lança ajuste): Admin, Gerente e Estoque (Leandro). */
 export const importaPlanilhaEstoque = (p: Papel) => p === "admin" || p === "gerente" || p === "estoque";
-/** Custo e cadastro novo seguem a regra do banco: Admin, Gerente e Vendas. Na importação: Admin e Gerente. */
+/** Custo e cadastro novo seguem a regra do banco: Admin e Gerente (permissões por setor, 30/11/2026). */
 export const gravaCustoECadastro = (p: Papel) => p === "admin" || p === "gerente";
 
 export interface ProdutoNovo {

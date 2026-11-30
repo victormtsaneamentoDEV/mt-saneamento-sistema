@@ -51,6 +51,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **Contribuinte de ICMS NÃO tira mais o ICMS do preço** (25/11/2026: a MT recolhe do mesmo jeito). **DIFAL volta ao
   preço** só para cliente **não contribuinte com entrega fora de MT** (interna do destino − 12%; a MT paga). Contribuinte
   "não informado" = sem DIFAL (a tela avisa quando é fora de MT). O campo contribuinte não sai no PDF.
+- **"Baixar PDF" marca o orçamento como Enviado** (revisão de 30/11/2026): se está em rascunho e quem baixa pode
+  mexer nele; "Ver PDF" não muda nada. Se não mandou, "Voltar para rascunho".
 - **Nº da proposta**: campo no cabeçalho ("Nº da proposta (sai no PDF)"); vazio → número do sistema. A revisão
   (v2, "-R1") **não aparece** na proposta nem ao lado do número (Victor, 17/11/2026); o histórico fica na tela.
 - **Editar o total** (Victor, 25/11/2026): no card "Total" do topo, "Editar total" → digita o total desejado; todos os
@@ -112,11 +114,19 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   Telas de dentro também (Victor, 30/11/2026): `Abas` (faixa com a ativa cheia) no orçamento, pedido e licitações;
   seções com título de 17 px; nada de `backdrop-blur`/vidro. Barra do computador só com o símbolo e a busca compacta.
 
+## Permissões (30/11/2026, migração permissoes_por_setor)
+- Cadastro de produto e custo: só Admin e Gerente. Pagamentos dos pedidos: Admin, Gerente e Financeiro (Vendas só
+  vê). Compras: Admin, Gerente e Estoque criam. Vendedor vê só os próprios orçamentos e pedidos. As telas seguem
+  o banco (`lib/papeis.ts`: `registraCompra`, `fazPedidoPam`, `lancaPagamento`; `podeEditarCadastro`).
+- Avisos no celular: cada um só envia os avisos que a própria ação gerou (`notificacoes.criado_por`, migração 73).
+- GitHub Actions `verificar.yml`: tipos, lint (`eslint src`) e testes em todo PR e push na main.
+
 ## Clientes
 - **Aba Clientes** (`/clientes`): no menu do computador logo abaixo de Orçamentos; no celular em Mais (a barra de
   baixo tem 5 lugares). Lista com busca (nome, CNPJ, cidade), "Novo cliente" com o atalho "Consultar CNPJ na Receita"
   (copia o CNPJ e abre o site; tem captcha, não preenche sozinho), ficha com edição e "Novo orçamento para este
   cliente". CNPJ/CPF nunca duplica (índice único + conferência antes de gravar). Cadastra/altera: Admin/Gerente/Vendas.
+- Ficha do cliente mostra o histórico: nº de orçamentos, em aberto, quanto comprou, pedidos e orçamentos.
 - **Contribuinte de ICMS pela IE** (30/11/2026): cliente com Inscrição Estadual preenchida foi marcado como
   contribuinte; sem IE fica "não informado" (vendedor confirma no orçamento).
 - 19/11/2026: os 285 clientes antigos foram apagados (Victor) e entraram os 1.329 clientes do sistema antigo
@@ -153,14 +163,14 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - Produto tem campo **PN** (`produtos.pn`: 10, 10/16, 16, 25…), mostrado como etiqueta na lista e na ficha do
   estoque. Preenchido pelo código PAM ou pelo "PN" da descrição; JGS/anéis ficam sem PN.
 - **Compras** (Estoque → Compras): pedido ao fornecedor fica "a caminho" (aparece na ficha do produto); ao chegar,
-  "Lançar entrada" com a NF dá ENTRADA no estoque (aceita parcial). Cria: Admin/Gerente/Vendas/Estoque; recebe:
+  "Lançar entrada" com a NF dá ENTRADA no estoque (aceita parcial). Cria: Admin/Gerente/Estoque (permissões por setor, 30/11/2026); recebe:
   Admin/Gerente/Estoque (migração 43). Pedido a caminho aparece no estoque como "50 (+100 pedido)"; o saldo só muda
   quando confirma a chegada (entrada).
 - **Pedido de compra PAM** (Compras → Pedido de compra PAM): itens acabando (saldo ≤ mínimo, ou zerado que já teve
   estoque, descontando o que está a caminho) aparecem sozinhos; só pôr quantidade. Gera compra a caminho com nº
   "033/2026" (continua a planilha) e baixa Excel/PDF no template da MT (`lib/compras`: modelo limpo em base64; aba
   "TABELA DE PREÇO PAM" com a tabela vigente; PROCV com intervalo fixo; condições gerais em
-  configuracoes.pedido_compra_pam). Faz: Admin/Gerente/Vendas (tem preço); Estoque só recebe.
+  configuracoes.pedido_compra_pam). Faz: Admin/Gerente (tem preço; desde 30/11/2026 Vendas não cria compra); Estoque só recebe.
 - **Desconto da PAM é escolhido em cada pedido** (Victor, 19/11/2026: "deixar a % para escolher e ver o que vai
   bater"): campo "Desconto PAM (%)" no Pedido de compra PAM (padrão 9% da configuração, total ao vivo) e, no pedido
   já gerado e sem nada recebido, "Aplicar desconto" recalcula preços/Excel/PDF (migração 50). Pedido 032 ficou com

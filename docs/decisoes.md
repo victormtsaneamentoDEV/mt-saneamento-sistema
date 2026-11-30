@@ -283,3 +283,13 @@ O painel antigo ("Resumo do mês") continua abaixo.
 Victor pediu para remover o painel antigo de baixo do Início e pôr a setinha de mês no topo (muda os números do mês
 e o gráfico). Orçamentos, Estoque, Clientes, Pedidos, Relatórios e Mais ganharam o mesmo visual (título grande com
 subtítulo, painéis com cabeçalho, pílulas de filtro, cantos de 10 px, azul epóxi).
+
+## 30/11/2026 — Revisão do sistema ("pode fazer tudo que você consegue")
+- Avisos no celular: `pegar_pushes_pendentes` só entrega os avisos gerados pela ação de quem chama (antes qualquer
+  logado lia os de todos pela API). Migração 73.
+- Histórico do banco: as 4 migrações aplicadas hoje viraram arquivo; 59–71 registradas em supabase_migrations.
+- Telas alinhadas às permissões por setor (Vendas não cria compra/pedido PAM, não edita cadastro/custo, não lança
+  pagamento — o banco já recusava; editar cadastro "salvava" sem gravar).
+- CI no GitHub (tipos, lint, testes). "Baixar PDF" passa o rascunho para Enviado. Ficha do cliente com histórico.
+- Fica com o Victor: ligar a proteção de senha vazada no Supabase (Auth); conferir se mínimo 20 serve para tudo;
+  completar contribuinte (564 clientes) e SAP (162 produtos).

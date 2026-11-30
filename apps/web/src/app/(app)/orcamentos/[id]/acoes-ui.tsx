@@ -20,6 +20,37 @@ const PROXIMOS: Record<StatusOrcamento, Array<{ status: StatusOrcamento; rotulo:
   CANCELADO: [],
 };
 
+/**
+ * "Baixar PDF": baixa a proposta e, se o orçamento ainda é rascunho (e a pessoa pode mexer), passa para Enviado
+ * sozinho (revisão de 30/11/2026: os orçamentos ficavam parados em rascunho). "Ver PDF" não muda nada.
+ */
+export function BaixarPdf({
+  id,
+  nomeArquivo,
+  marcarEnviado,
+  className,
+  children,
+}: {
+  id: number;
+  nomeArquivo: string;
+  marcarEnviado: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <a
+      href={`/orcamentos/${id}/pdf`}
+      download={nomeArquivo}
+      onClick={() => {
+        if (marcarEnviado) void mudarStatus(id, "ENVIADO").catch(() => undefined);
+      }}
+      className={className}
+    >
+      {children}
+    </a>
+  );
+}
+
 export function AcoesOrcamento(p: {
   id: number;
   status: StatusOrcamento;
@@ -52,18 +83,21 @@ export function AcoesOrcamento(p: {
         >
           <FileDown className="size-4" aria-hidden /> Ver PDF
         </a>
-        <a
-          href={urlPdf}
-          download={p.nomeArquivo}
-          aria-disabled={!p.temItens}
+        <BaixarPdf
+          id={p.id}
+          nomeArquivo={p.nomeArquivo}
+          marcarEnviado={p.podeEditar && p.atual && p.status === "RASCUNHO" && p.temItens}
           className={cx(
             "flex min-h-12 items-center justify-center gap-2 rounded-xl bg-marca text-sm font-semibold text-sobre-marca",
             !p.temItens && "pointer-events-none opacity-50",
           )}
         >
           <Download className="size-4" aria-hidden /> Baixar PDF
-        </a>
+        </BaixarPdf>
       </div>
+      {p.podeEditar && p.atual && p.status === "RASCUNHO" && p.temItens ? (
+        <p className="text-[13px] text-texto-suave">Ao baixar o PDF, o orçamento passa para “Enviado”. Se não mandou ao cliente, use “Voltar para rascunho”.</p>
+      ) : null}
 
       {p.podeEditar && p.atual && p.status !== "APROVADO" ? (
         <div className="flex flex-wrap gap-2">
