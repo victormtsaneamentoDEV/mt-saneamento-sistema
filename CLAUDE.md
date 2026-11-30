@@ -114,6 +114,11 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   Telas de dentro também (Victor, 30/11/2026): `Abas` (faixa com a ativa cheia) no orçamento, pedido e licitações;
   seções com título de 17 px; nada de `backdrop-blur`/vidro. Barra do computador só com o símbolo e a busca compacta.
 
+- **Setinha de voltar lembra onde a pessoa estava** (Victor, 30/11/2026: "voltar para onde estava, sem marcar tudo
+  de novo"): `MemoriaNavegacao` (layout) guarda no sessionStorage o último endereço de cada tela (filtros, busca, aba,
+  página; sem avisos ?ok/?novo) e a rolagem; `BotaoVoltar` (usado pelo `Titulo voltar=`) volta para esse endereço e
+  devolve a rolagem. Toda setinha nova deve usar `Titulo voltar=` ou `BotaoVoltar`.
+
 ## Permissões (30/11/2026, migração permissoes_por_setor)
 - Cadastro de produto e custo: só Admin e Gerente. Pagamentos dos pedidos: Admin, Gerente e Financeiro (Vendas só
   vê). Compras: Admin, Gerente e Estoque criam. Vendedor vê só os próprios orçamentos e pedidos. As telas seguem
