@@ -44,6 +44,7 @@ export interface Grafico {
 
 export interface DadosInicio {
   visao: Visao;
+  mes: MesInicio;
   numeros: Numero[];
   pendencias: PendenciaInicio[];
   grafico: Grafico | null;
@@ -90,24 +91,60 @@ async function contar(q: PromiseLike<{ count: number | null; error: unknown }>):
 }
 
 interface Periodo {
+  /** Hoje de verdade (Cuiabá): prazos, vencidas e "há 5 dias" usam sempre este. */
   hoje: string;
+  /** Mês escolhido na setinha do topo (padrão: o atual). */
   inicioMes: string;
+  /** Último dia mostrado do mês escolhido: o fim do mês ou hoje, se for o mês atual. */
+  fim: string;
+  proximoMes: string;
   inicioMesAnterior: string;
   seteDias: string;
 }
 
-function periodo(): Periodo {
+function periodo(mes?: string): Periodo {
   const hoje = hojeCuiaba();
-  const inicioMes = `${hoje.slice(0, 7)}-01`;
-  return { hoje, inicioMes, inicioMesAnterior: `${somarDias(inicioMes, -1).slice(0, 7)}-01`, seteDias: somarDias(hoje, -7) };
+  const atual = `${hoje.slice(0, 7)}-01`;
+  const pedido = mes && /^\d{4}-\d{2}$/.test(mes) ? `${mes}-01` : atual;
+  const inicioMes = pedido > atual ? atual : pedido;
+  const proximoMes = `${somarDias(inicioMes, 32).slice(0, 7)}-01`;
+  const fimMes = somarDias(proximoMes, -1);
+  return {
+    hoje,
+    inicioMes,
+    fim: fimMes < hoje ? fimMes : hoje,
+    proximoMes,
+    inicioMesAnterior: `${somarDias(inicioMes, -1).slice(0, 7)}-01`,
+    seteDias: somarDias(hoje, -7),
+  };
 }
 
-/** Dias do mês corrente até hoje, com a contagem de cada um. */
+export interface MesInicio {
+  /** "2026-11" */
+  atual: string;
+  nome: string;
+  anterior: string;
+  proximo: string | null;
+}
+
+function mesDoPeriodo(p: Periodo): MesInicio {
+  const nome = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" })
+    .format(new Date(`${p.inicioMes}T12:00:00Z`))
+    .replace(/^./, (c) => c.toUpperCase());
+  return {
+    atual: p.inicioMes.slice(0, 7),
+    nome,
+    anterior: p.inicioMesAnterior.slice(0, 7),
+    proximo: p.proximoMes <= p.hoje ? p.proximoMes.slice(0, 7) : null,
+  };
+}
+
+/** Dias do mês escolhido (até hoje, se for o atual), com a contagem de cada um. */
 function diasDoMes(p: Periodo, datas: string[]): Grafico["dias"] {
   const conta = new Map<string, number>();
   for (const d of datas) conta.set(d.slice(0, 10), (conta.get(d.slice(0, 10)) ?? 0) + 1);
   const dias: Grafico["dias"] = [];
-  for (let d = p.inicioMes; d <= p.hoje; d = somarDias(d, 1)) dias.push({ dia: d, valor: conta.get(d) ?? 0 });
+  for (let d = p.inicioMes; d <= p.fim; d = somarDias(d, 1)) dias.push({ dia: d, valor: conta.get(d) ?? 0 });
   return dias;
 }
 
@@ -118,7 +155,7 @@ function diasDoMes(p: Periodo, datas: string[]): Grafico["dias"] {
 /** Orçamentos (versão atual) emitidos do mês anterior até hoje. Vendas só recebe os próprios (RLS). */
 async function orcamentosRecentes(sb: Cliente, p: Periodo) {
   return todas<{ emitido_em: string }>((de, ate) =>
-    sb.from("orcamentos").select("emitido_em").eq("atual", true).gte("emitido_em", p.inicioMesAnterior).lte("emitido_em", p.hoje).order("id").range(de, ate),
+    sb.from("orcamentos").select("emitido_em").eq("atual", true).gte("emitido_em", p.inicioMesAnterior).lte("emitido_em", p.fim).order("id").range(de, ate),
   );
 }
 
@@ -190,7 +227,7 @@ const contarNegativos = (sb: Cliente) =>
 // Visões
 // ------------------------------------------------------------------------------------------------
 
-async function visaoGerente(sb: Cliente, p: Periodo, papel: Papel, usuarioId: string): Promise<Omit<DadosInicio, "visao">> {
+async function visaoGerente(sb: Cliente, p: Periodo, papel: Papel, usuarioId: string): Promise<Omit<DadosInicio, "visao" | "mes">> {
   const [abertos, recentes, valorizado, comSaldo, caminho, repor, negativos, semCusto, licitacoes, enviadosEquipe] = await Promise.all([
     orcamentosAbertos(sb, p),
     orcamentosRecentes(sb, p),
@@ -305,7 +342,7 @@ function graficoOrcamentos(recentes: { emitido_em: string }[], p: Periodo, titul
   };
 }
 
-async function visaoVendas(sb: Cliente, p: Periodo): Promise<Omit<DadosInicio, "visao">> {
+async function visaoVendas(sb: Cliente, p: Periodo): Promise<Omit<DadosInicio, "visao" | "mes">> {
   // O RLS já limita orçamentos e pedidos aos do próprio vendedor.
   const [abertos, recentes, pedidos] = await Promise.all([
     orcamentosAbertos(sb, p),
@@ -354,7 +391,12 @@ async function visaoVendas(sb: Cliente, p: Periodo): Promise<Omit<DadosInicio, "
 
 async function graficoMovimentos(sb: Cliente, p: Periodo): Promise<Grafico | null> {
   const movs = await todas<{ ocorrido_em: string }>((de, ate) =>
-    sb.from("movimentos").select("ocorrido_em").gte("ocorrido_em", `${p.inicioMes}T04:00:00Z`).order("id").range(de, ate),
+    sb
+      .from("movimentos")
+      .select("ocorrido_em")
+      .gte("ocorrido_em", `${p.inicioMes}T04:00:00Z`)
+      .lt("ocorrido_em", `${p.proximoMes}T04:00:00Z`)
+      .order("id").range(de, ate),
   );
   if (!movs) return null;
   const dias = movs.map((m) => hojeCuiaba(new Date(m.ocorrido_em)));
@@ -366,7 +408,7 @@ async function graficoMovimentos(sb: Cliente, p: Periodo): Promise<Grafico | nul
   };
 }
 
-async function visaoEstoque(sb: Cliente, p: Periodo): Promise<Omit<DadosInicio, "visao">> {
+async function visaoEstoque(sb: Cliente, p: Periodo): Promise<Omit<DadosInicio, "visao" | "mes">> {
   const [repor, negativos, caminho, movs7, grafico] = await Promise.all([
     contarRepor(sb),
     contarNegativos(sb),
@@ -418,7 +460,7 @@ async function visaoEstoque(sb: Cliente, p: Periodo): Promise<Omit<DadosInicio, 
   };
 }
 
-async function visaoFinanceiro(sb: Cliente, p: Periodo): Promise<Omit<DadosInicio, "visao">> {
+async function visaoFinanceiro(sb: Cliente, p: Periodo): Promise<Omit<DadosInicio, "visao" | "mes">> {
   const [pagamentos, confirmados] = await Promise.all([
     todas<{ pedido_id: number; tipo: string; valor: number; vencimento: string | null; recebido_em: string | null }>((de, ate) =>
       sb.from("pedido_pagamentos").select("pedido_id, tipo, valor, vencimento, recebido_em").order("id").range(de, ate),
@@ -428,11 +470,11 @@ async function visaoFinanceiro(sb: Cliente, p: Periodo): Promise<Omit<DadosInici
   const numeros: Numero[] = [];
   let aviso: string | undefined;
   if (pagamentos) {
-    const fimMes = somarDias(`${somarDias(p.inicioMes, 32).slice(0, 7)}-01`, -1);
+    const fimMes = somarDias(p.proximoMes, -1);
     const abertos = pagamentos.filter((x) => !x.recebido_em && x.vencimento);
     const doMes = abertos.filter((x) => x.vencimento! >= p.inicioMes && x.vencimento! <= fimMes);
     const vencidas = abertos.filter((x) => x.vencimento! < p.hoje);
-    const recebido = pagamentos.filter((x) => x.recebido_em && x.recebido_em >= p.inicioMes && x.recebido_em <= p.hoje);
+    const recebido = pagamentos.filter((x) => x.recebido_em && x.recebido_em >= p.inicioMes && x.recebido_em <= p.fim);
     const soma = (l: typeof pagamentos) => l.reduce((a, x) => a + Number(x.valor ?? 0), 0);
     const vazio = pagamentos.length === 0;
     if (vazio) aviso = "Ainda não há pagamentos lançados nos pedidos. Os números abaixo começam a contar quando o primeiro pedido tiver entrada ou parcelas registradas.";
@@ -484,7 +526,7 @@ async function visaoFinanceiro(sb: Cliente, p: Periodo): Promise<Omit<DadosInici
 }
 
 /** Logística e Só leitura: visão de consulta, sem custos (o RLS já esconde custos e compras). */
-async function visaoConsulta(sb: Cliente, p: Periodo, papel: Papel): Promise<Omit<DadosInicio, "visao">> {
+async function visaoConsulta(sb: Cliente, p: Periodo, papel: Papel): Promise<Omit<DadosInicio, "visao" | "mes">> {
   const leitura = papel === "leitura";
   const [pedidos, comSaldo, abertos, recentes, grafico] = await Promise.all([
     todas<{ etapa: string; numero: number; cliente_nome: string | null; id: number; prazo_entrega: string | null }>((de, ate) =>
@@ -559,9 +601,9 @@ async function pendenciasDoBanco(sb: Cliente): Promise<PendenciaInicio[]> {
   }));
 }
 
-export async function carregarInicio(papel: Papel, usuarioId: string): Promise<DadosInicio> {
+export async function carregarInicio(papel: Papel, usuarioId: string, mes?: string): Promise<DadosInicio> {
   const sb = await clienteServidor();
-  const p = periodo();
+  const p = periodo(mes);
   const visao = visaoDoPapel(papel);
   const [dados, doBanco] = await Promise.all([
     visao === "gerente"
@@ -582,5 +624,5 @@ export async function carregarInicio(papel: Papel, usuarioId: string): Promise<D
     .map((x, i) => ({ x, i }))
     .sort((a, b) => ORDEM_TOM[a.x.tom] - ORDEM_TOM[b.x.tom] || a.i - b.i)
     .map(({ x }) => x);
-  return { visao, ...dados, pendencias };
+  return { visao, mes: mesDoPeriodo(p), ...dados, pendencias };
 }

@@ -278,3 +278,8 @@ sem custos. Faixa de 4 números, "O que precisa de você hoje" (`minhas_pendenci
 gerente), gráfico do mês e atalhos. Tudo lido com o login da pessoa (RLS); cartão que o papel não enxerga some.
 O menu do computador saiu da lateral e foi para a barra grafite em pílulas; o celular mantém a barra de baixo.
 O painel antigo ("Resumo do mês") continua abaixo.
+
+## 30/11/2026 — Sai o "Resumo do mês"; visual do Início em todas as abas
+Victor pediu para remover o painel antigo de baixo do Início e pôr a setinha de mês no topo (muda os números do mês
+e o gráfico). Orçamentos, Estoque, Clientes, Pedidos, Relatórios e Mais ganharam o mesmo visual (título grande com
+subtítulo, painéis com cabeçalho, pílulas de filtro, cantos de 10 px, azul epóxi).

@@ -10,7 +10,7 @@ export function FormImportar() {
   const [nome, setNome] = useState("");
   return (
     <form action={acao} className="space-y-3">
-      <label className="flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-borda bg-superficie p-4 text-center hover:border-marca">
+      <label className="flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-[10px] border-2 border-dashed border-borda bg-superficie p-4 text-center hover:border-marca">
         <Upload className="size-6 text-marca" aria-hidden />
         <span className="text-sm font-medium">
           {nome || "Escolher o arquivo da PAM (.xlsx)"}

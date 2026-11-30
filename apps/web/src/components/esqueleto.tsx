@@ -15,7 +15,7 @@ export function EsqueletoLista({ linhas = 7 }: { linhas?: number }) {
     <div role="status" aria-label="Carregando…">
       <Bloco className="mb-5 h-7 w-40" />
       <Bloco className="mb-4 h-11 w-full rounded-xl" />
-      <div className="divide-y divide-borda rounded-2xl border border-borda bg-superficie">
+      <div className="divide-y divide-borda rounded-[10px] border border-borda bg-superficie">
         {Array.from({ length: linhas }, (_, i) => (
           <div key={i} className="flex items-center gap-3 px-4 py-3.5">
             <div className="min-w-0 flex-1 space-y-2">

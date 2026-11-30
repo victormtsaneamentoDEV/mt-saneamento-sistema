@@ -42,13 +42,14 @@ export default async function Estoque({ searchParams }: { searchParams: Promise<
             {lancaEstoque(s.papel) ? (
               <Link
                 href="/estoque/lancar"
-                className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-marca px-3 text-sm font-semibold text-sobre-marca"
+                className="inline-flex min-h-10 items-center gap-1 rounded-lg bg-marca px-3.5 text-sm font-semibold text-sobre-marca hover:bg-marca-forte"
               >
                 <Plus className="size-4" aria-hidden /> Lançar
               </Link>
             ) : null}
           </div>
         }
+        subtitulo="Saldo por marca, compras e conferência"
       >
         Estoque
       </Titulo>
@@ -63,9 +64,9 @@ export default async function Estoque({ searchParams }: { searchParams: Promise<
           <Link
             key={href}
             href={href}
-            className="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl border border-borda bg-superficie px-1 text-center text-xs font-medium hover:bg-superficie-2"
+            className="cartao-sobe flex min-h-14 items-center gap-2.5 rounded-[10px] border border-borda bg-superficie px-3 text-sm font-semibold"
           >
-            <Icone className="size-5 text-marca" aria-hidden />
+            <Icone className="size-5 shrink-0 text-epoxi" aria-hidden />
             {rotulo}
           </Link>
         ))}

@@ -309,7 +309,7 @@ export function ListaItens({
   const confirmar = useConfirmar();
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
-  if (!itens.length) return <p className="rounded-2xl border border-dashed border-borda p-6 text-center text-sm text-texto-suave">Nenhum item ainda.</p>;
+  if (!itens.length) return <p className="rounded-[10px] border border-dashed border-borda p-6 text-center text-sm text-texto-suave">Nenhum item ainda.</p>;
   return (
     <>
       <Cartao className="divide-y divide-borda">

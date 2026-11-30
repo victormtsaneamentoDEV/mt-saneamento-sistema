@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Paleta MT Saneamento (protótipo aprovado em 10/11/2026): azul MT, fundo claro, texto azul-escuro. */
+/* Paleta MT Saneamento (protótipo aprovado em 10/11/2026; azul da marca = azul epóxi do Início desde 30/11/2026). */
 :root {
   --fundo: #eef1f5;
   --superficie: #ffffff;
@@ -9,9 +9,9 @@
   --borda-forte: #d5dce8;
   --texto: #0f1b33;
   --texto-suave: #5b6b85;
-  --marca: #13307f;
-  --marca-forte: #0e2566;
-  --marca-suave: #e8eefb;
+  --marca: #1c4fa0;
+  --marca-forte: #163f80;
+  --marca-suave: #e4ecf8;
   --marca-clara: #2aa0c8;
   --sobre-marca: #ffffff;
   --ok: #1f7a4d;

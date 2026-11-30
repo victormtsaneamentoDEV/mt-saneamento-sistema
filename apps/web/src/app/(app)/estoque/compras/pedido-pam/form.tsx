@@ -123,7 +123,7 @@ export function FormPedidoPam({ sugestao, descontoPadrao }: { sugestao: ItemSuge
         <p className="mb-1.5 text-sm font-medium">Pedir outro item da PAM</p>
         <SeletorProduto aoEscolher={adicionar} placeholder="Buscar produto (código SAP, descrição, DN)" />
       </div>
-      <div className="rounded-2xl border border-borda bg-superficie p-3">
+      <div className="rounded-[10px] border border-borda bg-superficie p-3">
         <div className="flex flex-wrap items-end gap-3">
           <label className="block">
             <span className="mb-1 block text-sm font-medium">Desconto PAM (%)</span>

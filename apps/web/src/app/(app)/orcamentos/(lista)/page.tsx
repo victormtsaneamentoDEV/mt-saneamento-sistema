@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronRight, Plus } from "lucide-react";
 import { nomeRegistroOrcamento, numeroExibido } from "@mt-saneamento/regras";
-import { Cartao, Titulo, cx } from "@/components/ui";
+import { Painel, Pilula, Titulo, cx } from "@/components/ui";
 import { moeda } from "@/lib/formato";
 import { COR_STATUS, NOME_STATUS } from "@/lib/orcamentos";
 import { veCusto } from "@/lib/papeis";
@@ -35,11 +35,12 @@ export default async function Orcamentos({ searchParams }: { searchParams: Promi
       <Titulo
         acao={
           vende ? (
-            <Link href="/orcamentos/novo" className="inline-flex min-h-10 items-center gap-1 rounded-xl bg-marca px-3 text-sm font-semibold text-sobre-marca">
+            <Link href="/orcamentos/novo" className="inline-flex min-h-10 items-center gap-1 rounded-lg bg-marca px-3.5 text-sm font-semibold text-sobre-marca hover:bg-marca-forte">
               <Plus className="size-4" aria-hidden /> Novo
             </Link>
           ) : null
         }
+        subtitulo="Propostas em aberto, enviadas e decididas"
       >
         Orçamentos
       </Titulo>
@@ -49,25 +50,24 @@ export default async function Orcamentos({ searchParams }: { searchParams: Promi
         </div>
       ) : null}
       <BuscaOrcamentos />
-      <div className="mb-3 flex gap-2">
+      <div className="mb-4 flex gap-2">
         {[
           { rotulo: "Meus", href: sp.q ? `/orcamentos?q=${encodeURIComponent(sp.q)}` : "/orcamentos", on: !sp.todos },
           { rotulo: "Todos", href: `/orcamentos?todos=1${sp.q ? `&q=${encodeURIComponent(sp.q)}` : ""}`, on: Boolean(sp.todos) },
         ].map((f) => (
-          <Link
-            key={f.rotulo}
-            href={f.href}
-            replace
-            className={cx("rounded-full border px-3 py-1.5 text-sm font-medium", f.on ? "border-marca bg-marca text-sobre-marca" : "border-borda bg-superficie")}
-          >
+          <Pilula key={f.rotulo} href={f.href} ativa={f.on}>
             {f.rotulo}
-          </Link>
+          </Pilula>
         ))}
       </div>
-      <Cartao className="divide-y divide-borda">
+      <Painel
+        titulo={sp.todos ? "Todos os orçamentos" : "Meus orçamentos"}
+        extra={lista.length ? `${lista.length}${lista.length === 60 ? "+" : ""} ${lista.length === 1 ? "orçamento" : "orçamentos"}` : undefined}
+      >
+        <div className="divide-y divide-borda">
         {lista.length ? (
           lista.map((o) => (
-            <Link key={o.id} href={`/orcamentos/${o.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-superficie-2">
+            <Link key={o.id} href={`/orcamentos/${o.id}`} className="flex items-center gap-3 px-4 py-3.5 hover:bg-superficie-2 md:px-[18px]">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold">
                   {nomeRegistroOrcamento(o.cliente_nome || "SEM CLIENTE", new Date(`${o.emitido_em}T12:00:00Z`))}
@@ -86,7 +86,8 @@ export default async function Orcamentos({ searchParams }: { searchParams: Promi
         ) : (
           <p className="px-4 py-8 text-center text-sm text-texto-suave">{termo ? "Nenhum orçamento encontrado." : "Nenhum orçamento ainda. Toque em “Novo”."}</p>
         )}
-      </Cartao>
+        </div>
+      </Painel>
     </>
   );
 }

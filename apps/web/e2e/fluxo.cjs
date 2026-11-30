@@ -56,10 +56,10 @@ async function main() {
     const ctx = await navegador.newContext({ ...devices["iPhone 13"] });
     const page = await ctx.newPage();
     await entrar(page, VENDAS, SENHA);
-    await page.getByText("Resumo do mês").locator("visible=true").waitFor();
-    const valor = await page.getByText("Valor em estoque (custo com IPI)").locator("xpath=following-sibling::p[1]").textContent();
-    assert.match(valor?.trim() ?? "", /^R\$ [\d.]+,\d\d$/); // o valor muda com o estoque; aqui só se confere que aparece
-    ok(`vendas vê o valor em estoque (${valor?.trim()})`);
+    await page.getByText("O que precisa de você hoje").waitFor();
+    const abertos = await page.getByText("Meus orçamentos em aberto").locator("xpath=following-sibling::span[1]").textContent();
+    assert.match(abertos?.trim() ?? "", /^[\d.]+$/); // o número muda; aqui só se confere que aparece
+    ok(`Início de vendas mostra os próprios orçamentos em aberto (${abertos?.trim()})`);
     await print(page, "03-inicio-vendas");
 
     await page.getByRole("navigation", { name: "Principal" }).first().getByRole("link", { name: "Estoque" }).click();

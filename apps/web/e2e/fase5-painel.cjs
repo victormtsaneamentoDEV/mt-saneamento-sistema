@@ -26,7 +26,6 @@ async function entrar(page, email) {
   await page.waitForURL(`${URL_BASE}/`);
 }
 
-const reais = (txt) => Number(txt.replace(/[^\d,]/g, "").replace(",", "."));
 
 async function lerExcel(buf) {
   const wb = new ExcelJS.Workbook();
@@ -52,37 +51,37 @@ async function main() {
     const ctx = await navegador.newContext({ ...devices["iPhone 13"] });
     const page = await ctx.newPage();
     await entrar(page, VENDAS);
-    await page.getByRole("heading", { name: "Resumo do mês" }).waitFor();
-    await page.getByText(/Vendido em /).waitFor();
-    await page.getByText("Vendas dos últimos 12 meses").waitFor();
-    await page.getByText("Taxa de aprovação (90 dias)").waitFor();
-    await page.getByText("A receber", { exact: true }).waitFor();
-    await print(page, "01-painel-vendas");
-    const valorPainel = reais(await page.getByText("Valor em estoque (custo com IPI)").locator("xpath=following-sibling::p[1]").innerText());
-    assert.ok(valorPainel > 0);
-    ok(`painel de vendas: vendido no mês, gráfico de 12 meses, orçamentos e a receber (estoque ${valorPainel})`);
+    // Início por setor (30/11/2026): números do vendedor, pendências, gráfico do mês e atalhos.
+    await page.getByText("Meus orçamentos em aberto").waitFor();
+    await page.getByText("Enviados sem resposta").waitFor();
+    await page.getByText("O que precisa de você hoje").waitFor();
+    await page.getByRole("heading", { name: "Atalhos" }).waitFor();
+    assert.equal(await page.getByText("Estoque valorizado").count(), 0);
+    await print(page, "01-inicio-vendas");
+    ok("Início de vendas: meus orçamentos, pendências e atalhos (sem o valor do estoque)");
 
     await page.getByRole("link", { name: "Mês anterior" }).click();
     await page.waitForURL(/\?mes=\d{4}-\d{2}/);
-    await page.getByText(/Vendido em /).waitFor();
-    ok("troca o mês do painel");
+    await page.getByText("Meus orçamentos no mês").waitFor();
+    ok("setinha troca o mês do Início");
 
-    // Relatório de estoque: total do Excel e do PDF = valor do painel.
+    // Relatório de estoque: total do Excel = PDF = relatório por DN (o Início de vendas não mostra o valor).
     const xlsx = await page.request.get(`${URL_BASE}/mais/relatorios/estoque?formato=xlsx`);
     assert.equal(xlsx.status(), 200);
     const linhas = await lerExcel(await xlsx.body());
     const cab = linhas.find((l) => l[0] === "Código");
     const total = linhas.find((l) => l[0] === "TOTAL GERAL");
     const totalExcel = total[cab.indexOf("Valor total")];
-    assert.equal(Math.round(totalExcel * 100), Math.round(valorPainel * 100));
-    ok(`total do Excel de estoque = painel (R$ ${totalExcel})`);
+    const valorPainel = totalExcel;
+    assert.ok(valorPainel > 0);
+    ok(`total do Excel de estoque (R$ ${totalExcel})`);
     const pdf = await page.request.get(`${URL_BASE}/mais/relatorios/estoque?formato=pdf`);
     assert.equal(pdf.headers()["content-type"], "application/pdf");
     const txt = textoPdf(await pdf.body());
     const linhaTotal = txt.split("\n").find((l) => l.includes("TOTAL GERAL"));
     assert.ok(linhaTotal.includes(new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2 }).format(valorPainel)), linhaTotal);
     assert.match(txt, /Subtotal /);
-    ok("total do PDF de estoque = painel, com subtotais por categoria");
+    ok("total do PDF de estoque = Excel, com subtotais por categoria");
 
     // Por categoria e DN: total = painel; cada categoria dividida por DN.
     const dn = await lerExcel(await (await page.request.get(`${URL_BASE}/mais/relatorios/estoque_dn?formato=xlsx`)).body());
@@ -91,7 +90,7 @@ async function main() {
     assert.equal(Math.round(totDn[cabDn.indexOf("Valor (custo c/ IPI)")] * 100), Math.round(valorPainel * 100));
     assert.ok(dn.some((l) => /^DN \d+$/.test(String(l[0]))), "linhas por DN");
     assert.ok(dn.some((l) => /^Subtotal /.test(String(l[0]))), "subtotal por categoria");
-    ok("relatório por categoria e DN: total = painel, linhas por DN e subtotal por categoria");
+    ok("relatório por categoria e DN: total = Excel, linhas por DN e subtotal por categoria");
 
     for (const tipo of TIPOS) {
       for (const formato of ["pdf", "xlsx"]) {
@@ -122,14 +121,13 @@ async function main() {
     const ctx = await navegador.newContext({ ...devices["iPhone 13"] });
     const page = await ctx.newPage();
     await entrar(page, ESTOQUE);
-    await page.getByText("Unidades em estoque").waitFor();
-    assert.equal(await page.getByText("Valor em estoque").count(), 0);
-    assert.equal(await page.getByText(/Vendido em /).count(), 0);
-    assert.equal(await page.getByText("A receber", { exact: true }).count(), 0);
-    assert.equal(await page.getByText("Taxa de aprovação (90 dias)").count(), 0);
-    await page.getByText("Unidades por categoria").waitFor();
-    await print(page, "03-painel-estoque");
-    ok("painel do estoque: só unidades, sem R$, vendas, orçamentos ou a receber");
+    await page.getByText("Abaixo do mínimo").waitFor();
+    await page.getByText("Movimentos em 7 dias").waitFor();
+    assert.equal(await page.getByText("Estoque valorizado").count(), 0);
+    assert.equal(await page.getByText(/Orçamentos (em aberto|no mês)/).count(), 0);
+    assert.equal(await page.getByText("A receber no mês").count(), 0);
+    await print(page, "03-inicio-estoque");
+    ok("Início do estoque: mínimo, negativos, a caminho e movimentos, sem R$, orçamentos ou a receber");
 
     await page.goto(`${URL_BASE}/mais/relatorios`);
     await page.getByRole("heading", { name: "Compra sugerida" }).waitFor();

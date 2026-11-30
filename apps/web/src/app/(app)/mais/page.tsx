@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bell, ChevronRight, Contact, DatabaseBackup, Gavel, LifeBuoy, Sparkles, FileBarChart, IdCard, ListTodo, LogOut, Tags, Users, Percent } from "lucide-react";
-import { Cartao, Titulo } from "@/components/ui";
+import { Cartao, Painel, Titulo, iniciais } from "@/components/ui";
 import { ehAdmin, NOME_PAPEL, veCusto } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { sair } from "../../(publico)/acoes";
@@ -27,24 +27,29 @@ export default async function Mais() {
   ];
   return (
     <>
-      <Titulo>Mais</Titulo>
-      <Cartao className="mb-4 p-4">
-        <p className="font-semibold">{s.nome}</p>
-        <p className="text-sm text-texto-suave">
-          {s.email} · {NOME_PAPEL[s.papel]}
-        </p>
+      <Titulo subtitulo="Sua conta, ferramentas e configurações">Mais</Titulo>
+      <Cartao className="mb-5 flex items-center gap-3 p-4 md:px-[18px]">
+        <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-grafite text-sm font-bold text-white">{iniciais(s.nome)}</span>
+        <span className="min-w-0">
+          <span className="block truncate font-semibold">{s.nome}</span>
+          <span className="block truncate text-sm text-texto-suave">
+            {s.email} · {NOME_PAPEL[s.papel]}
+          </span>
+        </span>
       </Cartao>
-      <Cartao className="mb-4 divide-y divide-borda">
-        {itens.map(({ href, rotulo, icone: Icone }) => (
-          <Link key={href} href={href} className="flex min-h-14 items-center gap-3 px-4 hover:bg-superficie-2">
-            <Icone className="size-5 text-marca" aria-hidden />
-            <span className="flex-1 text-sm font-medium">{rotulo}</span>
-            <ChevronRight className="size-4 text-texto-suave" aria-hidden />
-          </Link>
-        ))}
-      </Cartao>
+      <Painel titulo="Ferramentas" extra={`${itens.length} itens`} className="mb-5">
+        <div className="grid gap-2 p-4 sm:grid-cols-2 md:p-[18px]">
+          {itens.map(({ href, rotulo, icone: Icone }) => (
+            <Link key={href} href={href} className="flex min-h-14 items-center gap-3 rounded-lg border border-borda bg-fundo px-3.5 hover:border-epoxi">
+              <Icone className="size-5 shrink-0 text-epoxi" aria-hidden />
+              <span className="flex-1 text-sm font-semibold">{rotulo}</span>
+              <ChevronRight className="size-4 shrink-0 text-texto-suave" aria-hidden />
+            </Link>
+          ))}
+        </div>
+      </Painel>
       <form action={sair}>
-        <button className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-borda bg-superficie text-sm font-semibold text-perigo">
+        <button className="flex min-h-12 w-full items-center justify-center gap-2 rounded-[10px] border border-borda bg-superficie text-sm font-semibold text-perigo">
           <LogOut className="size-4" aria-hidden /> Sair
         </button>
       </form>

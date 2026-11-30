@@ -5,10 +5,58 @@ export function cx(...c: Array<string | false | null | undefined>) {
   return c.filter(Boolean).join(" ");
 }
 
+/** Iniciais do nome para o avatar ("Victor Gomes" → "VG"). */
+export function iniciais(nome: string): string {
+  const p = nome.trim().split(/\s+/).filter(Boolean);
+  return ((p[0]?.[0] ?? "") + (p.length > 1 ? p[p.length - 1]![0] : (p[0]?.[1] ?? ""))).toUpperCase();
+}
+
 export function Cartao({ className, ...p }: ComponentProps<"div">) {
   // Fundo branco só quando não veio outra cor (senão "bg-superficie" ganha de "bg-marca" e o cartão azul some).
   const temFundo = /(^|\s)bg-/.test(className ?? "");
-  return <div className={cx("rounded-2xl border border-borda", !temFundo && "bg-superficie", className)} {...p} />;
+  return <div className={cx("rounded-[10px] border border-borda", !temFundo && "bg-superficie", className)} {...p} />;
+}
+
+/**
+ * Painel com cabeçalho (título à esquerda, contagem/ação à direita) — o mesmo do Início (prévia aprovada em 30/11/2026).
+ */
+export function Painel({
+  titulo,
+  extra,
+  className,
+  children,
+}: {
+  titulo: ReactNode;
+  extra?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className={cx("min-w-0 rounded-[10px] border border-borda bg-superficie", className)}>
+      <div className="flex items-center justify-between gap-2 border-b border-borda px-4 py-3.5 md:px-[18px]">
+        <h2 className="text-[17px] font-semibold">{titulo}</h2>
+        {extra ? <div className="num shrink-0 text-[13px] text-texto-suave">{extra}</div> : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** Pílula de filtro (Meus/Todos, etapas…): a ativa fica cheia na cor da marca. */
+export function Pilula({ href, ativa, children, replace = true }: { href: string; ativa: boolean; children: ReactNode; replace?: boolean }) {
+  return (
+    <Link
+      href={href}
+      replace={replace}
+      aria-current={ativa ? "true" : undefined}
+      className={cx(
+        "inline-flex min-h-9 items-center rounded-full border px-3.5 text-sm font-medium transition-colors",
+        ativa ? "border-marca bg-marca text-sobre-marca" : "border-borda bg-superficie hover:border-epoxi hover:text-epoxi",
+      )}
+    >
+      {children}
+    </Link>
+  );
 }
 
 const estilosBotao = {
@@ -25,7 +73,7 @@ export function Botao({
   return (
     <button
       className={cx(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition active:scale-[0.98]",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition active:scale-[0.98]",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca disabled:opacity-60",
         estilosBotao[variante],
         className,
@@ -77,9 +125,9 @@ export function Aviso({ tipo = "info", children }: { tipo?: "info" | "erro" | "o
   );
 }
 
-export function Titulo({ children, voltar, acao }: { children: ReactNode; voltar?: string; acao?: ReactNode }) {
+export function Titulo({ children, voltar, acao, subtitulo }: { children: ReactNode; voltar?: string; acao?: ReactNode; subtitulo?: ReactNode }) {
   return (
-    <div className="mb-4 flex items-center gap-2">
+    <div className="mb-5 flex items-center gap-2 md:mb-6">
       {voltar ? (
         <Link
           href={voltar}
@@ -91,7 +139,10 @@ export function Titulo({ children, voltar, acao }: { children: ReactNode; voltar
           </svg>
         </Link>
       ) : null}
-      <h1 className="flex-1 text-xl font-bold tracking-tight">{children}</h1>
+      <div className="min-w-0 flex-1">
+        <h1 className="text-2xl font-bold tracking-tight md:text-[28px]">{children}</h1>
+        {subtitulo ? <p className="mt-0.5 text-sm text-texto-suave">{subtitulo}</p> : null}
+      </div>
       {acao}
     </div>
   );

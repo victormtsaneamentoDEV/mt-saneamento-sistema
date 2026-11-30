@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bell, ChevronRight } from "lucide-react";
-import { Cartao, Titulo, cx } from "@/components/ui";
+import { Cartao, Pilula, Titulo, cx } from "@/components/ui";
 import { moeda } from "@/lib/formato";
 import { COR_STATUS, NOME_STATUS } from "@/lib/orcamentos";
 import { COR_ETAPA, ETAPAS, NOME_ETAPA, type Etapa } from "@/lib/pedidos";
@@ -61,6 +61,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
             {avisos ? <span className="absolute right-1 top-1 min-w-4 rounded-full bg-perigo px-1 text-center text-[10px] font-bold leading-4 text-white">{avisos}</span> : null}
           </Link>
         }
+        subtitulo="Do vendido à entrega"
       >
         Pedidos
       </Titulo>
@@ -77,14 +78,9 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
       </form>
       <div className="mb-4 flex flex-wrap gap-2">
         {filtros.map((f) => (
-          <Link
-            key={f.chave}
-            href={`/pedidos?f=${f.chave}`}
-            replace
-            className={cx("rounded-full border px-3 py-1.5 text-sm font-medium", filtro === f.chave ? "border-marca bg-marca text-sobre-marca" : "border-borda bg-superficie")}
-          >
+          <Pilula key={f.chave} href={`/pedidos?f=${f.chave}`} ativa={filtro === f.chave}>
             {f.rotulo}
-          </Link>
+          </Pilula>
         ))}
       </div>
 
@@ -98,7 +94,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
             const doGrupo = lista.filter((p) => p.etapa === etapa);
             return (
               <section key={etapa} className="md:w-64 md:shrink-0" aria-label={NOME_ETAPA[etapa]}>
-                <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold">
+                <h2 className="mb-2 flex items-center gap-2 text-[15px] font-semibold">
                   <span className={cx("rounded-full px-2 py-0.5 text-xs", COR_ETAPA[etapa])}>{NOME_ETAPA[etapa]}</span>
                   <span className="text-texto-suave">{doGrupo.length}</span>
                 </h2>
@@ -136,11 +132,11 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
       )}
       {lista.length ? (
         <div className="hidden gap-4 md:flex md:items-start">
-          <div className="min-w-0 flex-[3] overflow-x-auto rounded-2xl border border-borda bg-superficie">
+          <div className="min-w-0 flex-[3] overflow-x-auto rounded-[10px] border border-borda bg-superficie">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="text-left text-xs text-texto-suave">
-                  <th className="px-4 py-3 font-semibold">Nº</th>
+                  <th className="px-4 py-3.5 font-semibold">Nº</th>
                   <th className="px-2 py-3 font-semibold">Cliente</th>
                   <th className="px-2 py-3 font-semibold">Etapa</th>
                   <th className="px-2 py-3 font-semibold">Entrega</th>
@@ -219,6 +215,7 @@ async function OrcamentosPerdidos({
             {avisos ? <span className="absolute right-1 top-1 min-w-4 rounded-full bg-perigo px-1 text-center text-[10px] font-bold leading-4 text-white">{avisos}</span> : null}
           </Link>
         }
+        subtitulo="Do vendido à entrega"
       >
         Pedidos
       </Titulo>
@@ -235,14 +232,9 @@ async function OrcamentosPerdidos({
       </form>
       <div className="mb-4 flex flex-wrap gap-2">
         {filtros.map((f) => (
-          <Link
-            key={f.chave}
-            href={`/pedidos?f=${f.chave}`}
-            replace
-            className={cx("rounded-full border px-3 py-1.5 text-sm font-medium", f.chave === "perdidos" ? "border-marca bg-marca text-sobre-marca" : "border-borda bg-superficie")}
-          >
+          <Pilula key={f.chave} href={`/pedidos?f=${f.chave}`} ativa={f.chave === "perdidos"}>
             {f.rotulo}
-          </Link>
+          </Pilula>
         ))}
       </div>
       <p className="mb-3 text-sm text-texto-suave">Orçamentos marcados como perdidos (o cliente não fechou) ou cancelados. Não viraram pedido; toque para abrir o orçamento.</p>
