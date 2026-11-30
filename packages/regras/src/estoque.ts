@@ -55,7 +55,7 @@ export function disponivel(saldo: number, reservado: number): number {
 
 export type StatusEstoque = "NEGATIVO" | "ZERADO" | "REPOR" | "OK";
 
-export const ESTOQUE_MINIMO_PADRAO = 5;
+export const ESTOQUE_MINIMO_PADRAO = 20;
 
 /**
  * Status do produto. NEGATIVO nunca é silencioso: aparece como alerta.

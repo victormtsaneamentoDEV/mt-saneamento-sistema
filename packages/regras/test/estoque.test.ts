@@ -44,12 +44,12 @@ describe("saldo por marca (ledger)", () => {
 });
 
 describe("status e disponível", () => {
-  it("OK / REPOR / ZERADO com mínimo padrão 5 (REPOR = igual ou abaixo do mínimo)", () => {
+  it("OK / REPOR / ZERADO com mínimo padrão 20 (REPOR = igual ou abaixo do mínimo)", () => {
     expect(statusEstoque(0)).toBe("ZERADO");
     expect(statusEstoque(4)).toBe("REPOR");
-    expect(statusEstoque(5)).toBe("REPOR");
-    expect(statusEstoque(5.5)).toBe("OK");
-    expect(statusEstoque(6)).toBe("OK");
+    expect(statusEstoque(20)).toBe("REPOR");
+    expect(statusEstoque(20.5)).toBe("OK");
+    expect(statusEstoque(21)).toBe("OK");
     expect(statusEstoque(10, 10)).toBe("REPOR");
   });
   it("disponível = saldo − reservado", () => {
