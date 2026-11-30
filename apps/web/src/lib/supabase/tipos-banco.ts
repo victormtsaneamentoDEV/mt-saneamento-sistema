@@ -1620,6 +1620,15 @@ export type Database = {
       }
     }
     Views: {
+      produtos_sem_custo: {
+        Row: {
+          codigo: string | null
+          descricao: string | null
+          id: string | null
+          unidade: string | null
+        }
+        Relationships: []
+      }
       compras_a_caminho: {
         Row: {
           a_caminho: number | null
