@@ -5,6 +5,7 @@ import { enviarPushesPendentes } from "@/lib/push";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
+  contribuintePelaIe,
   aplicarRegraK7paraK9,
   calcularPrecoItem,
   custoTuboConfigurado,
@@ -69,6 +70,7 @@ export interface ClienteBusca {
   cidade: string | null;
   uf: string | null;
   contato: string | null;
+  contribuinte_icms: boolean | null;
 }
 
 export async function buscarClientes(termo: string): Promise<ClienteBusca[]> {
@@ -85,6 +87,7 @@ export async function buscarClientes(termo: string): Promise<ClienteBusca[]> {
     cidade: c.cidade,
     uf: c.uf,
     contato: c.contato,
+    contribuinte_icms: c.contribuinte_icms,
   }));
 }
 
@@ -187,8 +190,12 @@ export async function salvarCabecalho(
   if (modalidade === "CIF" || modalidade === "FOB")
     dados.modalidade_custo = modalidade;
   // DIFAL: o banco recalcula os preços dos itens quando isto ou a UF mudam.
+  // Em branco = automático pela IE (Victor, 30/11/2026: sem IE = não contribuinte; órgão público = não).
   const contribuinte = so(form.get("cliente_contribuinte"));
-  dados.cliente_contribuinte = contribuinte === "sim" ? true : contribuinte === "nao" ? false : null;
+  const ieForm = so(form.get("cliente_ie"));
+  const nomeForm = so(form.get("cliente_nome"));
+  dados.cliente_contribuinte =
+    contribuinte === "sim" ? true : contribuinte === "nao" ? false : nomeForm || ieForm ? contribuintePelaIe(ieForm, nomeForm) : null;
   dados.encargos_no_preco = form.get("encargos_no_preco") === "on";
   const comissao = Number(so(form.get("comissao")));
   if ([0, 1, 2, 3].includes(comissao)) dados.comissao = comissao / 100;

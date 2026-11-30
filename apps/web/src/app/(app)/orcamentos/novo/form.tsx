@@ -9,6 +9,25 @@ import { buscarClientes, criarOrcamento, type ClienteBusca } from "../acoes";
 const fmtDoc = (d: string | null) =>
   !d ? "" : d.length === 14 ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5") : d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4");
 
+/** Etiquetas de imposto do cliente (30/11/2026): contribuinte pela IE e dentro/fora de MT; o orçamento herda isso. */
+function ImpostosCliente({ c }: { c: ClienteBusca }) {
+  const uf = (c.uf ?? "").toUpperCase();
+  const fora = uf !== "" && uf !== "MT";
+  const contrib = c.contribuinte_icms;
+  const chip = "rounded-full px-2 py-0.5 text-[11px] font-semibold";
+  return (
+    <span className="mt-1 flex flex-wrap gap-1.5">
+      <span className={`${chip} ${contrib ? "bg-ok-fundo text-ok" : "bg-superficie-2 text-texto-suave"}`}>
+        {contrib === null ? "Contribuinte: automático" : contrib ? "Contribuinte (tem IE)" : "Não contribuinte"}
+      </span>
+      <span className={`${chip} ${fora ? "bg-obra-fundo text-obra-texto" : "bg-marca-suave text-epoxi"}`}>
+        {uf === "" ? "UF não informada (ICMS de MT)" : fora ? `Fora de MT (${uf})` : "Dentro de MT"}
+      </span>
+      {fora && contrib === false ? <span className={`${chip} bg-alerta-fundo text-alerta`}>DIFAL no preço</span> : null}
+    </span>
+  );
+}
+
 export function FormNovoOrcamento() {
   const [estado, acao, enviando] = useActionState(criarOrcamento, {});
   const [termo, setTermo] = useState("");
@@ -38,6 +57,7 @@ export function FormNovoOrcamento() {
                 <p className="text-sm text-texto-suave">
                   {[fmtDoc(escolhido.documento), [escolhido.cidade, escolhido.uf].filter(Boolean).join("/")].filter(Boolean).join(" · ")}
                 </p>
+                <ImpostosCliente c={escolhido} />
               </div>
               <button type="button" onClick={() => setEscolhido(null)} className="text-sm font-medium text-marca">
                 Trocar
@@ -66,6 +86,7 @@ export function FormNovoOrcamento() {
                         <span className="block text-xs text-texto-suave">
                           {[fmtDoc(c.documento), [c.cidade, c.uf].filter(Boolean).join("/"), c.contato].filter(Boolean).join(" · ")}
                         </span>
+                        <ImpostosCliente c={c} />
                       </button>
                     </li>
                   ))}
@@ -96,9 +117,9 @@ export function FormNovoOrcamento() {
           <label className="block">
             <span className="mb-1 block text-sm font-medium">Contribuinte de ICMS?</span>
             <select name="contribuinte_icms" defaultValue="" className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-2">
-              <option value="">Não sei ainda</option>
-              <option value="sim">Sim (sem ICMS no preço)</option>
-              <option value="nao">Não (com ICMS no preço)</option>
+              <option value="">Automático pela IE</option>
+              <option value="sim">Sim (tem IE)</option>
+              <option value="nao">Não (sem IE, CPF ou órgão público)</option>
             </select>
           </label>
           <p className="text-xs text-texto-suave">Contato, telefone, endereço e IE você completa dentro do orçamento. Eles vão direto para o cadastro do cliente.</p>
