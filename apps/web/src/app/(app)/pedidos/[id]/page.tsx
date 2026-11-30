@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, FileText, MessageSquare } from "lucide-react";
+import { FileText, MessageSquare } from "lucide-react";
+import { BotaoVoltar } from "@/components/botao-voltar";
 import { numeroExibido } from "@mt-saneamento/regras";
 import { Abas, Aviso, Cartao, cx } from "@/components/ui";
 import { dataHora, moeda } from "@/lib/formato";
@@ -68,9 +69,7 @@ export default async function Pedido({ params, searchParams }: { params: Promise
   return (
     <>
       <div className="mb-3 flex items-center gap-2">
-        <Link href="/pedidos" aria-label="Voltar para pedidos" className="-ml-2 inline-flex size-10 items-center justify-center rounded-full text-texto-suave hover:bg-superficie-2">
-          <ChevronLeft className="size-5" aria-hidden />
-        </Link>
+        <BotaoVoltar href="/pedidos" rotulo="Voltar para pedidos" />
         <h1 className="flex-1 text-xl font-bold tracking-tight">Pedido {p.numero}</h1>
         <span className={cx("rounded-full px-2.5 py-1 text-xs font-semibold", COR_ETAPA[p.etapa])}>{NOME_ETAPA[p.etapa]}</span>
         <MaisAcoes pedidoId={p.id} etapa={p.etapa} podeConduzir={conduz} />

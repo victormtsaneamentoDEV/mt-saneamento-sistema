@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import { BotaoVoltar } from "./botao-voltar";
 
 export function cx(...c: Array<string | false | null | undefined>) {
   return c.filter(Boolean).join(" ");
@@ -158,17 +159,7 @@ export function Aviso({ tipo = "info", children }: { tipo?: "info" | "erro" | "o
 export function Titulo({ children, voltar, acao, subtitulo }: { children: ReactNode; voltar?: string; acao?: ReactNode; subtitulo?: ReactNode }) {
   return (
     <div className="mb-5 flex items-center gap-2 md:mb-6">
-      {voltar ? (
-        <Link
-          href={voltar}
-          aria-label="Voltar"
-          className="-ml-2 inline-flex size-10 items-center justify-center rounded-full text-texto-suave hover:bg-superficie-2"
-        >
-          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </Link>
-      ) : null}
+      {voltar ? <BotaoVoltar href={voltar} /> : null}
       <div className="min-w-0 flex-1">
         <h1 className="text-2xl font-bold tracking-tight md:text-[28px]">{children}</h1>
         {subtitulo ? <p className="mt-0.5 text-sm text-texto-suave">{subtitulo}</p> : null}

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { BarraProgresso } from "@/components/barra-progresso";
+import { MemoriaNavegacao } from "@/components/memoria-navegacao";
 import { BarraTopo, Navegacao } from "@/components/navegacao";
 import { SincronizadorOffline } from "@/components/offline";
 import { lancaEstoque, NOME_PAPEL, veCusto } from "@/lib/papeis";
@@ -20,6 +21,7 @@ export default async function LayoutApp({
       </div>
       <Suspense>
         <BarraProgresso />
+        <MemoriaNavegacao />
       </Suspense>
       {/* A barra de baixo vem antes no HTML (os testes e2e contam com essa ordem do menu "Principal"). */}
       <Navegacao veOrcamentos={veCusto(s.papel)} avisos={s.avisos} />
