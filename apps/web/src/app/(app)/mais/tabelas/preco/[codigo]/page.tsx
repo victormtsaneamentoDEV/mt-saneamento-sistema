@@ -85,7 +85,7 @@ export default async function Preco({
         })}
       </div>
 
-      <h2 className="mb-2 font-semibold">Histórico (com IPI)</h2>
+      <h2 className="mb-3 text-[17px] font-semibold">Histórico (com IPI)</h2>
       <Cartao className="divide-y divide-borda">
         {(hist ?? []).map((h, i, arr) => {
           const anterior = arr

@@ -98,7 +98,7 @@ export default async function Inventario({
         )}
       </div>
 
-      <h2 className="mb-2 font-semibold">Diferenças ({diferencas.length})</h2>
+      <h2 className="mb-3 text-[17px] font-semibold">Diferenças ({diferencas.length})</h2>
       <Cartao className="mb-4 divide-y divide-borda">
         {diferencas.length ? (
           diferencas.map((d) => (

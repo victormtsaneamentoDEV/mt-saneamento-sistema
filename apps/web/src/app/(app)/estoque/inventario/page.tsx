@@ -34,7 +34,7 @@ export default async function Inventarios() {
       </p>
       {lancaEstoque(s.papel) ? (
         <Cartao className="mb-6 p-4">
-          <h2 className="mb-3 font-semibold">Novo inventário</h2>
+          <h2 className="mb-3 text-[17px] font-semibold">Novo inventário</h2>
           <FormNovoInventario categorias={categorias} />
         </Cartao>
       ) : null}

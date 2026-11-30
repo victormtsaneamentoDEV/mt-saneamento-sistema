@@ -1,8 +1,7 @@
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ListaEstoque, Paginacao } from "@/components/lista-estoque";
-import { Titulo, cx } from "@/components/ui";
+import { Pilula, Titulo } from "@/components/ui";
 import { buscarEstoque, lerFiltro, NOME_FILTRO, type Filtro } from "@/lib/estoque";
 import { veCusto } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
@@ -30,21 +29,12 @@ export default async function Pendencias({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <Titulo voltar="/mais">Pendências</Titulo>
-      <div className="mb-3 flex gap-2 overflow-x-auto">
+      <Titulo voltar="/mais" subtitulo="Acertos de cadastro do estoque">Pendências</Titulo>
+      <div className="mb-4 flex gap-2 overflow-x-auto">
         {abas.map((a) => (
-          <Link
-            key={a}
-            href={`/mais/pendencias?filtro=${a}`}
-            replace
-            aria-current={a === filtro ? "true" : undefined}
-            className={cx(
-              "shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium",
-              a === filtro ? "border-marca bg-marca text-sobre-marca" : "border-borda bg-superficie",
-            )}
-          >
-            {NOME_FILTRO[a]}
-          </Link>
+          <Pilula key={a} href={`/mais/pendencias?filtro=${a}`} ativa={a === filtro}>
+            <span className="whitespace-nowrap">{NOME_FILTRO[a]}</span>
+          </Pilula>
         ))}
       </div>
       <p className="mb-3 text-sm text-texto-suave">{EXPLICACAO[filtro]}</p>

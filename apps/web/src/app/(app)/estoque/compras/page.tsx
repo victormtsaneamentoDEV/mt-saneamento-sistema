@@ -102,7 +102,7 @@ export default async function Compras() {
 
       {fechadas.length ? (
         <>
-          <h2 className="mb-2 font-semibold">Recebidas e canceladas</h2>
+          <h2 className="mb-3 text-[17px] font-semibold">Recebidas e canceladas</h2>
           <Cartao className="divide-y divide-borda">
             {fechadas.map((c) => (
               <Linha key={c.id} c={c} />

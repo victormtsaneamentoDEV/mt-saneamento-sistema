@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { calcularResultadoLiquido, lerConfigResultado, nomeRegistroOrcamento, numeroExibido } from "@mt-saneamento/regras";
-import { Aviso, Cartao, Titulo, cx } from "@/components/ui";
+import { Abas, Aviso, Cartao, Titulo, cx } from "@/components/ui";
 import { moeda } from "@/lib/formato";
 import { carregarOrcamento, COR_STATUS, NOME_STATUS } from "@/lib/orcamentos";
 import { calcularLinhas, nomeArquivo, montarDadosPropostaSeguro } from "./util";
@@ -108,19 +108,19 @@ export default async function Orcamento({ params, searchParams }: { params: Prom
 
       {(orc.impostos_removidos ?? []).length ? (
         // Aviso para ninguém mandar proposta sem imposto sem perceber (27/11/2026).
-        <div className="mb-3 rounded-xl border border-alerta/40 bg-alerta-fundo px-3 py-2 text-sm font-semibold text-alerta">
+        <div className="mb-3 rounded-[10px] border border-alerta/40 bg-alerta-fundo px-4 py-3 text-sm font-semibold text-alerta">
           Sem {(orc.impostos_removidos ?? []).map((k) => (k === "IRPJ_CSLL" ? "IRPJ + CSLL" : k)).join(", ")} nesta proposta
         </div>
       ) : null}
       {/* Topo enxuto (Victor, 27/11/2026): só Total e Lucro líquido; o resto na aba Resultado. */}
-      <div className="mb-3 grid grid-cols-2 gap-2">
-        <Cartao className="p-3">
-          <p className="text-xs text-texto-suave">Total (c/ IPI)</p>
+      <div className="mb-4 grid grid-cols-2 gap-3">
+        <Cartao className="p-4 md:px-[18px]">
+          <p className="text-[13px] text-texto-suave">Total (c/ IPI)</p>
           <TotalEditavel orcamentoId={orc.id} total={total} custo={Math.round(custoTotal * 100) / 100} editavel={editavel && itens.length > 0} editado={itens.some((i) => i.multiplicador_antes_ajuste !== null)} previa={{ itens: itensPrevia, opcoes: opcoesResultado, cfg: cfgResultado }} />
         </Cartao>
-        <Cartao className="p-3 text-center">
-          <p className="text-xs text-texto-suave">Lucro líquido</p>
-          <p className={cx("num text-lg font-bold", !itens.length ? "text-texto-suave" : resultado.situacao === "prejuizo" ? "text-perigo" : resultado.situacao === "abaixo" ? "text-alerta" : "text-ok")}>
+        <Cartao className="p-4 md:px-[18px]">
+          <p className="text-[13px] text-texto-suave">Lucro líquido</p>
+          <p className={cx("num text-2xl font-bold tracking-tight", !itens.length ? "text-texto-suave" : resultado.situacao === "prejuizo" ? "text-perigo" : resultado.situacao === "abaixo" ? "text-alerta" : "text-ok")}>
             {itens.length ? `${(resultado.percentual * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%` : "—"}
           </p>
           <Link href={`/orcamentos/${orc.id}?aba=resultado`} className="text-xs font-medium text-marca">
@@ -129,34 +129,30 @@ export default async function Orcamento({ params, searchParams }: { params: Prom
         </Cartao>
       </div>
 
-      <nav className="mb-3 flex gap-1 overflow-x-auto rounded-xl bg-superficie-2 p-1 text-sm" aria-label="Seções do orçamento">
-        {([
+      <Abas
+        rotulo="Seções do orçamento"
+        itens={([
           ["itens", `Itens (${itens.length})`],
           ["cliente", "Cliente e condições"],
           ["resultado", "Resultado"],
           ["versoes", `Versões (${versoes.length})`],
-        ] as const).map(([k, r]) => (
-          <Link
-            key={k}
-            href={k === "itens" ? `/orcamentos/${orc.id}` : `/orcamentos/${orc.id}?aba=${k}`}
-            aria-current={aba === k ? "page" : undefined}
-            className={cx("flex-1 whitespace-nowrap rounded-lg px-3 py-2 text-center font-semibold", aba === k ? "bg-superficie shadow-sm" : "text-texto-suave")}
-          >
-            {r}
-          </Link>
-        ))}
-      </nav>
+        ] as const).map(([k, r]) => ({
+          href: k === "itens" ? `/orcamentos/${orc.id}` : `/orcamentos/${orc.id}?aba=${k}`,
+          rotulo: r,
+          ativa: aba === k,
+        }))}
+      />
 
       {aba === "resultado" ? (
         <div className="mb-4 space-y-3">
-          <Cartao className="grid grid-cols-2 gap-2 p-3 text-center">
+          <Cartao className="grid grid-cols-2 gap-3 p-4 md:px-[18px]">
             <div>
-              <p className="text-xs text-texto-suave">Custo</p>
-              <p className="num font-semibold">{moeda(Math.round(custoTotal * 100) / 100)}</p>
+              <p className="text-[13px] text-texto-suave">Custo</p>
+              <p className="num text-xl font-bold">{moeda(Math.round(custoTotal * 100) / 100)}</p>
             </div>
             <div>
-              <p className="text-xs text-texto-suave">Margem sobre o custo</p>
-              <p className="num font-semibold">{margemTotal === null ? "—" : `${margemTotal.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`}</p>
+              <p className="text-[13px] text-texto-suave">Margem sobre o custo</p>
+              <p className="num text-xl font-bold">{margemTotal === null ? "—" : `${margemTotal.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`}</p>
             </div>
           </Cartao>
           {itens.length ? <QuadroResultado r={resultado} difal={difal} uf={orc.entrega_uf} meta={cfgResultado.meta_lucro} encargosNoPreco={orc.encargos_no_preco} contribuinte={orc.cliente_contribuinte} /> : null}
@@ -210,7 +206,7 @@ export default async function Orcamento({ params, searchParams }: { params: Prom
       ) : null}
 
       {/* Ações do orçamento (status, WhatsApp, nova versão…) no fim; PDF preso embaixo no celular (Victor, 27/11/2026). */}
-      <h2 className="mb-2 mt-6 font-semibold">Ações</h2>
+      <h2 className="mb-3 mt-8 text-[17px] font-semibold">Ações</h2>
       <div>
       <AcoesOrcamento
         id={orc.id}
@@ -226,7 +222,7 @@ export default async function Orcamento({ params, searchParams }: { params: Prom
       />
       </div>
       {itens.length ? (
-        <div className="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom,0px))] z-10 -mx-4 mt-4 grid grid-cols-2 gap-2 border-t border-borda bg-superficie/95 px-4 py-2 backdrop-blur md:hidden">
+        <div className="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom,0px))] z-10 -mx-4 mt-4 grid grid-cols-2 gap-2 border-t border-borda bg-superficie px-4 py-2 md:hidden">
           <a href={`/orcamentos/${orc.id}/pdf`} target="_blank" rel="noopener" className="flex min-h-11 items-center justify-center rounded-xl border border-borda bg-superficie text-sm font-semibold">
             Ver PDF
           </a>

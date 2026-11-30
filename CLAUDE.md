@@ -106,6 +106,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   setinha de mês (‹ Novembro de 2026 ›, `?mes=AAAA-MM`) que muda os números "do mês" e o gráfico.
 - **Mesmo visual nas outras abas** (Victor, 30/11/2026): `Titulo` com subtítulo, `Painel` (cabeçalho + contagem) e
   `Pilula` de filtro em `components/ui.tsx`; cantos de 10 px; azul da marca = azul epóxi #1C4FA0.
+  Telas de dentro também (Victor, 30/11/2026): `Abas` (faixa com a ativa cheia) no orçamento, pedido e licitações;
+  seções com título de 17 px; nada de `backdrop-blur`/vidro. Barra do computador só com o símbolo e a busca compacta.
 
 ## Clientes
 - **Aba Clientes** (`/clientes`): no menu do computador logo abaixo de Orçamentos; no celular em Mais (a barra de

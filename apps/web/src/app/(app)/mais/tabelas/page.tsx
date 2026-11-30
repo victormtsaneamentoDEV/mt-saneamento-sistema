@@ -49,7 +49,7 @@ export default async function Tabelas({
     <>
       <Titulo voltar="/mais">Tabelas de preço</Titulo>
 
-      <h2 className="mb-2 text-sm font-semibold text-texto-suave">
+      <h2 className="mb-3 text-[17px] font-semibold">
         Consultar preço (tabelas vigentes)
       </h2>
       <BuscaPreco />
@@ -92,7 +92,7 @@ export default async function Tabelas({
 
       {s.papel === "admin" ? (
         <>
-          <h2 className="mb-2 text-sm font-semibold text-texto-suave">
+          <h2 className="mb-3 text-[17px] font-semibold">
             Chegou tabela nova da PAM?
           </h2>
           <div className="mb-6">
@@ -101,7 +101,7 @@ export default async function Tabelas({
         </>
       ) : null}
 
-      <h2 className="mb-2 text-sm font-semibold text-texto-suave">
+      <h2 className="mb-3 text-[17px] font-semibold">
         Tabelas importadas
       </h2>
       <Cartao className="divide-y divide-borda">

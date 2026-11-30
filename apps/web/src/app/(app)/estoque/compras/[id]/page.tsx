@@ -110,7 +110,7 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
         </div>
       ) : null}
 
-      <h2 className="mb-2 font-semibold">Itens</h2>
+      <h2 className="mb-3 text-[17px] font-semibold">Itens</h2>
       <Cartao className="mb-4 divide-y divide-borda">
         {lista.map((i) => {
           const falta = Number(i.quantidade) - Number(i.recebido);
