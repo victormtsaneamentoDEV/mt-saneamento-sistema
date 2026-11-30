@@ -48,7 +48,7 @@ function Selo({ n, className }: { n: number; className?: string }) {
 
 function Marca({ className }: { className?: string }) {
   return (
-    <span className={cx("inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[#13307f]", className)} aria-hidden>
+    <span className={cx("inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-epoxi", className)} aria-hidden>
       {/* Símbolo M/T da MT Saneamento (branco) no quadrado azul da marca. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/marca-branca.png" alt="" width={22} height={22} className="size-[22px]" />
@@ -56,31 +56,83 @@ function Marca({ className }: { className?: string }) {
   );
 }
 
-/** Barra de topo (celular): marca, busca, avisos e você. */
-export function BarraTopo({ nome, avisos }: { nome: string; avisos: number }) {
+/**
+ * Barra do sistema (grafite, prévia aprovada em 30/11/2026). Celular: marca, tema, busca, avisos e você.
+ * Computador: marca + menu em pílulas (o ativo em pílula clara), busca, tema, avisos e você.
+ */
+export function BarraTopo({ nome, avisos, papel = "", veOrcamentos = true }: { nome: string; avisos: number; papel?: string; veOrcamentos?: boolean }) {
+  const caminho = usePathname();
+  const itens = ITENS.filter((i) => veOrcamentos || (i.href !== "/orcamentos" && i.href !== "/clientes"));
   return (
-    <header className="sticky top-0 z-20 flex items-center gap-1 border-b border-borda bg-superficie/95 px-3 py-2 backdrop-blur md:hidden">
-      <Link href="/" className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5" aria-label="Início">
-        <Marca />
-        <span className="truncate whitespace-nowrap text-[15px] font-bold tracking-tight max-[359px]:hidden">MT Saneamento</span>
-      </Link>
-      <BotaoTema />
-      <Link href="/busca" aria-label="Buscar" className="inline-flex size-11 items-center justify-center rounded-full hover:bg-superficie-2">
-        <Search className="size-5" aria-hidden />
-      </Link>
-      <Link href="/pedidos/avisos" aria-label={`Avisos${avisos ? `, ${avisos} novos` : ""}`} className="relative inline-flex size-11 items-center justify-center rounded-full hover:bg-superficie-2">
-        <Bell className="size-5" aria-hidden />
-        {avisos ? <Selo n={avisos} className="absolute right-1.5 top-1.5" /> : null}
-      </Link>
-      <Link href="/mais" aria-label={`Sua conta: ${nome}`} className="inline-flex size-11 items-center justify-center">
-        <span className="inline-flex size-9 items-center justify-center rounded-full bg-marca-suave text-[13px] font-bold text-marca">{iniciais(nome)}</span>
-      </Link>
+    <header className="barra-sistema sticky top-0 z-20 pt-[env(safe-area-inset-top)]">
+      {/* Celular */}
+      <div className="flex items-center gap-1 px-3 py-2 md:hidden">
+        <Link href="/" className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5" aria-label="Início">
+          <Marca />
+          <span className="truncate whitespace-nowrap text-[15px] font-bold tracking-tight max-[359px]:hidden">MT Saneamento</span>
+        </Link>
+        <BotaoTema className="barra-botao" />
+        <Link href="/busca" aria-label="Buscar" className="barra-botao inline-flex size-11 items-center justify-center rounded-full">
+          <Search className="size-5" aria-hidden />
+        </Link>
+        <Link href="/pedidos/avisos" aria-label={`Avisos${avisos ? `, ${avisos} novos` : ""}`} className="barra-botao relative inline-flex size-11 items-center justify-center rounded-full">
+          <Bell className="size-5" aria-hidden />
+          {avisos ? <Selo n={avisos} className="absolute right-1.5 top-1.5" /> : null}
+        </Link>
+        <Link href="/mais" aria-label={`Sua conta: ${nome}`} className="inline-flex size-11 items-center justify-center">
+          <span className="inline-flex size-9 items-center justify-center rounded-full bg-white/15 text-[13px] font-bold">{iniciais(nome)}</span>
+        </Link>
+      </div>
+
+      {/* Computador */}
+      <div className="mx-auto hidden max-w-6xl items-center gap-3 px-8 py-2.5 md:flex">
+        <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Início da MT Saneamento">
+          <Marca className="size-8" />
+          <span className="whitespace-nowrap text-sm font-bold uppercase tracking-[0.14em] max-2xl:hidden">
+            MT<span className="text-obra">·</span>Saneamento
+          </span>
+        </Link>
+        <nav aria-label="Principal" className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]">
+          <ul className="flex gap-1">
+            {itens.map(({ href, rotulo }) => {
+              const on = ativo(caminho, href);
+              return (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    aria-current={on ? "page" : undefined}
+                    className={cx(
+                      "inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm",
+                      on ? "bg-white font-semibold text-grafite" : "text-grafite-suave hover:bg-white/10 hover:text-white",
+                    )}
+                  >
+                    {rotulo}
+                    {href === "/pedidos" && avisos ? <Selo n={avisos} /> : null}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+        <Link
+          href="/busca"
+          className="flex min-h-9 shrink-0 items-center gap-2 rounded-full border border-white/15 px-3 text-sm text-grafite-suave hover:border-white/40 hover:text-white"
+        >
+          <Search className="size-4" aria-hidden />
+          <span className="max-2xl:hidden">Buscar em tudo</span>
+          <kbd className="rounded border border-white/20 px-1.5 text-[11px] font-semibold">/</kbd>
+        </Link>
+        <BotaoTema className="barra-botao size-9 shrink-0" />
+        <Link href="/mais" title={papel ? `${nome} · ${papel}` : nome} aria-label={`Sua conta: ${nome}`} className="shrink-0">
+          <span className="inline-flex size-9 items-center justify-center rounded-full bg-white/15 text-[13px] font-bold">{iniciais(nome)}</span>
+        </Link>
+      </div>
     </header>
   );
 }
 
-/** Barra de baixo (celular) e menu lateral (computador). Orçamentos só para quem vê custo. */
-export function Navegacao({ veOrcamentos = true, avisos = 0, nome = "", papel = "" }: { veOrcamentos?: boolean; avisos?: number; nome?: string; papel?: string }) {
+/** Barra de baixo (celular). No computador o menu fica na barra do sistema (BarraTopo). Orçamentos só para quem vê custo. */
+export function Navegacao({ veOrcamentos = true, avisos = 0 }: { veOrcamentos?: boolean; avisos?: number }) {
   const caminho = usePathname();
   const router = useRouter();
   const itens = ITENS.filter((i) => veOrcamentos || (i.href !== "/orcamentos" && i.href !== "/clientes"));
@@ -123,52 +175,6 @@ export function Navegacao({ veOrcamentos = true, avisos = 0, nome = "", papel = 
         </ul>
       </nav>
 
-      <nav aria-label="Principal" className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-borda bg-superficie px-3 py-5 md:flex">
-        <div className="mb-5 flex items-center justify-between gap-2 pl-2">
-          <Link href="/" className="flex items-center" aria-label="Início da MT Saneamento">
-            {/* Logo completa da MT (no tema escuro fica clara). */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.png" alt="MT Saneamento" className="logo-tema h-9 w-auto" />
-          </Link>
-          <BotaoTema className="size-9" />
-        </div>
-        <Link
-          href="/busca"
-          className={cx(
-            "mb-4 flex min-h-10 items-center gap-2.5 rounded-xl border bg-fundo px-3 text-sm text-texto-suave hover:border-borda-forte",
-            ativo(caminho, "/busca") ? "border-marca text-marca" : "border-borda",
-          )}
-        >
-          <Search className="size-4" aria-hidden />
-          <span className="flex-1">Buscar em tudo</span>
-          <kbd className="rounded-md border border-borda-forte bg-superficie px-1.5 text-[11px] font-semibold">/</kbd>
-        </Link>
-        <ul className="space-y-0.5">
-          {itens.map(({ href, rotulo, icone: Icone }) => {
-            const on = ativo(caminho, href);
-            return (
-              <li key={href}>
-                <Link
-                  href={href}
-                  aria-current={on ? "page" : undefined}
-                  className={cx("flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm", on ? "bg-marca-suave font-semibold text-marca" : "font-medium text-texto-suave hover:bg-superficie-2 hover:text-texto")}
-                >
-                  <Icone className="size-[18px]" strokeWidth={on ? 2.2 : 1.8} aria-hidden />
-                  <span className="flex-1">{rotulo}</span>
-                  {href === "/pedidos" && avisos ? <Selo n={avisos} /> : null}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-        <Link href="/mais" className="mt-auto flex items-center gap-2.5 rounded-xl px-2 py-2 hover:bg-superficie-2">
-          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-marca-suave text-[13px] font-bold text-marca">{iniciais(nome)}</span>
-          <span className="min-w-0">
-            <span className="block truncate text-sm font-semibold">{nome}</span>
-            <span className="block truncate text-xs text-texto-suave">{papel}</span>
-          </span>
-        </Link>
-      </nav>
     </>
   );
 }

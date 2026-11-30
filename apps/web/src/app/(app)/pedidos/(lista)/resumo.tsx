@@ -26,7 +26,7 @@ export async function ResumoPedido({ id, papel, mostraValor }: { id: number; pap
   const entrada = (pags ?? []).find((x) => x.tipo === "ENTRADA" || x.tipo === "A_VISTA");
   const parcelas = (pags ?? []).filter((x) => x.tipo === "PARCELA");
   return (
-    <Cartao className="sticky top-6 overflow-hidden" aria-label={`Pedido ${p.numero}`}>
+    <Cartao className="sticky top-20 overflow-hidden" aria-label={`Pedido ${p.numero}`}>
       <div className="space-y-3 border-b border-borda p-5">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">

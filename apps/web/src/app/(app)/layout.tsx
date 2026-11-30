@@ -12,7 +12,7 @@ export default async function LayoutApp({
 }) {
   const s = await exigirSessaoAtiva();
   return (
-    <div className="md:flex">
+    <div>
       {/* Abertura do app instalado: logo da MT na tela azul por menos de 1 segundo (só no app instalado; CSS em globals.css). */}
       <div className="abertura" aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -21,14 +21,10 @@ export default async function LayoutApp({
       <Suspense>
         <BarraProgresso />
       </Suspense>
-      <Navegacao
-        veOrcamentos={veCusto(s.papel)}
-        avisos={s.avisos}
-        nome={s.nome}
-        papel={NOME_PAPEL[s.papel]}
-      />
-      <div className="min-w-0 flex-1">
-        <BarraTopo nome={s.nome} avisos={s.avisos} />
+      {/* A barra de baixo vem antes no HTML (os testes e2e contam com essa ordem do menu "Principal"). */}
+      <Navegacao veOrcamentos={veCusto(s.papel)} avisos={s.avisos} />
+      <div className="min-w-0">
+        <BarraTopo nome={s.nome} avisos={s.avisos} papel={NOME_PAPEL[s.papel]} veOrcamentos={veCusto(s.papel)} />
         <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-4 md:px-8 md:pb-10 md:pt-8">
           <SincronizadorOffline
             usuarioId={s.usuarioId}

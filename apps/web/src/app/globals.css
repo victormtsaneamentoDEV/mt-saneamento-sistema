@@ -2,7 +2,7 @@
 
 /* Paleta MT Saneamento (protótipo aprovado em 10/11/2026): azul MT, fundo claro, texto azul-escuro. */
 :root {
-  --fundo: #f4f6fa;
+  --fundo: #eef1f5;
   --superficie: #ffffff;
   --superficie-2: #eef1f6;
   --borda: #e3e8f0;
@@ -25,6 +25,13 @@
   --toast: #0f1b33;
   --sobre-toast: #ffffff;
   --sombra: 0 10px 24px rgb(15 27 51 / 0.12);
+  /* Prévia do Início aprovada em 30/11/2026: superfícies sólidas, barra grafite, azul epóxi, amarelo obra. */
+  --grafite: #262b32;
+  --grafite-suave: #a9b2be;
+  --epoxi: #1c4fa0;
+  --obra: #f2b705;
+  --obra-texto: #6b5000;
+  --obra-fundo: #fdf3cf;
 }
 
 /* Tema escuro: pelo botão de tema (data-tema="escuro") ou, sem escolha, seguindo o aparelho.
@@ -54,6 +61,11 @@
     --toast: #e7edf7;
     --sobre-toast: #0b1220;
     --sombra: 0 10px 24px rgb(0 0 0 / 0.45);
+    --grafite: #0e1013;
+    --grafite-suave: #8e97a3;
+    --epoxi: #7aa3ea;
+    --obra-texto: #f6cf4f;
+    --obra-fundo: #2e2711;
   }
 }
 :root[data-tema="escuro"] {
@@ -80,6 +92,11 @@
   --toast: #e7edf7;
   --sobre-toast: #0b1220;
   --sombra: 0 10px 24px rgb(0 0 0 / 0.45);
+  --grafite: #0e1013;
+  --grafite-suave: #8e97a3;
+  --epoxi: #7aa3ea;
+  --obra-texto: #f6cf4f;
+  --obra-fundo: #2e2711;
   }
 
 :root { color-scheme: light; }
@@ -122,6 +139,12 @@
   --color-perigo-fundo: var(--perigo-fundo);
   --color-neutro: var(--neutro);
   --color-neutro-fundo: var(--neutro-fundo);
+  --color-grafite: var(--grafite);
+  --color-grafite-suave: var(--grafite-suave);
+  --color-epoxi: var(--epoxi);
+  --color-obra: var(--obra);
+  --color-obra-texto: var(--obra-texto);
+  --color-obra-fundo: var(--obra-fundo);
   --font-sans: var(--font-inter), system-ui, sans-serif;
 }
 
@@ -309,4 +332,36 @@ dialog.janela[open] {
   .borda-viva { animation: none; background: linear-gradient(var(--superficie), var(--superficie)) padding-box, linear-gradient(var(--marca), var(--marca)) border-box; }
   .frase-entra, .item-entra { animation: none; }
   .item-novo { animation: none; background-color: var(--marca-suave); }
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * Barra do sistema e Início por setor (prévia aprovada em 30/11/2026): superfícies sólidas, sem vidro.
+ * ---------------------------------------------------------------------------------------------- */
+.barra-sistema {
+  background: var(--grafite);
+  color: #fff;
+}
+.barra-sistema .barra-botao {
+  color: var(--grafite-suave);
+}
+.barra-sistema .barra-botao:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 0.1);
+}
+.barra-sistema a:focus-visible,
+.barra-sistema button:focus-visible {
+  outline: 2px solid var(--obra);
+  outline-offset: 2px;
+}
+/* Cartão que sobe de leve ao passar o mouse (borda azul epóxi). */
+.cartao-sobe {
+  transition: transform 0.15s, border-color 0.15s;
+}
+.cartao-sobe:hover {
+  transform: translateY(-2px);
+  border-color: var(--epoxi);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cartao-sobe { transition: none; }
+  .cartao-sobe:hover { transform: none; }
 }

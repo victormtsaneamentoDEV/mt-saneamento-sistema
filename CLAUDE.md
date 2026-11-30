@@ -98,6 +98,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **Pedidos → aba "Orçamentos perdidos/cancelados"** (Victor, 24/11/2026): lista os orçamentos (versão atual) com
   status PERDIDO ou CANCELADO e abre o orçamento; só para quem vê orçamentos. Pedido só nasce de orçamento Aprovado.
 
+## Início
+- **Início por setor** (Victor aprovou a prévia em 30/11/2026): `lib/inicio.ts` monta 4 números, pendências
+  (`minhas_pendencias()` + resumos para gerente), gráfico do mês e atalhos conforme o papel; respeita o RLS (cartão
+  que o papel não enxerga some, nunca zero falso). Visual: superfícies sólidas, **sem vidro/desfoque**; barra grafite
+  com menu em pílulas no computador. O "Resumo do mês" antigo fica abaixo.
+
 ## Clientes
 - **Aba Clientes** (`/clientes`): no menu do computador logo abaixo de Orçamentos; no celular em Mais (a barra de
   baixo tem 5 lugares). Lista com busca (nome, CNPJ, cidade), "Novo cliente" com o atalho "Consultar CNPJ na Receita"

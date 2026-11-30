@@ -270,3 +270,11 @@ Victor: ao baixar o preço (editar total ou valor do item), tirar da margem de f
 tem liberdade de mexer. Impostos (PIS, COFINS, ICMS, IPI), comissão e DIFAL continuam pela lei/percentual. A sobra
 é repartida proporcionalmente entre frete, despesas e lucro; acima do preço cheio, o excedente vai todo para o lucro.
 "Mín. sem prejuízo" virou "Mín. (zera frete, despesas e lucro)".
+
+## 30/11/2026 — Início por setor e barra grafite
+Victor aprovou a prévia do Início (superfícies sólidas, sem vidro/desfoque). Admin e Gerente veem a visão "gerente";
+Vendas, Estoque e Financeiro a sua; Logística vê pedidos para enviar/atrasados e Só leitura vê a visão de consulta
+sem custos. Faixa de 4 números, "O que precisa de você hoje" (`minhas_pendencias()` + resumos de cadastro para o
+gerente), gráfico do mês e atalhos. Tudo lido com o login da pessoa (RLS); cartão que o papel não enxerga some.
+O menu do computador saiu da lateral e foi para a barra grafite em pílulas; o celular mantém a barra de baixo.
+O painel antigo ("Resumo do mês") continua abaixo.
