@@ -44,7 +44,7 @@ export default async function Campanha({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <Titulo voltar="/mais" subtitulo="Apresentação da MT, 1 vez por semana, assinada pelo vendedor de cada cliente">
+      <Titulo voltar="/mais" subtitulo="Apresentação da MT, 1 vez por semana; cada cliente com o e-mail de um vendedor">
         E-mail para clientes
       </Titulo>
 
@@ -83,9 +83,7 @@ export default async function Campanha({ searchParams }: { searchParams: Promise
                   <li key={id} className="flex items-center justify-between gap-3 px-4 py-3 md:px-[18px]">
                     <span className="min-w-0">
                       <span className="block truncate font-semibold">{nomeBonito(v?.nome ?? "—")}</span>
-                      <span className="block truncate text-[13px] text-texto-suave">
-                        {[v?.email, v?.celular].filter(Boolean).join(" · ") || "sem e-mail/celular em Meus dados da proposta"}
-                      </span>
+                      <span className="block truncate text-[13px] text-texto-suave">{v?.email || "sem e-mail em Meus dados da proposta"}</span>
                     </span>
                     <span className="num shrink-0 text-right text-sm">
                       <b>{inteiro(x.emails)}</b> e-mails
@@ -99,7 +97,7 @@ export default async function Campanha({ searchParams }: { searchParams: Promise
           <Painel titulo="Como funciona">
             <ul className="space-y-2 p-4 text-sm text-texto-suave md:p-[18px]">
               <li>• Cada cliente fica sempre com o mesmo vendedor (o do último orçamento, ou dividido por igual entre os 4).</li>
-              <li>• O e-mail sai com o nome, o e-mail e o WhatsApp do vendedor; a resposta do cliente cai no e-mail dele.</li>
+              <li>• O nome do vendedor não aparece: o e-mail sai com o e-mail dele (a resposta do cliente cai lá) e o WhatsApp da empresa, (65) 3634-3194.</li>
               <li>• Todo e-mail tem o link &quot;sair da lista&quot;; quem sai não recebe mais.</li>
               <li>• Envio aos poucos (lotes de {cfg.lote}) para não cair no spam.</li>
               <li>• Cliente novo com e-mail entra na lista ao tocar em &quot;Atualizar lista&quot;.</li>

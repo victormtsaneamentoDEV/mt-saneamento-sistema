@@ -18,6 +18,9 @@ export interface DadosEmailApresentacao {
   base: string;
 }
 
+/** WhatsApp da empresa, igual ao do site (Victor, 01/12/2026: "deixar o WhatsApp padronizado em todos"). */
+export const WHATSAPP_EMPRESA = "(65) 3634-3194";
+
 export const ASSUNTO_APRESENTACAO = "MT Saneamento: tubos, conexões e válvulas em ferro fundido dúctil";
 const PRE_TEXTO = "Estoque à pronta entrega e fabricação de tubos flangeados sob medida, do DN 80 ao DN 700.";
 
@@ -49,8 +52,9 @@ export function linkWhatsApp(celular: string, razaoSocial: string): string | nul
 }
 
 export function montarEmailApresentacao(d: DadosEmailApresentacao): { assunto: string; html: string; texto: string } {
-  const v = { ...d.vendedor, nome: nomeBonito(d.vendedor.nome) };
-  const zap = linkWhatsApp(v.celular, d.razaoSocial);
+  // O nome do vendedor não aparece (Victor, 01/12/2026); só o e-mail dele (orçamento e resposta) e o WhatsApp da empresa.
+  const v = d.vendedor;
+  const zap = linkWhatsApp(WHATSAPP_EMPRESA, d.razaoSocial);
   const cliente = esc(d.razaoSocial);
   const AZUL = "#1C4FA0";
   const GRAFITE = "#262B32";
@@ -105,10 +109,9 @@ export function montarEmailApresentacao(d: DadosEmailApresentacao): { assunto: s
   <tr><td style="padding:22px 28px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #DCE1E8;border-radius:10px;">
       <tr><td style="padding:18px 20px;${fonte}">
-        <div style="font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#5D6673;">Seu atendimento</div>
-        <div style="font-size:18px;font-weight:bold;color:${GRAFITE};margin-top:4px;">${esc(v.nome)}</div>
+        <div style="font-size:18px;font-weight:bold;color:${GRAFITE};">Fale com a MT Saneamento</div>
         <div style="font-size:14px;color:#1F242B;margin-top:4px;line-height:1.6;">
-          ${v.email ? `E-mail: <a href="mailto:${esc(v.email)}" style="color:${AZUL};">${esc(v.email)}</a><br>` : ""}${v.celular ? `WhatsApp: ${esc(v.celular)}` : ""}
+          ${v.email ? `E-mail: <a href="mailto:${esc(v.email)}" style="color:${AZUL};">${esc(v.email)}</a><br>` : ""}WhatsApp: ${esc(WHATSAPP_EMPRESA)}
         </div>
         <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:14px;"><tr>
           ${zap ? `<td style="background:#1F7A4D;border-radius:8px;"><a href="${esc(zap)}" style="display:inline-block;padding:12px 20px;${fonte}font-size:15px;font-weight:bold;color:#FFFFFF;text-decoration:none;">Falar no WhatsApp</a></td><td width="10"></td>` : ""}
@@ -138,9 +141,9 @@ export function montarEmailApresentacao(d: DadosEmailApresentacao): { assunto: s
     "Produtos: tubos flangeados, tubos ponta/bolsa, conexões, válvulas, luvas e juntas, tampões e grelhas, hidrômetros.",
     "Atendimento em todo o Brasil.",
     "",
-    `Seu atendimento: ${v.nome}`,
+    "Fale com a MT Saneamento:",
     v.email ? `E-mail: ${v.email}` : "",
-    v.celular ? `WhatsApp: ${v.celular}${zap ? ` (${zap})` : ""}` : "",
+    `WhatsApp: ${WHATSAPP_EMPRESA}${zap ? ` (${zap})` : ""}`,
     "",
     "MT Saneamento · V E Gomes Araújo Ltda · CNPJ 20.775.930/0001-24",
     "Av. Fernando Corrêa da Costa, 6225 · Parque Ohara · Cuiabá-MT · (65) 3634-3194 · www.mtsaneamento.com.br",

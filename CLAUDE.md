@@ -145,8 +145,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 ## E-mail para clientes (campanha)
 - **Apresentação da MT 1 vez por semana para todos os clientes com e-mail** (Victor, 01/12/2026). Texto do site
   www.mtsaneamento.com.br; fotos em `public/email/*.jpg`; modelo em `lib/campanha/email.ts`. Cada cliente fica sempre
-  com o mesmo vendedor (o do último orçamento ou rodízio entre os 4: Admin/Gerente/Vendas ativos), e o e-mail sai com
-  nome, e-mail e WhatsApp dele ("Meus dados da proposta"). Lista em `campanha_destinatarios` (1 linha por e-mail, sem
+  com o mesmo vendedor (o do último orçamento ou rodízio entre os 4: Admin/Gerente/Vendas ativos). **O nome do
+  vendedor não aparece e o WhatsApp é sempre o da empresa, (65) 3634-3194** (Victor, 01/12/2026); o e-mail do vendedor
+  ("Meus dados da proposta") sai no "Pedir orçamento" e recebe as respostas. Lista em `campanha_destinatarios` (1 linha por e-mail, sem
   repetir; `montar_campanha_destinatarios()`), histórico em `campanha_envios`, link "sair da lista" público
   (`/descadastrar/[token]`, pede confirmação). Tela: Mais → E-mail para clientes (Admin/Gerente). Migração 75.
   **Começa desligada** (`configuracoes.campanha_email.ativa = false`): falta ligar o serviço de envio (Vercel
