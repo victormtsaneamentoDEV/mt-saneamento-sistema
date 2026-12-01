@@ -232,6 +232,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   **ventosas VTF DN 50/80/100 do estoque são Angolini** (saldo na marca ANGOLINI, sem SAP PAM). Euro 25 DN 75 =
   Registro gaveta BC JGS DN 75 (502.02); ventosas A.R.I. de esgoto = "Ventosa c/ flange p/ esgoto" (DN 80 usa a de 75).
   A planilha TABELA_ANGOLINI.xls (fev/2025) é antiga para conexões (a 09/2026 = planilha × 1,10): não importar.
+- **Anéis ABF comuns ("ANEL ABF DN …") são da marca CBI** (Victor, 01/12/2026; os "com alma metálica", código PAM,
+  ficam sem marca). Entrada nova de anel ABF comum vai na marca CBI.
 - **ANEL ABF DN 100: custo R$ 3,00** (Victor, 01/12/2026 — não trocar pelo da planilha Angolini, R$ 5,71). Saldo 161 pela
   contagem de 01/12/2026.
 - Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); **demais 20** (Victor, 30/11/2026: os 719 que
