@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Bell, Boxes, ClipboardList, FileBarChart, House, Menu, Search, Truck, Users, type LucideIcon } from "lucide-react";
+import { irComMemoria } from "@/lib/memoria-navegacao";
 import { cx, iniciais } from "./ui";
 
 interface Item {
@@ -58,6 +59,8 @@ function Marca({ className }: { className?: string }) {
  */
 export function BarraTopo({ nome, avisos, papel = "", veOrcamentos = true }: { nome: string; avisos: number; papel?: string; veOrcamentos?: boolean }) {
   const caminho = usePathname();
+  const router = useRouter();
+  const ir = (destino: string) => router.push(destino, { scroll: false });
   const itens = ITENS.filter((i) => veOrcamentos || (i.href !== "/orcamentos" && i.href !== "/clientes"));
   return (
     <header className="barra-sistema sticky top-0 z-20 pt-[env(safe-area-inset-top)]">
@@ -93,6 +96,7 @@ export function BarraTopo({ nome, avisos, papel = "", veOrcamentos = true }: { n
                 <li key={href}>
                   <Link
                     href={href}
+                    onClick={(e) => irComMemoria(e, href, ir)}
                     aria-current={on ? "page" : undefined}
                     className={cx(
                       "inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm",
@@ -153,6 +157,7 @@ export function Navegacao({ veOrcamentos = true, avisos = 0 }: { veOrcamentos?: 
               <li key={href}>
                 <Link
                   href={href}
+                  onClick={(e) => irComMemoria(e, href, (d) => router.push(d, { scroll: false }))}
                   aria-current={on ? "page" : undefined}
                   className={cx("flex min-h-[3.75rem] flex-col items-center justify-center gap-0.5 text-[11px]", on ? "font-semibold text-marca" : "font-medium text-texto-suave")}
                 >

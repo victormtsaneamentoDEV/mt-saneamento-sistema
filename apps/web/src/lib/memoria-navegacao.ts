@@ -66,3 +66,24 @@ export function marcarParaRestaurar(endereco: string) {
 export function lerRestaurar(): string | null {
   return ler(RESTAURAR);
 }
+
+/**
+ * Clique no menu (Victor, 01/12/2026: "faz o mesmo quando clicar no menu de cima"): abre a tela como a pessoa deixou.
+ * Ctrl/Cmd/botão do meio continuam abrindo em outra aba normalmente.
+ */
+export function irComMemoria(
+  e: { preventDefault(): void; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; button: number },
+  href: string,
+  irPara: (endereco: string) => void,
+) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  const destino = enderecoParaVoltar(href);
+  const aqui = enderecoLimpo(window.location.pathname, window.location.search);
+  e.preventDefault();
+  if (destino === aqui) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  marcarParaRestaurar(destino);
+  irPara(destino);
+}
