@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "./tipos-banco";
 
 /** Rotas abertas (sem login). */
-const PUBLICAS = ["/entrar", "/cadastro", "/auth/", "/offline", "/privacidade", "/descadastrar/", "/email/"];
+const PUBLICAS = ["/entrar", "/cadastro", "/auth/", "/offline", "/privacidade", "/descadastrar/", "/email/", "/api/descadastrar/", "/api/campanha/diario"];
 
 export function ehRotaPublica(caminho: string): boolean {
   return PUBLICAS.some((p) => caminho === p || caminho.startsWith(p.endsWith("/") ? p : `${p}/`));

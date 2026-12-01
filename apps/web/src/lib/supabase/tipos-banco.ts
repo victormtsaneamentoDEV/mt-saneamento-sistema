@@ -105,6 +105,7 @@ export type Database = {
           erro: string | null
           id: number
           id_servico: string | null
+          modelo: string | null
           status: string
           tipo: string
           vendedor_id: string | null
@@ -117,6 +118,7 @@ export type Database = {
           erro?: string | null
           id?: never
           id_servico?: string | null
+          modelo?: string | null
           status: string
           tipo: string
           vendedor_id?: string | null
@@ -128,6 +130,7 @@ export type Database = {
           erro?: string | null
           id?: never
           id_servico?: string | null
+          modelo?: string | null
           status?: string
           tipo?: string
           vendedor_id?: string | null

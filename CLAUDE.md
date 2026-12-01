@@ -143,7 +143,13 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   (arquivo CFO; só código C…, sem fornecedores F… nem o "CONSUMIDOR"). `codigo_legado` = código antigo (C00002…).
 
 ## E-mail para clientes (campanha)
-- **Apresentação da MT 1 vez por semana para todos os clientes com e-mail** (Victor, 01/12/2026). Texto do site
+- **Apresentação da MT para todos os clientes com e-mail, 1 vez por MÊS** (Victor, 01/12/2026; começou "semanal", virou
+  mensal pelo plano grátis do Resend: 3.000/mês e 100/dia). **45 e-mails por dia útil às 9h** (Vercel Schedules
+  `campanha-email-diario` → `/api/campanha/diario`, protegida por `CRON_SECRET`; só envia com a campanha ligada),
+  misturando os 4 vendedores; cada cliente de novo após 28 dias. **A arte muda a cada mês** (Victor: "a cada mês que
+  repetir os clientes, trocar a arte"): 3 modelos que se revezam (`modeloDoMes`: Apresentação → Tubos flangeados →
+  Pronta entrega). Envio pelo Resend (`lib/campanha/enviar.ts`, `RESEND_API_KEY`), remetente
+  contato@mtsaneamento.com.br, resposta para o e-mail do vendedor, "sair da lista" de um clique. Migração 76. Texto do site
   www.mtsaneamento.com.br; fotos em `public/email/*.jpg`; modelo em `lib/campanha/email.ts`. Cada cliente fica sempre
   com o mesmo vendedor (o do último orçamento ou rodízio entre os 4: Admin/Gerente/Vendas ativos). **O nome do
   vendedor não aparece e o WhatsApp é sempre o da empresa, (65) 3634-3194** (Victor, 01/12/2026); o e-mail do vendedor
