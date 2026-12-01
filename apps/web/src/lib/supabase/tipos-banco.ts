@@ -25,6 +25,7 @@ export type Database = {
           tabela: string
           usuario_id: string | null
         }
+        ComputedFields: never
         Insert: {
           acao: string
           antes?: Json | null
@@ -47,12 +48,107 @@ export type Database = {
         }
         Relationships: []
       }
+      campanha_destinatarios: {
+        Row: {
+          cliente_id: number | null
+          criado_em: string
+          descadastrado_em: string | null
+          email: string
+          razao_social: string
+          token: string
+          ultimo_envio: string | null
+          vendedor_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cliente_id?: number | null
+          criado_em?: string
+          descadastrado_em?: string | null
+          email: string
+          razao_social: string
+          token?: string
+          ultimo_envio?: string | null
+          vendedor_id: string
+        }
+        Update: {
+          cliente_id?: number | null
+          criado_em?: string
+          descadastrado_em?: string | null
+          email?: string
+          razao_social?: string
+          token?: string
+          ultimo_envio?: string | null
+          vendedor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campanha_destinatarios_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "campanha_destinatarios_vendedor_id_fkey"
+            columns: ["vendedor_id"]
+            isOneToOne: false
+            referencedRelation: "perfis"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campanha_envios: {
+        Row: {
+          email: string
+          enviado_em: string
+          enviado_por: string | null
+          erro: string | null
+          id: number
+          id_servico: string | null
+          status: string
+          tipo: string
+          vendedor_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          email: string
+          enviado_em?: string
+          enviado_por?: string | null
+          erro?: string | null
+          id?: never
+          id_servico?: string | null
+          status: string
+          tipo: string
+          vendedor_id?: string | null
+        }
+        Update: {
+          email?: string
+          enviado_em?: string
+          enviado_por?: string | null
+          erro?: string | null
+          id?: never
+          id_servico?: string | null
+          status?: string
+          tipo?: string
+          vendedor_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campanha_envios_vendedor_id_fkey"
+            columns: ["vendedor_id"]
+            isOneToOne: false
+            referencedRelation: "perfis"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       categorias: {
         Row: {
           criado_em: string
           id: number
           nome: string
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           id?: never
@@ -89,6 +185,7 @@ export type Database = {
           uf: string | null
           vendedor_legado: string | null
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           bairro?: string | null
@@ -149,6 +246,7 @@ export type Database = {
           quantidade: number
           recebido: number
         }
+        ComputedFields: never
         Insert: {
           compra_id: number
           custo_com_ipi?: number | null
@@ -207,6 +305,13 @@ export type Database = {
             referencedRelation: "produtos"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "compra_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos_sem_custo"
+            referencedColumns: ["id"]
+          },
         ]
       }
       compras: {
@@ -225,6 +330,7 @@ export type Database = {
           recebida_em: string | null
           status: Database["public"]["Enums"]["status_compra"]
         }
+        ComputedFields: never
         Insert: {
           ano_pedido?: number | null
           cancelada_em?: string | null
@@ -266,6 +372,7 @@ export type Database = {
           observacoes: string | null
           ultimo_movimento_em: string | null
         }
+        ComputedFields: never
         Insert: {
           conferido_em?: string
           conferido_por?: string
@@ -289,19 +396,20 @@ export type Database = {
           atualizado_em: string
           chave: string
           descricao: string | null
-          valor: Json
+          valor: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           chave: string
           descricao?: string | null
-          valor: Json
+          valor: NonNullable<Json>
         }
         Update: {
           atualizado_em?: string
           chave?: string
           descricao?: string | null
-          valor?: Json
+          valor?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -317,6 +425,7 @@ export type Database = {
           usuario_id: string | null
           vigente_desde: string
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           custo_com_ipi: number
@@ -368,6 +477,13 @@ export type Database = {
             referencedRelation: "produtos"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "custos_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos_sem_custo"
+            referencedColumns: ["id"]
+          },
         ]
       }
       importacoes_estoque: {
@@ -378,8 +494,9 @@ export type Database = {
           grupo: string | null
           hash: string
           id: number
-          resumo: Json
+          resumo: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           arquivo: string
           criado_em?: string
@@ -387,7 +504,7 @@ export type Database = {
           grupo?: string | null
           hash: string
           id?: never
-          resumo?: Json
+          resumo?: NonNullable<Json>
         }
         Update: {
           arquivo?: string
@@ -396,7 +513,7 @@ export type Database = {
           grupo?: string | null
           hash?: string
           id?: never
-          resumo?: Json
+          resumo?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -409,6 +526,7 @@ export type Database = {
           produto_id: string
           quantidade: number
         }
+        ComputedFields: never
         Insert: {
           contado_em?: string
           contado_por?: string | null
@@ -461,6 +579,13 @@ export type Database = {
             referencedRelation: "produtos"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "inventario_contagens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos_sem_custo"
+            referencedColumns: ["id"]
+          },
         ]
       }
       inventarios: {
@@ -475,6 +600,7 @@ export type Database = {
           status: Database["public"]["Enums"]["status_inventario"]
           titulo: string
         }
+        ComputedFields: never
         Insert: {
           categoria_id?: number | null
           criado_em?: string
@@ -517,7 +643,7 @@ export type Database = {
           encerramento: string | null
           id: number
           informacao: string | null
-          itens: Json
+          itens: NonNullable<Json>
           link_origem: string | null
           modalidade: string | null
           motivo: string
@@ -537,6 +663,7 @@ export type Database = {
           unidade: string | null
           valor_estimado: number | null
         }
+        ComputedFields: never
         Insert: {
           abertura?: string | null
           ano: number
@@ -546,7 +673,7 @@ export type Database = {
           encerramento?: string | null
           id?: never
           informacao?: string | null
-          itens?: Json
+          itens?: NonNullable<Json>
           link_origem?: string | null
           modalidade?: string | null
           motivo: string
@@ -575,7 +702,7 @@ export type Database = {
           encerramento?: string | null
           id?: never
           informacao?: string | null
-          itens?: Json
+          itens?: NonNullable<Json>
           link_origem?: string | null
           modalidade?: string | null
           motivo?: string
@@ -614,6 +741,7 @@ export type Database = {
           nome: string
           prioridade: number
         }
+        ComputedFields: never
         Insert: {
           ativa?: boolean
           criado_em?: string
@@ -649,6 +777,7 @@ export type Database = {
           tipo: Database["public"]["Enums"]["tipo_movimento"]
           usuario_id: string | null
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           documento?: string | null
@@ -710,11 +839,19 @@ export type Database = {
             referencedRelation: "produtos"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "movimentos_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos_sem_custo"
+            referencedColumns: ["id"]
+          },
         ]
       }
       notificacoes: {
         Row: {
           criado_em: string
+          criado_por: string | null
           id: number
           lida_em: string | null
           pedido_id: number | null
@@ -723,8 +860,10 @@ export type Database = {
           url: string | null
           usuario_id: string
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
+          criado_por?: string | null
           id?: never
           lida_em?: string | null
           pedido_id?: number | null
@@ -735,6 +874,7 @@ export type Database = {
         }
         Update: {
           criado_em?: string
+          criado_por?: string | null
           id?: never
           lida_em?: string | null
           pedido_id?: number | null
@@ -759,20 +899,20 @@ export type Database = {
           aplicacao: string
           codigo_fornecedor: string | null
           custo_com_ipi: number
+          custo_jte: number | null
+          custo_jti: number | null
           desconto: number
           descricao: string
           difal: number
           encargos: number
           entrega: string | null
           id: number
+          junta_de_item_id: number | null
+          junta_tipo: string | null
           marca: string | null
           material: string
           multiplicador: number
           multiplicador_antes_ajuste: number | null
-          junta_de_item_id: number | null
-          junta_tipo: string | null
-          custo_jti: number | null
-          custo_jte: number | null
           orcamento_id: number
           ordem: number
           origem: string
@@ -782,25 +922,26 @@ export type Database = {
           quantidade: number
           unidade: string
         }
+        ComputedFields: never
         Insert: {
           aliquota_ipi: number
           aplicacao?: string
           codigo_fornecedor?: string | null
           custo_com_ipi: number
+          custo_jte?: number | null
+          custo_jti?: number | null
           desconto?: number
           descricao: string
           difal?: number
           encargos?: number
           entrega?: string | null
           id?: never
+          junta_de_item_id?: number | null
+          junta_tipo?: string | null
           marca?: string | null
           material?: string
           multiplicador: number
           multiplicador_antes_ajuste?: number | null
-          junta_de_item_id?: number | null
-          junta_tipo?: string | null
-          custo_jti?: number | null
-          custo_jte?: number | null
           orcamento_id: number
           ordem: number
           origem: string
@@ -815,20 +956,20 @@ export type Database = {
           aplicacao?: string
           codigo_fornecedor?: string | null
           custo_com_ipi?: number
+          custo_jte?: number | null
+          custo_jti?: number | null
           desconto?: number
           descricao?: string
           difal?: number
           encargos?: number
           entrega?: string | null
           id?: never
+          junta_de_item_id?: number | null
+          junta_tipo?: string | null
           marca?: string | null
           material?: string
           multiplicador?: number
           multiplicador_antes_ajuste?: number | null
-          junta_de_item_id?: number | null
-          junta_tipo?: string | null
-          custo_jti?: number | null
-          custo_jte?: number | null
           orcamento_id?: number
           ordem?: number
           origem?: string
@@ -839,6 +980,13 @@ export type Database = {
           unidade?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "orcamento_itens_junta_de_item_id_fkey"
+            columns: ["junta_de_item_id"]
+            isOneToOne: false
+            referencedRelation: "orcamento_itens"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "orcamento_itens_orcamento_id_fkey"
             columns: ["orcamento_id"]
@@ -874,11 +1022,17 @@ export type Database = {
             referencedRelation: "produtos"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "orcamento_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos_sem_custo"
+            referencedColumns: ["id"]
+          },
         ]
       }
       orcamentos: {
         Row: {
-          impostos_removidos: string[]
           atual: boolean
           atualizado_em: string
           celular: string | null
@@ -891,6 +1045,7 @@ export type Database = {
           condicao_pagamento: string
           contato: string | null
           criado_em: string
+          despesas_pct: number | null
           email: string | null
           emitido_em: string
           encargos_no_preco: boolean
@@ -900,10 +1055,10 @@ export type Database = {
           entrega_uf: string | null
           finalidade: string
           frete: string
-          despesas_pct: number | null
           frete_pct: number | null
           id: number
           impostos: string
+          impostos_removidos: string[]
           modalidade_custo: Database["public"]["Enums"]["modalidade_preco"]
           multiplicador: number
           numero: number
@@ -918,8 +1073,8 @@ export type Database = {
           vendedor_id: string
           versao: number
         }
+        ComputedFields: never
         Insert: {
-          impostos_removidos?: string[]
           atual?: boolean
           atualizado_em?: string
           celular?: string | null
@@ -932,6 +1087,7 @@ export type Database = {
           condicao_pagamento?: string
           contato?: string | null
           criado_em?: string
+          despesas_pct?: number | null
           email?: string | null
           emitido_em?: string
           encargos_no_preco?: boolean
@@ -941,10 +1097,10 @@ export type Database = {
           entrega_uf?: string | null
           finalidade?: string
           frete?: string
-          despesas_pct?: number | null
           frete_pct?: number | null
           id?: never
           impostos?: string
+          impostos_removidos?: string[]
           modalidade_custo?: Database["public"]["Enums"]["modalidade_preco"]
           multiplicador?: number
           numero: number
@@ -960,7 +1116,6 @@ export type Database = {
           versao?: number
         }
         Update: {
-          impostos_removidos?: string[]
           atual?: boolean
           atualizado_em?: string
           celular?: string | null
@@ -973,6 +1128,7 @@ export type Database = {
           condicao_pagamento?: string
           contato?: string | null
           criado_em?: string
+          despesas_pct?: number | null
           email?: string | null
           emitido_em?: string
           encargos_no_preco?: boolean
@@ -982,10 +1138,10 @@ export type Database = {
           entrega_uf?: string | null
           finalidade?: string
           frete?: string
-          despesas_pct?: number | null
           frete_pct?: number | null
           id?: never
           impostos?: string
+          impostos_removidos?: string[]
           modalidade_custo?: Database["public"]["Enums"]["modalidade_preco"]
           multiplicador?: number
           numero?: number
@@ -1035,6 +1191,7 @@ export type Database = {
           tipo: string
           usuario_id: string | null
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           de?: Database["public"]["Enums"]["etapa_pedido"] | null
@@ -1076,6 +1233,7 @@ export type Database = {
           situacao: Database["public"]["Enums"]["situacao_item_pedido"]
           unidade: string
         }
+        ComputedFields: never
         Insert: {
           descricao: string
           id?: never
@@ -1125,6 +1283,13 @@ export type Database = {
             referencedRelation: "produtos"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "pedido_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos_sem_custo"
+            referencedColumns: ["id"]
+          },
         ]
       }
       pedido_pagamentos: {
@@ -1140,6 +1305,7 @@ export type Database = {
           valor: number
           vencimento: string | null
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           criado_por?: string | null
@@ -1191,6 +1357,7 @@ export type Database = {
           transportadora: string | null
           vendedor_id: string
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           cliente_id?: number | null
@@ -1263,6 +1430,7 @@ export type Database = {
           proposta_nome: string | null
           proposta_numero_inicial: number
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           atualizado_em?: string
@@ -1321,6 +1489,7 @@ export type Database = {
           tipo: string | null
           unidade: string
         }
+        ComputedFields: never
         Insert: {
           aliquota_ipi?: number | null
           apelidos?: string[]
@@ -1391,6 +1560,7 @@ export type Database = {
           p256dh: string
           usuario_id: string
         }
+        ComputedFields: never
         Insert: {
           aparelho?: string | null
           auth: string
@@ -1423,6 +1593,7 @@ export type Database = {
           quantidade: number
           status: Database["public"]["Enums"]["status_reserva"]
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           criado_por?: string | null
@@ -1488,6 +1659,13 @@ export type Database = {
             referencedRelation: "produtos"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "reservas_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos_sem_custo"
+            referencedColumns: ["id"]
+          },
         ]
       }
       tabelas_preco: {
@@ -1505,6 +1683,7 @@ export type Database = {
           registro: string
           validade: string | null
         }
+        ComputedFields: never
         Insert: {
           arquivo?: string | null
           condicao_entrega?: string | null
@@ -1563,6 +1742,7 @@ export type Database = {
           unidade: string
           usina: string | null
         }
+        ComputedFields: never
         Insert: {
           aplicacao?: string | null
           codigo: string
@@ -1620,21 +1800,13 @@ export type Database = {
       }
     }
     Views: {
-      produtos_sem_custo: {
-        Row: {
-          codigo: string | null
-          descricao: string | null
-          id: string | null
-          unidade: string | null
-        }
-        Relationships: []
-      }
       compras_a_caminho: {
         Row: {
           a_caminho: number | null
           compras: number[] | null
           produto_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "compra_itens_produto_id_fkey"
@@ -1657,6 +1829,13 @@ export type Database = {
             referencedRelation: "produtos"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "compra_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos_sem_custo"
+            referencedColumns: ["id"]
+          },
         ]
       }
       custos_vigentes: {
@@ -1667,6 +1846,7 @@ export type Database = {
           produto_id: string | null
           vigente_desde: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "custos_marca_id_fkey"
@@ -1696,6 +1876,13 @@ export type Database = {
             referencedRelation: "produtos"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "custos_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos_sem_custo"
+            referencedColumns: ["id"]
+          },
         ]
       }
       disponibilidade: {
@@ -1707,6 +1894,7 @@ export type Database = {
           reservado: number | null
           saldo: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "movimentos_marca_id_fkey"
@@ -1736,6 +1924,13 @@ export type Database = {
             referencedRelation: "produtos"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "movimentos_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos_sem_custo"
+            referencedColumns: ["id"]
+          },
         ]
       }
       estoque_produtos: {
@@ -1761,6 +1956,7 @@ export type Database = {
           tipo: string | null
           unidade: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "produtos_categoria_id_fkey"
@@ -1796,6 +1992,7 @@ export type Database = {
           valor_total: number | null
           valor_unitario: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "produtos_categoria_id_fkey"
@@ -1850,6 +2047,7 @@ export type Database = {
           vendedor_nome_perfil: string | null
           versao: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "orcamentos_cliente_id_fkey"
@@ -1898,6 +2096,7 @@ export type Database = {
           unidade: string | null
           usina: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "tabelas_preco_itens_tabela_id_fkey"
@@ -1922,12 +2121,35 @@ export type Database = {
           },
         ]
       }
+      produtos_sem_custo: {
+        Row: {
+          codigo: string | null
+          descricao: string | null
+          id: string | null
+          unidade: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          codigo?: string | null
+          descricao?: string | null
+          id?: string | null
+          unidade?: string | null
+        }
+        Update: {
+          codigo?: string | null
+          descricao?: string | null
+          id?: string | null
+          unidade?: string | null
+        }
+        Relationships: []
+      }
       saldos_marca: {
         Row: {
           marca_id: number | null
           produto_id: string | null
           saldo: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "movimentos_marca_id_fkey"
@@ -1957,6 +2179,13 @@ export type Database = {
             referencedRelation: "produtos"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "movimentos_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos_sem_custo"
+            referencedColumns: ["id"]
+          },
         ]
       }
       tabelas_vigentes: {
@@ -1974,6 +2203,7 @@ export type Database = {
           registro: string | null
           validade: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "tabelas_preco_marca_id_fkey"
@@ -2137,6 +2367,11 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      confirmar_compra: { Args: { compra: number }; Returns: number }
+      contribuinte_pela_ie: {
+        Args: { documento: string; ie: string; razao: string }
+        Returns: boolean
+      }
       corrigir_saldo: {
         Args: { motivo: string; produto: string; saldos: Json }
         Returns: number
@@ -2181,6 +2416,7 @@ export type Database = {
         }
         Returns: number
       }
+      descadastrar_campanha: { Args: { t: string }; Returns: string }
       dia_cuiaba: { Args: { t: string }; Returns: string }
       difal_orcamento: {
         Args: { contribuinte: boolean; uf: string }
@@ -2212,7 +2448,7 @@ export type Database = {
           variacao: number
         }[]
       }
-      exigir_vendas: { Args: never; Returns: undefined }
+      exigir_vendas: { Args: Record<PropertyKey, never>; Returns: undefined }
       finalizar_inventario: { Args: { inv: number }; Returns: Json }
       flanges_do_tubo: {
         Args: { descricao: string }
@@ -2245,6 +2481,14 @@ export type Database = {
           quantidade: number
           tipo: Database["public"]["Enums"]["tipo_movimento"]
         }[]
+      }
+      icms_venda_item: {
+        Args: { cfg: Json; descricao: string }
+        Returns: number
+      }
+      icms_venda_item_uf: {
+        Args: { cfg: Json; descricao: string; uf: string }
+        Returns: number
       }
       importar_planilha_estoque: {
         Args: { arquivo: string; hash: string; itens: Json }
@@ -2285,7 +2529,7 @@ export type Database = {
         Returns: undefined
       }
       minha_sessao: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           ativo: boolean
           avisos: number
@@ -2294,7 +2538,7 @@ export type Database = {
         }[]
       }
       minhas_pendencias: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           detalhe: string
           href: string
@@ -2303,6 +2547,14 @@ export type Database = {
           tipo: string
           titulo: string
           tom: string
+        }[]
+      }
+      montar_campanha_destinatarios: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          clientes: number
+          emails: number
+          vendedor: string
         }[]
       }
       movimentos_do_dia: {
@@ -2327,12 +2579,8 @@ export type Database = {
         Returns: number
       }
       mudar_desconto_item: {
-        Args: { item: number; desconto: number | null }
+        Args: { desconto: number; item: number }
         Returns: number
-      }
-      confirmar_compra: {
-        Args: { compra: number }
-        Returns: number | null
       }
       mudar_etapa_pedido: {
         Args: {
@@ -2350,7 +2598,7 @@ export type Database = {
         Returns: string
       }
       nomes_usuarios: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           id: string
           nome: string
@@ -2369,11 +2617,11 @@ export type Database = {
       orcamento_editavel: { Args: { orc: number }; Returns: boolean }
       painel: { Args: { mes?: string }; Returns: Json }
       papel_atual: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["papel"]
       }
       pegar_pushes_pendentes: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           auth: string
           endpoint: string
@@ -2413,7 +2661,7 @@ export type Database = {
         Returns: number
       }
       resumo_diferencas_tabela: { Args: { tabela: number }; Returns: Json }
-      resumo_estoque: { Args: never; Returns: Json }
+      resumo_estoque: { Args: Record<PropertyKey, never>; Returns: Json }
       salvar_meus_dados_proposta: {
         Args: { celular: string; email: string; modelo: string; nome: string }
         Returns: undefined
@@ -2423,7 +2671,7 @@ export type Database = {
         Returns: number
       }
       sugestao_pedido_pam: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           a_caminho: number
           codigo: string
@@ -2453,7 +2701,7 @@ export type Database = {
         Returns: string
       }
       vendedores: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           id: string
           nome: string
@@ -2479,7 +2727,12 @@ export type Database = {
         | "logistica"
         | "leitura"
       situacao_item_pedido: "PENDENTE" | "ESTOQUE" | "ENCOMENDAR" | "FABRICAR"
-      status_compra: "RASCUNHO" | "PEDIDO" | "PARCIAL" | "RECEBIDA" | "CANCELADA"
+      status_compra:
+        | "RASCUNHO"
+        | "PEDIDO"
+        | "PARCIAL"
+        | "RECEBIDA"
+        | "CANCELADA"
       status_inventario: "ABERTO" | "FINALIZADO" | "CANCELADO"
       status_orcamento:
         | "RASCUNHO"

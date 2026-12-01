@@ -303,3 +303,8 @@ impostos entrarem sozinhos. Decidiu: empresa sem IE = NÃO contribuinte (fora de
 A planilha enviada (fev/2025) é a tabela Angolini anterior: a de 09/2026 do sistema = planilha × 1,10. Os custos
 Angolini 2026 ficaram como estão; 4 itens sem SAP que ainda tinham o custo antigo do AppSheet foram para a 2026
 (`supabase/dados/2026-11-30f`). Não importar essa planilha como tabela nova.
+
+## 01/12/2026 — E-mail semanal de apresentação
+Victor: apresentação da MT, 1 vez por semana, para todos os clientes com e-mail, dividindo os clientes entre os 4
+vendedores (contato e WhatsApp de cada um). 934 e-mails de 872 clientes (repetidos e campos com vários e-mails
+tratados). Preparado e desligado; só liga depois do teste com os vendedores e do ok do Victor.
