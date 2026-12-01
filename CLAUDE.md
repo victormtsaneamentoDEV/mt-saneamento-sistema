@@ -117,7 +117,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **Setinha de voltar lembra onde a pessoa estava** (Victor, 30/11/2026: "voltar para onde estava, sem marcar tudo
   de novo"): `MemoriaNavegacao` (layout) guarda no sessionStorage o último endereço de cada tela (filtros, busca, aba,
   página; sem avisos ?ok/?novo) e a rolagem; `BotaoVoltar` (usado pelo `Titulo voltar=`) volta para esse endereço e
-  devolve a rolagem. Toda setinha nova deve usar `Titulo voltar=` ou `BotaoVoltar`.
+  devolve a rolagem. Toda setinha nova deve usar `Titulo voltar=` ou `BotaoVoltar`. **O menu (de cima e a barra de
+  baixo do celular) faz o mesmo** (Victor, 01/12/2026): `irComMemoria`; tocar na tela em que já está sobe para o topo.
 
 ## Permissões (30/11/2026, migração permissoes_por_setor)
 - Cadastro de produto e custo: só Admin e Gerente. Pagamentos dos pedidos: Admin, Gerente e Financeiro (Vendas só
