@@ -224,6 +224,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   dela e os atalhos Entrada/Saída/Custo. `buscar_estoque(categorias_filtro, marcas_filtro)` (migração 56).
 - Lista do estoque em ordem alfanumérica (DN 50, 80, 100…), collation `public.alfanumerica`, pela chave
   `chave_alfanumerica(descricao)` (ignora hífen/espaços; "C 11" = "C11", "DN 100" = "DN100"; migração 51).
+- **Junta Gibault é item próprio** (Victor, 01/12/2026), NÃO é a luva de correr JM: categoria JUNTA GIBAULT, códigos
+  GIBAULT-050 … GIBAULT-300, marca **ANGOLINI**, sem IPI. Custo ainda pendente (a tabela Angolini do sistema não tem Gibault).
 - **Junta mecânica = luva de correr JM** (Victor, 19/11/2026): as juntas foram juntadas nas luvas (saldo por marca
   passado com ajuste; juntas inativas). Não cadastrar "JUNTA MECÂNICA" de novo: usar LUVA DE CORRER JM (CLCRJM_SP); a categoria JUNTA MECÂNICA foi apagada.
 - **Tubos ponta-bolsa no estoque em METRO (M)** (Victor, 23/11/2026: "arruma por metros, todas as barras ponta
