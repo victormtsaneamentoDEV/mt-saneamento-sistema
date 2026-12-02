@@ -46,7 +46,7 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   proposta" (PIS, COFINS, ICMS, IRPJ + CSLL) → `orcamentos.impostos_removidos`; o gatilho zera esse imposto na conta
   do preço e o Resultado líquido também (migração 71).
 - **Frete e despesas editáveis por orçamento** (Victor, 25/11/2026): campos "Frete (% da nota)" e "Despesas da empresa
-  (%)" em Cliente, entrega e condições; vazio = padrão 10%; 0 = remove. Frete só vale com CIF. Mudar recalcula os preços.
+  (%)" em Cliente, entrega e condições; vazio = padrão (frete 10%, **despesas 5%** desde 02/12/2026, Victor); 0 = remove. Frete só vale com CIF. Mudar recalcula os preços.
 - IPI de venda: conexões/tubos 3,25%; parafuso 6,5%; válvulas, tampas, anéis, arruelas e galvanizados sem IPI.
 - **Contribuinte de ICMS NÃO tira mais o ICMS do preço** (25/11/2026: a MT recolhe do mesmo jeito). **DIFAL volta ao
   preço** só para cliente **não contribuinte com entrega fora de MT** (interna do destino − 12%; a MT paga). Contribuinte
@@ -83,6 +83,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   líquido ("Ver conta"); abas por `?aba=` — Itens (padrão), Cliente e condições, Resultado (custo, margem e quadro),
   Versões; item mostra só descrição, qtd × preço e total (detalhes e edição ao tocar); ações em massa em "⋯ Ações
   em todos os itens"; ações do orçamento no fim e Ver/Baixar PDF presos embaixo no celular.
+- **Preço pelo custo (Marco, 02/12/2026, orçamento HRC nº 6)**: válvulas/ventosas custo × 1,60; conexões × 1,55;
+  tubos × 1,50 (preço final = custo × fator, só o multiplicador do item muda). Por enquanto só nesse orçamento.
 - Card "Margem" do topo = quanto o preço está acima do custo (não é lucro). Lucro real = quadro "Resultado líquido".
 - Item novo: **entrega padrão 15 dias** (vendedor muda). Material automático: anel/arruela/borracha **BOR**,
   parafuso **AÇO**, toco **FF**.
