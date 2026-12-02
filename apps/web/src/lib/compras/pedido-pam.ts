@@ -47,6 +47,13 @@ export interface LinhaCalculada {
   desconto: number; // o deste item
   totalKg: number | null;
   totalR: number | null;
+  /** Unidade da tabela PAM ("M" nos tubos ponta-bolsa). */
+  unidade: string | null;
+}
+
+/** Título da coluna de quantidade: "QUANTIDADE (METROS)" quando o pedido é só de itens em metro (tubos; Victor, 02/12/2026). */
+export function tituloQuantidade(linhas: Pick<LinhaCalculada, "unidade">[]): string {
+  return linhas.length > 0 && linhas.every((l) => l.unidade === "M") ? "QUANTIDADE (METROS)" : "QUANTIDADE";
 }
 
 export function calcularPedido(itens: LinhaPedido[], tabela: Map<string, ItemTabelaPam>, desconto: number) {
@@ -65,6 +72,7 @@ export function calcularPedido(itens: LinhaPedido[], tabela: Map<string, ItemTab
       desconto: d,
       totalKg: t?.peso == null ? null : t.peso * l.quantidade,
       totalR: preco == null ? null : preco * l.quantidade,
+      unidade: t?.unidade ?? null,
     };
   });
   const pesoKg = linhas.reduce((a, l) => a + (l.totalKg ?? 0), 0);
@@ -145,6 +153,9 @@ export async function gerarExcelPedido(dados: DadosPedido, tabela: ItemTabelaPam
   s2 = s2.replace(/<c r="A3" s="(\d+)" t="s"><v>\d+<\/v><\/c>/, (_, s) => txt("A3", s, `PEDIDO DE COMPRA Nº ${dados.numero}`));
   const pct = `${Math.round(dados.desconto * 10000) / 100}`.replace(".", ",");
   const porItem = calc.linhas.some((l) => Math.abs(l.desconto - dados.desconto) > 1e-9);
+  s2 = s2.replace(/<c r="D4" s="(\d+)" t="s"><v>\d+<\/v><\/c>/, (_, st) => txt("D4", st, tituloQuantidade(calc.linhas)));
+  // Logo do cabeçalho (&C&G) no centro de verdade: margem direita igual à esquerda (Victor, 02/12/2026).
+  s2 = s2.replace(/<pageMargins left="([\d.]+)" right="[\d.]+"/, '<pageMargins left="$1" right="$1"');
   s2 = s2.replace(/<c r="K4" s="(\d+)" t="s"><v>\d+<\/v><\/c>/, (_, s) => txt("K4", s, porItem ? "DESCONTO POR ITEM" : `DESCONTO DE ${pct}%`));
 
   // Linhas dos itens a partir da linha 5 do modelo.
