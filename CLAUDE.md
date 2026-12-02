@@ -246,8 +246,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   dela e os atalhos Entrada/Saída/Custo. `buscar_estoque(categorias_filtro, marcas_filtro)` (migração 56).
 - Lista do estoque em ordem alfanumérica (DN 50, 80, 100…), collation `public.alfanumerica`, pela chave
   `chave_alfanumerica(descricao)` (ignora hífen/espaços; "C 11" = "C11", "DN 100" = "DN100"; migração 51).
-- **"Junta" na contagem do Victor = COLAR TOMADA** (01/12/2026: "o nome não é junta gibault, é colar tomada"): usar os
-  COLAR TOMADA FFD DN … X 3/4" (marca ANGOLINI); não criar "JUNTA GIBAULT" (os GIBAULT-* foram excluídos).
+- **Colar tomada × junta Gibault**: em 01/12/2026 a contagem "junta" era COLAR TOMADA FFD DN … X 3/4" (ANGOLINI; os
+  GIBAULT-* daquele dia foram excluídos). Em 02/12/2026 entrou a **junta Gibault de verdade**: categoria JUNTA GIBAULT,
+  códigos **JGIBAULT-050 … JGIBAULT-350**, sem IPI, custo da tabela Fanuel (FF/DEFOFO), saldo SEM MARCA. Na dúvida, perguntar qual é.
 - **Junta mecânica = luva de correr JM** (Victor, 19/11/2026): as juntas foram juntadas nas luvas (saldo por marca
   passado com ajuste; juntas inativas). Não cadastrar "JUNTA MECÂNICA" de novo: usar LUVA DE CORRER JM (CLCRJM_SP); a categoria JUNTA MECÂNICA foi apagada.
 - **Tubos ponta-bolsa no estoque em METRO (M)** (Victor, 23/11/2026: "arruma por metros, todas as barras ponta
