@@ -21,8 +21,9 @@ const PROXIMOS: Record<StatusOrcamento, Array<{ status: StatusOrcamento; rotulo:
 };
 
 /**
- * "Baixar PDF": baixa a proposta e, se o orçamento ainda é rascunho (e a pessoa pode mexer), passa para Enviado
- * sozinho (revisão de 30/11/2026: os orçamentos ficavam parados em rascunho). "Ver PDF" não muda nada.
+ * "Baixar PDF": baixa a proposta e, se o orçamento ainda é rascunho (e a pessoa pode mexer), PERGUNTA se vai mandar
+ * ao cliente agora — Sim passa para Enviado, Não só baixa (Victor, 02/12/2026; antes passava sozinho e marcava
+ * orçamentos baixados só para conferir). "Ver PDF" não muda nada.
  */
 export function BaixarPdf({
   id,
@@ -37,12 +38,20 @@ export function BaixarPdf({
   className?: string;
   children: React.ReactNode;
 }) {
+  const confirmar = useConfirmar();
   return (
     <a
       href={`/orcamentos/${id}/pdf`}
       download={nomeArquivo}
-      onClick={() => {
-        if (marcarEnviado) void mudarStatus(id, "ENVIADO").catch(() => undefined);
+      onClick={async () => {
+        if (!marcarEnviado) return;
+        const ok = await confirmar({
+          titulo: "Vai mandar esta proposta para o cliente agora?",
+          texto: "Se sim, o orçamento passa para “Enviado”. Se baixou só para conferir, escolha “Não”.",
+          botao: "Sim, marcar como enviado",
+          cancelar: "Não, só baixei",
+        });
+        if (ok) void mudarStatus(id, "ENVIADO").catch(() => undefined);
       }}
       className={className}
     >
@@ -96,7 +105,7 @@ export function AcoesOrcamento(p: {
         </BaixarPdf>
       </div>
       {p.podeEditar && p.atual && p.status === "RASCUNHO" && p.temItens ? (
-        <p className="text-[13px] text-texto-suave">Ao baixar o PDF, o orçamento passa para “Enviado”. Se não mandou ao cliente, use “Voltar para rascunho”.</p>
+        <p className="text-[13px] text-texto-suave">Ao baixar o PDF, o sistema pergunta se vai mandar ao cliente; só passa para “Enviado” se você confirmar.</p>
       ) : null}
 
       {p.podeEditar && p.atual && p.status !== "APROVADO" ? (

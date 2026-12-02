@@ -51,8 +51,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **Contribuinte de ICMS NÃO tira mais o ICMS do preço** (25/11/2026: a MT recolhe do mesmo jeito). **DIFAL volta ao
   preço** só para cliente **não contribuinte com entrega fora de MT** (interna do destino − 12%; a MT paga). Contribuinte
   "não informado" = sem DIFAL (a tela avisa quando é fora de MT). O campo contribuinte não sai no PDF.
-- **"Baixar PDF" marca o orçamento como Enviado** (revisão de 30/11/2026): se está em rascunho e quem baixa pode
-  mexer nele; "Ver PDF" não muda nada. Se não mandou, "Voltar para rascunho".
+- **"Baixar PDF" PERGUNTA se vai mandar ao cliente** (Victor, 02/12/2026; antes, desde 30/11, marcava Enviado sozinho):
+  em rascunho, "Sim, marcar como enviado" passa para Enviado; "Não, só baixei" não muda nada. "Ver PDF" não muda nada.
 - **Nº da proposta**: campo no cabeçalho ("Nº da proposta (sai no PDF)"); vazio → número do sistema. A revisão
   (v2, "-R1") **não aparece** na proposta nem ao lado do número (Victor, 17/11/2026); o histórico fica na tela.
 - **Editar o total** (Victor, 25/11/2026): no card "Total" do topo, "Editar total" → digita o total desejado; todos os
