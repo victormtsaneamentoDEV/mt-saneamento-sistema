@@ -93,7 +93,7 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **"Tubo camisa" = tubo cilíndrico ponta-ponta de 6 m** (TUBO TCL DN 6000, fabricado: TK9JGSAZ R$/m × 6 × 1,05) — Victor,
   02/12/2026.
 - Tubos Angolini acima de DN 700: multiplicador 1,6. Angolini sem IPI.
-- Fanuel: custo da tabela cheio; o desconto de 7% é dado no próprio sistema.
+- Fanuel: custo da tabela cheio. O desconto de 7% é na **compra** (Victor, 02/12/2026), não se dá ao cliente.
 - "Só itens que a gente trabalha": ferro fundido (PAM/Angolini) e o que temos em estoque. **DeFoFo é PVC — não
   trabalhamos.** Ao copiar dados de um cliente de orçamento antigo, copiar só o cadastro do cliente (não
   condições nem entregas separadas); condições ficam no padrão do sistema.
