@@ -62,7 +62,8 @@ export async function conferirPlanilhaEstoque(buffer: Buffer, arquivo: string, p
       .select("id, codigo, codigo_original, codigo_sap, descricao, unidade, ativo, apelidos")
       .is("excluido_em", null)
       .range(0, 9999),
-    supabase.from("marcas").select("id, nome").order("prioridade"),
+    // Só marcas ativas: "SEM MARCA" foi desativada (Victor, 02/12/2026) e não recebe mais saldo.
+    supabase.from("marcas").select("id, nome").eq("ativa", true).order("prioridade"),
     supabase.from("saldos_marca").select("produto_id, marca_id, saldo").range(0, 49999),
     podeCusto
       ? supabase.from("custos_vigentes").select("produto_id, custo_com_ipi").is("marca_id", null).range(0, 9999)
@@ -167,6 +168,10 @@ export async function conferirPlanilhaEstoque(buffer: Buffer, arquivo: string, p
           continue;
         }
         marcaId = ms[0] ?? semMarca?.id ?? null;
+        if (marcaId === null) {
+          rejeitadas.push({ aba: l.aba, linha: l.linha, motivo: "Item sem marca no sistema: diga a marca na planilha." });
+          continue;
+        }
       }
       const erro = validarQuantidade(l.quantidade, unidade as Unidade);
       if (erro && l.quantidade !== 0) {

@@ -59,8 +59,8 @@ async function saldoZZ(page) {
 
     // 1ª contagem: ZZ = 7 (custo deve ser ignorado), um código que não existe e uma quantidade quebrada em UN.
     const f1 = await planilha("contagem-1.xlsx", [
-      ["ZZ-TESTE-E2E-1", "ZZ PRODUTO DE TESTE E2E", "", 7, "R$ 99,90"],
-      ["ZZ-NAO-EXISTE-9", "PRODUTO QUE NAO EXISTE", "SEM MARCA", 3, ""],
+      ["ZZ-TESTE-E2E-1", "ZZ PRODUTO DE TESTE E2E", "PAM", 7, "R$ 99,90"],
+      ["ZZ-NAO-EXISTE-9", "PRODUTO QUE NAO EXISTE", "PAM", 3, ""],
       ["", "ZZ PRODUTO DE TESTE E2E", "PAM", "2,5", ""],
     ]);
     await page.locator('input[name="arquivo"]').setInputFiles(f1);
@@ -71,8 +71,8 @@ async function saldoZZ(page) {
     await page.getByText(/não aceitam quantidade fracionada/).waitFor();
     await page.getByText(/A coluna de custo foi ignorada em 1 linha/).waitFor();
     const linha = page.locator("table tbody tr", { hasText: "ZZ PRODUTO DE TESTE E2E" });
-    assert.match(await linha.innerText(), /SEM MARCA[\s\S]*0[\s\S]*7[\s\S]*\+7/);
-    ok("conferência: +7 em SEM MARCA, 2 linhas recusadas com motivo, custo ignorado");
+    assert.match(await linha.innerText(), /PAM[\s\S]*0[\s\S]*7[\s\S]*\+7/);
+    ok("conferência: +7 em PAM, 2 linhas recusadas com motivo, custo ignorado");
 
     await page.getByRole("button", { name: "Gravar no estoque" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Gravar" }).click();
@@ -95,12 +95,12 @@ async function saldoZZ(page) {
     ok("mesma planilha não entra duas vezes (e já mostra 'ok' na conferência)");
 
     // Nova contagem: 4 → ajuste de saída de 3.
-    const f2 = await planilha("contagem-2.xlsx", [["ZZ-TESTE-E2E-1", "", "SEM MARCA", 4, ""]]);
+    const f2 = await planilha("contagem-2.xlsx", [["ZZ-TESTE-E2E-1", "", "PAM", 4, ""]]);
     await page.locator('input[name="arquivo"]').setInputFiles(f2);
     await page.getByRole("button", { name: "Ler de novo" }).click();
     // Espera a conferência nova (o nome do arquivo aparece antes, no campo de upload).
     await page.locator("table tbody td", { hasText: /^(−|-)3$/ }).waitFor();
-    assert.match(await page.locator("table tbody tr", { hasText: "ZZ PRODUTO DE TESTE E2E" }).innerText(), /SEM MARCA\s+7\s+4\s+(−|-)3/);
+    assert.match(await page.locator("table tbody tr", { hasText: "ZZ PRODUTO DE TESTE E2E" }).innerText(), /PAM\s+7\s+4\s+(−|-)3/);
     await page.getByRole("button", { name: "Gravar no estoque" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Gravar" }).click();
     await page.getByText(/1 ajuste de saída/).waitFor();

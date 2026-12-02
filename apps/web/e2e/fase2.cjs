@@ -103,7 +103,7 @@ async function main() {
     await page.getByRole("link", { name: "Ajuste", exact: true }).click();
     await page.getByRole("link", { name: /Trocar marca/ }).click();
     await page.waitForURL(/tipo=TRANSFERENCIA/);
-    await page.getByRole("group", { name: "Entra na marca" }).getByRole("button", { name: /SEM MARCA/ }).click();
+    await page.getByRole("group", { name: "Entra na marca" }).getByRole("button", { name: /^ANGOLINI/ }).click();
     await page.getByLabel("Quantidade (UN)").fill("2");
     await page.getByRole("button", { name: "Etiqueta/marca conferida" }).click();
     await print(page, "f2-04-transferir");
@@ -111,9 +111,9 @@ async function main() {
     await page.getByText("Transferência de 2 UN lançada.").locator("visible=true").waitFor();
     assert.equal(await saldoFicha(page), "5");
     await page.getByText(/^PAM$/).locator("visible=true").waitFor();
-    const linhaSem = page.locator("div", { hasText: /^SEM MARCA2$/ });
+    const linhaSem = page.locator("div", { hasText: /^ANGOLINI2$/ });
     assert.equal(await linhaSem.count() > 0, true);
-    ok("transferência PAM → SEM MARCA (total continua 5)");
+    ok("transferência PAM → ANGOLINI (total continua 5)");
 
     // Lote.
     await page.goto(`${URL_BASE}/estoque/lote`);
@@ -154,7 +154,7 @@ async function main() {
     await page.getByRole("button", { name: "Finalizar inventário" }).click();
     await page.getByText("Inventário finalizado. Os ajustes já estão no estoque.").locator("visible=true").waitFor();
     await page.goto(ficha);
-    // PAM 6 (contado) + SEM MARCA 2 (não contada, fica como está) = 8.
+    // PAM 6 (contado) + ANGOLINI 2 (não contada, fica como está) = 8.
     assert.equal(await saldoFicha(page), "8");
     await page.getByText(/Inventário #\d+: E2E inventário/).locator("visible=true").first().waitFor();
     ok("inventário: diferença +4 na PAM gerou ajuste com motivo (total 8; marca não contada fica como está)");

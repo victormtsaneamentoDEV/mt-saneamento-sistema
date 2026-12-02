@@ -21,7 +21,7 @@ export async function GET() {
       .order("descricao")
       .range(0, 9999),
     supabase.from("saldos_marca").select("produto_id, marca_id, saldo").range(0, 49999),
-    supabase.from("marcas").select("id, nome, prioridade"),
+    supabase.from("marcas").select("id, nome, prioridade").eq("ativa", true),
   ]);
   const nome = new Map((marcas ?? []).map((m) => [m.id, m]));
   const porProduto = new Map<string, Array<{ marca: string; prio: number; saldo: number }>>();
@@ -40,7 +40,8 @@ export async function GET() {
   cab.eachCell((c) => (c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF3B3737" } }));
   for (const p of produtos ?? []) {
     const ms = (porProduto.get(p.id!) ?? []).sort((a, b) => a.prio - b.prio);
-    const linhas = ms.length ? ms : [{ marca: "SEM MARCA", saldo: 0 }];
+    // Sem saldo em nenhuma marca: a marca fica em branco para quem contar preencher ("SEM MARCA" foi desativada).
+    const linhas = ms.length ? ms : [{ marca: "", saldo: 0 }];
     for (const m of linhas) {
       ws.addRow([p.codigo, p.descricao, p.categoria, p.unidade, m.marca, m.saldo, null, ...(comCusto ? [p.valor_unitario === null ? null : Number(p.valor_unitario)] : [])]);
     }

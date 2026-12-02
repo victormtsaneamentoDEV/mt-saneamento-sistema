@@ -230,6 +230,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   **ventosas VTF DN 50/80/100 do estoque são Angolini** (saldo na marca ANGOLINI, sem SAP PAM). Euro 25 DN 75 =
   Registro gaveta BC JGS DN 75 (502.02); ventosas A.R.I. de esgoto = "Ventosa c/ flange p/ esgoto" (DN 80 usa a de 75).
   A planilha TABELA_ANGOLINI.xls (fev/2025) é antiga para conexões (a 09/2026 = planilha × 1,10): não importar.
+- **Marca "SEM MARCA" desativada** (Victor, 02/12/2026: "remove essa marca SEM MARCA"): todo item tem marca. Fica só no
+  histórico (681 lançamentos); não aparece mais para escolher. Importar planilha: item sem marca no sistema e sem marca na
+  planilha é recusado ("diga a marca"); o modelo de contagem deixa a marca em branco. Categoria KIT FLANGE apagada.
 - Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); **demais 20** (Victor, 30/11/2026: os 719 que
   estavam com 5 passaram a 20; `supabase/dados/2026-11-30d`). Produto novo já entra com 20 (migração 72).
 - Planilha de contagem do Leandro: aplicar diferenças só se não houve movimento depois da contagem; nunca

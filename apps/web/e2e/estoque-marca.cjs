@@ -18,7 +18,7 @@ async function entrar(page, email) {
 (async () => {
   const browser = await chromium.launch();
   try {
-    // Estoque (Leandro): escolhe SEM MARCA no seletor e lança entrada já com SEM MARCA marcada
+    // Estoque (Leandro): escolhe ANGOLINI no seletor e lança entrada já com ANGOLINI marcada ("SEM MARCA" foi desativada)
     // (sem o filtro, a entrada sugeriria PAM).
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
@@ -27,19 +27,19 @@ async function entrar(page, email) {
     await page.waitForLoadState("networkidle"); // o seletor só reage depois que a página "acorda" (hidratação)
     // Marcas e categorias são caixas de seleção (várias marcáveis).
     await page.getByRole("button", { name: /^Marca:/ }).click();
-    await page.getByRole("listbox", { name: "Marca" }).getByLabel("SEM MARCA").check();
-    await page.waitForURL(/marca=5/);
+    await page.getByRole("listbox", { name: "Marca" }).getByLabel("ANGOLINI").check();
+    await page.waitForURL(/marca=2/);
     await page.keyboard.press("Escape");
     const tabela = page.locator("table");
-    await tabela.getByRole("columnheader", { name: "Saldo SEM MARCA" }).waitFor();
-    confere(true, "coluna Saldo SEM MARCA");
-    confere((await tabela.locator("tbody tr").count()) > 0, "tem produtos SEM MARCA");
+    await tabela.getByRole("columnheader", { name: "Saldo ANGOLINI" }).waitFor();
+    confere(true, "coluna Saldo ANGOLINI");
+    confere((await tabela.locator("tbody tr").count()) > 0, "tem produtos ANGOLINI");
     confere((await tabela.getByRole("link", { name: "Custo" }).count()) === 0, "estoque não vê Custo");
     await tabela.getByRole("link", { name: "Entrada" }).first().click();
-    await page.waitForURL(/\/estoque\/lancar\?.*tipo=ENTRADA.*marca=5/);
-    const sm = page.getByRole("button", { name: /^SEM MARCA/ });
+    await page.waitForURL(/\/estoque\/lancar\?.*tipo=ENTRADA.*marca=2/);
+    const sm = page.getByRole("button", { name: /^ANGOLINI/ });
     await sm.waitFor();
-    confere((await sm.getAttribute("aria-pressed")) === "true", "lançamento abre com SEM MARCA marcada");
+    confere((await sm.getAttribute("aria-pressed")) === "true", "lançamento abre com ANGOLINI marcada");
     await page.screenshot({ path: process.env.E2E_PRINT ?? "/dev/null" }).catch(() => {});
 
     // Várias categorias ao mesmo tempo: a soma das duas listas.
