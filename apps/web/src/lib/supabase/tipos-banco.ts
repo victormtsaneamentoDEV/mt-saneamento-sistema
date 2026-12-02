@@ -1052,6 +1052,7 @@ export type Database = {
           email: string | null
           emitido_em: string
           encargos_no_preco: boolean
+          margem_por_grupo: boolean
           entrega_cidade: string | null
           entrega_endereco: string | null
           entrega_local: string | null
@@ -1094,6 +1095,7 @@ export type Database = {
           email?: string | null
           emitido_em?: string
           encargos_no_preco?: boolean
+          margem_por_grupo?: boolean
           entrega_cidade?: string | null
           entrega_endereco?: string | null
           entrega_local?: string | null
@@ -1135,6 +1137,7 @@ export type Database = {
           email?: string | null
           emitido_em?: string
           encargos_no_preco?: boolean
+          margem_por_grupo?: boolean
           entrega_cidade?: string | null
           entrega_endereco?: string | null
           entrega_local?: string | null

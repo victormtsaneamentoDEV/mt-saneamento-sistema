@@ -83,8 +83,13 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   líquido ("Ver conta"); abas por `?aba=` — Itens (padrão), Cliente e condições, Resultado (custo, margem e quadro),
   Versões; item mostra só descrição, qtd × preço e total (detalhes e edição ao tocar); ações em massa em "⋯ Ações
   em todos os itens"; ações do orçamento no fim e Ver/Baixar PDF presos embaixo no celular.
-- **Preço pelo custo (Marco, 02/12/2026, orçamento HRC nº 6)**: válvulas/ventosas custo × 1,60; conexões × 1,55;
-  tubos × 1,50 (preço final = custo × fator, só o multiplicador do item muda). Por enquanto só nesse orçamento.
+- **PADRÃO desde 02/12/2026 — preço = custo × margem do grupo** (Marco/Victor: "válvulas +60%, conexão +55%, tubos +50%,
+  defofo +60%", "deixe como padrão para todos"): `configuracoes.margem_padrao` {valvulas 1,60; conexoes 1,55; tubos 1,50;
+  defofo 1,60}; grupo pela descrição (`fator_margem_item`: DeFoFo exceto Gibault / VÁL·VBW·RSGV·VENT·REGISTRO / TUBO·TOCO /
+  resto = conexões). Orçamento novo nasce com `orcamentos.margem_por_grupo = true`: item novo entra com multiplicador =
+  fator × (1 − encargos) e **mudar frete/despesas/UF/contribuinte não muda o preço, só o lucro** (Resultado líquido). Os
+  orçamentos já feitos (false) seguem a conta antiga. Editar total/valor/multiplicador continuam. Migração 77. O HRC (nº 6)
+  já está assim.
 - Card "Margem" do topo = quanto o preço está acima do custo (não é lucro). Lucro real = quadro "Resultado líquido".
 - Item novo: **entrega padrão 15 dias** (vendedor muda). Material automático: anel/arruela/borracha **BOR**,
   parafuso **AÇO**, toco **FF**.
@@ -96,8 +101,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   02/12/2026.
 - Tubos Angolini acima de DN 700: multiplicador 1,6. Angolini sem IPI.
 - Fanuel: custo da tabela cheio. O desconto de 7% é na **compra** (Victor, 02/12/2026), não se dá ao cliente.
-- "Só itens que a gente trabalha": ferro fundido (PAM/Angolini) e o que temos em estoque. **DeFoFo é PVC — não
-  trabalhamos.** Ao copiar dados de um cliente de orçamento antigo, copiar só o cadastro do cliente (não
+- "Só itens que a gente trabalha": ferro fundido (PAM/Angolini) e o que temos em estoque. **DeFoFo é PVC** (não temos em tabela; quando
+  o Victor passar o custo, entra avulso com margem de DeFoFo 1,60). Ao copiar dados de um cliente de orçamento antigo, copiar só o cadastro do cliente (não
   condições nem entregas separadas); condições ficam no padrão do sistema.
 - Parafuso 5/8" × 3" ≈ nosso parafuso sextavado 16/80 com porca.
 
