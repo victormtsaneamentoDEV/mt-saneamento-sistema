@@ -208,6 +208,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   "033/2026" (continua a planilha) e baixa Excel/PDF no template da MT (`lib/compras`: modelo limpo em base64; aba
   "TABELA DE PREÇO PAM" com a tabela vigente; PROCV com intervalo fixo; condições gerais em
   configuracoes.pedido_compra_pam). Faz: Admin/Gerente (tem preço; desde 30/11/2026 Vendas não cria compra); Estoque só recebe.
+- **Excel/PDF do pedido de compra** (Victor, 02/12/2026): logo **centralizada**; pedido só de itens em metro (tubos) sai com
+  a coluna **"QUANTIDADE (METROS)"** (`tituloQuantidade` em lib/compras/pedido-pam.ts).
 - **Desconto da PAM é escolhido em cada pedido** (Victor, 19/11/2026: "deixar a % para escolher e ver o que vai
   bater"): campo "Desconto PAM (%)" no Pedido de compra PAM (padrão 9% da configuração, total ao vivo) e, no pedido
   já gerado e sem nada recebido, "Aplicar desconto" recalcula preços/Excel/PDF (migração 50). Pedido 032 ficou com

@@ -6,7 +6,7 @@ import "server-only";
  */
 import { Document, Font, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import { CABECALHO_PNG, RODAPE_PNG } from "./modelo-arquivos";
-import type { LinhaCalculada } from "./pedido-pam";
+import { tituloQuantidade, type LinhaCalculada } from "./pedido-pam";
 
 Font.registerHyphenationCallback((palavra) => [palavra]);
 
@@ -31,7 +31,8 @@ const q = (v: number) => v.toLocaleString("pt-BR", { maximumFractionDigits: 3 })
 
 const st = StyleSheet.create({
   pagina: { paddingTop: 92, paddingBottom: 70, paddingHorizontal: MARGEM_X, fontSize: 8.5, fontFamily: "Helvetica" },
-  cab: { position: "absolute", top: 14, left: MARGEM_X, width: 280, height: 77 },
+  // Logo centralizada (Victor, 02/12/2026).
+  cab: { position: "absolute", top: 14, left: (595 - 280) / 2, width: 280, height: 77 },
   rod: { position: "absolute", bottom: 10, left: MARGEM_X, width: LARGURA, height: 41 },
   data: { fontSize: 10, marginBottom: 3 },
   titulo: { fontSize: 13, fontFamily: "Helvetica-Bold", marginBottom: 6 },
@@ -55,9 +56,11 @@ export interface DadosPdfPedido {
 }
 
 function DocumentoPedido({ d }: { d: DadosPdfPedido }) {
+  const qtd = tituloQuantidade(d.linhas);
+  const cols = COLS.map((c) => (c.titulo === "QUANTIDADE" ? { ...c, titulo: qtd } : c));
   const cabecalho = (
     <View style={[st.linha, { borderTopWidth: 0.6 }]} fixed>
-      {COLS.map((c) => (
+      {cols.map((c) => (
         <View key={c.titulo} style={[st.celula, st.th, { width: c.w }]}>
           <Text>{c.titulo}</Text>
         </View>
@@ -78,7 +81,7 @@ function DocumentoPedido({ d }: { d: DadosPdfPedido }) {
           const vals = [String(l.item), l.codigo, l.figura, q(l.quantidade), n2(l.peso), n2(l.precoUnit), n2(l.totalKg), n2(l.totalR)];
           return (
             <View key={l.item} style={st.linha} wrap={false}>
-              {COLS.map((c, i) => (
+              {cols.map((c, i) => (
                 <View key={c.titulo} style={[st.celula, { width: c.w }]}>
                   <Text style={{ textAlign: c.alinhar }}>{vals[i]}</Text>
                 </View>
