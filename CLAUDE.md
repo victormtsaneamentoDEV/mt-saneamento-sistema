@@ -99,6 +99,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   de lançar tubo assim.
 - **"Tubo camisa" = tubo cilíndrico ponta-ponta de 6 m** (TUBO TCL DN 6000, fabricado: TK9JGSAZ R$/m × 6 × 1,05) — Victor,
   02/12/2026.
+- **Curva, tê e redução: custo da tabela PAM atual até DN 300; acima de DN 300, Angolini** (Victor, 02/12/2026).
+  `marcaDoCusto` (packages/regras/fonte-custo.ts); o "Adicionar item" só mostra a tabela certa para esses itens.
 - Tubos Angolini acima de DN 700: multiplicador 1,6. Angolini sem IPI.
 - Fanuel: custo da tabela cheio. O desconto de 7% é na **compra** (Victor, 02/12/2026), não se dá ao cliente.
 - "Só itens que a gente trabalha": ferro fundido (PAM/Angolini) e o que temos em estoque. **DeFoFo é PVC** (não temos em tabela; quando

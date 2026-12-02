@@ -36,6 +36,7 @@ import {
   multiplicadorParaPreco,
   totalAtual,
   type ItemAjuste,
+  marcaDoCusto,
 } from "@mt-saneamento/regras";
 import { lerLinhasXlsx } from "@mt-saneamento/importacao/ler-linhas";
 import { lerCsv, lerListaItens } from "@mt-saneamento/importacao/lista-itens";
@@ -296,6 +297,11 @@ export async function buscarItensOrcamento(
   ]);
   const daTabela = (tab ?? [])
     .filter((p) => p.marca !== "PAM" || p.modalidade === modalidade)
+    // Curva, tê e redução: custo da PAM até DN 300 e da Angolini acima (Victor, 02/12/2026).
+    .filter((p) => {
+      const so = marcaDoCusto(p.descricao ?? "");
+      return so === null || p.marca === so;
+    })
     .slice(0, 20)
     .map<OpcaoItem>((p) => ({
       origem: "TABELA",
