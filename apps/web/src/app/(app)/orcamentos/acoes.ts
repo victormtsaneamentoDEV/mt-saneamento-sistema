@@ -277,6 +277,19 @@ export interface OpcaoItem {
   detalhe: string;
 }
 
+/** Par pintado (PAM) de cada código SP do estoque: custo com IPI e IPI da peça pintada. */
+async function pintadasPam(
+  supabase: Awaited<ReturnType<typeof clienteServidor>>,
+  codigos: string[],
+  modalidade: string,
+): Promise<Map<string, { custo: number; ipi: number; descricao: string }>> {
+  if (!codigos.length) return new Map();
+  const { data } = await supabase.rpc("pam_pintadas", { codigos, modalidade });
+  return new Map(
+    (data ?? []).map((r) => [r.codigo_sp, { custo: Number(r.preco_com_ipi), ipi: Number(r.ipi ?? 0.0325), descricao: r.descricao }]),
+  );
+}
+
 /** Busca itens para orçar: tabelas vigentes (PAM na modalidade do orçamento + Angolini + Fanuel) e produtos do estoque com custo. */
 export async function buscarItensOrcamento(
   termo: string,
@@ -317,18 +330,25 @@ export async function buscarItensOrcamento(
         p.preco_com_ipi_esgoto === null ? null : custoItemTabela(p, "ESGOTO").custo,
       detalhe: `${p.marca} ${p.modalidade} · cód. ${p.codigo}`,
     }));
-  const doEstoque = (est ?? []).map<OpcaoItem>((p) => ({
-    origem: "ESTOQUE",
-    chave: `E:${p.id}`,
-    marca: "ESTOQUE",
-    codigo: p.codigo!,
-    descricao: p.descricao!,
-    unidade: p.unidade!,
-    ipi: 0.0325,
-    custoAgua: Number(p.valor_unitario),
-    custoEsgoto: null,
-    detalhe: `Estoque · ${p.codigo} · saldo ${Number(p.saldo).toLocaleString("pt-BR")}`,
-  }));
+  // Estoque comprado SP (sem pintura): orça pelo custo da mesma peça PINTADA da PAM (Victor, 02/12/2026).
+  const pintadas = await pintadasPam(supabase, (est ?? []).map((p) => p.codigo!), modalidade);
+  const doEstoque = (est ?? []).map<OpcaoItem>((p) => {
+    const pint = pintadas.get(p.codigo!);
+    return {
+      origem: "ESTOQUE",
+      chave: `E:${p.id}`,
+      marca: "ESTOQUE",
+      codigo: p.codigo!,
+      descricao: p.descricao!,
+      unidade: p.unidade!,
+      ipi: pint ? pint.ipi : 0.0325,
+      custoAgua: pint ? pint.custo : Number(p.valor_unitario),
+      custoEsgoto: null,
+      detalhe:
+        `Estoque · ${p.codigo} · saldo ${Number(p.saldo).toLocaleString("pt-BR")}` +
+        (pint ? ` · custo da peça pintada (${pint.descricao})` : ""),
+    };
+  });
   // Ordem alfanumérica (pedido do Victor): números em ordem natural (DN 80 antes de DN 100).
   return [...daTabela, ...doEstoque].sort((a, b) =>
     a.descricao.localeCompare(b.descricao, "pt-BR", { numeric: true, sensitivity: "base" }),
@@ -476,6 +496,8 @@ export async function adicionarItem(
         .maybeSingle(),
     ]);
     if (!p?.valor_unitario) return { erro: "Produto sem custo cadastrado." };
+    const pint = (await pintadasPam(supabase, [p.codigo!], orc.modalidade_custo)).get(p.codigo!);
+    if (pint) aviso = `Custo da peça pintada da PAM (${pint.descricao}); o estoque é sem pintura (SP).`;
     item = {
       origem: "ESTOQUE",
       marca: null,
@@ -483,8 +505,8 @@ export async function adicionarItem(
       produto_id: p.id,
       descricao: p.descricao!,
       unidade: p.unidade!,
-      custo: Number(p.valor_unitario),
-      ipi: cad?.aliquota_ipi == null ? 0.0325 : Number(cad.aliquota_ipi),
+      custo: pint ? pint.custo : Number(p.valor_unitario),
+      ipi: pint ? pint.ipi : cad?.aliquota_ipi == null ? 0.0325 : Number(cad.aliquota_ipi),
       // Produto com multiplicador próprio (ex.: ANEL ABF = 2) usa o dele no lugar do multiplicador do orçamento.
       multProduto:
         cad?.multiplicador == null ? undefined : Number(cad.multiplicador),

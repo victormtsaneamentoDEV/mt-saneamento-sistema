@@ -92,6 +92,10 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   de lançar tubo assim.
 - **Curva, tê e redução: custo da tabela PAM atual até DN 300; acima de DN 300, Angolini** (Victor, 02/12/2026).
   `marcaDoCusto` (packages/regras/fonte-custo.ts); o "Adicionar item" só mostra a tabela certa para esses itens.
+- **No orçamento, peça da PAM vai na versão PINTADA** (Victor, 02/12/2026: "SP é sem pintura, o custo fica muito baixo"):
+  o estoque é comprado SP; no "Adicionar item", peça do estoque que é SP entra com o custo da mesma peça pintada
+  (`pam_pintadas`, migração 78; aviso na tela). A busca de tabela já esconde SP/XP (`CODIGO_XP_SP`). Sem par pintado
+  (flange avulso, contra-flange…): fica a SP. Luva de correr JM DN 300 = LCRJM 300 311 (R$ 1.493,90).
 - Tubos Angolini acima de DN 700: multiplicador 1,6. Angolini sem IPI.
 - Fanuel: custo da tabela cheio; o desconto de 7% é dado no próprio sistema.
 - "Só itens que a gente trabalha": ferro fundido (PAM/Angolini) e o que temos em estoque. **DeFoFo é PVC — não
