@@ -87,8 +87,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   defofo +60%", "deixe como padrão para todos"): `configuracoes.margem_padrao` {valvulas 1,60; conexoes 1,55; tubos 1,50;
   defofo 1,60}; grupo pela descrição (`fator_margem_item`: DeFoFo exceto Gibault / VÁL·VBW·RSGV·VENT·REGISTRO / TUBO·TOCO /
   resto = conexões). Orçamento novo nasce com `orcamentos.margem_por_grupo = true`: item novo entra com multiplicador =
-  fator × (1 − encargos) e **mudar frete/despesas/UF/contribuinte não muda o preço, só o lucro** (Resultado líquido). Os
-  orçamentos já feitos (false) seguem a conta antiga. Editar total/valor/multiplicador continuam. Migração 77. O HRC (nº 6)
+  fator × (1 − encargos) e **mudar frete/despesas/UF/contribuinte não muda o preço, só o lucro** (Resultado líquido). Em 02/12/2026
+  o Victor mandou passar **todos os abertos** (rascunho/enviado) para a margem por grupo; aprovados/perdidos ficaram como estavam. Editar total/valor/multiplicador continuam. Migração 77. O HRC (nº 6)
   já está assim.
 - Card "Margem" do topo = quanto o preço está acima do custo (não é lucro). Lucro real = quadro "Resultado líquido".
 - Item novo: **entrega padrão 15 dias** (vendedor muda). Material automático: anel/arruela/borracha **BOR**,
