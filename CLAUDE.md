@@ -101,6 +101,13 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   02/12/2026.
 - **Curva, tê e redução: custo da tabela PAM atual até DN 300; acima de DN 300, Angolini** (Victor, 02/12/2026).
   `marcaDoCusto` (packages/regras/fonte-custo.ts); o "Adicionar item" só mostra a tabela certa para esses itens.
+- **No orçamento, peça da PAM vai na versão PINTADA** (Victor, 02/12/2026: "SP é sem pintura, o custo fica muito baixo"):
+  trocar "_SP" pela mesma peça sem "_SP" (ex.: CP90FF_SP 80 → CP90FF.10/16/25/40 80; YFF_SP → YFF.10/16; TFF_SP → TFF.10/16).
+  Luva de correr JM DN 300 = **LCRJM 300 311** (R$ 1.493,90), não o corpo CLCRJM_SP. Sem versão pintada (extremidade
+  flange-bolsa DN 150, flange avulso): fica a SP.
+- **Sem IPI** (compra e venda): válvulas, ventosas, registros, **tampões**, **PVC DeFoFo** (`resultado_liquido.sem_ipi`).
+  Custos do Victor: **ventosa simples função DN 50 = R$ 260**; **válvula de retenção de pé com crivo DN 150 = R$ 1.600**.
+  **Não temos tampão PAMREX**: usar "TAMPÃO ART DN 800 CL D400" (venda R$ 3.200).
 - Tubos Angolini acima de DN 700: multiplicador 1,6. Angolini sem IPI.
 - Fanuel: custo da tabela cheio. O desconto de 7% é na **compra** (Victor, 02/12/2026), não se dá ao cliente.
 - "Só itens que a gente trabalha": ferro fundido (PAM/Angolini) e o que temos em estoque. **DeFoFo é PVC** (não temos em tabela; quando
