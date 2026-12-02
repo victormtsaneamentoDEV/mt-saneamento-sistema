@@ -2622,6 +2622,16 @@ export type Database = {
       }
       orcamento_editavel: { Args: { orc: number }; Returns: boolean }
       painel: { Args: { mes?: string }; Returns: Json }
+      pam_pintadas: {
+        Args: { codigos: string[]; modalidade?: string }
+        Returns: {
+          codigo_sp: string
+          codigo: string
+          descricao: string
+          preco_com_ipi: number
+          ipi: number
+        }[]
+      }
       papel_atual: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["papel"]

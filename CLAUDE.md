@@ -103,8 +103,10 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   `marcaDoCusto` (packages/regras/fonte-custo.ts); o "Adicionar item" só mostra a tabela certa para esses itens.
 - **No orçamento, peça da PAM vai na versão PINTADA** (Victor, 02/12/2026: "SP é sem pintura, o custo fica muito baixo"):
   trocar "_SP" pela mesma peça sem "_SP" (ex.: CP90FF_SP 80 → CP90FF.10/16/25/40 80; YFF_SP → YFF.10/16; TFF_SP → TFF.10/16).
-  Luva de correr JM DN 300 = **LCRJM 300 311** (R$ 1.493,90), não o corpo CLCRJM_SP. Sem versão pintada (extremidade
-  flange-bolsa DN 150, flange avulso): fica a SP.
+  **No sistema** (migração 78): `pam_pintadas(codigos, modalidade)` acha o par pintado; no "Adicionar item", peça do
+  estoque que é SP entra com o custo da pintada (aviso na tela). A busca de tabela já esconde SP/XP (`CODIGO_XP_SP`).
+  Luva de correr JM DN 300 = **LCRJM 300 311** (R$ 1.493,90), não o corpo CLCRJM_SP. Sem versão pintada (flange avulso,
+  contra-flange…): fica a SP.
 - **Sem IPI** (compra e venda): válvulas, ventosas, registros, **tampões**, **PVC DeFoFo** (`resultado_liquido.sem_ipi`).
   Custos do Victor: **ventosa simples função DN 50 = R$ 260**; **válvula de retenção de pé com crivo DN 150 = R$ 1.600**.
   **Não temos tampão PAMREX**: usar "TAMPÃO ART DN 800 CL D400" (venda R$ 3.200).
