@@ -274,6 +274,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   esgoto **A.R.I.**; VTF em Y **ANGOLINI**. Marcas **MGM** (parafusos), **MP VÁLVULAS** (retenção dupla) e **R2SAN**
   (válvulas > DN 300) cadastradas para a recontagem dividir. Kit flange saiu do sistema. "VBW.DP" agora é
   **VALVULA RETENÇÃO DUPLA PORTINHOLA** (categoria VALVULA RETENÇÃO).
+- **Marca "SEM MARCA" desativada** (Victor, 02/12/2026: "remove essa marca SEM MARCA"): todo item tem marca. Fica só no
+  histórico (681 lançamentos); não aparece mais para escolher. Importar planilha: item sem marca no sistema e sem marca na
+  planilha é recusado ("diga a marca"); o modelo de contagem deixa a marca em branco. Categoria KIT FLANGE apagada.
 - Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); **demais 20** (Victor, 30/11/2026: os 719 que
   estavam com 5 passaram a 20; `supabase/dados/2026-11-30d`). Produto novo já entra com 20 (migração 72).
 - Planilha de contagem do Leandro: aplicar diferenças só se não houve movimento depois da contagem; nunca
