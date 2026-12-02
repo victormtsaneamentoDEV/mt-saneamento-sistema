@@ -267,6 +267,13 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   ficam sem marca). Entrada nova de anel ABF comum vai na marca CBI.
 - **ANEL ABF DN 100: custo R$ 3,00** (Victor, 01/12/2026 — não trocar pelo da planilha Angolini, R$ 5,71). Saldo 161 pela
   contagem de 01/12/2026.
+- **Marcas dos itens que estavam SEM MARCA** (folha do Victor, 02/12/2026; `supabase/dados/2026-12-02o`): curvas, tês,
+  reduções e luva de correr JM → **PAM até DN 300, ANGOLINI acima**; anéis JGS e de junta mecânica **CBI**; anel ABF c/
+  alma, extremidades, JDTA, toco, Ultra, válvulas e volante **PAM**; hidrômetros e medidor de gás **LAO**; parafusos **FP**;
+  Gibault **FANUEL**; luva/união flexível **FUNDIÇÃO MEDEIROS**; filtro Y e flap **VCB**; pedestal **SUZER**; VTF nylon
+  esgoto **A.R.I.**; VTF em Y **ANGOLINI**. Marcas **MGM** (parafusos), **MP VÁLVULAS** (retenção dupla) e **R2SAN**
+  (válvulas > DN 300) cadastradas para a recontagem dividir. Kit flange saiu do sistema. "VBW.DP" agora é
+  **VALVULA RETENÇÃO DUPLA PORTINHOLA** (categoria VALVULA RETENÇÃO).
 - Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); **demais 20** (Victor, 30/11/2026: os 719 que
   estavam com 5 passaram a 20; `supabase/dados/2026-11-30d`). Produto novo já entra com 20 (migração 72).
 - Planilha de contagem do Leandro: aplicar diferenças só se não houve movimento depois da contagem; nunca
