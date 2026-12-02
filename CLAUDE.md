@@ -90,6 +90,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   como no pedido do cliente ("… L=3,00"). Se a descrição não tiver "L=", o sistema acrescenta "L=3,00 M".
 - Tubos ponta-bolsa da tabela PAM têm preço por metro (12 barras de 6 m = 72 M) — confirmar com o Victor antes
   de lançar tubo assim.
+- **"Tubo camisa" = tubo cilíndrico ponta-ponta de 6 m** (TUBO TCL DN 6000, fabricado: TK9JGSAZ R$/m × 6 × 1,05) — Victor,
+  02/12/2026.
 - Tubos Angolini acima de DN 700: multiplicador 1,6. Angolini sem IPI.
 - Fanuel: custo da tabela cheio; o desconto de 7% é dado no próprio sistema.
 - "Só itens que a gente trabalha": ferro fundido (PAM/Angolini) e o que temos em estoque. **DeFoFo é PVC — não
