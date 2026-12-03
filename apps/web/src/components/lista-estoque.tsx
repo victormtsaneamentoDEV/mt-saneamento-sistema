@@ -120,7 +120,7 @@ export function ListaEstoque({
                   <p className="num text-xs text-texto-suave">
                     {i.valor_unitario === null
                       ? "sem valor"
-                      : moeda(i.valor_total)}
+                      : `${moeda(i.valor_unitario)} un. · ${moeda(i.valor_total)}`}
                   </p>
                 ) : null}
               </div>
@@ -175,6 +175,7 @@ function TabelaEstoque({
             <th className={`${th} text-right`}>Disponível</th>
             <th className={`${th} text-right`}>Mín.</th>
             <th className={th}>Situação</th>
+            {veCusto ? <th className={`${th} text-right`}>Valor unit.</th> : null}
             {veCusto ? (
               <th className={`${th} pr-4 text-right`}>Valor</th>
             ) : null}
@@ -249,6 +250,15 @@ function TabelaEstoque({
                     ) : null}
                   </div>
                 </td>
+                {veCusto ? (
+                  <td className={`${td} num text-right`}>
+                    {i.valor_unitario === null ? (
+                      <span className="text-xs text-texto-suave">—</span>
+                    ) : (
+                      moeda(i.valor_unitario)
+                    )}
+                  </td>
+                ) : null}
                 {veCusto ? (
                   <td className={`${td} num pr-4 text-right`}>
                     {i.valor_unitario === null ? (

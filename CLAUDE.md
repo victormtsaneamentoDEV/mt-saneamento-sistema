@@ -233,6 +233,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **Marca "SEM MARCA" desativada** (Victor, 02/12/2026: "remove essa marca SEM MARCA"): todo item tem marca. Fica só no
   histórico (681 lançamentos); não aparece mais para escolher. Importar planilha: item sem marca no sistema e sem marca na
   planilha é recusado ("diga a marca"); o modelo de contagem deixa a marca em branco. Categoria KIT FLANGE apagada.
+- **Ultralink/Ultraquick com o tipo no nome** (Victor, 03/12/2026): "ULTRAQUICK D DN 100 NG DE 97 A 127" — letra do campo de
+  DE (A 49–71, B 62–84, C 80–102, D 97–127, E 123–153, F 151–181, H 211–241, J 260–290, K 306–336) e DN da figura PAM.
+- **Lista do estoque mostra "Valor unit."** antes do "Valor" (total) (Victor, 03/12/2026; só quem vê custo).
 - Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); **demais 20** (Victor, 30/11/2026: os 719 que
   estavam com 5 passaram a 20; `supabase/dados/2026-11-30d`). Produto novo já entra com 20 (migração 72).
 - Planilha de contagem do Leandro: aplicar diferenças só se não houve movimento depois da contagem; nunca
