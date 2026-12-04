@@ -183,7 +183,9 @@ export async function mudarDescontoItem(itemId: number, compraId: number, descon
   const pct = t === "" ? null : Number(t);
   if (pct !== null && (!Number.isFinite(pct) || pct < 0 || pct >= 60)) return { erro: "Desconto de 0 a 59,99% (vazio = o do pedido)." };
   const supabase = await clienteServidor();
-  const { data, error } = await supabase.rpc("mudar_desconto_item", { item: itemId, desconto: pct === null ? null : Math.round(pct * 1e6) / 1e8 });
+  // null = volta ao desconto do pedido (a função aceita; o gerador de tipos marca o argumento como obrigatório).
+  const desconto = (pct === null ? null : Math.round(pct * 1e6) / 1e8) as number;
+  const { data, error } = await supabase.rpc("mudar_desconto_item", { item: itemId, desconto });
   if (error) return { erro: erroBanco(error.message) };
   revalidatePath(`/estoque/compras/${compraId}`);
   return { ok: `Desconto do item aplicado. Total do pedido: ${Number(data).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}.` };
