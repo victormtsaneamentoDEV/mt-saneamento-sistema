@@ -115,6 +115,7 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **Sem IPI** (compra e venda): válvulas, ventosas, registros, **tampões**, **PVC DeFoFo** (`resultado_liquido.sem_ipi`).
   Custos do Victor: **ventosa simples função DN 50 = R$ 260**; **válvula de retenção de pé com crivo DN 150 = R$ 1.600**.
   **Não temos tampão PAMREX**: usar "TAMPÃO ART DN 800 CL D400" (venda R$ 3.200).
+  **Tampão DN 900 CL D400** = TAMPAO-900 (cadastrado 07/12/2026, custo da BASE R$ 800). Adaptador PEAD p/ FoFo = ULTRA PEAD (PAM).
 - Tubos Angolini acima de DN 700: multiplicador 1,6. Angolini sem IPI.
 - Fanuel: custo da tabela cheio. O desconto de 7% é na **compra** (Victor, 02/12/2026), não se dá ao cliente.
 - "Só itens que a gente trabalha": ferro fundido (PAM/Angolini) e o que temos em estoque. **DeFoFo é PVC** (não temos em tabela; quando
