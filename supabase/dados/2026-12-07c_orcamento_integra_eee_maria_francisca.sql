@@ -247,3 +247,39 @@ update public.orcamento_itens i set produto_id = p.id, codigo_fornecedor = p.cod
 update public.orcamento_itens i set ordem = r.n
   from (select id, row_number() over (order by ordem) n from public.orcamento_itens where orcamento_id = 521) r where i.id = r.id;
 commit;
+
+-- Ajuste (Victor, 07/12/2026): nomes no padrão PAM; gaveta com volante = R23FV_GTW da PAM numa linha só (sai o volante
+-- separado); item 14 = 'VAL-RET VRPUS35_NBR_R09.10 200' (custo segue o da BASE); tampão DN 900 custo R$ 1.300 e venda R$ 3.600.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+select set_config('mt.aplicar_margem','1',true);
+-- gavetas com volante: a PAM vende a R23FV_GTW (com volante) numa peça só → uma linha, custo da PAM; saem as linhas de volante
+update public.orcamento_itens i set descricao = v.descricao, custo_com_ipi = v.preco_com_ipi,
+       entrega = case when x.fn = '338351' then '15' else i.entrega end
+  from (values ('338351', 'E338351-02'), ('338349', 'E338349-02'), ('338347', 'E338347-02')) x(fn, fv)
+  join public.precos_vigentes v on v.marca = 'PAM' and v.modalidade = 'CIF' and v.codigo = x.fv
+ where i.orcamento_id = 521 and i.codigo_fornecedor = x.fn;
+delete from public.orcamento_itens where orcamento_id = 521 and descricao ~ '^VOLANTE';
+-- nomes no padrão da PAM (peça SP do estoque leva o nome da pintada, que é o custo usado)
+update public.orcamento_itens i set descricao = v.descricao
+  from (values ('337785','337785'), ('312304','312304'), ('311294','311294'), ('334192','334192'), ('335958','335958'),
+               ('312222','312222'), ('333976','333976'), ('335956','335956'), ('318693','312218'), ('318720','306479'),
+               ('342066','312214'), ('313278','313278'), ('337772','337772'), ('300781','300781'), ('338368','338368'),
+               ('341515','335379'), ('318719','306468')) x(cod, pam)
+  join public.precos_vigentes v on v.marca = 'PAM' and v.modalidade = 'CIF' and v.codigo = x.pam
+ where i.orcamento_id = 521 and i.codigo_fornecedor = x.cod;
+update public.orcamento_itens set descricao = 'REDUÇÃO-FLS RFF.10 400 250' where orcamento_id = 521 and codigo_fornecedor = '109.36';
+update public.orcamento_itens i set ordem = r.n
+  from (select id, row_number() over (order by ordem) n from public.orcamento_itens where orcamento_id = 521) r where i.id = r.id;
+-- item 14 (retenção fechamento rápido): nome padrão PAM pedido pelo Victor; custo continua o da BASE (Angolini R$ 3.961,85)
+update public.orcamento_itens set descricao = 'VAL-RET VRPUS35_NBR_R09.10 200'
+ where orcamento_id = 521 and descricao = 'VÁLVULA RETENÇÃO FECHAMENTO RÁPIDO FF10 DN 200';
+-- tampão DN 900 CL D400: custo R$ 1.300 e venda R$ 3.600 (Victor, 07/12/2026)
+insert into public.custos (produto_id, marca_id, custo_com_ipi, fonte, usuario_id)
+values ('36252d4b-ab70-46a6-9f91-c4b4782edbcb', null, 1300, 'Victor 07/12/2026 (custo do tampão DN 900 CL D400)', 'e7c76f8e-9885-429a-bd17-a3761c36b594');
+select set_config('mt.aplicar_margem','0',true);
+update public.orcamento_itens set custo_com_ipi = 1300 where orcamento_id = 521 and produto_id = '36252d4b-ab70-46a6-9f91-c4b4782edbcb';
+update public.orcamento_itens set multiplicador = round((3600 - 0.001) * (1 - encargos) / 1300, 6)
+ where orcamento_id = 521 and produto_id = '36252d4b-ab70-46a6-9f91-c4b4782edbcb';
+commit;
