@@ -124,7 +124,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - Parafuso 5/8" × 3" ≈ nosso parafuso sextavado 16/80 com porca.
 - **Válvulas R23 GTW do estoque (R23FN_GTW) são SEM acionamento**: gaveta pedida "com volante" leva também a linha do
   VOLANTE do estoque (DN 50, 65/85, 100/150, 200, 300; o DN 200 = VOLANTE-200, cadastrado em 07/12/2026 com custo da BASE R$ 83,61); "com cabeçote" = R23FC_GTW da PAM. **Ventosa em obra de esgoto** =
-  VTF nylon A.R.I. de esgoto (não a VTF comum). Conferido com a BASE 2026 em 07/12/2026.
+  VTF nylon A.R.I. de esgoto, **mas se o cliente pede só ferro fundido** = VTF de ferro (Victor, 07/12/2026: na Integra
+  "deixe só os materiais de ferro fundido" → sem parafuso de aço, VTF de ferro; ULTRA PEAD fica, corpo é ferro dúctil). Conferido com a BASE 2026 em 07/12/2026.
   Acessórios de junta de flange (parafusos) = **parafusos do estoque**, não o kit PAM: PN 10 DN 200 = 8 × 20/90 por
   junta; DN 50 = 4 × 16/80. Retenção "fechamento rápido" = modelo Angolini da BASE (aba VALVULAS; DN 200 R$ 3.961,85).
 

@@ -230,3 +230,20 @@ select 521, (select max(ordem) from public.orcamento_itens where orcamento_id = 
   from (values (1, '351717', 2), (2, 'TAMPAO-900', 1)) x(n, cod, qtd)
   join public.produtos p on p.codigo = x.cod and p.excluido_em is null join public.estoque_valorizado e on e.id = p.id;
 commit;
+
+-- 07/12/2026 (Victor: "deixe só no orçamento os materiais de ferro fundido"): saem os parafusos de aço; ventosas A.R.I.
+-- (nylon) voltam para a VTF DN 50 de ferro fundido; ULTRA PEAD (corpo ferro dúctil) fica. JÁ APLICADO.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+select set_config('mt.aplicar_margem','1',true);
+-- só ferro fundido: sai o parafuso de aço (itens 81 e 85)
+delete from public.orcamento_itens where orcamento_id = 521 and material = 'AÇO' and descricao ~ '^PARAFUSO';
+-- ventosas A.R.I. (nylon) → VENTOSA VTF DN 50 de ferro fundido (estoque, Angolini)
+update public.orcamento_itens i set produto_id = p.id, codigo_fornecedor = p.codigo, descricao = e.descricao, custo_com_ipi = e.valor_unitario,
+       aliquota_ipi = 0, entrega = case when e.saldo >= 2 then 'IMEDIATO' else '15' end
+  from public.produtos p join public.estoque_valorizado e on e.id = p.id
+ where i.orcamento_id = 521 and i.codigo_fornecedor = '18abfb3a' and p.codigo = '313278' and p.excluido_em is null;
+update public.orcamento_itens i set ordem = r.n
+  from (select id, row_number() over (order by ordem) n from public.orcamento_itens where orcamento_id = 521) r where i.id = r.id;
+commit;
