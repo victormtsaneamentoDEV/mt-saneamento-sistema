@@ -1,36 +1,45 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BarChart3, Factory, Package } from "lucide-react";
 import { exigirSessaoAtiva } from "@/lib/sessao";
-import { CabecalhoPainel } from "./componentes";
+import { AREAS, Quadro, type Area } from "./componentes";
 
 export const metadata: Metadata = { title: "Painéis para TV" };
 
+const DETALHE: Record<Area, string> = {
+  diretoria: "Como está cada área, vendas do mês, fluxo dos pedidos e estoque",
+  fabrica: "Pedidos com tubos e tocos a fabricar, separados pelo prazo de entrega",
+  estoque: "Pedidos a separar pelo prazo, compras chegando e o que já foi enviado",
+};
+
 export default async function EscolherPainel() {
   const s = await exigirSessaoAtiva();
-  const paineis = [
-    ...(["admin", "gerente", "leitura"].includes(s.papel)
-      ? [{ href: "/painel/diretoria", titulo: "Diretoria", detalhe: "Vendas, orçamentos, pedidos e estoque", icone: BarChart3 }]
-      : []),
-    { href: "/painel/fabrica", titulo: "Fábrica", detalhe: "Tubos e tocos a fabricar, por prazo de entrega", icone: Factory },
-    { href: "/painel/estoque", titulo: "Estoque", detalhe: "Pedidos a separar por prazo, enviados e compras chegando", icone: Package },
-  ];
+  const areas: Area[] = [...(["admin", "gerente", "leitura"].includes(s.papel) ? (["diretoria"] as Area[]) : []), "fabrica", "estoque"];
   return (
-    <>
-      <CabecalhoPainel titulo="Painéis para TV" subtitulo="Escolha o painel desta tela. Ele atualiza sozinho a cada minuto." />
+    <Quadro area="diretoria" titulo="Escolha o painel desta tela" subtitulo="Todos seguem o mesmo padrão e atualizam sozinhos a cada minuto.">
       <div className="grid gap-5 md:grid-cols-3">
-        {paineis.map(({ href, titulo, detalhe, icone: Icone }) => (
-          <Link key={href} href={href} className="rounded-[10px] border border-borda bg-superficie p-8 hover:border-epoxi">
-            <Icone className="size-12 text-epoxi" aria-hidden />
-            <p className="mt-4 text-3xl font-bold">{titulo}</p>
-            <p className="mt-2 text-lg text-texto-suave">{detalhe}</p>
-          </Link>
-        ))}
+        {areas.map((k) => {
+          const a = AREAS[k];
+          const Icone = a.icone;
+          return (
+            <Link
+              key={k}
+              href={a.href}
+              className="rounded-[14px] border border-borda bg-superficie p-8 transition hover:-translate-y-0.5"
+              style={{ borderTop: `4px solid ${a.cor}` }}
+            >
+              <span className="inline-flex size-16 items-center justify-center rounded-2xl" style={{ background: `${a.cor}26`, color: a.cor }}>
+                <Icone className="size-9" aria-hidden />
+              </span>
+              <p className="mt-5 text-3xl font-bold">{a.nome}</p>
+              <p className="mt-2 text-lg text-texto-suave">{DETALHE[k]}</p>
+            </Link>
+          );
+        })}
       </div>
-      <p className="mt-8 text-base text-texto-suave">
-        Dica: na TV, entre com um usuário &quot;Só leitura&quot; do setor, abra o painel e deixe o navegador em tela cheia (F11).
-        Toque na logo para voltar a esta escolha.
+      <p className="text-lg text-texto-suave">
+        Na TV: entre com um usuário &quot;Só leitura&quot; do setor, abra o painel e deixe o navegador em tela cheia (F11). Toque na
+        logo para voltar a esta escolha.
       </p>
-    </>
+    </Quadro>
   );
 }

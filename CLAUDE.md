@@ -139,6 +139,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   Pago) com itens **FABRICAR**, só olha. **Estoque**: fila de pedidos em andamento com todos os itens, enviados nos últimos
   15 dias e compras chegando. **Prioridade = prazo de entrega** (mais cedo primeiro; sem prazo no fim; empate = ordem de
   chegada); selo vermelho atrasado, amarelo até 3 dias. Na TV: usuário "Só leitura" do setor.
+  **Padrão visual único** (Victor, 07/12/2026: "achei feio… algo padronizado para não se perder"; `Quadro` em
+  app/painel/componentes.tsx): cabeçalho com a cor da área (Diretoria azul, Fábrica lilás, Estoque ciano), relógio e
+  data; faixa de 4 números; pedidos em **4 colunas pelo prazo** (Atrasados · Próximos 3 dias · No prazo · Sem prazo) com
+  a trilha da etapa (Vendido → … → Enviado); rodapé com a legenda das cores. Cor = situação (vermelho, amarelo, verde,
+  cinza), igual em todos. Diretoria tem "Como está cada área" (Comercial, Fábrica, Estoque, Compras com luz de situação)
+  e "Fluxo dos pedidos". Na TV (tela grande) não rola: o que não cabe vira "+ N pedidos/itens".
 
 ## Permissões (30/11/2026, migração permissoes_por_setor)
 - Cadastro de produto e custo: só Admin e Gerente. Pagamentos dos pedidos: Admin, Gerente e Financeiro (Vendas só
