@@ -175,3 +175,37 @@ update public.orcamento_itens i set ordem = r.n
   from (select id, row_number() over (order by ordem) n from public.orcamento_itens where orcamento_id = 521) r where i.id = r.id;
 
 commit;
+
+-- 07/12/2026 (Victor: "cadastra o volante 200 e troca pelo parafuso do estoque e usa esse modelo da base"): produto
+-- VOLANTE-200 (custo BASE R$ 83,61, sem saldo); retenção = fechamento rápido Angolini da BASE; kits PAM → parafusos. JÁ APLICADO.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+-- volante DN 200 (não existia; custo da BASE 2026, aba BALANÇO: R$ 83,61), sem saldo
+insert into public.produtos (codigo, descricao, unidade, categoria_id, tipo, modelo, medida, dn, aliquota_ipi)
+select 'VOLANTE-200', 'VOLANTE DN 200', 'UN', 43, 'VOLANTE', 'VOLANTE', '200', 200, 0
+where not exists (select 1 from public.produtos where codigo = 'VOLANTE-200' and excluido_em is null);
+insert into public.custos (produto_id, marca_id, custo_com_ipi, fonte)
+select id, null, 83.61, 'Planilha BASE 2026 (aba BALANÇO) — Victor 07/12/2026' from public.produtos where codigo = 'VOLANTE-200' and excluido_em is null;
+select set_config('mt.aplicar_margem','1',true);
+-- retenção fechamento rápido DN 200 (item 36): modelo da BASE (Angolini, aba VALVULAS) R$ 3.961,85, sem IPI
+update public.orcamento_itens set origem = 'TABELA', marca = 'ANGOLINI', codigo_fornecedor = null, produto_id = null,
+       descricao = 'VÁLVULA RETENÇÃO FECHAMENTO RÁPIDO FF10 DN 200', custo_com_ipi = 3961.85, aliquota_ipi = 0, entrega = '15'
+ where orcamento_id = 521 and codigo_fornecedor = '344278';
+-- kits PAM → parafusos do estoque: DN 200 PN 10 = 8 × 20/90 por junta (12 juntas); DN 50 = 4 × 16/80 (2 juntas)
+update public.orcamento_itens i set origem = 'ESTOQUE', marca = null, codigo_fornecedor = p.codigo, produto_id = p.id, descricao = e.descricao,
+       unidade = e.unidade, quantidade = x.qtd, custo_com_ipi = e.valor_unitario, aliquota_ipi = coalesce(p.aliquota_ipi, 0.065), material = 'AÇO',
+       entrega = case when e.saldo >= x.qtd then 'IMEDIATO' else '15' end
+  from (values ('E300472-02', '2544fc23', 96), ('E300464-02', 'fc5eb8e7', 8)) x(kit, cod, qtd)
+  join public.produtos p on p.codigo = x.cod and p.excluido_em is null join public.estoque_valorizado e on e.id = p.id
+ where i.orcamento_id = 521 and i.codigo_fornecedor = x.kit;
+-- volante DN 200 junto das 2 gavetas DN 200 (item 39)
+update public.orcamento_itens set ordem = ordem * 10 where orcamento_id = 521;
+insert into public.orcamento_itens (orcamento_id, ordem, origem, marca, codigo_fornecedor, produto_id, descricao, material, aplicacao,
+                                    unidade, quantidade, custo_com_ipi, aliquota_ipi, multiplicador, preco_com_ipi, entrega, desconto)
+select 521, (select ordem + 5 from public.orcamento_itens where orcamento_id = 521 and codigo_fornecedor = '338351'),
+       'ESTOQUE', null, p.codigo, p.id, e.descricao, 'FFD', 'ESGOTO', 'UN', 2, e.valor_unitario, 0, 1, 0, '15', 0
+  from public.produtos p join public.estoque_valorizado e on e.id = p.id where p.codigo = 'VOLANTE-200' and p.excluido_em is null;
+update public.orcamento_itens i set ordem = r.n
+  from (select id, row_number() over (order by ordem) n from public.orcamento_itens where orcamento_id = 521) r where i.id = r.id;
+commit;
