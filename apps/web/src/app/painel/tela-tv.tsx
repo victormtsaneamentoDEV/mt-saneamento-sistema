@@ -33,7 +33,7 @@ export function TelaTV({ segundos = 60 }: { segundos?: number }) {
 
   if (!agora) return null;
   return (
-    <span className="num text-2xl font-bold tabular-nums text-texto" suppressHydrationWarning>
+    <span className="num block text-4xl leading-none font-bold tabular-nums text-texto" suppressHydrationWarning>
       {new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Cuiaba", hour: "2-digit", minute: "2-digit" }).format(agora)}
     </span>
   );
