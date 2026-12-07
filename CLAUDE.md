@@ -47,7 +47,7 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   proposta" (PIS, COFINS, ICMS, IRPJ + CSLL) → `orcamentos.impostos_removidos`; o gatilho zera esse imposto na conta
   do preço e o Resultado líquido também (migração 71).
 - **Frete e despesas editáveis por orçamento** (Victor, 25/11/2026): campos "Frete (% da nota)" e "Despesas da empresa
-  (%)" em Cliente, entrega e condições; vazio = padrão 10%; 0 = remove. Frete só vale com CIF. Mudar recalcula os preços.
+  (%)" em Cliente, entrega e condições; vazio = padrão (frete 10%, **despesas 5%** desde 02/12/2026, Victor); 0 = remove. Frete só vale com CIF. Mudar recalcula os preços.
 - IPI de venda: conexões/tubos 3,25%; parafuso 6,5%; válvulas, tampas, anéis, arruelas e galvanizados sem IPI.
 - **Contribuinte de ICMS NÃO tira mais o ICMS do preço** (25/11/2026: a MT recolhe do mesmo jeito). **DIFAL volta ao
   preço** só para cliente **não contribuinte com entrega fora de MT** (interna do destino − 12%; a MT paga). Contribuinte
@@ -84,6 +84,13 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   líquido ("Ver conta"); abas por `?aba=` — Itens (padrão), Cliente e condições, Resultado (custo, margem e quadro),
   Versões; item mostra só descrição, qtd × preço e total (detalhes e edição ao tocar); ações em massa em "⋯ Ações
   em todos os itens"; ações do orçamento no fim e Ver/Baixar PDF presos embaixo no celular.
+- **PADRÃO desde 02/12/2026 — preço = custo × margem do grupo** (Marco/Victor: "válvulas +60%, conexão +55%, tubos +50%,
+  defofo +60%", "deixe como padrão para todos"): `configuracoes.margem_padrao` {valvulas 1,60; conexoes 1,55; tubos 1,50;
+  defofo 1,60}; grupo pela descrição (`fator_margem_item`: DeFoFo exceto Gibault / VÁL·VBW·RSGV·VENT·REGISTRO / TUBO·TOCO /
+  resto = conexões). Orçamento novo nasce com `orcamentos.margem_por_grupo = true`: item novo entra com multiplicador =
+  fator × (1 − encargos) e **mudar frete/despesas/UF/contribuinte não muda o preço, só o lucro** (Resultado líquido). Em 02/12/2026
+  o Victor mandou passar **todos os abertos** (rascunho/enviado) para a margem por grupo; aprovados/perdidos ficaram como estavam. Editar total/valor/multiplicador continuam. Migração 77. O HRC (nº 6)
+  já está assim.
 - Card "Margem" do topo = quanto o preço está acima do custo (não é lucro). Lucro real = quadro "Resultado líquido".
 - Item novo: **entrega padrão 15 dias** (vendedor muda). Material automático: anel/arruela/borracha **BOR**,
   parafuso **AÇO**, toco **FF**.
@@ -91,6 +98,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   como no pedido do cliente ("… L=3,00"). Se a descrição não tiver "L=", o sistema acrescenta "L=3,00 M".
 - Tubos ponta-bolsa da tabela PAM têm preço por metro (12 barras de 6 m = 72 M) — confirmar com o Victor antes
   de lançar tubo assim.
+- **"Tubo camisa" = tubo cilíndrico ponta-ponta de 6 m** (TUBO TCL DN 6000, fabricado: TK9JGSAZ R$/m × 6 × 1,05) — Victor,
+  02/12/2026.
 - **Conexões: custo da tabela PAM atual até DN 300; acima de DN 300, Angolini** (Victor, 02/12/2026 para curva, tê e
   redução; 07/12/2026: "conexões acima de 300 é Angolini" — curva, tê, redução, cruzeta, junção, luva, extremidade, cap,
   carretel, adaptador, placa; flange avulso, colar, válvula e tubo não entram). `marcaDoCusto`/`ehConexao`
@@ -98,18 +107,25 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   com o custo Angolini do cadastro (não troca pela pintada da PAM). Em 07/12/2026 62 produtos do cadastro passaram ao
   custo Angolini sem IPI e as 11 curvas > DN 300 com saldo PAM foram para a marca ANGOLINI (`supabase/dados/2026-12-07b`).
 - **No orçamento, peça da PAM vai na versão PINTADA** (Victor, 02/12/2026: "SP é sem pintura, o custo fica muito baixo"):
-  o estoque é comprado SP; no "Adicionar item", peça do estoque que é SP entra com o custo da mesma peça pintada
-  (`pam_pintadas`, migração 78; aviso na tela). A busca de tabela já esconde SP/XP (`CODIGO_XP_SP`). Sem par pintado
-  (flange avulso, contra-flange…): fica a SP. Luva de correr JM DN 300 = LCRJM 300 311 (R$ 1.493,90).
+  trocar "_SP" pela mesma peça sem "_SP" (ex.: CP90FF_SP 80 → CP90FF.10/16/25/40 80; YFF_SP → YFF.10/16; TFF_SP → TFF.10/16).
+  **No sistema** (migração 78): `pam_pintadas(codigos, modalidade)` acha o par pintado; no "Adicionar item", peça do
+  estoque que é SP entra com o custo da pintada (aviso na tela). A busca de tabela já esconde SP/XP (`CODIGO_XP_SP`).
+  Luva de correr JM DN 300 = **LCRJM 300 311** (R$ 1.493,90), não o corpo CLCRJM_SP. Sem versão pintada (flange avulso,
+  contra-flange…): fica a SP.
+- **Sem IPI** (compra e venda): válvulas, ventosas, registros, **tampões**, **PVC DeFoFo** (`resultado_liquido.sem_ipi`).
+  Custos do Victor: **ventosa simples função DN 50 = R$ 260**; **válvula de retenção de pé com crivo DN 150 = R$ 1.600**.
+  **Não temos tampão PAMREX**: usar "TAMPÃO ART DN 800 CL D400" (venda R$ 3.200).
 - Tubos Angolini acima de DN 700: multiplicador 1,6. Angolini sem IPI.
-- Fanuel: custo da tabela cheio; o desconto de 7% é dado no próprio sistema.
-- "Só itens que a gente trabalha": ferro fundido (PAM/Angolini) e o que temos em estoque. **DeFoFo é PVC — não
-  trabalhamos.** Ao copiar dados de um cliente de orçamento antigo, copiar só o cadastro do cliente (não
+- Fanuel: custo da tabela cheio. O desconto de 7% é na **compra** (Victor, 02/12/2026), não se dá ao cliente.
+- "Só itens que a gente trabalha": ferro fundido (PAM/Angolini) e o que temos em estoque. **DeFoFo é PVC** (não temos em tabela; quando
+  o Victor passar o custo, entra avulso com margem de DeFoFo 1,60). Ao copiar dados de um cliente de orçamento antigo, copiar só o cadastro do cliente (não
   condições nem entregas separadas); condições ficam no padrão do sistema.
 - Parafuso 5/8" × 3" ≈ nosso parafuso sextavado 16/80 com porca.
 - **Válvulas R23 GTW do estoque (R23FN_GTW) são SEM acionamento**: gaveta pedida "com volante" leva também a linha do
-  VOLANTE do estoque (DN 50, 65/85, 100/150, 300); "com cabeçote" = R23FC_GTW da PAM. **Ventosa em obra de esgoto** =
+  VOLANTE do estoque (DN 50, 65/85, 100/150, 200, 300; o DN 200 = VOLANTE-200, cadastrado em 07/12/2026 com custo da BASE R$ 83,61); "com cabeçote" = R23FC_GTW da PAM. **Ventosa em obra de esgoto** =
   VTF nylon A.R.I. de esgoto (não a VTF comum). Conferido com a BASE 2026 em 07/12/2026.
+  Acessórios de junta de flange (parafusos) = **parafusos do estoque**, não o kit PAM: PN 10 DN 200 = 8 × 20/90 por
+  junta; DN 50 = 4 × 16/80. Retenção "fechamento rápido" = modelo Angolini da BASE (aba VALVULAS; DN 200 R$ 3.961,85).
 
 - **Pedidos → aba "Orçamentos perdidos/cancelados"** (Victor, 24/11/2026): lista os orçamentos (versão atual) com
   status PERDIDO ou CANCELADO e abre o orçamento; só para quem vê orçamentos. Pedido só nasce de orçamento Aprovado.
@@ -171,7 +187,23 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - 19/11/2026: os 285 clientes antigos foram apagados (Victor) e entraram os 1.329 clientes do sistema antigo
   (arquivo CFO; só código C…, sem fornecedores F… nem o "CONSUMIDOR"). `codigo_legado` = código antigo (C00002…).
 
-## Licitações
+## E-mail para clientes (campanha)
+- **Apresentação da MT para todos os clientes com e-mail, 1 vez por MÊS** (Victor, 01/12/2026; começou "semanal", virou
+  mensal pelo plano grátis do Resend: 3.000/mês e 100/dia). **45 e-mails por dia útil às 9h** (Vercel Schedules
+  `campanha-email-diario` → `/api/campanha/diario`, protegida por `CRON_SECRET`; só envia com a campanha ligada),
+  misturando os 4 vendedores; cada cliente de novo após 28 dias. **A arte muda a cada mês** (Victor: "a cada mês que
+  repetir os clientes, trocar a arte"): 3 modelos que se revezam (`modeloDoMes`: Apresentação → Tubos flangeados →
+  Pronta entrega). Envio pelo Resend (`lib/campanha/enviar.ts`, `RESEND_API_KEY`), remetente
+  contato@mtsaneamento.com.br, resposta para o e-mail do vendedor, "sair da lista" de um clique. Migração 76. Texto do site
+  www.mtsaneamento.com.br; fotos em `public/email/*.jpg`; modelo em `lib/campanha/email.ts`. Cada cliente fica sempre
+  com o mesmo vendedor (o do último orçamento ou rodízio entre os 4: Admin/Gerente/Vendas ativos). **O nome do
+  vendedor não aparece e o WhatsApp é sempre o da empresa, (65) 3634-3194** (Victor, 01/12/2026); o e-mail do vendedor
+  ("Meus dados da proposta") sai no "Pedir orçamento" e recebe as respostas. Lista em `campanha_destinatarios` (1 linha por e-mail, sem
+  repetir; `montar_campanha_destinatarios()`), histórico em `campanha_envios`, link "sair da lista" público
+  (`/descadastrar/[token]`, pede confirmação). Tela: Mais → E-mail para clientes (Admin/Gerente). Migração 75.
+  **Começa desligada** (`configuracoes.campanha_email.ativa = false`): falta ligar o serviço de envio (Vercel
+  Marketplace → Messaging), o DNS do domínio, o teste para os 4 vendedores e o ok do Victor.
+
 - **Alerta de licitações** (Mais → Licitações, `/licitacoes`): coleta no PNCP 2×/dia pelo GitHub Actions
   (`licitacoes.yml` + `scripts/licitacoes/coletar.py`, segredo SUPABASE_DB_URL). **Só busca tubo/toco flangeado de
   ferro fundido** (Victor, 17/11/2026): item que começa com tubo/toco, com flange (FF, FP, BF…) e de ferro/dúctil;
@@ -239,6 +271,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   dela e os atalhos Entrada/Saída/Custo. `buscar_estoque(categorias_filtro, marcas_filtro)` (migração 56).
 - Lista do estoque em ordem alfanumérica (DN 50, 80, 100…), collation `public.alfanumerica`, pela chave
   `chave_alfanumerica(descricao)` (ignora hífen/espaços; "C 11" = "C11", "DN 100" = "DN100"; migração 51).
+- **Colar tomada × junta Gibault**: em 01/12/2026 a contagem "junta" era COLAR TOMADA FFD DN … X 3/4" (ANGOLINI; os
+  GIBAULT-* daquele dia foram excluídos). Em 02/12/2026 entrou a **junta Gibault de verdade**: categoria JUNTA GIBAULT,
+  códigos **JGIBAULT-050 … JGIBAULT-350**, sem IPI, custo da tabela Fanuel (FF/DEFOFO), saldo SEM MARCA. Na dúvida, perguntar qual é.
 - **Junta mecânica = luva de correr JM** (Victor, 19/11/2026): as juntas foram juntadas nas luvas (saldo por marca
   passado com ajuste; juntas inativas). Não cadastrar "JUNTA MECÂNICA" de novo: usar LUVA DE CORRER JM (CLCRJM_SP); a categoria JUNTA MECÂNICA foi apagada.
 - **Tubos ponta-bolsa no estoque em METRO (M)** (Victor, 23/11/2026: "arruma por metros, todas as barras ponta
@@ -253,6 +288,17 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   **ventosas VTF DN 50/80/100 do estoque são Angolini** (saldo na marca ANGOLINI, sem SAP PAM). Euro 25 DN 75 =
   Registro gaveta BC JGS DN 75 (502.02); ventosas A.R.I. de esgoto = "Ventosa c/ flange p/ esgoto" (DN 80 usa a de 75).
   A planilha TABELA_ANGOLINI.xls (fev/2025) é antiga para conexões (a 09/2026 = planilha × 1,10): não importar.
+- **Anéis ABF comuns ("ANEL ABF DN …") são da marca CBI** (Victor, 01/12/2026; os "com alma metálica", código PAM,
+  ficam sem marca). Entrada nova de anel ABF comum vai na marca CBI.
+- **ANEL ABF DN 100: custo R$ 3,00** (Victor, 01/12/2026 — não trocar pelo da planilha Angolini, R$ 5,71). Saldo 161 pela
+  contagem de 01/12/2026.
+- **Marcas dos itens que estavam SEM MARCA** (folha do Victor, 02/12/2026; `supabase/dados/2026-12-02o`): curvas, tês,
+  reduções e luva de correr JM → **PAM até DN 300, ANGOLINI acima**; anéis JGS e de junta mecânica **CBI**; anel ABF c/
+  alma, extremidades, JDTA, toco, Ultra, válvulas e volante **PAM**; hidrômetros e medidor de gás **LAO**; parafusos **FP**;
+  Gibault **FANUEL**; luva/união flexível **FUNDIÇÃO MEDEIROS**; filtro Y e flap **VCB**; pedestal **SUZER**; VTF nylon
+  esgoto **A.R.I.**; VTF em Y **ANGOLINI**. Marcas **MGM** (parafusos), **MP VÁLVULAS** (retenção dupla) e **R2SAN**
+  (válvulas > DN 300) cadastradas para a recontagem dividir. Kit flange saiu do sistema. "VBW.DP" agora é
+  **VALVULA RETENÇÃO DUPLA PORTINHOLA** (categoria VALVULA RETENÇÃO).
 - **Marca "SEM MARCA" desativada** (Victor, 02/12/2026: "remove essa marca SEM MARCA"): todo item tem marca. Fica só no
   histórico (681 lançamentos); não aparece mais para escolher. Importar planilha: item sem marca no sistema e sem marca na
   planilha é recusado ("diga a marca"); o modelo de contagem deixa a marca em branco. Categoria KIT FLANGE apagada.
