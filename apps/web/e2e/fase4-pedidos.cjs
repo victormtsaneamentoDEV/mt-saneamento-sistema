@@ -76,11 +76,11 @@ async function main() {
   await v.getByRole("button", { name: "Encomendar" }).click();
   await v.getByText("Encomendar").first().waitFor();
   await v.getByRole("button", { name: "Avançar para Confirmado" }).click();
-  await v.getByRole("button", { name: "Avançar para Pago" }).waitFor();
+  await v.getByRole("button", { name: "Retirar do estoque" }).waitFor();
   ok("item avulso marcado como encomendar e pedido confirmado");
 
-  // 4) Pagamento: entrada + 3 parcelas; Pago só depois da entrada recebida.
-  assert.ok(await v.getByRole("button", { name: "Avançar para Pago" }).isDisabled());
+  // 4) Pagamento: entrada + 3 parcelas (não trava mais o pedido: "Pago" saiu do caminho).
+  assert.ok(await v.getByRole("button", { name: "Retirar do estoque" }).isEnabled());
   await v.getByRole("link", { name: "Pagamento" }).click();
   await v.getByLabel("Entrada (R$)").fill("100,00");
   await v.getByLabel("Parcelas").selectOption("3");
@@ -94,16 +94,14 @@ async function main() {
   ok("entrada de R$ 100 + 3 parcelas de R$ 180 com vencimentos mensais");
   await v.getByRole("checkbox", { name: "Recebido" }).first().click();
   await v.getByText(/Recebido R\$\s100,00 de R\$\s640,00/).waitFor();
-  await v.getByRole("button", { name: "Avançar para Pago" }).click();
-  await v.getByRole("button", { name: "Avançar para Enviado" }).waitFor();
-  ok("entrada recebida libera a etapa Pago");
+  ok("entrada marcada como recebida");
 
-  // 5) Enviado: pede NF/transportadora e baixa o estoque.
-  await v.getByRole("button", { name: "Avançar para Enviado" }).click();
+  // 5) Retirado: NF/transportadora opcionais e baixa o estoque.
+  await v.getByRole("button", { name: "Retirar do estoque" }).click();
   await v.getByLabel("Nota fiscal").first().fill("12345");
   await v.getByLabel("Transportadora").first().fill("Transportadora Teste");
   await print(v, "02-envio");
-  await v.getByRole("button", { name: "Confirmar envio e baixar estoque" }).click();
+  await v.getByRole("button", { name: "Confirmar e tirar do estoque" }).click();
   await v.getByRole("button", { name: "Avançar para Entregue" }).waitFor();
   await v.getByRole("link", { name: "Itens" }).click();
   await v.getByText(/baixado 3 PAM/).waitFor();
@@ -111,7 +109,7 @@ async function main() {
   await v.getByRole("link", { name: "Entrega" }).click();
   await v.getByLabel("Nota fiscal").waitFor();
   assert.equal(await v.getByLabel("Nota fiscal").inputValue(), "12345");
-  ok("enviado baixa a reserva, grava a NF e não deixa voltar nem cancelar");
+  ok("retirado baixa a reserva, grava a NF e não deixa voltar nem cancelar");
 
   ficha = await saldoFicha(e);
   assert.match(ficha, /Pedido nº \d+ — ZZ CLIENTE TESTE E2E/);

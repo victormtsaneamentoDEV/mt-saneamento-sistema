@@ -130,7 +130,7 @@ export default async function PainelDiretoria() {
   const comprasAtrasadas = est?.compras ? est.compras.filter((c) => c.previsao && c.previsao < hoje).length : null;
   const tomCompras: Tom = comprasAtrasadas ? "perigo" : d.abaixoMinimo ? "alerta" : "ok";
   const fluxo: Fatia[] | null = d.pedidosPorEtapa
-    ? [...d.pedidosPorEtapa, ...(est ? [{ rotulo: "Enviados (15 dias)", valor: est.enviados.length, texto: "" }] : [])]
+    ? [...d.pedidosPorEtapa, ...(est ? [{ rotulo: "Retirados (15 dias)", valor: est.enviados.length, texto: "" }] : [])]
     : null;
 
   return (
@@ -203,7 +203,7 @@ export default async function PainelDiretoria() {
                 inteiro(est.abertos.filter((p) => urgencia(p.prazo_entrega) === "atrasado").length),
                 est.abertos.some((p) => urgencia(p.prazo_entrega) === "atrasado") ? "perigo" : undefined,
               ],
-              ["Enviados (15 dias)", inteiro(est.enviados.length)],
+              ["Retirados (15 dias)", inteiro(est.enviados.length)],
             ]}
           />
         ) : null}

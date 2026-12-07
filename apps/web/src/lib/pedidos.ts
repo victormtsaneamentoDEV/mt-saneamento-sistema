@@ -3,14 +3,16 @@ import type { Database } from "./supabase/tipos-banco";
 export type Etapa = Database["public"]["Enums"]["etapa_pedido"];
 export type SituacaoItem = Database["public"]["Enums"]["situacao_item_pedido"];
 
-export const ETAPAS: Etapa[] = ["VENDIDO", "CONFERENCIA", "CONFIRMADO", "PAGO", "ENVIADO", "ENTREGUE"];
+/** Caminho do pedido (Victor, 07/12/2026: reservar e depois retirar do estoque). "Pago" saiu do caminho: o pagamento
+ * fica na aba Pagamento, sem travar. ENVIADO aparece como "Retirado". */
+export const ETAPAS: Etapa[] = ["VENDIDO", "CONFERENCIA", "CONFIRMADO", "ENVIADO", "ENTREGUE"];
 
 export const NOME_ETAPA: Record<Etapa, string> = {
   VENDIDO: "Vendido",
   CONFERENCIA: "Conferência",
   CONFIRMADO: "Confirmado",
   PAGO: "Pago",
-  ENVIADO: "Enviado",
+  ENVIADO: "Retirado",
   ENTREGUE: "Entregue",
   CANCELADO: "Cancelado",
 };
@@ -29,8 +31,8 @@ export const COR_ETAPA: Record<Etapa, string> = {
 export const AJUDA_PROXIMA: Partial<Record<Etapa, string>> = {
   VENDIDO: "Na conferência, diga de onde sai cada item: estoque (reserva), encomendar ou fabricar.",
   CONFERENCIA: "Todos os itens precisam estar definidos para confirmar.",
-  CONFIRMADO: "Registre a entrada (ou o pagamento à vista) como recebida para marcar como pago.",
-  PAGO: "Ao marcar como enviado, o estoque reservado é baixado automaticamente (saída com o nº do pedido).",
+  CONFIRMADO: "Ao marcar como retirado, os itens reservados saem do estoque (saída com o nº do pedido e o nome do cliente).",
+  PAGO: "Ao marcar como retirado, os itens reservados saem do estoque (saída com o nº do pedido e o nome do cliente).",
   ENVIADO: "Quando o cliente receber, marque como entregue.",
 };
 
@@ -42,11 +44,13 @@ export const NOME_SITUACAO: Record<SituacaoItem, string> = {
 };
 
 export function proximaEtapa(e: Etapa): Etapa | null {
+  if (e === "PAGO") return "ENVIADO"; // pedido antigo
   const i = ETAPAS.indexOf(e);
   return i >= 0 && i < ETAPAS.length - 1 ? ETAPAS[i + 1]! : null;
 }
 
 export function etapaAnterior(e: Etapa): Etapa | null {
+  if (e === "PAGO") return "CONFIRMADO"; // pedido antigo
   const i = ETAPAS.indexOf(e);
   return i > 0 && e !== "ENVIADO" && e !== "ENTREGUE" ? ETAPAS[i - 1]! : null;
 }

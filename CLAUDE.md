@@ -134,6 +134,11 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   Acessórios de junta de flange (parafusos) = **parafusos do estoque**, não o kit PAM: PN 10 DN 200 = 8 × 20/90 por
   junta; DN 50 = 4 × 16/80. Retenção "fechamento rápido" = modelo Angolini da BASE (aba VALVULAS; DN 200 R$ 3.961,85).
 
+- **Pedido simplificado** (Victor, 07/12/2026: "só reservar os itens no estoque igual como está; depois só retirar do
+  estoque e marcar como retirado"): Vendido → Conferência (itens do estoque **reservados**) → Confirmado → **Retirado**
+  (a etapa ENVIADO aparece como "Retirado"; os itens reservados **saem do estoque** com motivo "Pedido nº X — cliente";
+  NF/transportadora opcionais) → Entregue. **"Pago" saiu do caminho**: o pagamento fica na aba Pagamento, sem travar
+  (pedido antigo em Pago conta como Confirmado). Migração 80. Pedido nº 49 (Tigre) marcado Retirado em 07/12/2026.
 - **Pedidos → aba "Orçamentos perdidos/cancelados"** (Victor, 24/11/2026): lista os orçamentos (versão atual) com
   status PERDIDO ou CANCELADO e abre o orçamento; só para quem vê orçamentos. Pedido só nasce de orçamento Aprovado.
 

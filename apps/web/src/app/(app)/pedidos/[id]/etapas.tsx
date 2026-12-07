@@ -8,14 +8,14 @@ import { Aviso, Botao, Campo, cx } from "@/components/ui";
 import { AJUDA_PROXIMA, ETAPAS, NOME_ETAPA, etapaAnterior, proximaEtapa, type Etapa } from "@/lib/pedidos";
 import { mudarEtapa } from "../acoes";
 
-/** Barra de progresso das 6 etapas + texto "Etapa X de 6 · depois: Y". */
+/** Barra de progresso das etapas + texto "Etapa X de N · depois: Y". */
 export function Progresso({ etapa }: { etapa: Etapa }) {
-  const atual = ETAPAS.indexOf(etapa);
+  const atual = etapa === "PAGO" ? ETAPAS.indexOf("CONFIRMADO") : ETAPAS.indexOf(etapa);
   const cancelado = etapa === "CANCELADO";
   const proxima = proximaEtapa(etapa);
   return (
     <div>
-      <ol className="grid grid-cols-6 gap-1" aria-label="Etapas do pedido">
+      <ol className="grid grid-cols-5 gap-1" aria-label="Etapas do pedido">
         {ETAPAS.map((e, i) => (
           <li
             key={e}
@@ -37,7 +37,7 @@ export function Progresso({ etapa }: { etapa: Etapa }) {
           <strong className="text-ok">Entregue · pedido concluído</strong>
         ) : (
           <>
-            <strong className="text-texto">{NOME_ETAPA[etapa]}</strong> · etapa {atual + 1} de 6{proxima ? ` · depois: ${NOME_ETAPA[proxima]}` : ""}
+            <strong className="text-texto">{NOME_ETAPA[etapa]}</strong> · etapa {atual + 1} de {ETAPAS.length}{proxima ? ` · depois: ${NOME_ETAPA[proxima]}` : ""}
           </>
         )}
       </p>
@@ -67,7 +67,7 @@ function useMudarEtapa(pedidoId: number) {
       if (r.erro) setErro(r.erro);
       else {
         depois?.();
-        avisar(para === "CANCELADO" ? "Pedido cancelado e reservas liberadas" : para === "ENVIADO" ? "Pedido enviado e estoque baixado" : `Pedido em ${NOME_ETAPA[para]}`);
+        avisar(para === "CANCELADO" ? "Pedido cancelado e reservas liberadas" : para === "ENVIADO" ? "Retirado: os itens saíram do estoque" : `Pedido em ${NOME_ETAPA[para]}`);
       }
     });
   }
@@ -138,9 +138,7 @@ export function BarraAcao(p: PropsAcao) {
   const bloqueio =
     proxima === "CONFIRMADO" && p.pendentes > 0
       ? `Falta definir ${p.pendentes} ${p.pendentes === 1 ? "item" : "itens"} para confirmar`
-      : proxima === "PAGO" && !p.entradaRecebida
-        ? "Marque a entrada (ou o à vista) como recebida, na aba Pagamento"
-        : null;
+      : null;
   const ajuda = bloqueio ?? (p.podeConduzir ? AJUDA_PROXIMA[p.etapa] : "As etapas do pedido são conduzidas pelos vendedores.");
 
   return (
@@ -172,7 +170,7 @@ export function BarraAcao(p: PropsAcao) {
                   else ir(proxima);
                 }}
               >
-                {ocupado ? "Salvando…" : `Avançar para ${NOME_ETAPA[proxima]}`}
+                {ocupado ? "Salvando…" : proxima === "ENVIADO" ? "Retirar do estoque" : `Avançar para ${NOME_ETAPA[proxima]}`}
               </Botao>
             ) : null}
           </div>
@@ -222,9 +220,9 @@ function JanelaEnvio(p: {
         }}
       >
         <h2 id="envio-titulo" className="text-lg font-bold">
-          Marcar como enviado
+          Marcar como retirado
         </h2>
-        <p className="text-sm text-texto-suave">O estoque reservado é baixado agora (saída com o número do pedido). Depois disso o pedido não volta de etapa.</p>
+        <p className="text-sm text-texto-suave">Os itens reservados saem do estoque agora (saída com o número do pedido e o nome do cliente). Depois disso o pedido não volta de etapa. Nota fiscal e transportadora são opcionais.</p>
         <Campo rotulo="Nota fiscal" name="nf-envio" value={v.nf} onChange={(e) => setV({ ...v, nf: e.target.value })} inputMode="numeric" autoFocus />
         <Campo rotulo="Transportadora" name="transp-envio" value={v.transportadora} onChange={(e) => setV({ ...v, transportadora: e.target.value })} />
         <Campo rotulo="Rastreio (opcional)" name="rastreio-envio" value={v.rastreio} onChange={(e) => setV({ ...v, rastreio: e.target.value })} />
@@ -234,7 +232,7 @@ function JanelaEnvio(p: {
             Voltar
           </Botao>
           <Botao type="submit" disabled={p.ocupado}>
-            {p.ocupado ? "Enviando…" : "Confirmar envio e baixar estoque"}
+            {p.ocupado ? "Salvando…" : "Confirmar e tirar do estoque"}
           </Botao>
         </div>
       </form>

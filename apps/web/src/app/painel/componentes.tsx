@@ -151,11 +151,11 @@ export function SeloPrazo({ prazo }: { prazo: string | null }) {
   );
 }
 
-const TRILHA: Etapa[] = ["VENDIDO", "CONFERENCIA", "CONFIRMADO", "PAGO", "ENVIADO"];
+const TRILHA: Etapa[] = ["VENDIDO", "CONFERENCIA", "CONFIRMADO", "ENVIADO"];
 
-/** Onde o pedido está: Vendido → Conferência → Confirmado → Pago → Enviado. */
+/** Onde o pedido está: Vendido → Conferência → Confirmado → Retirado. */
 export function TrilhaEtapas({ etapa }: { etapa: Etapa }) {
-  const atual = etapa === "ENTREGUE" ? TRILHA.length - 1 : TRILHA.indexOf(etapa);
+  const atual = etapa === "ENTREGUE" ? TRILHA.length - 1 : etapa === "PAGO" ? 2 : TRILHA.indexOf(etapa);
   return (
     <div className="flex items-center gap-3">
       <div className="flex flex-1 gap-1" aria-hidden>

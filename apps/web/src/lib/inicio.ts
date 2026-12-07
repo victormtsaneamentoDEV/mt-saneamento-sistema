@@ -380,12 +380,12 @@ async function visaoVendas(sb: Cliente, p: Periodo): Promise<Omit<DadosInicio, "
   }
   if (recentes) numeros.push({ ...cartoesDoMes(recentes, p, "Meus orçamentos no mês"), href: "/orcamentos" });
   if (pedidos) {
-    const enviar = pedidos.filter((x) => x.etapa === "PAGO").length;
+    const enviar = pedidos.filter((x) => x.etapa === "CONFIRMADO" || x.etapa === "PAGO").length;
     numeros.push({
       rotulo: "Meus pedidos em andamento",
       valor: inteiro(pedidos.length),
       detalhe: pedidos.length ? "até a entrega" : "nenhum pedido aberto",
-      chip: enviar ? { tom: "ok", texto: `${inteiro(enviar)} para enviar` } : undefined,
+      chip: enviar ? { tom: "ok", texto: `${inteiro(enviar)} para retirar` } : undefined,
       href: "/pedidos",
     });
   }
@@ -556,16 +556,16 @@ async function visaoConsulta(sb: Cliente, p: Periodo, papel: Papel): Promise<Omi
   if (recentes) numeros.push(cartoesDoMes(recentes, p, "Orçamentos no mês"));
   const pendencias: PendenciaInicio[] = [];
   if (pedidos) {
-    const enviar = pedidos.filter((x) => x.etapa === "PAGO");
+    const enviar = pedidos.filter((x) => x.etapa === "CONFIRMADO" || x.etapa === "PAGO");
     const enviados = pedidos.filter((x) => x.etapa === "ENVIADO").length;
     const atrasados = pedidos.filter((x) => x.prazo_entrega && x.prazo_entrega < p.hoje && x.etapa !== "ENVIADO").length;
     if (!leitura) {
-      numeros.push({ rotulo: "Para enviar", valor: inteiro(enviar.length), detalhe: "pedidos pagos", href: "/pedidos" });
-      numeros.push({ rotulo: "Em trânsito", valor: inteiro(enviados), detalhe: "enviados, aguardando entrega", href: "/pedidos" });
+      numeros.push({ rotulo: "Para retirar", valor: inteiro(enviar.length), detalhe: "pedidos confirmados", href: "/pedidos" });
+      numeros.push({ rotulo: "Em trânsito", valor: inteiro(enviados), detalhe: "retirados, aguardando entrega", href: "/pedidos" });
       numeros.push({
         rotulo: "Entrega atrasada",
         valor: inteiro(atrasados),
-        detalhe: "prazo vencido e não enviado",
+        detalhe: "prazo vencido e não retirado",
         chip: atrasados ? { tom: "perigo", texto: "atenção" } : { tom: "ok", texto: "em dia" },
         href: "/pedidos",
       });
@@ -657,7 +657,7 @@ async function barrasDaVisao(sb: Cliente, visao: Visao): Promise<BarrasInicio | 
   // Financeiro, Logística e Só leitura: pedidos abertos por etapa.
   const l = await todas<{ etapa: Etapa }>((de, ate) => sb.from("pedidos").select("etapa").not("etapa", "in", "(ENTREGUE,CANCELADO)").order("id").range(de, ate));
   if (!l) return null;
-  const ordem: Etapa[] = ["VENDIDO", "CONFERENCIA", "CONFIRMADO", "PAGO", "ENVIADO"];
+  const ordem: Etapa[] = ["VENDIDO", "CONFERENCIA", "CONFIRMADO", "ENVIADO"];
   return {
     titulo: "Pedidos em andamento por etapa",
     extra: plural(l.length, "pedido", "pedidos"),

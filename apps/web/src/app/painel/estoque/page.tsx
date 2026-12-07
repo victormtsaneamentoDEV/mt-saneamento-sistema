@@ -20,10 +20,10 @@ export default async function PainelEstoque() {
   return (
     <Quadro area="estoque" titulo="Pedidos a separar e enviar" subtitulo="Prioridade pelo prazo de entrega · o mais cedo vem primeiro">
       <Indicadores>
-        <Indicador rotulo="Pedidos a separar" valor={inteiro(d.abertos.length)} detalhe="em andamento (Vendido → Pago)" />
+        <Indicador rotulo="Pedidos a separar" valor={inteiro(d.abertos.length)} detalhe="em andamento (até retirar)" />
         <Indicador rotulo="Atrasados" valor={inteiro(atrasados)} tom={atrasados > 0 ? "perigo" : "ok"} detalhe={atrasados > 0 ? "prazo de entrega vencido" : "nenhum atraso"} />
         <Indicador rotulo="Vencem em até 3 dias" valor={inteiro(breve)} tom={breve > 0 ? "alerta" : "ok"} detalhe="separar primeiro" />
-        <Indicador rotulo="Enviados (15 dias)" valor={inteiro(d.enviados.length)} tom="ok" detalhe="pedidos que já saíram" />
+        <Indicador rotulo="Retirados (15 dias)" valor={inteiro(d.enviados.length)} tom="ok" detalhe="pedidos que já saíram" />
       </Indicadores>
       <div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-[1fr_380px]">
         <ColunasPorPrazo
@@ -55,7 +55,7 @@ export default async function PainelEstoque() {
               )}
             </Bloco>
           ) : null}
-          <Bloco titulo="Enviados nos últimos 15 dias" extra={inteiro(d.enviados.length)} className="flex-1">
+          <Bloco titulo="Retirados nos últimos 15 dias" extra={inteiro(d.enviados.length)} className="flex-1">
             {d.enviados.length === 0 ? (
               <Vazio>Nenhum pedido enviado nos últimos 15 dias.</Vazio>
             ) : (
