@@ -134,3 +134,14 @@ select 521, 31, 'ESTOQUE', null, p.codigo, p.id, e.descricao, 'FFD', 'ESGOTO', e
        coalesce(p.aliquota_ipi, 0.0325), 1, 0, case when e.saldo >= 1 then 'IMEDIATO' else '15' end, 0
   from public.produtos p join public.estoque_valorizado e on e.id = p.id where p.codigo = '300781' and p.excluido_em is null;
 commit;
+
+-- 07/12/2026 (Victor: "tira o IPI do tampão"): tampão TD5 sem IPI (regra: tampões sem IPI na compra e na venda).
+-- Produto 300781 fica com aliquota_ipi 0; no orçamento 521 o custo vai sem IPI (119,64 da PAM) e a margem do grupo é
+-- reaplicada (R$ 198 → R$ 186). JÁ APLICADO.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+update public.produtos set aliquota_ipi = 0 where codigo = '300781' and excluido_em is null;
+select set_config('mt.aplicar_margem','1',true);
+update public.orcamento_itens set aliquota_ipi = 0, custo_com_ipi = 119.64 where orcamento_id = 521 and codigo_fornecedor = '300781';
+commit;
