@@ -9,7 +9,7 @@
 -- Suposições: retenção "fechamento rápido" = VRPUS; tubo FF DN 80 22,5 m = 4 × 5,625 m; "abas" = 1 aba; flange cego
 -- DN 80 pedido em aço carbono vai em ferro fundido; acessórios aço carbono (itens 81 e 85) = kit PAM KITACESSFLANGE ABF.
 -- Fora: stub ends/tubos/curvas PEAD, PVC, válvula guilhotina, cesto, motobomba, medidor de vazão, suportes inox/aço,
--- tampa T5, acessórios inox 304, adaptador PEAD, tubo de concreto, tampão Ø900.
+-- acessórios inox 304, adaptador PEAD, tubo de concreto, tampão Ø900.
 begin;
 insert into public.clientes (documento, razao_social, ie, endereco, bairro, cidade, uf, cep, criado_por)
 select '58750016000100', 'CONSORCIO DESENVOLVIMENTO SUSTENTAVEL INTEGRA', '152143587110', 'RUA DAS ROSAS, 74, CONJ. A',
@@ -120,4 +120,17 @@ select json_build_object('orcamento', (select row_to_json(o) from (select id, nu
   'itens_spec', (select count(*) from spec), 'itens', (select count(*) from public.orcamento_itens where orcamento_id = (select id from novo)),
   'total', (select sum(quantidade * preco_com_ipi) from public.orcamento_itens where orcamento_id = (select id from novo)),
   'custo', (select sum(quantidade * custo_com_ipi) from public.orcamento_itens where orcamento_id = (select id from novo))) r;
+commit;
+
+-- 07/12/2026 (Victor: "essa tampa td5 a gente tem"): item 61 da requisição entra do estoque (TAMPÃO T5 (TD5) PAM DN 100),
+-- na posição 31 (antes do tampão 600). JÁ APLICADO.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+update public.orcamento_itens set ordem = ordem + 1 where orcamento_id = 521 and ordem >= 31;
+insert into public.orcamento_itens (orcamento_id, ordem, origem, marca, codigo_fornecedor, produto_id, descricao, material, aplicacao,
+                                    unidade, quantidade, custo_com_ipi, aliquota_ipi, multiplicador, preco_com_ipi, entrega, desconto)
+select 521, 31, 'ESTOQUE', null, p.codigo, p.id, e.descricao, 'FFD', 'ESGOTO', e.unidade, 1, e.valor_unitario,
+       coalesce(p.aliquota_ipi, 0.0325), 1, 0, case when e.saldo >= 1 then 'IMEDIATO' else '15' end, 0
+  from public.produtos p join public.estoque_valorizado e on e.id = p.id where p.codigo = '300781' and p.excluido_em is null;
 commit;
