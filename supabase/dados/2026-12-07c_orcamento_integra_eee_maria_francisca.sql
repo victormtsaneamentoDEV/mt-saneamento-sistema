@@ -301,3 +301,11 @@ delete from public.orcamento_itens where id = 2694 and orcamento_id = 521;
 update public.orcamento_itens i set ordem = r.n
   from (select id, row_number() over (order by ordem) n from public.orcamento_itens where orcamento_id = 521) r where i.id = r.id;
 commit;
+
+-- Ajuste (Victor, 07/12/2026): tira o "L=… M" dos tubos (o nome PAM já tem o comprimento em mm). Migração 79.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+update public.orcamento_itens set descricao = regexp_replace(descricao, '\s+L=\s*[0-9.,]+\s*M$', '')
+ where orcamento_id = 521 and descricao ~ '^TUBO T[A-Z]+\.[0-9/]+ [0-9]+ [0-9]{3,5}\s+L=\s*[0-9.,]+\s*M$';
+commit;
