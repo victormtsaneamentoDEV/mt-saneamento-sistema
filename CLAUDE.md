@@ -204,6 +204,7 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   **Começa desligada** (`configuracoes.campanha_email.ativa = false`): falta ligar o serviço de envio (Vercel
   Marketplace → Messaging), o DNS do domínio, o teste para os 4 vendedores e o ok do Victor.
 
+## Licitações
 - **Alerta de licitações** (Mais → Licitações, `/licitacoes`): coleta no PNCP 2×/dia pelo GitHub Actions
   (`licitacoes.yml` + `scripts/licitacoes/coletar.py`, segredo SUPABASE_DB_URL). **Só busca tubo/toco flangeado de
   ferro fundido** (Victor, 17/11/2026): item que começa com tubo/toco, com flange (FF, FP, BF…) e de ferro/dúctil;
