@@ -123,6 +123,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   o Victor passar o custo, entra avulso com margem de DeFoFo 1,60). Ao copiar dados de um cliente de orçamento antigo, copiar só o cadastro do cliente (não
   condições nem entregas separadas); condições ficam no padrão do sistema.
 - Parafuso 5/8" × 3" ≈ nosso parafuso sextavado 16/80 com porca.
+- **Orçamento segue a planilha do cliente: mesma sequência, item repetido fica em linhas separadas** (Victor, 07/12/2026:
+  "pode deixar separado, vamos seguir conforme a planilha, os itens, as sequências"). Não juntar linhas iguais.
 - **Nome do item no orçamento = nome padrão da PAM** (Victor, 07/12/2026: "o mesmo nome da PAM", ex.: CURVA-FLS C90FF.10 200,
   JUNTA-DESM JDTA_R08.10 200; retenção fechamento rápido DN 200 = "VAL-RET VRPUS35_NBR_R09.10 200").
 - **Gaveta "com volante" vai numa linha só: RSGV R23FV_GTW_R08 da PAM** (Victor, 07/12/2026: "pq o volante ta indo
