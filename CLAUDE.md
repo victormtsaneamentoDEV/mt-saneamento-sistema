@@ -141,6 +141,15 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   devolve a rolagem. Toda setinha nova deve usar `Titulo voltar=` ou `BotaoVoltar`. **O menu (de cima e a barra de
   baixo do celular) faz o mesmo** (Victor, 01/12/2026): `irComMemoria`; tocar na tela em que já está sobe para o topo.
 
+- **Painéis para TV** (Victor, 07/12/2026: "3 painéis para colocar na TV dos setores"): `/painel` (atalho em Mais),
+  sem menu, tema escuro só na tela, relógio e atualização sozinha a cada 1 min (`app/painel`, dados em `lib/paineis.ts`,
+  tudo pelo RLS do usuário logado). **Diretoria** (Admin/Gerente/Só leitura): vendido no mês (pedidos, vs. mesmo dia do mês
+  passado), orçamentos em aberto (R$), pedidos atrasados, valor em estoque/abaixo do mínimo/compras a caminho, vendas por
+  dia e por vendedor, orçamentos por situação, pedidos por etapa. **Fábrica** (Taigner): pedidos em andamento (Vendido →
+  Pago) com itens **FABRICAR**, só olha. **Estoque**: fila de pedidos em andamento com todos os itens, enviados nos últimos
+  15 dias e compras chegando. **Prioridade = prazo de entrega** (mais cedo primeiro; sem prazo no fim; empate = ordem de
+  chegada); selo vermelho atrasado, amarelo até 3 dias. Na TV: usuário "Só leitura" do setor.
+
 ## Permissões (30/11/2026, migração permissoes_por_setor)
 - Cadastro de produto e custo: só Admin e Gerente. Pagamentos dos pedidos: Admin, Gerente e Financeiro (Vendas só
   vê). Compras: Admin, Gerente e Estoque criam. Vendedor vê só os próprios orçamentos e pedidos. As telas seguem
