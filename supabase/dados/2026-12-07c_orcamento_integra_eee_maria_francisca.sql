@@ -309,3 +309,21 @@ select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36
 update public.orcamento_itens set descricao = regexp_replace(descricao, '\s+L=\s*[0-9.,]+\s*M$', '')
  where orcamento_id = 521 and descricao ~ '^TUBO T[A-Z]+\.[0-9/]+ [0-9]+ [0-9]{3,5}\s+L=\s*[0-9.,]+\s*M$';
 commit;
+
+-- Ajuste (Victor, 07/12/2026: "deixa separado ao invés de juntar, seguir a sequência da planilha"): a ventosa volta a
+-- 2 linhas (itens 50 e 87 da requisição), a 2ª depois da gaveta com cabeçote; mesmo preço (R$ 4.544).
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+update public.orcamento_itens set quantidade = 1 where id = 2679 and orcamento_id = 521;
+insert into public.orcamento_itens (orcamento_id, ordem, origem, marca, codigo_fornecedor, produto_id, descricao, material, aplicacao,
+       unidade, quantidade, custo_com_ipi, aliquota_ipi, multiplicador, preco_com_ipi, entrega, desconto)
+select orcamento_id, (select ordem from public.orcamento_itens where orcamento_id = 521 and descricao = 'RSGV R23FC_GTW_R08.10/16 50'),
+       origem, marca, codigo_fornecedor, produto_id, descricao, material, aplicacao, unidade, 1, custo_com_ipi, aliquota_ipi,
+       multiplicador, preco_com_ipi, entrega, desconto
+  from public.orcamento_itens where id = 2679;
+update public.orcamento_itens n set multiplicador = (select multiplicador from public.orcamento_itens where id = 2679)
+ where n.orcamento_id = 521 and n.descricao = 'VENTOSA VTF.10/16/25 50' and n.id <> 2679;
+update public.orcamento_itens i set ordem = r.n
+  from (select id, row_number() over (order by ordem, id) n from public.orcamento_itens where orcamento_id = 521) r where i.id = r.id;
+commit;
