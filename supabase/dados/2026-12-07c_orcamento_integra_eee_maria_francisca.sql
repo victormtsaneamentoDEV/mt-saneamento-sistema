@@ -1,0 +1,123 @@
+-- JÁ APLICADO em 07/12/2026 (orçamento id 521, nº 7; cliente id 3468). Não rodar de novo.
+-- Orçamento CONSORCIO DESENVOLVIMENTO SUSTENTAVEL INTEGRA (CNPJ 58.750.016/0001-00, IE 152.143.587.110 → contribuinte),
+-- obra EEE MARIA FRANCISCA, entrega em Ferraz de Vasconcelos/SP (fora de MT: ICMS 3,6%; contribuinte: sem DIFAL).
+-- Requisição da aba CONEXÕES; tudo ESGOTO; só o que a MT trabalha. Vendedor Victor. Cliente novo cadastrado aqui
+-- (contato/e-mail lançados à parte, não ficam no repositório).
+-- Fontes: E = estoque; S = estoque SP com custo da versão PINTADA da PAM (chave 'estoque:pintada'); P = tabela PAM CIF;
+-- A = Angolini (sem IPI); F = tubo fabricado sobre TUBINTK9 (esgoto):
+-- (tubo R$/m × L + (FA PAM + solda 3,14·DN·0,285) × flanges + adicional) × 1,05 — packages/regras/src/tubos.ts.
+-- Suposições: retenção "fechamento rápido" = VRPUS; tubo FF DN 80 22,5 m = 4 × 5,625 m; "abas" = 1 aba; flange cego
+-- DN 80 pedido em aço carbono vai em ferro fundido; acessórios aço carbono (itens 81 e 85) = kit PAM KITACESSFLANGE ABF.
+-- Fora: stub ends/tubos/curvas PEAD, PVC, válvula guilhotina, cesto, motobomba, medidor de vazão, suportes inox/aço,
+-- tampa T5, acessórios inox 304, adaptador PEAD, tubo de concreto, tampão Ø900.
+begin;
+insert into public.clientes (documento, razao_social, ie, endereco, bairro, cidade, uf, cep, criado_por)
+select '58750016000100', 'CONSORCIO DESENVOLVIMENTO SUSTENTAVEL INTEGRA', '152143587110', 'RUA DAS ROSAS, 74, CONJ. A',
+       'MIRANDÓPOLIS', 'SÃO PAULO', 'SP', '04048000', 'e7c76f8e-9885-429a-bd17-a3761c36b594'
+where not exists (select 1 from public.clientes where documento = '58750016000100' and excluido_em is null);
+
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+
+create temp table fab on commit drop as
+select d.chave, round(((t.preco_com_ipi * d.mm / 1000.0) + (f.preco_com_ipi + round(3.14 * d.dn * 0.285, 4)) * d.fl + d.adic) * 1.05, 4) custo
+from (values ('TUBO TFPAV.10 400 700', 400, 700, 2, 0), ('TUBO TFL.10 250 5800', 250, 5800, 2, 0),
+             ('TUBO TFP.10 250 4500', 250, 4500, 1, 50), ('TUBO TFLAV.10 400 1800', 400, 1800, 3, 0),
+             ('TUBO TFL.10 200 5800', 200, 5800, 2, 0), ('TUBO TFL.10 200 5700', 200, 5700, 2, 0),
+             ('TUBO TFLAV.10 200 2050', 200, 2050, 3, 0), ('TUBO TFL.10 200 400', 200, 400, 2, 0),
+             ('TUBO TFL.10 200 100', 200, 100, 2, 0), ('TUBO TFLAV.10/16 100 3350', 100, 3350, 3, 0),
+             ('TUBO TFLAV.10 200 900', 200, 900, 3, 0), ('TUBO TFL.10/16 80 5625', 80, 5625, 2, 0),
+             ('TUBO TFL.10 200 150', 200, 150, 2, 0), ('TUBO TFL.10 200 2000', 200, 2000, 2, 0),
+             ('TUBO TFL.10 200 600', 200, 600, 2, 0)) d(chave, dn, mm, fl, adic)
+join public.precos_vigentes t on t.marca = 'PAM' and t.modalidade = 'CIF' and t.descricao = 'TUBO TUBINTK9 ' || d.dn || ' 6000'
+join public.precos_vigentes f on f.marca = 'PAM' and f.modalidade = 'CIF'
+ and f.descricao = case when d.dn = 80 then 'FLANGE-AVULSO FA.10/16/25/40_SP 80'
+                        when d.dn <= 150 then 'FLANGE-AVULSO FA.10/16_SP ' || d.dn else 'FLANGE-AVULSO FA.10_SP ' || d.dn end;
+
+-- (ordem, tipo, chave, qtd) — comentário = nº do item na requisição do cliente
+create temp table spec (ord int, tipo text, chave text, qtd numeric) on commit drop;
+insert into spec values
+ (1,'E','337785',1),                          -- 20 flange sobreposto 400
+ (2,'F','TUBO TFPAV.10 400 700',1),           -- 21
+ (3,'E','312304',1),                          -- 22 tê 400 (Angolini)
+ (4,'A','109.36',1),                          -- 23 redução 400×250
+ (5,'F','TUBO TFL.10 250 5800',1),            -- 24
+ (6,'F','TUBO TFP.10 250 4500',1),            -- 25
+ (7,'F','TUBO TFLAV.10 400 1800',1),          -- 26
+ (8,'E','337785',1),                          -- 27
+ (9,'E','311294',2),                          -- 31
+ (10,'F','TUBO TFL.10 200 5800',2),           -- 32
+ (11,'F','TUBO TFL.10 200 5700',2),           -- 33
+ (12,'E','334192',3),                         -- 34
+ (13,'F','TUBO TFLAV.10 200 2050',2),         -- 35
+ (14,'E','344278',2),                         -- 36 retenção = VRPUS
+ (15,'E','335958',2),                         -- 37
+ (16,'F','TUBO TFL.10 200 400',2),            -- 38
+ (17,'E','338351',2),                         -- 39
+ (18,'E','312222',2),                         -- 40
+ (19,'F','TUBO TFL.10 200 100',1),            -- 41
+ (20,'E','333976',1),                         -- 42
+ (21,'F','TUBO TFLAV.10/16 100 3350',1),      -- 43
+ (22,'E','335956',1),                         -- 44
+ (23,'E','338349',1),                         -- 45
+ (24,'S','318693:312218',1),                  -- 46
+ (25,'S','318720:306479',1),                  -- 47
+ (26,'S','342066:312214',1),                  -- 48
+ (27,'E','338347',1),                         -- 49
+ (28,'E','313278',1),                         -- 50
+ (29,'F','TUBO TFLAV.10 200 900',1),          -- 52
+ (30,'E','337772',1),                         -- 53
+ (31,'E','338368',2),                         -- 62 tampão 600 D400
+ (32,'F','TUBO TFL.10/16 80 5625',4),         -- 74 (22,5 m)
+ (33,'S','341515:335379',4),                  -- 76
+ (34,'S','318719:306468',3),                  -- 77
+ (35,'F','TUBO TFL.10 200 150',1),            -- 79
+ (36,'E','334192',4),                         -- 80
+ (37,'P','E300472-02',12),                    -- 81
+ (38,'F','TUBO TFL.10 200 5800',3),           -- 82
+ (39,'F','TUBO TFL.10 200 2000',1),           -- 83
+ (40,'S','342066:312214',1),                  -- 84
+ (41,'P','E300464-02',2),                     -- 85
+ (42,'E','338347',1),                         -- 86
+ (43,'E','313278',1),                         -- 87
+ (44,'F','TUBO TFL.10 200 600',1);            -- 88
+
+create temp table novo on commit drop as
+select public.criar_orcamento((select id from public.clientes where documento = '58750016000100' and excluido_em is null)) id;
+update public.orcamentos set obra = 'EEE MARIA FRANCISCA (ESGOTO)', cliente_contribuinte = true,
+       entrega_endereco = 'AV. TANCREDO DE ALMEIDA NEVES, 2840 - JARDIM NOSSA SRA. DO CAMINHO - CEP 08530-460',
+       entrega_cidade = 'FERRAZ DE VASCONCELOS', entrega_uf = 'SP'
+ where id = (select id from novo);
+
+insert into public.orcamento_itens (orcamento_id, ordem, origem, marca, codigo_fornecedor, produto_id, descricao, material, aplicacao,
+                                    unidade, quantidade, custo_com_ipi, aliquota_ipi, multiplicador, preco_com_ipi, entrega, desconto)
+select (select id from novo), s.ord, x.origem, x.marca, x.codigo, x.produto_id, x.descricao,
+       case when x.descricao ~ '^ANEL' then 'BOR' when x.descricao ~ '^(PARAFUSO|KIT-ACESS)' then 'AÇO'
+            when x.descricao ~ '^(TOCO|TUBO TF)' then 'FF' else 'FFD' end,
+       'ESGOTO', x.unidade, s.qtd, x.custo, x.ipi, 1, 0, x.entrega, 0
+  from spec s
+  cross join lateral (
+    select 'ESTOQUE' origem, null::text marca, p.codigo, p.id produto_id, e.descricao, e.unidade,
+           coalesce(pt.preco_com_ipi, e.valor_unitario) custo,
+           case when pt.codigo is not null then 0.0325 else coalesce(p.aliquota_ipi, 0.0325) end ipi,
+           case when e.saldo >= s.qtd then 'IMEDIATO' else '15' end entrega
+      from public.produtos p join public.estoque_valorizado e on e.id = p.id
+      left join public.precos_vigentes pt on s.tipo = 'S' and pt.marca = 'PAM' and pt.modalidade = 'CIF'
+                                         and pt.codigo = split_part(s.chave, ':', 2)
+     where s.tipo in ('E','S') and p.codigo = split_part(s.chave, ':', 1) and p.excluido_em is null
+    union all
+    select 'TABELA', v.marca, v.codigo, null, v.descricao, case when v.unidade = 'M' then 'M' else 'UN' end,
+           case when v.marca = 'ANGOLINI' then v.preco_sem_ipi else v.preco_com_ipi end,
+           case when v.marca = 'ANGOLINI' then 0 else coalesce(v.ipi, 0.0325) end, '15'
+      from public.precos_vigentes v
+     where s.tipo in ('P','A') and v.codigo = s.chave
+       and v.marca = case when s.tipo = 'A' then 'ANGOLINI' else 'PAM' end and (s.tipo = 'A' or v.modalidade = 'CIF')
+    union all
+    select 'FABRICADO', 'MT', null, null, s.chave, 'UN', f.custo, 0.0325, '15' from fab f where s.tipo = 'F' and f.chave = s.chave
+  ) x;
+
+select json_build_object('orcamento', (select row_to_json(o) from (select id, numero, versao, obra, cliente_nome, entrega_uf, cliente_contribuinte, margem_por_grupo from public.orcamentos where id = (select id from novo)) o),
+  'itens_spec', (select count(*) from spec), 'itens', (select count(*) from public.orcamento_itens where orcamento_id = (select id from novo)),
+  'total', (select sum(quantidade * preco_com_ipi) from public.orcamento_itens where orcamento_id = (select id from novo)),
+  'custo', (select sum(quantidade * custo_com_ipi) from public.orcamento_itens where orcamento_id = (select id from novo))) r;
+commit;
