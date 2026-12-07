@@ -283,3 +283,11 @@ update public.orcamento_itens set custo_com_ipi = 1300 where orcamento_id = 521 
 update public.orcamento_itens set multiplicador = round((3600 - 0.001) * (1 - encargos) / 1300, 6)
  where orcamento_id = 521 and produto_id = '36252d4b-ab70-46a6-9f91-c4b4782edbcb';
 commit;
+
+-- Ajuste (Victor, 07/12/2026): ventosa VTF DN 50 vendida a R$ 4.544,00 a unidade (as 2 linhas); custo não muda.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+update public.orcamento_itens set multiplicador = round((4544 - 0.001) * (1 - encargos) / (custo_com_ipi * (1 - desconto)), 6)
+ where orcamento_id = 521 and descricao = 'VENTOSA VTF.10/16/25 50';
+commit;
