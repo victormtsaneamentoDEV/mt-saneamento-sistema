@@ -310,6 +310,10 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **Marca "SEM MARCA" desativada** (Victor, 02/12/2026: "remove essa marca SEM MARCA"): todo item tem marca. Fica só no
   histórico (681 lançamentos); não aparece mais para escolher. Importar planilha: item sem marca no sistema e sem marca na
   planilha é recusado ("diga a marca"); o modelo de contagem deixa a marca em branco. Categoria KIT FLANGE apagada.
+- **"TE BB" = TÊ JGS e "TE BF" = TÊ JGSF** (Victor, 07/12/2026, nome padrão da PAM). Contagem dos tês com marca em
+  07/12/2026 (`supabase/dados/2026-12-07d`): marcas novas **MTSAN, ML, CMC, ALDEBARÃ, SANCOFERR**; produtos novos TÊ JGSF
+  DN 50 X 50, 350 X 100 e 400 X 100 (custo Angolini sem IPI). **Em contagem/troca de marca não mexer no custo** (Victor:
+  "só altera as marcas, não mude o valor de custo").
 - **Ultralink/Ultraquick com o tipo no nome** (Victor, 03/12/2026): "ULTRAQUICK D DN 100 NG DE 97 A 127" — letra do campo de
   DE (A 49–71, B 62–84, C 80–102, D 97–127, E 123–153, F 151–181, H 211–241, J 260–290, K 306–336) e DN da figura PAM.
 - **Lista do estoque mostra "Valor unit."** antes do "Valor" (total) (Victor, 03/12/2026; só quem vê custo).
