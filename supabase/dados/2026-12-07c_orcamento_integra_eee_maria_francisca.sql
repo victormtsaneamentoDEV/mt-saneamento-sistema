@@ -209,3 +209,24 @@ select 521, (select ordem + 5 from public.orcamento_itens where orcamento_id = 5
 update public.orcamento_itens i set ordem = r.n
   from (select id, row_number() over (order by ordem) n from public.orcamento_itens where orcamento_id = 521) r where i.id = r.id;
 commit;
+
+-- 07/12/2026 (Victor: "incluir o 90 e 93"): ULTRA PEAD DN 200 X 225 (adaptador PEAD) e produto novo TAMPAO-900
+-- (custo BASE R$ 800, sem IPI, sem saldo). JÁ APLICADO.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+-- tampão DN 900 classe D400 (não existia; custo da BASE 2026, aba BALANÇO: R$ 800), sem IPI, sem saldo
+insert into public.produtos (codigo, descricao, unidade, categoria_id, tipo, modelo, medida, dn, aliquota_ipi)
+select 'TAMPAO-900', 'TAMPÃO DN 900 CL D400', 'UN', 144, 'TAMPÃO', 'TAMPÃO', '900', 900, 0
+where not exists (select 1 from public.produtos where codigo = 'TAMPAO-900' and excluido_em is null);
+insert into public.custos (produto_id, marca_id, custo_com_ipi, fonte)
+select id, null, 800, 'Planilha BASE 2026 (aba BALANÇO) — Victor 07/12/2026' from public.produtos where codigo = 'TAMPAO-900' and excluido_em is null;
+-- item 90: adaptador PEAD Ø225 p/ FoFo Ø200 = ULTRA PEAD DN 200 X 225 (2 cj); item 93: tampão Ø900 (1)
+insert into public.orcamento_itens (orcamento_id, ordem, origem, marca, codigo_fornecedor, produto_id, descricao, material, aplicacao,
+                                    unidade, quantidade, custo_com_ipi, aliquota_ipi, multiplicador, preco_com_ipi, entrega, desconto)
+select 521, (select max(ordem) from public.orcamento_itens where orcamento_id = 521) + x.n, 'ESTOQUE', null, p.codigo, p.id, e.descricao,
+       'FFD', 'ESGOTO', 'UN', x.qtd, e.valor_unitario, coalesce(p.aliquota_ipi, 0.0325), 1, 0,
+       case when e.saldo >= x.qtd then 'IMEDIATO' else '15' end, 0
+  from (values (1, '351717', 2), (2, 'TAMPAO-900', 1)) x(n, cod, qtd)
+  join public.produtos p on p.codigo = x.cod and p.excluido_em is null join public.estoque_valorizado e on e.id = p.id;
+commit;
