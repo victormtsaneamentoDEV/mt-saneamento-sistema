@@ -91,8 +91,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   como no pedido do cliente ("… L=3,00"). Se a descrição não tiver "L=", o sistema acrescenta "L=3,00 M".
 - Tubos ponta-bolsa da tabela PAM têm preço por metro (12 barras de 6 m = 72 M) — confirmar com o Victor antes
   de lançar tubo assim.
-- **Curva, tê e redução: custo da tabela PAM atual até DN 300; acima de DN 300, Angolini** (Victor, 02/12/2026).
-  `marcaDoCusto` (packages/regras/fonte-custo.ts); o "Adicionar item" só mostra a tabela certa para esses itens.
+- **Conexões: custo da tabela PAM atual até DN 300; acima de DN 300, Angolini** (Victor, 02/12/2026 para curva, tê e
+  redução; 07/12/2026: "conexões acima de 300 é Angolini" — curva, tê, redução, cruzeta, junção, luva, extremidade, cap,
+  carretel, adaptador, placa; flange avulso, colar, válvula e tubo não entram). `marcaDoCusto`/`ehConexao`
+  (packages/regras/fonte-custo.ts); o "Adicionar item" só mostra a tabela certa e o item do estoque acima de DN 300 fica
+  com o custo Angolini do cadastro (não troca pela pintada da PAM). Em 07/12/2026 62 produtos do cadastro passaram ao
+  custo Angolini sem IPI e as 11 curvas > DN 300 com saldo PAM foram para a marca ANGOLINI (`supabase/dados/2026-12-07b`).
 - **No orçamento, peça da PAM vai na versão PINTADA** (Victor, 02/12/2026: "SP é sem pintura, o custo fica muito baixo"):
   o estoque é comprado SP; no "Adicionar item", peça do estoque que é SP entra com o custo da mesma peça pintada
   (`pam_pintadas`, migração 78; aviso na tela). A busca de tabela já esconde SP/XP (`CODIGO_XP_SP`). Sem par pintado

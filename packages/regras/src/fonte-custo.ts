@@ -1,12 +1,16 @@
 /**
- * De qual tabela sai o custo de curvas, tês e reduções (Victor, 02/12/2026): "curva, tê e redução de DN até 300 pegar
- * custo da tabela da PAM atual, acima de 300 Angolini". Outros itens: qualquer tabela (null).
+ * De qual tabela sai o custo das conexões: PAM até DN 300, Angolini acima. Victor, 02/12/2026 ("curva, tê e redução de DN
+ * até 300 pegar custo da tabela da PAM atual, acima de 300 Angolini") e 07/12/2026 ("conexões acima de 300 é Angolini").
+ * Vale para a tabela e para o item do estoque. Outros itens (válvula, tubo, flange avulso, colar, anel…): null.
  */
 const SEM_ACENTO = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
-/** Curva, tê ou redução (PAM "CURVA-FLS", "TÊ-BOL", "REDUÇÃO-PTA-BOL"; Angolini "CURVA 90' FD", "TE FD", "REDUCAO PB"). */
-export function ehCurvaTeReducao(descricao: string): boolean {
-  return /^(curva|te[\s-]|reduc)/.test(SEM_ACENTO(descricao));
+/**
+ * Conexão de ferro fundido: curva, tê, redução, cruzeta, junção, luva, extremidade, cap, carretel, adaptador, placa
+ * (PAM "CURVA-FLS", "TÊ-BOL", "EXTRE-FL-BOL", "LUVA-DE-CORRER"; Angolini "CURVA 90' FD", "TE FD", "CAP.C/BOLSA"…).
+ */
+export function ehConexao(descricao: string): boolean {
+  return /^(curva|te[\s-]|reduc|cruzeta|juncao|luva|extre|cap[\s.-]|carretel|adaptador|placa)/.test(SEM_ACENTO(descricao));
 }
 
 /** DN principal: o número depois de "DN" ou, sem "DN", o primeiro dos números do fim ("TÊ-BOL TJGS 300 150" → 300). */
@@ -20,7 +24,7 @@ export function dnPrincipal(descricao: string): number | null {
 
 /** Marca de onde vem o custo: "PAM" (DN ≤ 300), "ANGOLINI" (DN > 300) ou null (sem regra). */
 export function marcaDoCusto(descricao: string): "PAM" | "ANGOLINI" | null {
-  if (!ehCurvaTeReducao(descricao)) return null;
+  if (!ehConexao(descricao)) return null;
   const dn = dnPrincipal(descricao);
   if (dn === null) return null;
   return dn <= 300 ? "PAM" : "ANGOLINI";
