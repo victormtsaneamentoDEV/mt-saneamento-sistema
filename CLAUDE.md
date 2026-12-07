@@ -115,15 +115,17 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **Sem IPI** (compra e venda): válvulas, ventosas, registros, **tampões**, **PVC DeFoFo** (`resultado_liquido.sem_ipi`).
   Custos do Victor: **ventosa simples função DN 50 = R$ 260**; **válvula de retenção de pé com crivo DN 150 = R$ 1.600**.
   **Não temos tampão PAMREX**: usar "TAMPÃO ART DN 800 CL D400" (venda R$ 3.200).
-  **Tampão DN 900 CL D400** = TAMPAO-900 (cadastrado 07/12/2026, custo da BASE R$ 800). Adaptador PEAD p/ FoFo = ULTRA PEAD (PAM).
+  **Tampão DN 900 CL D400** = TAMPAO-900 (cadastrado 07/12/2026): **custo R$ 1.300, venda R$ 3.600** (Victor, 07/12/2026). Adaptador PEAD p/ FoFo = ULTRA PEAD (PAM).
 - Tubos Angolini acima de DN 700: multiplicador 1,6. Angolini sem IPI.
 - Fanuel: custo da tabela cheio. O desconto de 7% é na **compra** (Victor, 02/12/2026), não se dá ao cliente.
 - "Só itens que a gente trabalha": ferro fundido (PAM/Angolini) e o que temos em estoque. **DeFoFo é PVC** (não temos em tabela; quando
   o Victor passar o custo, entra avulso com margem de DeFoFo 1,60). Ao copiar dados de um cliente de orçamento antigo, copiar só o cadastro do cliente (não
   condições nem entregas separadas); condições ficam no padrão do sistema.
 - Parafuso 5/8" × 3" ≈ nosso parafuso sextavado 16/80 com porca.
-- **Válvulas R23 GTW do estoque (R23FN_GTW) são SEM acionamento**: gaveta pedida "com volante" leva também a linha do
-  VOLANTE do estoque (DN 50, 65/85, 100/150, 200, 300; o DN 200 = VOLANTE-200, cadastrado em 07/12/2026 com custo da BASE R$ 83,61); "com cabeçote" = R23FC_GTW da PAM. **Ventosa em obra de esgoto** =
+- **Nome do item no orçamento = nome padrão da PAM** (Victor, 07/12/2026: "o mesmo nome da PAM", ex.: CURVA-FLS C90FF.10 200,
+  JUNTA-DESM JDTA_R08.10 200; retenção fechamento rápido DN 200 = "VAL-RET VRPUS35_NBR_R09.10 200").
+- **Gaveta "com volante" vai numa linha só: RSGV R23FV_GTW_R08 da PAM** (Victor, 07/12/2026: "pq o volante ta indo
+  separado?"; custo = R23FN + volante). Válvulas R23 GTW do estoque (R23FN_GTW) são SEM acionamento; o VOLANTE do estoque (DN 50, 65/85, 100/150, 200, 300; o DN 200 = VOLANTE-200, cadastrado em 07/12/2026 com custo da BASE R$ 83,61); "com cabeçote" = R23FC_GTW da PAM. **Ventosa em obra de esgoto** =
   VTF nylon A.R.I. de esgoto, **mas se o cliente pede só ferro fundido** = VTF de ferro (Victor, 07/12/2026: na Integra
   "deixe só os materiais de ferro fundido" → sem parafuso de aço, VTF de ferro; ULTRA PEAD fica, corpo é ferro dúctil). Conferido com a BASE 2026 em 07/12/2026.
   Acessórios de junta de flange (parafusos) = **parafusos do estoque**, não o kit PAM: PN 10 DN 200 = 8 × 20/90 por
