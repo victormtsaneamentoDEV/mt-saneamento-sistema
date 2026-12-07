@@ -291,3 +291,13 @@ select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36
 update public.orcamento_itens set multiplicador = round((4544 - 0.001) * (1 - encargos) / (custo_com_ipi * (1 - desconto)), 6)
  where orcamento_id = 521 and descricao = 'VENTOSA VTF.10/16/25 50';
 commit;
+
+-- Ajuste (Victor, 07/12/2026): as 2 linhas de VENTOSA VTF.10/16/25 50 (idênticas) viram 1 linha com 2 un.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+update public.orcamento_itens set quantidade = 2 where id = 2679 and orcamento_id = 521;
+delete from public.orcamento_itens where id = 2694 and orcamento_id = 521;
+update public.orcamento_itens i set ordem = r.n
+  from (select id, row_number() over (order by ordem) n from public.orcamento_itens where orcamento_id = 521) r where i.id = r.id;
+commit;
