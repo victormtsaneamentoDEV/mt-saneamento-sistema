@@ -107,6 +107,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   trabalhamos.** Ao copiar dados de um cliente de orçamento antigo, copiar só o cadastro do cliente (não
   condições nem entregas separadas); condições ficam no padrão do sistema.
 - Parafuso 5/8" × 3" ≈ nosso parafuso sextavado 16/80 com porca.
+- **Válvulas R23 GTW do estoque (R23FN_GTW) são SEM acionamento**: gaveta pedida "com volante" leva também a linha do
+  VOLANTE do estoque (DN 50, 65/85, 100/150, 300); "com cabeçote" = R23FC_GTW da PAM. **Ventosa em obra de esgoto** =
+  VTF nylon A.R.I. de esgoto (não a VTF comum). Conferido com a BASE 2026 em 07/12/2026.
 
 - **Pedidos → aba "Orçamentos perdidos/cancelados"** (Victor, 24/11/2026): lista os orçamentos (versão atual) com
   status PERDIDO ou CANCELADO e abre o orçamento; só para quem vê orçamentos. Pedido só nasce de orçamento Aprovado.

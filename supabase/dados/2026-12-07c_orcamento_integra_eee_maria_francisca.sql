@@ -145,3 +145,33 @@ update public.produtos set aliquota_ipi = 0 where codigo = '300781' and excluido
 select set_config('mt.aplicar_margem','1',true);
 update public.orcamento_itens set aliquota_ipi = 0, custo_com_ipi = 119.64 where orcamento_id = 521 and codigo_fornecedor = '300781';
 commit;
+
+-- 07/12/2026, conferência com a planilha BASE 2026 (Victor): ventosas dos itens 50 e 87 → VTF nylon A.R.I. de ESGOTO DN 50
+-- (estoque, R$ 2.008,95 = BASE); gaveta DN 50 c/ cabeçote (item 86) → PAM R23FC_GTW 50; as R23 GTW do estoque são R23FN
+-- (sem acionamento) → volante DN 100/150 e DN 50 do estoque junto das gavetas com volante (itens 45 e 49). JÁ APLICADO.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+select set_config('mt.aplicar_margem','1',true);
+-- ventosas (itens 50 e 87): esgoto → VTF nylon A.R.I. de esgoto DN 50 (estoque)
+update public.orcamento_itens i set produto_id = p.id, codigo_fornecedor = p.codigo, descricao = e.descricao, custo_com_ipi = e.valor_unitario,
+       aliquota_ipi = 0, entrega = case when e.saldo >= 2 then 'IMEDIATO' else '15' end
+  from public.produtos p join public.estoque_valorizado e on e.id = p.id
+ where i.orcamento_id = 521 and i.codigo_fornecedor = '313278' and p.codigo = '18abfb3a' and p.excluido_em is null;
+-- gaveta DN 50 c/ cabeçote (item 86): R23FC GTW da PAM
+update public.orcamento_itens i set origem = 'TABELA', marca = 'PAM', produto_id = null, codigo_fornecedor = v.codigo, descricao = v.descricao,
+       custo_com_ipi = v.preco_com_ipi, aliquota_ipi = 0, entrega = '15'
+  from public.precos_vigentes v
+ where i.orcamento_id = 521 and i.ordem = 43 and i.codigo_fornecedor = '338347' and v.marca = 'PAM' and v.modalidade = 'CIF' and v.codigo = 'E338347-01';
+-- volantes das gavetas com volante (R23FN = sem acionamento): DN 100 (item 45) e DN 50 (item 49), do estoque
+update public.orcamento_itens set ordem = ordem * 10 where orcamento_id = 521;
+insert into public.orcamento_itens (orcamento_id, ordem, origem, marca, codigo_fornecedor, produto_id, descricao, material, aplicacao,
+                                    unidade, quantidade, custo_com_ipi, aliquota_ipi, multiplicador, preco_com_ipi, entrega, desconto)
+select 521, x.ord, 'ESTOQUE', null, p.codigo, p.id, e.descricao, 'FFD', 'ESGOTO', e.unidade, 1, e.valor_unitario,
+       coalesce(p.aliquota_ipi, 0.0325), 1, 0, case when e.saldo >= 1 then 'IMEDIATO' else '15' end, 0
+  from (values (235, '337089'), (275, '337087')) x(ord, cod)
+  join public.produtos p on p.codigo = x.cod and p.excluido_em is null join public.estoque_valorizado e on e.id = p.id;
+update public.orcamento_itens i set ordem = r.n
+  from (select id, row_number() over (order by ordem) n from public.orcamento_itens where orcamento_id = 521) r where i.id = r.id;
+
+commit;
