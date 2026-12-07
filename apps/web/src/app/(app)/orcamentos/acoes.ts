@@ -310,7 +310,7 @@ export async function buscarItensOrcamento(
   ]);
   const daTabela = (tab ?? [])
     .filter((p) => p.marca !== "PAM" || p.modalidade === modalidade)
-    // Curva, tê e redução: custo da PAM até DN 300 e da Angolini acima (Victor, 02/12/2026).
+    // Conexões: custo da PAM até DN 300 e da Angolini acima (Victor, 02/12 e 07/12/2026).
     .filter((p) => {
       const so = marcaDoCusto(p.descricao ?? "");
       return so === null || p.marca === so;
@@ -331,7 +331,12 @@ export async function buscarItensOrcamento(
       detalhe: `${p.marca} ${p.modalidade} · cód. ${p.codigo}`,
     }));
   // Estoque comprado SP (sem pintura): orça pelo custo da mesma peça PINTADA da PAM (Victor, 02/12/2026).
-  const pintadas = await pintadasPam(supabase, (est ?? []).map((p) => p.codigo!), modalidade);
+  // Conexão acima de DN 300 fica com o custo Angolini do cadastro, sem trocar pela pintada da PAM (Victor, 07/12/2026).
+  const pintadas = await pintadasPam(
+    supabase,
+    (est ?? []).filter((p) => marcaDoCusto(p.descricao ?? "") !== "ANGOLINI").map((p) => p.codigo!),
+    modalidade,
+  );
   const doEstoque = (est ?? []).map<OpcaoItem>((p) => {
     const pint = pintadas.get(p.codigo!);
     return {
@@ -496,7 +501,10 @@ export async function adicionarItem(
         .maybeSingle(),
     ]);
     if (!p?.valor_unitario) return { erro: "Produto sem custo cadastrado." };
-    const pint = (await pintadasPam(supabase, [p.codigo!], orc.modalidade_custo)).get(p.codigo!);
+    const pint =
+      marcaDoCusto(p.descricao ?? "") === "ANGOLINI"
+        ? undefined
+        : (await pintadasPam(supabase, [p.codigo!], orc.modalidade_custo)).get(p.codigo!);
     if (pint) aviso = `Custo da peça pintada da PAM (${pint.descricao}); o estoque é sem pintura (SP).`;
     item = {
       origem: "ESTOQUE",

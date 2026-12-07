@@ -100,8 +100,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   de lançar tubo assim.
 - **"Tubo camisa" = tubo cilíndrico ponta-ponta de 6 m** (TUBO TCL DN 6000, fabricado: TK9JGSAZ R$/m × 6 × 1,05) — Victor,
   02/12/2026.
-- **Curva, tê e redução: custo da tabela PAM atual até DN 300; acima de DN 300, Angolini** (Victor, 02/12/2026).
-  `marcaDoCusto` (packages/regras/fonte-custo.ts); o "Adicionar item" só mostra a tabela certa para esses itens.
+- **Conexões: custo da tabela PAM atual até DN 300; acima de DN 300, Angolini** (Victor, 02/12/2026 para curva, tê e
+  redução; 07/12/2026: "conexões acima de 300 é Angolini" — curva, tê, redução, cruzeta, junção, luva, extremidade, cap,
+  carretel, adaptador, placa; flange avulso, colar, válvula e tubo não entram). `marcaDoCusto`/`ehConexao`
+  (packages/regras/fonte-custo.ts); o "Adicionar item" só mostra a tabela certa e o item do estoque acima de DN 300 fica
+  com o custo Angolini do cadastro (não troca pela pintada da PAM). Em 07/12/2026 62 produtos do cadastro passaram ao
+  custo Angolini sem IPI e as 11 curvas > DN 300 com saldo PAM foram para a marca ANGOLINI (`supabase/dados/2026-12-07b`).
 - **No orçamento, peça da PAM vai na versão PINTADA** (Victor, 02/12/2026: "SP é sem pintura, o custo fica muito baixo"):
   trocar "_SP" pela mesma peça sem "_SP" (ex.: CP90FF_SP 80 → CP90FF.10/16/25/40 80; YFF_SP → YFF.10/16; TFF_SP → TFF.10/16).
   **No sistema** (migração 78): `pam_pintadas(codigos, modalidade)` acha o par pintado; no "Adicionar item", peça do
