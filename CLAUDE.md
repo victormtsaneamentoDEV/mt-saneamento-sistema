@@ -95,7 +95,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - Item novo: **entrega padrão 15 dias** (vendedor muda). Material automático: anel/arruela/borracha **BOR**,
   parafuso **AÇO**, toco **FF**.
 - **Toco/tubo com medida fica por quantidade (UN)**, nunca convertido para metro; o comprimento vai na descrição
-  como no pedido do cliente ("… L=3,00"). Se a descrição não tiver "L=", o sistema acrescenta "L=3,00 M".
+  como no pedido do cliente ("… L=3,00"). **O sistema não acrescenta mais "L=… M"** (Victor, 07/12/2026: "tá repetindo
+  comprimento"; o nome PAM "TUBO TFL.10 200 5800" já tem o comprimento em mm; migração 79).
 - Tubos ponta-bolsa da tabela PAM têm preço por metro (12 barras de 6 m = 72 M) — confirmar com o Victor antes
   de lançar tubo assim.
 - **"Tubo camisa" = tubo cilíndrico ponta-ponta de 6 m** (TUBO TCL DN 6000, fabricado: TK9JGSAZ R$/m × 6 × 1,05) — Victor,
