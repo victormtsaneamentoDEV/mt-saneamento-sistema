@@ -169,3 +169,14 @@ update public.orcamento_itens i set marca = 'ANGOLINI', origem = 'TABELA', codig
                                or (i.orcamento_id = 543 and i.ordem = 20 and v.codigo = '109.80')
                                or (i.orcamento_id = 542 and i.ordem = 5 and v.codigo = '27.11'));
 commit;
+
+-- JÁ APLICADO em 10/12/2026 (Victor: as propostas da Álya têm que seguir as regras enviadas): tubo Angolini DN 1200 FF
+-- 0,70 m do nº 12 pela coluna I "C/IPI" (R$ 41.344,32 → R$ 42.688,01, IPI 3,25%), margem 60%: R$ 66.151 → R$ 68.301.
+-- Total do nº 12: R$ 95.302 → R$ 97.452.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+select set_config('mt.aplicar_margem','1',true);
+update public.orcamento_itens set custo_com_ipi = round(custo_com_ipi * 1.0325, 4), aliquota_ipi = 0.0325
+ where orcamento_id = 544 and ordem = 1 and marca = 'ANGOLINI' and aliquota_ipi = 0;
+commit;
