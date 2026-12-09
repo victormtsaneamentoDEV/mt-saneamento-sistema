@@ -129,3 +129,14 @@ delete from public.orcamento_itens where orcamento_id = 532 and origem = 'AVULSO
 update public.orcamento_itens i set ordem = r.n
   from (select id, row_number() over (order by ordem) n from public.orcamento_itens where orcamento_id = 532) r where i.id = r.id;
 commit;
+
+-- 09/12/2026 (Victor: "passa os orçamentos do Ganem, apenas os meus, para essa conta"): nº 8 (532) e nº 9 (533) saem da
+-- margem por grupo e passam à conta com lucro líquido de 10% (multiplicador 1; o banco recalcula). CIF, sem UF.
+-- nº 8 (comissão 5%, não contribuinte): R$ 1.224.235 → R$ 1.425.094; nº 9 (comissão 2%): R$ 784.158 → R$ 857.903.
+-- Os do Marco (nº 21 e 22) não mudaram. JÁ APLICADO.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+update public.orcamentos set margem_por_grupo = false where id in (532, 533);
+update public.orcamento_itens set multiplicador = 1, multiplicador_antes_ajuste = null where orcamento_id in (532, 533);
+commit;
