@@ -1,5 +1,5 @@
 -- JÁ APLICADO em 09/12/2026: orçamentos id 532 (nº 8, FOFO) e id 533 (nº 9, válvulas), vendedor Victor. Não rodar de novo.
--- 2 orçamentos para GANEM ENGENHARIA LTDA EPP (pedido via representante Fernando Treza, prazo 11/12/2026), na margem por
+-- 2 orçamentos para GANEM ENGENHARIA LTDA EPP (pedido via representante, prazo 11/12/2026), na margem por
 -- grupo (Victor, 09/12/2026: "usando o modelo de margem antigo"; "faça em 2 propostas diferentes"):
 --   A) "PEDIDO DE COTAÇÃO FOFO 07-12-26" (43 linhas)  B) "Lista Válvulas DEZ-26" (28 linhas).
 -- Cliente ainda não cadastrado (sem CNPJ): orçamento sem cliente_id, só o nome. Mesma sequência da planilha, linhas
