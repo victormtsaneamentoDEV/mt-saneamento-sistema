@@ -1,6 +1,7 @@
 import "server-only";
 import { hojeCuiaba, somarDias } from "./datas";
 import { inteiro, moeda } from "./formato";
+import { carregarMeta, type MetaDoMes } from "./meta";
 import { NOME_STATUS } from "./orcamentos";
 import { NOME_ETAPA, type Etapa } from "./pedidos";
 import type { Papel } from "./papeis";
@@ -63,6 +64,8 @@ export interface DadosInicio {
   barras?: BarrasInicio | null;
   atalhos: Atalho[];
   aviso?: string;
+  /** Meta do mês (só Admin/Gerente, 09/12/2026). */
+  meta?: MetaDoMes | null;
 }
 
 type Cliente = Awaited<ReturnType<typeof clienteServidor>>;
@@ -683,7 +686,7 @@ export async function carregarInicio(papel: Papel, usuarioId: string, mes?: stri
   const sb = await clienteServidor();
   const p = periodo(mes);
   const visao = visaoDoPapel(papel);
-  const [dados, doBanco, barras] = await Promise.all([
+  const [dados, doBanco, barras, meta] = await Promise.all([
     visao === "gerente"
       ? visaoGerente(sb, p, papel, usuarioId)
       : visao === "vendas"
@@ -695,6 +698,7 @@ export async function carregarInicio(papel: Papel, usuarioId: string, mes?: stri
             : visaoConsulta(sb, p, papel),
     pendenciasDoBanco(sb),
     barrasDaVisao(sb, visao),
+    visao === "gerente" ? carregarMeta(sb, p.inicioMes, p.proximoMes, p.hoje).catch(() => null) : Promise.resolve(null),
   ]);
   // Função do banco primeiro (pedidos e orçamentos um a um), depois os resumos; ordenado por severidade.
   // O banco já avisa saldo negativo para o Estoque: não repetir.
@@ -703,5 +707,5 @@ export async function carregarInicio(papel: Papel, usuarioId: string, mes?: stri
     .map((x, i) => ({ x, i }))
     .sort((a, b) => ORDEM_TOM[a.x.tom] - ORDEM_TOM[b.x.tom] || a.i - b.i)
     .map(({ x }) => x);
-  return { visao, mes: mesDoPeriodo(p), ...dados, barras, pendencias };
+  return { visao, mes: mesDoPeriodo(p), ...dados, barras, pendencias, meta };
 }

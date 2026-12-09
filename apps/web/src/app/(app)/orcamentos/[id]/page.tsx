@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { calcularResultadoLiquido, lerConfigResultado, nomeRegistroOrcamento, numeroExibido } from "@mt-saneamento/regras";
+import { lerConfigResultado, nomeRegistroOrcamento, numeroExibido } from "@mt-saneamento/regras";
 import { Abas, Aviso, Cartao, Titulo, cx } from "@/components/ui";
 import { moeda } from "@/lib/formato";
 import { carregarOrcamento, COR_STATUS, NOME_STATUS } from "@/lib/orcamentos";
@@ -15,6 +15,8 @@ import { Cabecalho } from "./cabecalho";
 import { ListaItens } from "./itens";
 import { QuadroResultado } from "./resultado";
 import { TotalEditavel } from "./ajustar-total";
+import { lerMeta } from "@/lib/meta";
+import { opcoesDoOrcamento, resultadoDoOrcamento } from "@/lib/resultado-orcamento";
 
 export const dynamic = "force-dynamic";
 // "Montar com IA" (ação deste orçamento) pode levar 1–2 minutos num pedido grande.
@@ -36,7 +38,7 @@ export default async function Orcamento({ params, searchParams }: { params: Prom
   const supabase = await clienteServidor();
   const [{ data: pedido }, { data: cfgs }] = await Promise.all([
     supabase.from("pedidos").select("id, numero").eq("orcamento_id", id).maybeSingle(),
-    supabase.from("configuracoes").select("chave, valor").eq("chave", "resultado_liquido"),
+    supabase.from("configuracoes").select("chave, valor").in("chave", ["resultado_liquido", "meta_mensal"]),
   ]);
   if (!dados) notFound();
   const { orc, itens, vendedor, versoes } = dados;
@@ -52,23 +54,14 @@ export default async function Orcamento({ params, searchParams }: { params: Prom
 
   const margemTotal = custoTotal > 0 ? ((total - custoTotal) / custoTotal) * 100 : null;
   // Resultado líquido: impostos, frete (só CIF), despesas e DIFAL sobre a nota (Marco e Victor, 13/11/2026).
-  const cfgResultado = lerConfigResultado(cfgs?.[0]?.valor);
-  const difal = Number(itens[0]?.difal ?? 0);
-  const opcoesResultado = {
-    cif: /^\s*CIF/i.test(orc.frete ?? ""),
-    difal,
-    comissao: Number(orc.comissao),
-    contribuinte: orc.cliente_contribuinte,
-    uf: orc.entrega_uf,
-    fretePct: orc.frete_pct === null ? null : Number(orc.frete_pct),
-    despesasPct: orc.despesas_pct === null ? null : Number(orc.despesas_pct),
-    removidos: orc.impostos_removidos ?? [],
-  };
-  const resultado = calcularResultadoLiquido(
-    itens.map((i) => ({ descricao: i.descricao, quantidade: Number(i.quantidade), custoComIpi: Number(i.custo_com_ipi) + juntasItem(i), precoComIpi: Number(i.preco_com_ipi), aliquotaIpi: Number(i.aliquota_ipi) })),
-    opcoesResultado,
-    cfgResultado,
-  );
+  const cfgResultado = lerConfigResultado(cfgs?.find((c) => c.chave === "resultado_liquido")?.valor);
+  // Meta do mês (Victor, 09/12/2026): só Admin/Gerente veem quanto este orçamento põe ou tira da "gordura" do mês.
+  const meta = lerMeta(cfgs?.find((c) => c.chave === "meta_mensal")?.valor);
+  const opcoesResultado = opcoesDoOrcamento(orc, itens);
+  const resultado = resultadoDoOrcamento(orc, itens, cfgResultado);
+  const difal = Number(opcoesResultado.difal);
+  const veMeta = meta.ativa && (s.papel === "admin" || s.papel === "gerente") && itens.length > 0;
+  const sobraMeta = resultado.lucro - meta.lucro * resultado.nota;
   // Para a prévia do lucro no "Editar total".
   const itensPrevia = itens.map((i) => ({
     id: i.id,
@@ -123,6 +116,11 @@ export default async function Orcamento({ params, searchParams }: { params: Prom
           <p className={cx("num text-2xl font-bold tracking-tight", !itens.length ? "text-texto-suave" : resultado.situacao === "prejuizo" ? "text-perigo" : resultado.situacao === "abaixo" ? "text-alerta" : "text-ok")}>
             {itens.length ? `${(resultado.percentual * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%` : "—"}
           </p>
+          {veMeta ? (
+            <p className={cx("num text-xs font-semibold", sobraMeta >= 0 ? "text-ok" : "text-alerta")}>
+              {sobraMeta >= 0 ? `+${moeda(sobraMeta)} acima` : `${moeda(-sobraMeta)} abaixo`} da meta de {(meta.lucro * 100).toLocaleString("pt-BR")}%
+            </p>
+          ) : null}
           <Link href={`/orcamentos/${orc.id}?aba=resultado`} className="text-xs font-medium text-marca">
             Ver conta
           </Link>
