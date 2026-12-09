@@ -111,3 +111,18 @@ select n.id, s.ord, x.origem, x.marca, x.codigo, x.produto_id, x.descricao,
   ) x;
 
 commit;
+
+-- JÁ APLICADO em 09/12/2026 (Victor mandou o CNPJ): cliente cadastrado (id 3469) pelos dados públicos do CNPJ
+-- (matriz no Rio de Janeiro/RJ; IE ativa no CE usada no cadastro → contribuinte pela regra da IE) e ligado aos nº 10, 11
+-- e 12. Contribuinte → sem DIFAL; preços não mudaram (margem 60%).
+begin;
+insert into public.clientes (documento, razao_social, ie, endereco, bairro, cidade, uf, cep, criado_por)
+select '33412792000160', 'ALYA CONSTRUTORA S/A', '068360479', 'RUA SANTA LUZIA, 651, PAV 21', 'CENTRO', 'RIO DE JANEIRO', 'RJ', '20030041',
+       'e7c76f8e-9885-429a-bd17-a3761c36b594'
+where not exists (select 1 from public.clientes where documento = '33412792000160' and excluido_em is null);
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+update public.orcamentos o set cliente_id = c.id, cliente_nome = c.razao_social, cliente_documento = c.documento,
+       cliente_ie = c.ie, cliente_contribuinte = c.contribuinte_icms
+  from public.clientes c where c.documento = '33412792000160' and c.excluido_em is null and o.id in (542, 543, 544);
+commit;
