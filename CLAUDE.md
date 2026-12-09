@@ -84,7 +84,13 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   líquido ("Ver conta"); abas por `?aba=` — Itens (padrão), Cliente e condições, Resultado (custo, margem e quadro),
   Versões; item mostra só descrição, qtd × preço e total (detalhes e edição ao tocar); ações em massa em "⋯ Ações
   em todos os itens"; ações do orçamento no fim e Ver/Baixar PDF presos embaixo no celular.
-- **PADRÃO desde 02/12/2026 — preço = custo × margem do grupo** (Marco/Victor: "válvulas +60%, conexão +55%, tubos +50%,
+- **PADRÃO desde 09/12/2026 — lucro líquido de 20% em cada orçamento NOVO** (Victor: "arruma para igualar e ficar esses
+  20% de lucro líquido na proposta de cada orçamento"; escolheu "novos, a partir de agora"): orçamento novo nasce com
+  `margem_por_grupo = false` (`configuracoes.margem_padrao.ativa = false`; true volta à margem por grupo) e o preço sai da
+  conta com **`meta_lucro` = 20%** (custo + impostos + frete + despesas 10% + comissão + DIFAL + 20%); mudar frete/UF/
+  contribuinte recalcula e mantém os 20% (curva C45 JGS DN 200, CIF em MT: R$ 612 → R$ 894). Migração 81. Os abertos
+  até 09/12 (32, margem por grupo) e suas novas versões ficam como estavam.
+- **Antes (02/12 a 09/12/2026) — preço = custo × margem do grupo** (Marco/Victor: "válvulas +60%, conexão +55%, tubos +50%,
   defofo +60%", "deixe como padrão para todos"): `configuracoes.margem_padrao` {valvulas 1,60; conexoes 1,55; tubos 1,50;
   defofo 1,60}; grupo pela descrição (`fator_margem_item`: DeFoFo exceto Gibault / VÁL·VBW·RSGV·VENT·REGISTRO / TUBO·TOCO /
   resto = conexões). Orçamento novo nasce com `orcamentos.margem_por_grupo = true`: item novo entra com multiplicador =
