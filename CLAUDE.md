@@ -86,6 +86,11 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   líquido ("Ver conta"); abas por `?aba=` — Itens (padrão), Cliente e condições, Resultado (custo, margem e quadro),
   Versões; item mostra só descrição, qtd × preço e total (detalhes e edição ao tocar); ações em massa em "⋯ Ações
   em todos os itens"; ações do orçamento no fim e Ver/Baixar PDF presos embaixo no celular.
+- **PADRÃO desde 09/12/2026 (fim do dia) — lucro líquido de 10% pela conta** (Victor: "o valor líquido nosso tem que ser
+  10%, aí a gente trabalha em cima disso dando desconto ou removendo o frete se for FOB"): orçamento novo nasce com
+  `margem_por_grupo = false` (`margem_padrao.ativa = false`) e `meta_lucro` = 10%; FOB tira o frete e o preço baixa
+  (curva C90FF.10/16 100 em MT: CIF R$ 461 / FOB R$ 391). `supabase/dados/2026-12-09h`. A margem por grupo (abaixo) ficou
+  só nos orçamentos já feitos (ex.: Ganem nº 8 e 9).
 - **GUARDADO PARA 2027 (Victor, 09/12/2026, no mesmo dia: "deixa isso guardado para quando virar o ano; vamos usar do jeito
   que estávamos fazendo antes")**: orçamento novo voltou à **margem por grupo** (`margem_padrao.ativa = true`) e
   `meta_lucro` voltou a 10% (`supabase/dados/2026-12-09f`). O modelo abaixo fica em `configuracoes.modelo_2027`; ligar
