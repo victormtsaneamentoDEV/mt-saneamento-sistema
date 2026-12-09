@@ -16,3 +16,4 @@ export * from "./ajuste-total";
 export * from "./juntas";
 export * from "./contribuinte";
 export * from "./fonte-custo";
+export * from "./pn-angolini";
