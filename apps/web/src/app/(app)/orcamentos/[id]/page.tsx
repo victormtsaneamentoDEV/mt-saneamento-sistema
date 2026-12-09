@@ -36,9 +36,11 @@ export default async function Orcamento({ params, searchParams }: { params: Prom
   if (!veCusto(s.papel)) redirect("/");
   const dados = await carregarOrcamento(id);
   const supabase = await clienteServidor();
-  const [{ data: pedido }, { data: cfgs }] = await Promise.all([
+  const [{ data: pedido }, { data: cfgs }, { data: estoqueItens }] = await Promise.all([
     supabase.from("pedidos").select("id, numero").eq("orcamento_id", id).maybeSingle(),
     supabase.from("configuracoes").select("chave, valor").in("chave", ["resultado_liquido", "meta_mensal"]),
+    // Disponível no estoque ao lado de cada item (Victor, 09/12/2026).
+    supabase.rpc("estoque_itens_orcamento", { orc: id }),
   ]);
   if (!dados) notFound();
   const { orc, itens, vendedor, versoes } = dados;
@@ -165,6 +167,7 @@ export default async function Orcamento({ params, searchParams }: { params: Prom
       {editavel ? <AdicionarItem orcamentoId={orc.id} modalidade={orc.modalidade_custo} /> : null}
       <ListaItens
         itens={itens}
+        estoque={Object.fromEntries((estoqueItens ?? []).map((e) => [e.item_id, Number(e.disponivel)]))}
         editavel={editavel}
         orcamentoId={orc.id}
         multiplicador={Number(orc.multiplicador)}

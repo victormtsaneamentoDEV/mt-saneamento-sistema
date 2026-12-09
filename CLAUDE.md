@@ -116,6 +116,10 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   fator × (1 − encargos) e **mudar frete/despesas/UF/contribuinte não muda o preço, só o lucro** (Resultado líquido). Em 02/12/2026
   o Victor mandou passar **todos os abertos** (rascunho/enviado) para a margem por grupo; aprovados/perdidos ficaram como estavam. Editar total/valor/multiplicador continuam. Migração 77. O HRC (nº 6)
   já está assim.
+- **Estoque disponível ao lado de cada item** (Victor, 09/12/2026): na lista de itens, "Estoque: N disponível" (verde se
+  cobre a quantidade, amarelo "faltam X", vermelho "sem saldo"; "não encontrado" se o item não está ligado a produto).
+  Disponível = saldo − reservado, todas as marcas. Liga por produto_id → código SAP → par pintada/SP da PAM
+  (`estoque_itens_orcamento`, migração 83).
 - Card "Margem" do topo = quanto o preço está acima do custo (não é lucro). Lucro real = quadro "Resultado líquido".
 - **Item avulso sem valor** (Victor, 09/12/2026: "libera para colocar itens avulsos sem o valor"): no "Item avulso" o custo
   pode ficar em branco (entra com custo 0 e selo "SEM VALOR"); ao abrir o item, campo "Custo c/ IPI" (só avulso) — salvar
