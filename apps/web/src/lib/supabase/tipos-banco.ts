@@ -2588,7 +2588,7 @@ export type Database = {
         Returns: number
       }
       mudar_desconto_item: {
-        Args: { desconto: number; item: number }
+        Args: { desconto: number | null; item: number }
         Returns: number
       }
       mudar_etapa_pedido: {
