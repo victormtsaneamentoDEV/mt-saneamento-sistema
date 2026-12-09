@@ -54,6 +54,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   "não informado" = sem DIFAL (a tela avisa quando é fora de MT). O campo contribuinte não sai no PDF.
 - **"Baixar PDF" PERGUNTA se vai mandar ao cliente** (Victor, 02/12/2026; antes, desde 30/11, marcava Enviado sozinho):
   em rascunho, "Sim, marcar como enviado" passa para Enviado; "Não, só baixei" não muda nada. "Ver PDF" não muda nada.
+- **Consumo ou revenda** (Victor, 09/12/2026): campo em Cliente e condições → Condições ("Consumo ou revenda (sai no PDF)"),
+  grava `orcamentos.finalidade` (padrão CONSUMO) e sai no PDF em "CONSUMO/REVENDA:".
 - **Nº da proposta**: campo no cabeçalho ("Nº da proposta (sai no PDF)"); vazio → número do sistema. A revisão
   (v2, "-R1") **não aparece** na proposta nem ao lado do número (Victor, 17/11/2026); o histórico fica na tela.
 - **Editar o total** (Victor, 25/11/2026): no card "Total" do topo, "Editar total" → digita o total desejado; todos os

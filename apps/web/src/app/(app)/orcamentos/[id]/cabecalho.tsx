@@ -170,6 +170,14 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
             </label>
             {c("validade_dias", "Validade (dias)", { inputMode: "numeric", defaultValue: String(orc.validade_dias) })}
           </div>
+          {/* Consumo ou revenda (Victor, 09/12/2026): sai no PDF no campo "CONSUMO/REVENDA". */}
+          <label className="block">
+            <span className="mb-1 block text-sm font-medium">Consumo ou revenda (sai no PDF)</span>
+            <select name="finalidade" defaultValue={orc.finalidade === "REVENDA" ? "REVENDA" : "CONSUMO"} className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-2">
+              <option value="CONSUMO">Consumo</option>
+              <option value="REVENDA">Revenda</option>
+            </select>
+          </label>
           {c("numero_proposta", "Nº da proposta (sai no PDF)", { placeholder: `vazio = ${formatarNumeroProposta(orc.numero)}` })}
           {c("prazo_entrega", "Prazo de entrega")}
           <div>
