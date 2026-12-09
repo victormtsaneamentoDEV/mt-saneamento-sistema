@@ -147,7 +147,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   estoque que é SP entra com o custo da pintada (aviso na tela). A busca de tabela já esconde SP/XP (`CODIGO_XP_SP`).
   Luva de correr JM DN 300 = **LCRJM 300 311** (R$ 1.493,90), não o corpo CLCRJM_SP. Sem versão pintada (flange avulso,
   contra-flange…): fica a SP.
-- **Sem IPI** (compra e venda): válvulas, ventosas, registros, **tampões**, **PVC DeFoFo** (`resultado_liquido.sem_ipi`).
+- **Sem IPI** (compra e venda): válvulas, ventosas, registros, **tampões**, **PVC DeFoFo** (`resultado_liquido.sem_ipi`),
+  **arruelas** (Victor, 09/12/2026: o gatilho grava `aliquota_ipi = 0` no item mesmo com 5,2% na tabela PAM; migração 84).
   Custos do Victor: **ventosa simples função DN 50 = R$ 260**; **válvula de retenção de pé com crivo DN 150 = R$ 1.600**.
   **Não temos tampão PAMREX**: usar "TAMPÃO ART DN 800 CL D400" (venda R$ 3.200).
   **Tampão DN 900 CL D400** = TAMPAO-900 (cadastrado 07/12/2026): **custo R$ 1.300, venda R$ 3.600** (Victor, 07/12/2026). Adaptador PEAD p/ FoFo = ULTRA PEAD (PAM).
