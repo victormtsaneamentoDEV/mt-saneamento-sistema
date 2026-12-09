@@ -15,6 +15,7 @@ import { Cabecalho } from "./cabecalho";
 import { ListaItens } from "./itens";
 import { QuadroResultado } from "./resultado";
 import { TotalEditavel } from "./ajustar-total";
+import { MargemEditavel } from "./margem-editavel";
 import { lerMeta } from "@/lib/meta";
 import { opcoesDoOrcamento, resultadoDoOrcamento } from "@/lib/resultado-orcamento";
 
@@ -152,10 +153,13 @@ export default async function Orcamento({ params, searchParams }: { params: Prom
               <p className="text-[13px] text-texto-suave">Custo</p>
               <p className="num text-xl font-bold">{moeda(Math.round(custoTotal * 100) / 100)}</p>
             </div>
-            <div>
-              <p className="text-[13px] text-texto-suave">Margem sobre o custo</p>
-              <p className="num text-xl font-bold">{margemTotal === null ? "—" : `${margemTotal.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`}</p>
-            </div>
+            <MargemEditavel
+              orcamentoId={orc.id}
+              margemTotal={margemTotal}
+              margemCusto={orc.margem_por_grupo && orc.margem_custo !== null ? Number(orc.margem_custo) : null}
+              editavel={editavel && orc.encargos_no_preco}
+              editado={itens.some((i) => i.multiplicador_antes_ajuste !== null)}
+            />
           </Cartao>
           {itens.length ? <QuadroResultado r={resultado} difal={difal} uf={orc.entrega_uf} meta={cfgResultado.meta_lucro} encargosNoPreco={orc.encargos_no_preco} contribuinte={orc.cliente_contribuinte} /> : null}
         </div>
@@ -190,7 +194,7 @@ export default async function Orcamento({ params, searchParams }: { params: Prom
         </>
       ) : null}
 
-      {aba === "cliente" ? <Cabecalho orc={orc} editavel={editavel} /> : null}
+      {aba === "cliente" ? <Cabecalho key={`${orc.margem_por_grupo}-${orc.margem_custo}`} orc={orc} editavel={editavel} /> : null}
 
       {aba === "versoes" ? (
         <>

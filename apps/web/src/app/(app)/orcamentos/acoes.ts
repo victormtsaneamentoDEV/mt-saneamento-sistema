@@ -1547,3 +1547,39 @@ export async function importarItensPlanilha(
   revalidatePath(`/orcamentos/${orc.id}`);
   return { adicionados: novos.length, daTabela, rejeitadas };
 }
+
+/**
+ * Muda a margem sobre o custo do orçamento todo (Victor, 09/12/2026: "coloca aqui do lado para alterar a % da margem",
+ * no card do Resultado). Preço de cada item = custo × (1 + %); vazio = volta à conta com lucro de 10%.
+ * O banco recalcula os itens (e desfaz valores editados à mão).
+ */
+export async function mudarMargem(orcamentoId: number, texto: string): Promise<{ erro?: string; ok?: string }> {
+  try {
+    await exigirVendas();
+  } catch (e) {
+    return { erro: (e as Error).message };
+  }
+  const t = texto.replace("%", "").replace(",", ".").trim();
+  let dados: { margem_por_grupo: boolean; margem_custo: number | null };
+  if (t === "") dados = { margem_por_grupo: false, margem_custo: null };
+  else {
+    const m = Number(t);
+    if (!Number.isFinite(m) || m < 0 || m > 500) return { erro: "Informe a margem de 0 a 500% (ex.: 60)." };
+    dados = { margem_por_grupo: true, margem_custo: Math.round((1 + m / 100) * 10000) / 10000 };
+  }
+  const supabase = await clienteServidor();
+  const { data: orc, error } = await supabase
+    .from("orcamentos")
+    .update(dados)
+    .eq("id", orcamentoId)
+    .eq("atual", true)
+    .in("status", ["RASCUNHO", "ENVIADO"])
+    .select("id")
+    .maybeSingle();
+  if (error || !orc) return { erro: "Não deu para mudar a margem. Confira se você está na versão atual e se o orçamento ainda pode ser alterado." };
+  revalidatePath(`/orcamentos/${orcamentoId}`);
+  const { data: depois } = await supabase.from("orcamento_itens").select("quantidade, preco_com_ipi").eq("orcamento_id", orcamentoId);
+  const total = (depois ?? []).reduce((a, i) => a + Number(i.quantidade) * Number(i.preco_com_ipi), 0);
+  const novo = total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  return { ok: t === "" ? `Preço voltou à conta com lucro de 10%: total ${novo}.` : `Margem de ${t.replace(".", ",")}% aplicada: total ${novo}.` };
+}
