@@ -181,3 +181,7 @@ update orcamento_itens i set ordem = n.rn
   from (select id, row_number() over (order by ordem) rn from orcamento_itens where orcamento_id = 533) n
  where i.id = n.id and i.ordem <> n.rn;
 commit;
+
+-- JÁ APLICADO em 09/12/2026 (Victor: "por que está puxando para esgoto? É água"): itens do nº 8 e nº 9 → ÁGUA
+-- (tinham entrado como ESGOTO pelo "ESG" da planilha do cliente). Preços não mudam.
+update orcamento_itens set aplicacao = 'ÁGUA' where orcamento_id in (532, 533) and aplicacao <> 'ÁGUA';
