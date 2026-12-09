@@ -153,7 +153,7 @@ export function AdicionarItem({ orcamentoId, modalidade }: { orcamentoId: number
                 <option>MM</option>
               </select>
             </label>
-            <Campo rotulo="Custo c/ IPI" name="av_custo" inputMode="decimal" value={av.custo} onChange={(e) => setAv({ ...av, custo: e.target.value })} placeholder="0,00" />
+            <Campo rotulo="Custo c/ IPI" name="av_custo" inputMode="decimal" value={av.custo} onChange={(e) => setAv({ ...av, custo: e.target.value })} placeholder="em branco = depois" />
             <Campo rotulo="IPI %" name="av_ipi" inputMode="decimal" value={av.ipi} onChange={(e) => setAv({ ...av, ipi: e.target.value })} />
           </div>
         </div>

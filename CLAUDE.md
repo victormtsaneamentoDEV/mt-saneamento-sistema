@@ -100,6 +100,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   o Victor mandou passar **todos os abertos** (rascunho/enviado) para a margem por grupo; aprovados/perdidos ficaram como estavam. Editar total/valor/multiplicador continuam. Migração 77. O HRC (nº 6)
   já está assim.
 - Card "Margem" do topo = quanto o preço está acima do custo (não é lucro). Lucro real = quadro "Resultado líquido".
+- **Item avulso sem valor** (Victor, 09/12/2026: "libera para colocar itens avulsos sem o valor"): no "Item avulso" o custo
+  pode ficar em branco (entra com custo 0 e selo "SEM VALOR"); ao abrir o item, campo "Custo c/ IPI" (só avulso) — salvar
+  recalcula o preço. "Aplicar valor" pede o custo antes.
 - Item novo: **entrega padrão 15 dias** (vendedor muda). Material automático: anel/arruela/borracha **BOR**,
   parafuso **AÇO**, toco **FF**.
 - **Toco/tubo com medida fica por quantidade (UN)**, nunca convertido para metro; o comprimento vai na descrição
@@ -111,7 +114,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   02/12/2026.
 - **Conexões: custo da tabela PAM atual até DN 300; acima de DN 300, Angolini** (Victor, 02/12/2026 para curva, tê e
   redução; 07/12/2026: "conexões acima de 300 é Angolini" — curva, tê, redução, cruzeta, junção, luva, extremidade, cap,
-  carretel, adaptador, placa; flange avulso, colar, válvula e tubo não entram). `marcaDoCusto`/`ehConexao`
+  carretel, adaptador, placa; flange avulso, colar, válvula e tubo não entram). **Exceções (Victor, 09/12/2026): carretel, placa e adaptador
+  sempre Angolini (qualquer DN); Ultraquick/Ultralink (e Ultra PEAD) sempre PAM.** `marcaDoCusto`/`ehConexao`
   (packages/regras/fonte-custo.ts); o "Adicionar item" só mostra a tabela certa e o item do estoque acima de DN 300 fica
   com o custo Angolini do cadastro (não troca pela pintada da PAM). Em 07/12/2026 62 produtos do cadastro passaram ao
   custo Angolini sem IPI e as 11 curvas > DN 300 com saldo PAM foram para a marca ANGOLINI (`supabase/dados/2026-12-07b`).
