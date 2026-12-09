@@ -31,6 +31,9 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
   const [fretePct, setFretePct] = useState(pctTexto(orc.frete_pct));
   const [despesasPct, setDespesasPct] = useState(pctTexto(orc.despesas_pct));
   const [encargos, setEncargos] = useState(orc.encargos_no_preco);
+  // Margem sobre o custo (Victor, 09/12/2026): preço = custo × (1 + margem); vazio = pela conta (lucro de 10%).
+  const margemInicial = !orc.margem_por_grupo ? "" : orc.margem_custo === null ? "grupo" : pctTexto(Number(orc.margem_custo) - 1);
+  const [margem, setMargem] = useState(margemInicial === "grupo" ? "" : margemInicial);
   const [modalidade, setModalidade] = useState(orc.modalidade_custo);
   const doc = orc.cliente_documento ?? "";
   const c = (nome: keyof Orcamento, rotulo: string, extra: Partial<React.ComponentProps<"input">> = {}) => (
@@ -103,6 +106,21 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
               <option value="4">4%</option>
               <option value="5">5%</option>
             </select>
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-sm font-medium">Margem sobre o custo (%)</span>
+            <input type="hidden" name="margem_inicial" value={margemInicial} />
+            <input
+              name="margem_custo"
+              inputMode="decimal"
+              value={margem}
+              onChange={(e) => setMargem(e.target.value)}
+              placeholder={margemInicial === "grupo" ? "por grupo (válvulas 60, conexões 55, tubos 50)" : "vazio = pela conta (lucro 10%)"}
+              className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-3"
+            />
+            <span className="mt-1 block text-xs text-texto-suave">
+              Preço = custo + essa %. Padrão 60. Mudar recalcula todos os itens (desfaz valores editados à mão).
+            </span>
           </label>
           {/* Frete e despesas só deste orçamento (Victor, 25/11/2026): vazio = padrão (10%); 0 = remove. */}
           <div className="grid grid-cols-2 gap-3">

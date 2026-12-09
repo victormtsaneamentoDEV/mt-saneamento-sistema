@@ -203,6 +203,22 @@ export async function salvarCabecalho(
   const comissao = Number(so(form.get("comissao")));
   // Comissão de 0% a 5% (Victor, 09/12/2026; antes até 3%).
   if ([0, 1, 2, 3, 4, 5].includes(comissao)) dados.comissao = comissao / 100;
+  // Margem sobre o custo (Victor, 09/12/2026: "coloca a margem para ser alterada, mas deixe no padrão 60%").
+  // Número = preço = custo × (1 + %); vazio = pela conta (lucro 10%). Sem mexer no campo, nada muda.
+  const margemTexto = so(form.get("margem_custo")).replace("%", "").replace(",", ".").trim();
+  const margemInicial = so(form.get("margem_inicial")).replace(",", ".");
+  if (margemTexto !== (margemInicial === "grupo" ? "" : margemInicial)) {
+    if (margemTexto === "") {
+      dados.margem_por_grupo = false;
+      dados.margem_custo = null;
+    } else {
+      const m = Number(margemTexto);
+      if (!Number.isFinite(m) || m < 0 || m > 500)
+        return { erro: "Margem: informe a % de 0 a 500 (ex.: 60), ou deixe vazio para a conta com lucro de 10%." };
+      dados.margem_por_grupo = true;
+      dados.margem_custo = Math.round((1 + m / 100) * 10000) / 10000;
+    }
+  }
   // Frete e despesas só deste orçamento: vazio = padrão da configuração; 0 = remove (Victor, 25/11/2026).
   for (const campo of ["frete_pct", "despesas_pct"] as const) {
     const t = so(form.get(campo)).replace("%", "").replace(",", ".").trim();
