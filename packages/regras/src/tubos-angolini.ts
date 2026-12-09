@@ -2,7 +2,8 @@
  * Tubos com flanges da ANGOLINI acima de DN 700 (Victor, 12/11/2026): calculados por metro, pela aba
  * "TUBOS - ANGOLINI Esgoto" da planilha comercial (linhas DN / PF / FF):
  *
- *   custo = R$ por metro × L (m) + flanges + usinagem × 1,3          (Angolini é sem IPI)
+ *   preço = R$ por metro × L (m) + flanges + usinagem × 1,3          (coluna E "PREÇO")
+ *   custo = preço × 1,0325   (coluna I "PREÇO (R$) C/IPI": IPI 3,25% — Victor, 10/12/2026; antes era a coluna E, sem IPI)
  *   venda = custo × 1,6   (padrão desde 13/11/2026, pedido do Victor; a coluna M da planilha usa × 1,2)
  *
  * DN 700 é PAM (fabricação nossa). A planilha não tem custo de aba de vedação: tubo com aba acima de DN 700
@@ -11,6 +12,8 @@
 export const DNS_ANGOLINI = [800, 900, 1000, 1200] as const;
 export const MULTIPLICADOR_TUBO_ANGOLINI = 1.6;
 export const FATOR_USINAGEM_ANGOLINI = 1.3;
+/** IPI do tubo Angolini (coluna I da planilha = coluna E × 1,0325). */
+export const IPI_TUBO_ANGOLINI = 0.0325;
 
 export interface CustoAngoliniDn {
   /** R$ por metro do tubo (coluna B da linha do DN). */
@@ -33,7 +36,7 @@ export const TUBOS_ANGOLINI_PADRAO: Record<number, CustoAngoliniDn> = {
 
 export type ExtremidadesAngolini = "FLANGE_FLANGE" | "FLANGE_PONTA";
 
-/** Custo (sem IPI) do tubo Angolini, arredondado a 4 casas. */
+/** Preço sem IPI do tubo Angolini (coluna E da planilha), arredondado a 4 casas. */
 export function custoTuboAngolini(
   extremidades: ExtremidadesAngolini,
   comprimentoMm: number,
@@ -42,6 +45,15 @@ export function custoTuboAngolini(
   const ff = extremidades === "FLANGE_FLANGE";
   const custo = (t.metro * comprimentoMm) / 1000 + (ff ? t.ffFlanges : t.pfFlanges) + (ff ? t.ffUsinagem : t.pfUsinagem) * FATOR_USINAGEM_ANGOLINI;
   return Math.round((custo + 1e-12) * 1e4) / 1e4;
+}
+
+/** Custo com IPI do tubo Angolini (coluna I = coluna E × 1,0325), arredondado a 4 casas. Vale no orçamento. */
+export function custoTuboAngoliniComIpi(
+  extremidades: ExtremidadesAngolini,
+  comprimentoMm: number,
+  t: CustoAngoliniDn,
+): number {
+  return Math.round(custoTuboAngolini(extremidades, comprimentoMm, t) * (1 + IPI_TUBO_ANGOLINI) * 1e4) / 1e4;
 }
 
 /** "TUBO FD K9 FF PN10 DN 900 L=1,20 M" / "TUBO FD K9 FLANGE E PONTA PN10 DN 900 L=1,00 M". */

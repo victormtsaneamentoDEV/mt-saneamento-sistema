@@ -176,3 +176,15 @@ select n.id, s.ord, x.origem, x.marca, x.codigo, x.produto_id,
   ) x;
 
 commit;
+
+-- JÁ APLICADO em 10/12/2026 (Victor: tubo Angolini acima de DN 700 = coluna I "PREÇO (R$) C/IPI" da planilha, não mais a
+-- coluna E; "altere apenas nessa última proposta da Brasil Infra"): os 7 tubos Angolini por metro do nº 13 (itens 34, 35,
+-- 38, 39, 40, 49 e 51) passaram a custo × 1,0325 com IPI 3,25%, na margem atual do orçamento (75%, mudada pelo Victor em
+-- 09/12 às 20:22). Total: R$ 10.069.004 → R$ 10.088.184.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+select set_config('mt.aplicar_margem','1',true);
+update public.orcamento_itens set custo_com_ipi = round(custo_com_ipi * 1.0325, 4), aliquota_ipi = 0.0325
+ where orcamento_id = 546 and origem = 'AVULSO' and marca = 'ANGOLINI' and descricao ~ '^TUBO' and aliquota_ipi = 0;
+commit;
