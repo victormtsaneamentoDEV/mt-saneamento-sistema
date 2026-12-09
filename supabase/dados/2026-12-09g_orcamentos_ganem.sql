@@ -172,3 +172,12 @@ update orcamento_itens i set ordem = n.rn
   from (select id, row_number() over (order by ordem) rn from orcamento_itens where orcamento_id = 532) n
  where i.id = n.id and i.ordem <> n.rn;
 commit;
+
+-- JÁ APLICADO em 09/12/2026 (Victor: "tira as válvulas borboletas e as ventosas também"): nº 9 (id 533) sem as
+-- borboletas DN 600/700 e as ventosas DN 100 (água e esgoto). Ficaram as gavetas e a retenção: 17 itens, R$ 354.397.
+begin;
+delete from orcamento_itens where orcamento_id = 533 and descricao ~ '^(VÁLV-BORB|VENT )';
+update orcamento_itens i set ordem = n.rn
+  from (select id, row_number() over (order by ordem) rn from orcamento_itens where orcamento_id = 533) n
+ where i.id = n.id and i.ordem <> n.rn;
+commit;
