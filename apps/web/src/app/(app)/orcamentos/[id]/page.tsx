@@ -61,7 +61,9 @@ export default async function Orcamento({ params, searchParams }: { params: Prom
   const resultado = resultadoDoOrcamento(orc, itens, cfgResultado);
   const difal = Number(opcoesResultado.difal);
   const veMeta = meta.ativa && (s.papel === "admin" || s.papel === "gerente") && itens.length > 0;
-  const sobraMeta = resultado.lucro - meta.lucro * resultado.nota;
+  // Meta de lucro do orçamento: 20% só a partir do início da meta (2027-01); antes, a do preço (10%) — Victor, 09/12/2026.
+  const metaLucro = new Date().toISOString().slice(0, 7) >= meta.inicio ? meta.lucro : cfgResultado.meta_lucro;
+  const sobraMeta = resultado.lucro - metaLucro * resultado.nota;
   // Para a prévia do lucro no "Editar total".
   const itensPrevia = itens.map((i) => ({
     id: i.id,
@@ -118,7 +120,7 @@ export default async function Orcamento({ params, searchParams }: { params: Prom
           </p>
           {veMeta ? (
             <p className={cx("num text-xs font-semibold", sobraMeta >= 0 ? "text-ok" : "text-alerta")}>
-              {sobraMeta >= 0 ? `+${moeda(sobraMeta)} acima` : `${moeda(-sobraMeta)} abaixo`} da meta de {(meta.lucro * 100).toLocaleString("pt-BR")}%
+              {sobraMeta >= 0 ? `+${moeda(sobraMeta)} acima` : `${moeda(-sobraMeta)} abaixo`} da meta de {(metaLucro * 100).toLocaleString("pt-BR")}%
             </p>
           ) : null}
           <Link href={`/orcamentos/${orc.id}?aba=resultado`} className="text-xs font-medium text-marca">

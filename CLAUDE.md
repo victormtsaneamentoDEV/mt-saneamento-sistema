@@ -30,7 +30,7 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **Conta pela lei (Victor, 25/11/2026): a MT é INDÚSTRIA (CNAE 25.99) no LUCRO PRESUMIDO** e credita o IPI das
   compras. Por item, P = valor sem IPI: nota = P × (1 + IPI venda) (**IPI por fora**); custo = custo com IPI ÷ (1 + IPI
   compra) (crédito); **ICMS** = t × P × (1 + IPI) para consumidor final / t × P para contribuinte; **PIS 0,65% + COFINS
-  3% sobre (P − ICMS)** (cumulativo); frete, despesas, comissão (padrão 2%), **lucro 10%** e DIFAL = % da nota.
+  3% sobre (P − ICMS)** (cumulativo); frete, despesas, comissão (padrão 2%; **escolha de 0% a 5%** — Victor, 09/12/2026, antes até 3%), **lucro 10%** e DIFAL = % da nota.
   P = custo sem IPI ÷ [1 − t·k − 3,65%·(1 − t·k) − (frete+despesas+comissão+lucro+DIFAL)·(1 + IPI)]. Crédito de ICMS
   das compras não entra (conservador). `encargos` guarda o equivalente (10 casas). Migração 63. Multiplicador 1.
 - **IRPJ + CSLL no preço** (Victor, 27/11/2026, pelos DARFs: PIS/COFINS cumulativo e crédito de IPI confirmados;
@@ -89,7 +89,7 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **GUARDADO PARA 2027 (Victor, 09/12/2026, no mesmo dia: "deixa isso guardado para quando virar o ano; vamos usar do jeito
   que estávamos fazendo antes")**: orçamento novo voltou à **margem por grupo** (`margem_padrao.ativa = true`) e
   `meta_lucro` voltou a 10% (`supabase/dados/2026-12-09f`). O modelo abaixo fica em `configuracoes.modelo_2027`; ligar
-  na virada do ano (com os impostos da reforma). Despesas seguem 10%. Os 5 rascunhos de 09/12 (nº 19 a 23) nasceram no
+  na virada do ano (com os impostos da reforma). Despesas seguem 10%. **Os 20% valem só quando entrar a nova regra de impostos (2027)**: até lá a linha "acima/abaixo da meta" do orçamento compara com 10% (`meta_lucro`); a partir de `meta_mensal.inicio`, com 20%. Os 5 rascunhos de 09/12 (nº 19 a 23) nasceram no
   modelo de 20%.
 - **(Guardado) Lucro líquido de 20% em cada orçamento NOVO** (de 09/12/2026, desligado no mesmo dia) (Victor: "arruma para igualar e ficar esses
   20% de lucro líquido na proposta de cada orçamento"; escolheu "novos, a partir de agora"): orçamento novo nasce com

@@ -201,7 +201,8 @@ export async function salvarCabecalho(
     contribuinte === "sim" ? true : contribuinte === "nao" ? false : nomeForm || ieForm ? contribuintePelaIe(ieForm, nomeForm) : null;
   dados.encargos_no_preco = form.get("encargos_no_preco") === "on";
   const comissao = Number(so(form.get("comissao")));
-  if ([0, 1, 2, 3].includes(comissao)) dados.comissao = comissao / 100;
+  // Comissão de 0% a 5% (Victor, 09/12/2026; antes até 3%).
+  if ([0, 1, 2, 3, 4, 5].includes(comissao)) dados.comissao = comissao / 100;
   // Frete e despesas só deste orçamento: vazio = padrão da configuração; 0 = remove (Victor, 25/11/2026).
   for (const campo of ["frete_pct", "despesas_pct"] as const) {
     const t = so(form.get(campo)).replace("%", "").replace(",", ".").trim();
