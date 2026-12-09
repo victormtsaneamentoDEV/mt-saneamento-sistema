@@ -2,8 +2,9 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { BarrasHorizontais } from "@/components/graficos";
 import { Cartao, Painel, cx } from "@/components/ui";
-import { carregarInicio, type BarrasInicio, type Grafico, type MesInicio, type Numero, type Tom } from "@/lib/inicio";
-import { inteiro } from "@/lib/formato";
+import { carregarInicio, moedaCurta, type BarrasInicio, type Grafico, type MesInicio, type Numero, type Tom } from "@/lib/inicio";
+import { inteiro, moeda } from "@/lib/formato";
+import type { MetaDoMes } from "@/lib/meta";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { SuaVezLista } from "./sua-vez-lista";
 
@@ -20,6 +21,8 @@ function saudacao(): string {
   const h = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Cuiaba", hour: "numeric", hour12: false }).format(new Date()));
   return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
 }
+
+const plural = (n: number, um: string, varios: string) => `${inteiro(n)} ${n === 1 ? um : varios}`;
 
 const hoje = () =>
   new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Cuiaba", weekday: "long", day: "numeric", month: "long" })
@@ -142,6 +145,60 @@ function GraficoDias({ g }: { g: Grafico }) {
   );
 }
 
+const pctBr = (f: number) => `${(f * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+
+/**
+ * Meta do mês (Victor, 09/12/2026; só Admin/Gerente): faturado na aprovação × meta, lucro líquido × meta de % e a
+ * "gordura" (lucro acima da meta) que dá para ceder num cliente difícil sem o mês cair abaixo.
+ */
+function PainelMeta({ m, nomeMes }: { m: MetaDoMes; nomeMes: string }) {
+  const parte = m.meta.faturamento > 0 ? Math.min(m.faturado / m.meta.faturamento, 1) : 0;
+  const metaPct = pctBr(m.meta.lucro);
+  const corLucro = m.faturado === 0 ? "text-texto-suave" : m.lucro < 0 ? "text-perigo" : m.percentual < m.meta.lucro - 1e-9 ? "text-alerta" : "text-ok";
+  const inicio = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${m.meta.inicio}-15T12:00:00Z`));
+  return (
+    <Painel titulo="Meta do mês" extra={m.valendo ? nomeMes : `prévia · vale a partir de ${inicio}`}>
+      <div className="grid gap-4 p-4 md:grid-cols-3 md:p-[18px]">
+        <div className="grid content-start gap-1.5">
+          <span className="text-[13px] text-texto-suave">Faturado (aprovados no mês)</span>
+          <span className="num text-2xl font-bold tracking-tight">{moedaCurta(m.faturado)}</span>
+          <div className="h-2 overflow-hidden rounded-full bg-superficie-2" role="progressbar" aria-valuenow={Math.round(parte * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Faturado da meta">
+            <div className={cx("h-full rounded-full", parte >= 1 ? "bg-ok" : "bg-epoxi")} style={{ width: `${parte * 100}%` }} />
+          </div>
+          <span className="text-[13px] text-texto-suave">
+            {pctBr(parte)} de {moedaCurta(m.meta.faturamento)} · {plural(m.pedidos, "pedido", "pedidos")}
+          </span>
+          {m.faltaFaturar > 0 && m.diasUteis > 0 ? (
+            <span className="text-[13px] text-texto-suave">
+              Faltam {moedaCurta(m.faltaFaturar)}: ≈ {moedaCurta(m.faltaFaturar / m.diasUteis)} por dia útil ({m.diasUteis})
+            </span>
+          ) : null}
+        </div>
+        <div className="grid content-start gap-1.5">
+          <span className="text-[13px] text-texto-suave">Lucro líquido (meta {metaPct})</span>
+          <span className={cx("num text-2xl font-bold tracking-tight", corLucro)}>{m.faturado > 0 ? pctBr(m.percentual) : "—"}</span>
+          <span className="num text-[13px] text-texto-suave">
+            {moeda(m.lucro)} · meta no mês {moedaCurta(m.meta.faturamento * m.meta.lucro)}
+          </span>
+          <span className="text-[13px] text-texto-suave">Depois de impostos, frete, despesas e comissão.</span>
+        </div>
+        <div className={cx("grid content-start gap-1.5 rounded-lg px-3 py-3", m.gordura >= 0 ? "bg-ok-fundo" : "bg-alerta-fundo")}>
+          <span className="text-[13px] font-semibold">{m.gordura >= 0 ? "Gordura para negociar" : "Abaixo da meta"}</span>
+          <span className={cx("num text-2xl font-bold tracking-tight", m.gordura >= 0 ? "text-ok" : "text-alerta")}>{moeda(Math.abs(m.gordura))}</span>
+          <span className="text-[13px]">
+            {m.gordura >= 0
+              ? `De lucro acima de ${metaPct}: dá para ceder até isso num cliente difícil e o mês fecha na meta.`
+              : `Falta esse lucro para o mês voltar a ${metaPct}: as próximas vendas precisam de margem maior.`}
+          </span>
+        </div>
+      </div>
+      {m.semConta ? (
+        <p className="px-4 pb-3 text-xs text-texto-suave md:px-[18px]">{plural(m.semConta, "pedido entrou", "pedidos entraram")} só no faturado (orçamento sem itens para a conta).</p>
+      ) : null}
+    </Painel>
+  );
+}
+
 export default async function Inicio({ searchParams }: { searchParams: Promise<{ mes?: string }> }) {
   const sp = await searchParams;
   const s = await exigirSessaoAtiva();
@@ -180,6 +237,8 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
             ))}
           </section>
         ) : null}
+
+        {d.meta ? <PainelMeta m={d.meta} nomeMes={d.mes.nome} /> : null}
 
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <div className="grid min-w-0 gap-6">

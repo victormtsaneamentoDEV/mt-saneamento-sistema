@@ -52,3 +52,24 @@ export async function salvarImpostos(_: unknown, fd: FormData): Promise<{ erro?:
   revalidatePath("/mais/impostos");
   return { ok: "Salvo. Os orçamentos usam os novos valores quando forem salvos de novo." };
 }
+
+/** Meta do mês (Victor, 09/12/2026): faturamento, lucro líquido e o mês em que passa a valer (só admin). */
+export async function salvarMeta(_: unknown, fd: FormData): Promise<{ erro?: string; ok?: string }> {
+  const s = await exigirSessaoAtiva();
+  if (s.papel !== "admin") return { erro: "Só o administrador muda a meta." };
+  const faturamento = lerQuantidade(String(fd.get("faturamento") ?? "").replace(/R\$|\s|\./g, ""));
+  const lucro = pct(fd.get("lucro"));
+  const inicio = String(fd.get("inicio") ?? "");
+  if (faturamento === null || faturamento <= 0) return { erro: "Faturamento inválido. Ex.: 2000000" };
+  if (lucro === null) return { erro: "Lucro inválido. Ex.: 20" };
+  if (!/^\d{4}-\d{2}$/.test(inicio)) return { erro: "Escolha o mês em que a meta começa." };
+  const { error } = await (await clienteServidor()).from("configuracoes").upsert({
+    chave: "meta_mensal",
+    valor: { ativa: fd.get("ativa") === "on", faturamento, lucro, inicio } as never,
+    descricao: "Meta do mês: faturamento (aprovação), lucro líquido sobre a nota e mês de início",
+  });
+  if (error) return { erro: "Não foi possível salvar." };
+  revalidatePath("/mais/impostos");
+  revalidatePath("/");
+  return { ok: "Meta salva." };
+}

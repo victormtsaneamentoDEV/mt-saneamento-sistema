@@ -151,6 +151,15 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   Embaixo de "O que precisa de você hoje": gráfico de barras do setor (Victor, 30/11/2026: "o que achar melhor") —
   gerente: valor em estoque por categoria; vendas: meus orçamentos por situação; estoque: abaixo do mínimo por
   categoria; demais: pedidos por etapa (`barrasDaVisao` em lib/inicio.ts).
+- **Meta do mês** (Victor, 09/12/2026: chefe quer **R$ 2 milhões/mês com lucro líquido de 20%** já abatendo impostos,
+  frete, despesas e comissão; "é para o ano que vem"): `configuracoes.meta_mensal` {ativa, faturamento, lucro, inicio
+  "2027-01"}, editável em Mais → Impostos e custos (só Admin). **Só Admin e Gerente veem.** Faturamento conta na
+  **aprovação** (pedidos criados no mês, menos cancelados); lucro = quadro "Resultado líquido" de cada orçamento aprovado
+  (`lib/meta.ts`, conta comum em `lib/resultado-orcamento.ts`). Início: painel "Meta do mês" (faturado × meta, falta por
+  dia útil, lucro %, **gordura** = lucro acima de 20% no mês, para ceder num cliente difícil); antes de 2027-01 aparece
+  como prévia. No orçamento, embaixo do Lucro líquido: "+R$ X acima / R$ X abaixo da meta de 20%". O `meta_lucro` (10%)
+  do preço não mudou. Margem que dá 20% (impostos de 2026): CIF ≈ custo × 1,90; FOB ≈ × 1,60 — o Victor decide quando
+  mudar a `margem_padrao`; refazer a conta com os impostos da reforma de 2027.
 - **Mesmo visual nas outras abas** (Victor, 30/11/2026): `Titulo` com subtítulo, `Painel` (cabeçalho + contagem) e
   `Pilula` de filtro em `components/ui.tsx`; cantos de 10 px; azul da marca = azul epóxi #1C4FA0.
   Telas de dentro também (Victor, 30/11/2026): `Abas` (faixa com a ativa cheia) no orçamento, pedido e licitações;
