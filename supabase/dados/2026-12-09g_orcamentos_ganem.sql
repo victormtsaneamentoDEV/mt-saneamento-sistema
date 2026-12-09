@@ -162,3 +162,13 @@ commit;
 
 -- JÁ APLICADO em 09/12/2026 (migração 82, margem editável): nº 8 e nº 9 com o campo "Margem sobre o custo" = 65%.
 update orcamentos set margem_custo = 1.65 where id in (532, 533);
+
+-- JÁ APLICADO em 09/12/2026 (Victor, foto da planilha com as válvulas/ventosas em amarelo: "retire esses itens"):
+-- nº 8 sem as válvulas borboleta 600/700, gavetas DN 200 (13), DN 500 c/ atuador (4), DN 700 (2), retenção DN 500
+-- e ventosas DN 100 água/esgoto. A gaveta DN 100 (13, linha sem amarelo) ficou. 29 itens, total R$ 452.333.
+begin;
+delete from orcamento_itens where orcamento_id = 532 and id in (2882,2883,2884,2885,2886,2887,2889,2890,2891);
+update orcamento_itens i set ordem = n.rn
+  from (select id, row_number() over (order by ordem) rn from orcamento_itens where orcamento_id = 532) n
+ where i.id = n.id and i.ordem <> n.rn;
+commit;
