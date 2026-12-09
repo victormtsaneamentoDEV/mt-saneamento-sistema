@@ -152,3 +152,20 @@ update public.orcamento_itens i set custo_com_ipi = v.preco_com_ipi, aliquota_ip
  where v.marca = 'ANGOLINI' and ((i.orcamento_id = 542 and i.ordem = 3 and v.codigo = '27.14')
                                or (i.orcamento_id = 543 and i.ordem in (26, 27) and v.codigo = '129.66'));
 commit;
+
+-- JÁ APLICADO em 10/12/2026 (Victor: regra PN 16/25 sobre a tabela Angolini; "pode trocar os 3"): peças PN 16 acima de
+-- DN 300 que tinham entrado pela PAM PN 16 passam a Angolini PN 10 c/ IPI + 25% (2 flanges), nome PAM mantido, margem 60%:
+-- nº 10 #5 C90FF.16 400 (27.11: R$ 4.322,40 → custo R$ 5.403,00; preço R$ 10.569 → R$ 8.645);
+-- nº 11 #19 RFF.16 700 600 (109.60: → R$ 9.225,17; R$ 19.364 → R$ 14.761) e #20 RFF.16 800 700 (109.80: → R$ 13.408,59;
+-- R$ 21.333 → R$ 21.454). Totais: nº 10 R$ 122.990 → R$ 119.142; nº 11 R$ 713.896 → R$ 709.414.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+select set_config('mt.aplicar_margem','1',true);
+update public.orcamento_itens i set marca = 'ANGOLINI', origem = 'TABELA', codigo_fornecedor = v.codigo,
+       custo_com_ipi = round(v.preco_com_ipi * 1.25, 4), aliquota_ipi = v.ipi
+  from public.precos_vigentes v
+ where v.marca = 'ANGOLINI' and ((i.orcamento_id = 543 and i.ordem = 19 and v.codigo = '109.60')
+                               or (i.orcamento_id = 543 and i.ordem = 20 and v.codigo = '109.80')
+                               or (i.orcamento_id = 542 and i.ordem = 5 and v.codigo = '27.11'));
+commit;
