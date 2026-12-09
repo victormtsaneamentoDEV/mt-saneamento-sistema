@@ -140,3 +140,12 @@ select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36
 update public.orcamentos set margem_por_grupo = false where id in (532, 533);
 update public.orcamento_itens set multiplicador = 1, multiplicador_antes_ajuste = null where orcamento_id in (532, 533);
 commit;
+
+-- 09/12/2026 (Victor: "o Ganem são para esse lugar"): entrega em SERRA/ES nos nº 8 e 9 (fora de MT: ICMS 3,6%).
+-- nº 8 está como NÃO contribuinte → entra DIFAL (ES): R$ 1.425.094 → R$ 1.603.873; nº 9 (contribuinte não informado,
+-- sem DIFAL): R$ 857.903 → R$ 873.377. JÁ APLICADO (endereço completo só no banco).
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+update public.orcamentos set entrega_cidade = 'SERRA', entrega_uf = 'ES' where id in (532, 533);
+commit;
