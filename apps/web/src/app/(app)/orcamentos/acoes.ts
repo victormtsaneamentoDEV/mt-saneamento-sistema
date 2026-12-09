@@ -432,8 +432,9 @@ export async function adicionarItem(
     const custo = lerQuantidade(n.avulso.custo);
     const ipi = lerQuantidade(n.avulso.ipi || "3,25");
     if (!n.avulso.descricao.trim()) return { erro: "Descreva o item." };
-    if (custo === null || custo <= 0)
-      return { erro: "Informe o custo com IPI (ex.: 120,50)." };
+    // Custo em branco = item sem valor; o custo é informado depois, ao abrir o item (Victor, 09/12/2026).
+    if (custo === null && n.avulso.custo.trim()) return { erro: "Custo com IPI inválido (ex.: 120,50)." };
+    if (custo !== null && custo < 0) return { erro: "Custo com IPI inválido (ex.: 120,50)." };
     if (ipi === null || ipi < 0 || ipi > 30)
       return { erro: "IPI em % (ex.: 3,25)." };
     item = {
@@ -443,7 +444,7 @@ export async function adicionarItem(
       produto_id: null,
       descricao: n.avulso.descricao.trim().toLocaleUpperCase("pt-BR"),
       unidade: n.avulso.unidade,
-      custo,
+      custo: custo ?? 0,
       ipi: ipi / 100,
     };
   } else if (n.chave?.startsWith("T:")) {
@@ -585,6 +586,8 @@ export async function atualizarItem(d: {
   entrega: string;
   material: string;
   descricao: string;
+  /** Custo c/ IPI digitado (item avulso, Victor, 09/12/2026); ausente = mantém. */
+  custo?: string;
 }): Promise<{ erro?: string }> {
   try {
     await exigirVendas();
@@ -626,6 +629,12 @@ export async function atualizarItem(d: {
 
   // Mudou a aplicação de um item Angolini? O custo muda (água × esgoto).
   let custo = Number(it.custo_com_ipi);
+  // Item avulso: o custo é digitado (pode ter entrado sem valor).
+  if (d.custo !== undefined && it.origem === "AVULSO") {
+    const c = lerValor(d.custo);
+    if (c === null || c < 0) return { erro: "Custo c/ IPI inválido (ex.: 120,50)." };
+    custo = Math.round(c * 10000) / 10000;
+  }
   if (
     it.origem === "TABELA" &&
     it.marca &&
@@ -906,6 +915,8 @@ export async function ajustarPrecoItem(itemId: number, valor: string): Promise<{
     if (!it) return { erro: "Item não encontrado." };
     orcId = it.orcamento_id;
     if (Number(it.preco_com_ipi) === alvo) break;
+    if (Number(it.custo_com_ipi) <= 0)
+      return { erro: "Item sem custo: informe o custo c/ IPI no item e salve; depois ajuste o valor." };
     if (alvo < Number(it.custo_com_ipi))
       return { erro: `Abaixo do custo (${Number(it.custo_com_ipi).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}).` };
     const m = multiplicadorParaPreco(

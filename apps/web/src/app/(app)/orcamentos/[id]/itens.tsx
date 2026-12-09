@@ -53,6 +53,8 @@ function LinhaItem({
     entrega: i.entrega ?? "",
     material: i.material,
     descricao: i.descricao,
+    // Item avulso: custo editável (pode ter entrado sem valor — Victor, 09/12/2026).
+    ...(i.origem === "AVULSO" ? { custo: Number(i.custo_com_ipi) > 0 ? br(Number(i.custo_com_ipi)) : "" } : {}),
   };
   const [v, setV] = useState(inicial);
   const [aberto, setAberto] = useState(false);
@@ -64,7 +66,8 @@ function LinhaItem({
   const preco = Number(i.preco_com_ipi);
   const { precoSemIpi, ipiUnitario } = desmembrarIpi(preco, Number(i.aliquota_ipi));
   const custoReal = Number(i.custo_com_ipi) + Number(i.custo_jti ?? 0) + Number(i.custo_jte ?? 0);
-  const margem = (preco / custoReal - 1) * 100;
+  const semValor = custoReal <= 0;
+  const margem = semValor ? 0 : (preco / custoReal - 1) * 100;
   // "Editar valor" do item (Victor, 25/11/2026): digita o valor unitário c/ IPI; só o multiplicador muda.
   const [valor, setValor] = useState(preco.toLocaleString("pt-BR", { minimumFractionDigits: 2 }));
   const valorLido = (() => {
@@ -85,7 +88,10 @@ function LinhaItem({
       <button type="button" onClick={() => setAberto(!aberto)} className="flex w-full items-start gap-3 text-left" disabled={!editavel && false}>
         <span className="num mt-0.5 w-5 shrink-0 text-xs text-texto-suave">{n}</span>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-medium leading-snug">{i.descricao}</span>
+          <span className="block text-sm font-medium leading-snug">
+            {i.descricao}
+            {semValor ? <span className="ml-1.5 rounded bg-alerta-fundo px-1.5 text-[10.5px] font-bold text-alerta">SEM VALOR — informe o custo</span> : null}
+          </span>
           {/* Linha enxuta (Victor, 27/11/2026): descrição, qtd × preço e total; o resto ao tocar. */}
           <span className="num block text-xs text-texto-suave">
             {qtd(Number(i.quantidade))} {i.unidade} × {moeda(preco)}
@@ -182,7 +188,7 @@ function LinhaItem({
                 {contaNova.fator < 1 ? " (frete e despesas cheios; o desconto saiu do lucro)" : ""}
               </span>
             </p>
-          ) : valorMudou ? (
+          ) : valorMudou && !semValor ? (
             <p className="text-xs text-texto-suave">Margem sobre o custo: {((valorLido! / custoReal - 1) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</p>
           ) : null}
           {juntas ? (
@@ -215,6 +221,12 @@ function LinhaItem({
             <input value={v.descricao} onChange={(e) => setV({ ...v, descricao: e.target.value })} className="mt-1 min-h-10 w-full rounded-lg border border-borda bg-superficie px-2 text-sm" />
           </label>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-6">
+            {"custo" in v ? (
+              <label className="block text-xs font-medium">
+                Custo c/ IPI (R$)
+                <input inputMode="decimal" value={v.custo} placeholder="0,00" onChange={(e) => setV({ ...v, custo: e.target.value })} className="num mt-1 min-h-10 w-full rounded-lg border border-borda bg-superficie px-2 text-right" />
+              </label>
+            ) : null}
             <label className="block text-xs font-medium">
               Quantidade ({i.unidade})
               <input inputMode="decimal" value={v.quantidade} onChange={(e) => setV({ ...v, quantidade: e.target.value })} className="num mt-1 min-h-10 w-full rounded-lg border border-borda bg-superficie px-2 text-right" />
