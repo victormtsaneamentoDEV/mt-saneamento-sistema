@@ -149,3 +149,13 @@ set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
 update public.orcamentos set entrega_cidade = 'SERRA', entrega_uf = 'ES' where id in (532, 533);
 commit;
+
+-- JÁ APLICADO em 09/12/2026 (Victor: "quero ver como vai ficar com a margem em cima do custo de 65%"):
+-- nº 8 e nº 9 do Ganem com preço = custo × 1,65 (margem fixa; mudar frete/UF não muda o preço).
+-- Resultado: nº 8 (FOB, comissão 5%, DIFAL 5%) nota R$ 1.278.386, lucro líquido R$ 100.653 (7,9%);
+--            nº 9 (CIF, comissão 2%) nota R$ 808.664, lucro líquido R$ 44.867 (5,5%).
+begin;
+update orcamentos set margem_por_grupo = true where id in (532, 533);
+update orcamento_itens set multiplicador = round(1.65 * (1 - encargos), 8), multiplicador_antes_ajuste = null
+ where orcamento_id in (532, 533);
+commit;
