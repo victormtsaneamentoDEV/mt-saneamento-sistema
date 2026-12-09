@@ -8,7 +8,7 @@
 -- A = Angolini (sem IPI); F = tubo fabricado sobre TK9JGSAZ (água): (tubo R$/m × L + (FA PAM + solda 3,14·DN·0,285)
 -- × flanges + adicional) × 1,05 (packages/regras/src/tubos.ts; aba conta +1 flange; FP +R$ 50);
 -- G = tubo DN 1200 Angolini por metro (configuração tubos_angolini: R$/m × L + flanges + usinagem × 1,3, sem IPI).
--- Suposições: "extremidade com flange" = flange-ponta EFP (só existe a SP na PAM); registro de gaveta sem acionamento
+-- Suposições: "extremidade com flange" = flange-ponta EFP (pintada; veja a correção no fim); registro de gaveta sem acionamento
 -- informado = com volante (R23FV_GTW); tubos DN 200 "comprimento útil" = flange-flange; "TÊ ... DN 600" = TFF 600 × 600;
 -- PN 16 acima de DN 300 (curva DN 400, reduções 700 × 600 e 800 × 700) = PAM PN 16 (a Angolini só tem FF10).
 -- RFQ-008 (aço carbono): só as 5 curvas de ferro fundido (8.2.9 a 8.2.13); tubos/conexões de aço, cap galvanizado e
@@ -125,4 +125,16 @@ select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36
 update public.orcamentos o set cliente_id = c.id, cliente_nome = c.razao_social, cliente_documento = c.documento,
        cliente_ie = c.ie, cliente_contribuinte = c.contribuinte_icms
   from public.clientes c where c.documento = '33412792000160' and c.excluido_em is null and o.id in (542, 543, 544);
+commit;
+
+-- JÁ APLICADO em 09/12/2026 (Victor: "por que está puxando SP?"): as extremidades DN 300 do nº 11 (itens 11 e 12) tinham
+-- entrado na versão SP; a pintada existe com o prefixo "EXTRE-FL-PTA" (a busca só olhou "EXTREMIDADE-FL"). Trocadas pela
+-- pintada: EFP.10 300 (306416, R$ 1.060,07) e EFP.16 300 (306418, R$ 1.082,84). Total do nº 11: R$ 711.853 → R$ 712.440.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+update public.orcamento_itens i set codigo_fornecedor = v.codigo, descricao = v.descricao, custo_com_ipi = v.preco_com_ipi
+  from public.precos_vigentes v
+ where i.orcamento_id = 543 and v.marca = 'PAM' and v.modalidade = 'CIF'
+   and ((i.codigo_fornecedor = '325745' and v.codigo = '306416') or (i.codigo_fornecedor = '327119' and v.codigo = '306418'));
 commit;
