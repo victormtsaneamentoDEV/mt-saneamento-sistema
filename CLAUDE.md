@@ -86,7 +86,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   líquido ("Ver conta"); abas por `?aba=` — Itens (padrão), Cliente e condições, Resultado (custo, margem e quadro),
   Versões; item mostra só descrição, qtd × preço e total (detalhes e edição ao tocar); ações em massa em "⋯ Ações
   em todos os itens"; ações do orçamento no fim e Ver/Baixar PDF presos embaixo no celular.
-- **PADRÃO desde 09/12/2026 — lucro líquido de 20% em cada orçamento NOVO** (Victor: "arruma para igualar e ficar esses
+- **GUARDADO PARA 2027 (Victor, 09/12/2026, no mesmo dia: "deixa isso guardado para quando virar o ano; vamos usar do jeito
+  que estávamos fazendo antes")**: orçamento novo voltou à **margem por grupo** (`margem_padrao.ativa = true`) e
+  `meta_lucro` voltou a 10% (`supabase/dados/2026-12-09f`). O modelo abaixo fica em `configuracoes.modelo_2027`; ligar
+  na virada do ano (com os impostos da reforma). Despesas seguem 10%. Os 5 rascunhos de 09/12 (nº 19 a 23) nasceram no
+  modelo de 20%.
+- **(Guardado) Lucro líquido de 20% em cada orçamento NOVO** (de 09/12/2026, desligado no mesmo dia) (Victor: "arruma para igualar e ficar esses
   20% de lucro líquido na proposta de cada orçamento"; escolheu "novos, a partir de agora"): orçamento novo nasce com
   `margem_por_grupo = false` (`configuracoes.margem_padrao.ativa = false`; true volta à margem por grupo) e o preço sai da
   conta com **`meta_lucro` = 20%** (custo + impostos + frete + despesas 10% + comissão + DIFAL + 20%); mudar frete/UF/
