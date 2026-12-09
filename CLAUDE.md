@@ -161,6 +161,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   puxar daquela planilha… se for água na de água, se for esgoto na de esgoto"; antes, de 12/11 a 09/12, era o
   "UNITÁRIO" sem IPI e IPI 0). `custoItemTabela` (lib/custo-tabela.ts); Fanuel continua sem IPI. Peça do estoque que é
   Angolini (conexão > DN 300) entra com o custo do cadastro (sem IPI): trocar pelo da tabela ao montar orçamento à mão.
+- **Peça da Angolini em PN 16 / PN 25** (Victor, 10/12/2026; a tabela Angolini é PN 10): soma no custo, pela quantidade
+  de flanges da peça (FF = 2, FFF = 3, PF/BF/BBF/JMF/flange cego = 1; FFFF conta 3). **Conexões PN 16 (acima de DN 300)**:
+  1 flange +20% · 2 +25% · 3 +30%. **Conexões PN 25 (exceto DN 50 e 80)**: 1 flange +25% · 2 +30% · 3 +35%. **JDTA PN 16**:
+  DN 200 a 300 +10% · acima de 300 +30%. **JDTA PN 25 (exceto DN 50 e 80)**: +50%. Fora dessas faixas = +0% (mesmo
+  flange). No "Adicionar item", peça Angolini com flange mostra "PN 10 / 16 / 25"; a descrição troca FF10 → FF16
+  (`acrescimoPnAngolini`, packages/regras/pn-angolini.ts). Montar com IA e importar planilha ainda não aplicam.
 - Tubos Angolini acima de DN 700 (por metro, aba de tubos): multiplicador 1,6, sem IPI.
 - Fanuel: custo da tabela cheio. O desconto de 7% é na **compra** (Victor, 02/12/2026), não se dá ao cliente.
 - "Só itens que a gente trabalha": ferro fundido (PAM/Angolini) e o que temos em estoque. **DeFoFo é PVC** (não temos em tabela; quando

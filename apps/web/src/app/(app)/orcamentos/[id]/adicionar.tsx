@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Search } from "lucide-react";
 import { Aviso, Botao, Campo, Cartao, cx } from "@/components/ui";
 import { moeda } from "@/lib/formato";
-import { bolsasDoItem } from "@mt-saneamento/regras";
+import { acrescimoPnAngolini, bolsasDoItem, ehJuntaDesmontagem, flangesDaPeca, type PnAngolini } from "@mt-saneamento/regras";
 import { adicionarItem, buscarItensOrcamento, type OpcaoItem } from "../acoes";
 import { ImportarPlanilha } from "./importar-planilha";
 import { MontarComIa } from "./montar-ia";
@@ -32,6 +32,8 @@ export function AdicionarItem({ orcamentoId, modalidade }: { orcamentoId: number
   const [msg, setMsg] = useState<{ erro?: string; aviso?: string }>({});
   // Juntas travadas por bolsa, marcadas já ao adicionar (como a aba de vedação do tubo fabricado).
   const [juntas, setJuntas] = useState({ JTI: false, JTE: false });
+  // Peça Angolini com flange: a tabela é PN 10; PN 16/25 somam o acréscimo da regra (Victor, 10/12/2026).
+  const [pn, setPn] = useState<PnAngolini>(10);
   const [ocupado, iniciar] = useTransition();
   const qtdRef = useRef<HTMLInputElement>(null);
 
@@ -45,6 +47,7 @@ export function AdicionarItem({ orcamentoId, modalidade }: { orcamentoId: number
 
   function escolher(o: OpcaoItem) {
     setEscolhido(o);
+    setPn(10);
     setLista([]);
     setTermo("");
     setMsg({});
@@ -60,6 +63,7 @@ export function AdicionarItem({ orcamentoId, modalidade }: { orcamentoId: number
         quantidade,
         avulso: avulso ? av : undefined,
         juntas: temBolsa ? (["JTI", "JTE"] as const).filter((t) => juntas[t]) : [],
+        pn: temPn ? pn : undefined,
       });
       setMsg(r);
       if (!r.erro) {
@@ -67,6 +71,7 @@ export function AdicionarItem({ orcamentoId, modalidade }: { orcamentoId: number
         setQuantidade("");
         setAv({ descricao: "", unidade: "UN", custo: "", ipi: "3,25" });
         setJuntas({ JTI: false, JTE: false });
+        setPn(10);
       }
     });
   }
@@ -74,6 +79,9 @@ export function AdicionarItem({ orcamentoId, modalidade }: { orcamentoId: number
   const descricaoAtual = avulso ? av.descricao : (escolhido?.descricao ?? "");
   const temBolsa = descricaoAtual.trim() !== "" && bolsasDoItem(descricaoAtual).length > 0;
   const custo = escolhido ? (aplicacao === "ESGOTO" && escolhido.custoEsgoto !== null ? escolhido.custoEsgoto : escolhido.custoAgua) : null;
+  const temPn =
+    !avulso && escolhido?.marca === "ANGOLINI" && (ehJuntaDesmontagem(escolhido.descricao) || flangesDaPeca(escolhido.descricao) > 0);
+  const regraPn = temPn && pn !== 10 && escolhido ? acrescimoPnAngolini(escolhido.descricao, pn) : null;
 
   return (
     <Cartao className="mb-3 space-y-3 p-3">
@@ -185,6 +193,24 @@ export function AdicionarItem({ orcamentoId, modalidade }: { orcamentoId: number
         </div>
       ) : null}
 
+      {modo === "TABELA" && temPn ? (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-borda px-3 py-2 text-sm">
+          <span className="text-xs font-medium text-texto-suave">PN da peça (tabela Angolini é PN 10):</span>
+          {([10, 16, 25] as const).map((p) => (
+            <label key={p} className="flex items-center gap-1.5">
+              <input type="radio" name="pn" checked={pn === p} onChange={() => setPn(p)} className="size-4 accent-marca" />
+              PN {p}
+            </label>
+          ))}
+          {regraPn ? (
+            <span className="num w-full text-xs">
+              {"erro" in regraPn
+                ? regraPn.erro
+                : `+${regraPn.percentual}% → custo ${moeda(custo === null ? null : Math.round(custo * (1 + regraPn.percentual / 100) * 100) / 100)} · ${regraPn.descricao}`}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
       {((modo === "TABELA" && escolhido) || avulso) && temBolsa ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-borda px-3 py-2 text-sm">
           <span className="text-xs font-medium text-texto-suave">Juntas travadas no preço (1 por bolsa, mesmo DN):</span>

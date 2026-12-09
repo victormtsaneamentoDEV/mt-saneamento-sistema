@@ -37,6 +37,8 @@ import {
   totalAtual,
   type ItemAjuste,
   marcaDoCusto,
+  acrescimoPnAngolini,
+  type PnAngolini,
 } from "@mt-saneamento/regras";
 import { lerLinhasXlsx } from "@mt-saneamento/importacao/ler-linhas";
 import { lerCsv, lerListaItens } from "@mt-saneamento/importacao/lista-itens";
@@ -388,6 +390,8 @@ interface NovoItem {
   avulso?: { descricao: string; unidade: string; custo: string; ipi: string };
   /** Juntas travadas marcadas no "Adicionar item" (item com bolsa JGS). */
   juntas?: TipoJunta[];
+  /** PN da peça Angolini (a tabela é PN 10; 16/25 somam o acréscimo de packages/regras/pn-angolini.ts). */
+  pn?: PnAngolini;
 }
 
 /** Custo com IPI vigente de um item de tabela (água/esgoto) — sempre lido do banco, nunca do navegador. */
@@ -507,6 +511,14 @@ export async function adicionarItem(
       custo: c.custo,
       ipi: c.ipi,
     };
+    // Peça Angolini em PN 16/25: acréscimo sobre o custo PN 10 pela quantidade de flanges (Victor, 10/12/2026).
+    if (marca === "ANGOLINI" && n.pn && n.pn !== 10) {
+      const r = acrescimoPnAngolini(c.descricao, n.pn);
+      if ("erro" in r) return { erro: r.erro };
+      item.custo = Math.round(c.custo * (1 + r.percentual / 100) * 1e4) / 1e4;
+      item.descricao = r.descricao;
+      aviso = `PN ${n.pn}: custo da Angolini PN 10 + ${r.percentual}%.`;
+    }
   } else if (n.chave?.startsWith("E:")) {
     const [{ data: p }, { data: cad }] = await Promise.all([
       supabase

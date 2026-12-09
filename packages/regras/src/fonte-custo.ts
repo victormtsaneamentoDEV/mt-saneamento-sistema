@@ -17,7 +17,7 @@ export function ehConexao(descricao: string): boolean {
 /** DN principal: o número depois de "DN" ou, sem "DN", o primeiro dos números do fim ("TÊ-BOL TJGS 300 150" → 300). */
 export function dnPrincipal(descricao: string): number | null {
   const d = SEM_ACENTO(descricao);
-  const comDn = d.match(/\bdn\s*(\d{2,4})\b/);
+  const comDn = d.match(/\bdn\.?\s*(\d{2,4})\b/);
   if (comDn) return Number(comDn[1]);
   const fim = d.match(/\s(\d{2,4})(?:\s+\d{2,4})*\s*$/);
   return fim ? Number(fim[1]) : null;
