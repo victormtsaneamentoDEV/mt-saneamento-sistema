@@ -119,3 +119,13 @@ select n.id, s.ord, x.origem, x.marca, x.codigo, x.produto_id, x.descricao,
   ) x;
 
 commit;
+
+-- 09/12/2026 (Victor: "deixe apenas os itens que a gente trabalha, o resto pode tirar"): saem do nº 8 (id 532) as 5 linhas
+-- avulsas sem valor (parafuso 27 × 130 e os 4 tirantes); itens renumerados (43 → 38). O nº 9 ficou igual. JÁ APLICADO.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+delete from public.orcamento_itens where orcamento_id = 532 and origem = 'AVULSO' and custo_com_ipi = 0;
+update public.orcamento_itens i set ordem = r.n
+  from (select id, row_number() over (order by ordem) n from public.orcamento_itens where orcamento_id = 532) r where i.id = r.id;
+commit;
