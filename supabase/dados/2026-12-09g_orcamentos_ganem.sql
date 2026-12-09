@@ -159,3 +159,6 @@ update orcamentos set margem_por_grupo = true where id in (532, 533);
 update orcamento_itens set multiplicador = round(1.65 * (1 - encargos), 8), multiplicador_antes_ajuste = null
  where orcamento_id in (532, 533);
 commit;
+
+-- JÁ APLICADO em 09/12/2026 (migração 82, margem editável): nº 8 e nº 9 com o campo "Margem sobre o custo" = 65%.
+update orcamentos set margem_custo = 1.65 where id in (532, 533);
