@@ -90,7 +90,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   alterada, mas deixe no padrão 60%"): campo "Margem sobre o custo (%)" em Cliente e condições → `orcamentos.margem_custo`
   (1,60 = custo + 60%); preço = custo × margem e frete/UF/contribuinte só mudam o lucro. Vazio = pela conta com lucro de
   10% (modelo abaixo). Mudar a margem recalcula todos os itens e desfaz valores editados à mão. Orçamento novo nasce com
-  `configuracoes.margem_padrao.unica` (1,60, `ativa = true`); `margem_custo` null com margem_por_grupo = fator do grupo
+  `configuracoes.margem_padrao.unica` (1,60, `ativa = true`); também muda na aba **Resultado**, no card "Margem sobre o
+  custo" → "Alterar" (ação `mudarMargem`); `margem_custo` null com margem_por_grupo = fator do grupo
   (orçamentos de 02/12). Migração 82 (nova versão passou a copiar também as juntas JTI/JTE). Ganem nº 8 e 9 ficaram em 65%
   (lucro líquido 7,9% e 5,5%).
 - **(Antes, só em 09/12/2026) — lucro líquido de 10% pela conta** (Victor: "o valor líquido nosso tem que ser
