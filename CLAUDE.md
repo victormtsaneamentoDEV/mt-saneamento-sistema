@@ -68,10 +68,10 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   valor" (mesma lógica: só o multiplicador do item muda, reais inteiros, não aceita abaixo do custo, mostra o lucro
   líquido do item) e "Voltar ao começo" do item. O "Voltar ao começo" do total desfaz também os valores de itens.
   Ações `ajustarPrecoItem` / `voltarPrecoItem` (`multiplicadorParaPreco`).
-- **Desconto sai de frete, despesas e lucro** (Victor, 25/11/2026: "a gente tem liberdade de mexer"): impostos,
-  comissão e DIFAL ficam pela lei; a sobra (nota − custo − impostos − comissão − DIFAL) é repartida: cheia → frete e
-  despesas cheios, resto lucro; menor → os três encolhem na mesma proporção; negativa → frete/despesas 0, lucro
-  negativo. `repartirSobra` em `resultado-liquido.ts` (quadro Resultado líquido, conta do item e prévias).
+- **Frete e despesas sempre cheios (10%); o desconto sai só do lucro** (Victor, 09/12/2026: "o padrão de frete e
+  despesas tem que ser sempre 10%"; de 25/11 a 09/12 o desconto encolhia frete, despesas e lucro na mesma proporção e o
+  quadro mostrava "10% → 5,2% (desconto)"). Lucro = nota − custo − impostos − comissão − DIFAL − frete − despesas (pode
+  ficar abaixo da meta ou negativo). `repartirSobra` em `resultado-liquido.ts` (quadro, conta do item e prévias).
 - **Junta travada interna (JTI) / externa (JTE)** (Victor, 26–27/11/2026): item com bolsa JGS (curva, tê, cruzeta,
   luva, redução, extremidade flange-bolsa, cap, tubo ponta-bolsa…) tem as caixas "Interna (JTI)" / "Externa (JTE)" no
   **Adicionar item** e ao abrir o item. Marcar **soma só o valor da junta no preço do item, sem impostos/encargos em cima** (Victor, 27/11: não é

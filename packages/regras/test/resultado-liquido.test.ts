@@ -133,30 +133,23 @@ describe("frete e despesas de cada orçamento", () => {
 
 
 import { repartirSobra } from "../src";
-describe("desconto sai de frete, despesas e lucro (Victor, 25/11/2026)", () => {
+describe("frete e despesas sempre cheios; o desconto sai do lucro (Victor, 09/12/2026)", () => {
   const cheio = { frete: 100, despesas: 100, lucro: 100 };
   it("sobra cheia: frete e despesas cheios, o resto é lucro", () => {
     expect(repartirSobra(350, cheio)).toEqual({ frete: 100, despesas: 100, lucro: 150, fator: 1 });
   });
-  it("sobra menor: os três encolhem igual", () => {
-    expect(repartirSobra(150, cheio)).toEqual({ frete: 50, despesas: 50, lucro: 50, fator: 0.5 });
+  it("sobra menor: frete e despesas continuam cheios, o lucro cai", () => {
+    expect(repartirSobra(250, cheio)).toEqual({ frete: 100, despesas: 100, lucro: 50, fator: 250 / 300 });
   });
-  it("sobra negativa: frete e despesas zeram, lucro negativo", () => {
-    expect(repartirSobra(-20, cheio)).toEqual({ frete: 0, despesas: 0, lucro: -20, fator: 0 });
+  it("sobra negativa: lucro negativo (prejuízo)", () => {
+    expect(repartirSobra(-20, cheio)).toEqual({ frete: 100, despesas: 100, lucro: -220, fator: 0 });
   });
-  it("curva de R$ 620 baixada para R$ 580: frete, despesas e lucro caem na mesma proporção", () => {
+  it("curva de R$ 620 baixada para R$ 580: frete e despesas cheios (10% da nota), o lucro cai", () => {
     const r = calcularResultadoLiquido([{ descricao: "CURVA", quantidade: 1, custoComIpi: 373.8683, precoComIpi: 580, aliquotaIpi: 0.0325 }], { cif: true, difal: 0, comissao: 0.02, uf: "MT" }, C);
     const frete = r.descontos.find((d) => d.rotulo === "Frete")!;
-    const desp = r.descontos.find((d) => d.rotulo === "Despesas da empresa")!;
-    expect(frete.valor).toBeCloseTo(desp.valor, 1);
-    expect(frete.valor / 580).toBeCloseTo(r.percentual, 2);
+    expect(frete.valor).toBeCloseTo(58, 1);
+    expect(frete.detalhe).not.toContain("desconto");
     expect(r.percentual).toBeLessThan(0.1);
-    expect(r.percentual).toBeGreaterThan(0.07);
-    expect(frete.detalhe).toContain("(desconto)");
-  });
-  it("no preço cheio nada é reduzido", () => {
-    const r = calcularResultadoLiquido([{ descricao: "CURVA", quantidade: 1, custoComIpi: 373.8683, precoComIpi: 620, aliquotaIpi: 0.0325 }], { cif: true, difal: 0, comissao: 0.02, uf: "MT" }, C);
-    expect(r.descontos.find((d) => d.rotulo === "Frete")!.detalhe).not.toContain("desconto");
   });
 });
 
