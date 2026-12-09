@@ -100,6 +100,8 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
               <option value="1">1% (cliente que já compra)</option>
               <option value="2">2% (padrão)</option>
               <option value="3">3% (margem boa)</option>
+              <option value="4">4%</option>
+              <option value="5">5%</option>
             </select>
           </label>
           {/* Frete e despesas só deste orçamento (Victor, 25/11/2026): vazio = padrão (10%); 0 = remove. */}
@@ -152,7 +154,7 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
             <span>
               <span className="font-medium">Somar impostos, frete, despesas e lucro nos preços</span>
               <span className="block text-xs text-texto-suave">
-                Preço = custo ÷ (1 − PIS − COFINS − ICMS − IPI − despesas − frete CIF − comissão − lucro). Lucro líquido da configuração (Mais → Impostos e custos; 20% desde 09/12/2026); multiplicador 1 (mude só para cobrar mais num item). Desconto reduz o lucro.
+                Preço = custo ÷ (1 − PIS − COFINS − ICMS − IPI − despesas − frete CIF − comissão − lucro). Lucro líquido da configuração (Mais → Impostos e custos; 10% em 2026); multiplicador 1 (mude só para cobrar mais num item). Desconto reduz o lucro.
               </span>
             </span>
           </label>
