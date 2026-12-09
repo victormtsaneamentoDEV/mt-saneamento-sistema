@@ -1,0 +1,113 @@
+-- JÁ APLICADO em 09/12/2026: orçamentos id 542 (nº 10, RFQ-008), 543 (nº 11, RFQ-009) e 544 (nº 12, RFQ-010), vendedor Victor.
+-- Não rodar de novo. (O Marco já tinha o nº 23, id 528, com parte destas RFQs num só orçamento: ficou como estava.)
+-- 3 orçamentos para ÁLYA CONSTRUTORA S.A. (RFQ-008, RFQ-009, RFQ-010; ramal de água; CIF Fortaleza/CE; prazo 16/12/2026).
+-- Victor, 09/12/2026: "chegou proposta nova, tem de ferro fundido, FOFO e de aço carbono; na de aço carbono pegar só os
+-- itens que a gente tem; fazer 3 propostas diferentes". Cliente sem CNPJ na solicitação: orçamento só com o nome.
+-- Contribuinte não informado (sem DIFAL na conta até confirmar). Margem padrão 60%, tudo ÁGUA, mesma sequência da planilha.
+-- Fontes: E = estoque (custo do cadastro; nome PAM ao lado); P = tabela PAM CIF (versão pintada quando existe);
+-- A = Angolini (sem IPI); F = tubo fabricado sobre TK9JGSAZ (água): (tubo R$/m × L + (FA PAM + solda 3,14·DN·0,285)
+-- × flanges + adicional) × 1,05 (packages/regras/src/tubos.ts; aba conta +1 flange; FP +R$ 50);
+-- G = tubo DN 1200 Angolini por metro (configuração tubos_angolini: R$/m × L + flanges + usinagem × 1,3, sem IPI).
+-- Suposições: "extremidade com flange" = flange-ponta EFP (só existe a SP na PAM); registro de gaveta sem acionamento
+-- informado = com volante (R23FV_GTW); tubos DN 200 "comprimento útil" = flange-flange; "TÊ ... DN 600" = TFF 600 × 600;
+-- PN 16 acima de DN 300 (curva DN 400, reduções 700 × 600 e 800 × 700) = PAM PN 16 (a Angolini só tem FF10).
+-- RFQ-008 (aço carbono): só as 5 curvas de ferro fundido (8.2.9 a 8.2.13); tubos/conexões de aço, cap galvanizado e
+-- filtro Y de aço ficaram fora (não trabalhamos).
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+
+create temp table fab on commit drop as
+select d.chave, round(((t.preco_com_ipi * d.mm / 1000.0) + (f.preco_com_ipi + round(3.14 * d.dn * 0.285, 4)) * d.fl + d.adic) * 1.05, 4) custo
+from (values ('TUBO TFL.10 600 400', 600, 400, 2, 0, '10'), ('TUBO TFP.10 600 900', 600, 900, 1, 50, '10'),
+             ('TUBO TFL.10 200 2000', 200, 2000, 2, 0, '10'), ('TUBO TFL.10 200 5800', 200, 5800, 2, 0, '10'),
+             ('TUBO TFL.16 400 1000', 400, 1000, 2, 0, '16'), ('TUBO TFL.16 400 2490', 400, 2490, 2, 0, '16'),
+             ('TUBO TFLAV.10 600 700', 600, 700, 3, 0, '10'),
+             ('TUBO TFL.10 600 1110', 600, 1110, 2, 0, '10'), ('TUBO TFL.10 600 350', 600, 350, 2, 0, '10'),
+             ('TUBO TFL.10 600 620', 600, 620, 2, 0, '10'), ('TUBO TFL.10 600 920', 600, 920, 2, 0, '10')
+     ) d(chave, dn, mm, fl, adic, pn)
+join public.precos_vigentes t on t.marca = 'PAM' and t.modalidade = 'CIF' and t.descricao = 'TUBO TK9JGSAZ ' || d.dn || ' 6000'
+join public.precos_vigentes f on f.marca = 'PAM' and f.modalidade = 'CIF' and f.descricao = 'FLANGE-AVULSO FA.' || d.pn || '_SP ' || d.dn
+union all
+select 'TUBO TFL.10 1200 700',
+       round((c.valor -> '1200' ->> 'metro')::numeric * 0.7 + (c.valor -> '1200' ->> 'ffFlanges')::numeric
+             + (c.valor -> '1200' ->> 'ffUsinagem')::numeric * 1.3, 4)
+  from public.configuracoes c where c.chave = 'tubos_angolini';
+
+-- (lista, ordem, tipo, chave, qtd, nome) — C = RFQ-008, D = RFQ-009, E = RFQ-010
+create temp table spec (lista text, ord int, tipo text, chave text, qtd numeric, nome text) on commit drop;
+insert into spec values
+ ('C',1,'E','334192',2,'CURVA-FLS C90FF.10 200'),
+ ('C',2,'P','306089',20,null),
+ ('C',3,'E','306161',2,'CURVA-FLS C90FF.10 600'),
+ ('C',4,'P','306097',5,null),
+ ('C',5,'P','306125',2,null),
+ ('D',1,'P','311898',34,null),
+ ('D',2,'P','311896',34,null),
+ ('D',3,'P','311902',3,null),
+ ('D',4,'P','311901',3,null),
+ ('D',5,'F','TUBO TFL.10 600 400',2,null),
+ ('D',6,'F','TUBO TFP.10 600 900',2,null),
+ ('D',7,'F','TUBO TFL.10 200 2000',2,null),
+ ('D',8,'F','TUBO TFL.10 200 5800',2,null),
+ ('D',9,'F','TUBO TFL.16 400 1000',2,null),
+ ('D',10,'F','TUBO TFL.16 400 2490',1,null),
+ ('D',11,'P','325745',10,null),
+ ('D',12,'P','327119',1,null),
+ ('D',13,'P','306477',1,null),
+ ('D',14,'P','312887',1,null),
+ ('D',15,'P','312884',1,null),
+ ('D',16,'P','312887',1,null),
+ ('D',17,'P','335967',1,null),
+ ('D',18,'P','335963',3,null),
+ ('D',19,'P','311387',1,null),
+ ('D',20,'P','311391',1,null),
+ ('D',21,'P','E338355-02',1,null),
+ ('D',22,'P','E338351-02',15,null),
+ ('D',23,'P','E338355-02',15,null),
+ ('D',24,'P','E338352-02',1,null),
+ ('D',25,'P','E338356-02',1,null),
+ ('D',26,'A','129.66',1,'TÊ-FLS TFF.10 600 600'),
+ ('D',27,'A','129.66',1,'TÊ-FLS TFF.10 600 600'),
+ ('D',28,'F','TUBO TFLAV.10 600 700',1,null),
+ ('E',1,'G','TUBO TFL.10 1200 700',1,null),
+ ('E',2,'F','TUBO TFL.10 600 1110',1,null),
+ ('E',3,'F','TUBO TFL.10 600 350',1,null),
+ ('E',4,'F','TUBO TFL.10 600 620',1,null),
+ ('E',5,'F','TUBO TFL.10 600 920',1,null);
+
+create temp table novo (lista text, id bigint) on commit drop;
+insert into novo select 'C', public.criar_orcamento(null);
+insert into novo select 'D', public.criar_orcamento(null);
+insert into novo select 'E', public.criar_orcamento(null);
+update public.orcamentos o set cliente_nome = 'ÁLYA CONSTRUTORA S.A.', entrega_cidade = 'FORTALEZA', entrega_uf = 'CE',
+       obra = case n.lista when 'C' then 'RFQ-008 - TUBOS AÇO CARBONO (ITENS EM FERRO FUNDIDO)'
+                           when 'D' then 'RFQ-009 - TUBOS FERRO FUNDIDO DÚCTIL' else 'RFQ-010 - TUBOS FOFO' end
+  from novo n where o.id = n.id;
+
+insert into public.orcamento_itens (orcamento_id, ordem, origem, marca, codigo_fornecedor, produto_id, descricao, material, aplicacao,
+                                    unidade, quantidade, custo_com_ipi, aliquota_ipi, multiplicador, preco_com_ipi, entrega, desconto)
+select n.id, s.ord, x.origem, x.marca, x.codigo, x.produto_id, x.descricao,
+       case when x.descricao ~ '^(TOCO|TUBO)' then 'FF' else 'FFD' end,
+       'ÁGUA', x.unidade, s.qtd, x.custo, x.ipi, 1, 0, x.entrega, 0
+  from spec s join novo n on n.lista = s.lista
+  cross join lateral (
+    select 'ESTOQUE' origem, null::text marca, p.codigo, p.id produto_id, coalesce(s.nome, e.descricao) descricao, e.unidade,
+           e.valor_unitario custo, coalesce(p.aliquota_ipi, 0.0325) ipi,
+           case when e.saldo >= s.qtd then 'IMEDIATO' else '15' end entrega
+      from public.produtos p join public.estoque_valorizado e on e.id = p.id
+     where s.tipo = 'E' and p.codigo = s.chave and p.excluido_em is null
+    union all
+    select 'TABELA', v.marca, v.codigo, null, coalesce(s.nome, v.descricao), case when v.unidade = 'M' then 'M' else 'UN' end,
+           case when v.marca = 'ANGOLINI' then v.preco_sem_ipi else v.preco_com_ipi end,
+           case when v.marca = 'ANGOLINI' then 0 else coalesce(v.ipi, 0.0325) end, '15'
+      from public.precos_vigentes v
+     where s.tipo in ('P','A') and v.codigo = s.chave
+       and v.marca = case when s.tipo = 'A' then 'ANGOLINI' else 'PAM' end and (s.tipo = 'A' or v.modalidade = 'CIF')
+    union all
+    select 'FABRICADO', 'MT', null, null, s.chave, 'UN', f.custo, 0.0325, '15' from fab f where s.tipo = 'F' and f.chave = s.chave
+    union all
+    select 'AVULSO', 'ANGOLINI', null, null, s.chave, 'UN', f.custo, 0, '30' from fab f where s.tipo = 'G' and f.chave = s.chave
+  ) x;
+
+commit;
