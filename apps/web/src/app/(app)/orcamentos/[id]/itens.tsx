@@ -35,8 +35,11 @@ function LinhaItem({
   composicao,
   juntas,
   paiN,
+  disponivel,
 }: {
   i: ItemOrcamento;
+  /** Disponível no estoque (saldo − reservado), undefined = item não ligado a produto do estoque. */
+  disponivel?: number;
   editavel: boolean;
   n: number;
   composicao: Composicao | null;
@@ -101,6 +104,20 @@ function LinhaItem({
             ) : null}
             {Number(i.desconto) > 0 ? <span className="font-semibold text-alerta"> · −{pct(Number(i.desconto))}%</span> : null}
           </span>
+          {/* Estoque disponível ao lado do item (Victor, 09/12/2026). */}
+          {disponivel !== undefined ? (
+            <span
+              className={cx(
+                "num block text-xs font-semibold",
+                disponivel <= 0 ? "text-perigo" : disponivel < Number(i.quantidade) ? "text-alerta" : "text-ok",
+              )}
+            >
+              Estoque: {disponivel <= 0 ? "sem saldo" : `${qtd(disponivel)} ${i.unidade} disponível`}
+              {disponivel > 0 && disponivel < Number(i.quantidade) ? ` (faltam ${qtd(Number(i.quantidade) - disponivel)})` : ""}
+            </span>
+          ) : i.origem === "ESTOQUE" || i.origem === "TABELA" ? (
+            <span className="block text-xs text-texto-suave">Estoque: não encontrado</span>
+          ) : null}
         </span>
         <span className="num text-sm font-bold">{moeda(totalItem(preco, Number(i.quantidade)))}</span>
       </button>
@@ -306,8 +323,11 @@ export function ListaItens({
   orcamentoId,
   multiplicador,
   composicao = null,
+  estoque = {},
 }: {
   itens: ItemOrcamento[];
+  /** Disponível no estoque por item (id do item → quantidade). */
+  estoque?: Record<number, number>;
   editavel: boolean;
   orcamentoId: number;
   multiplicador: number;
@@ -337,6 +357,7 @@ export function ListaItens({
                 ? { JTI: i.custo_jti !== null, JTE: i.custo_jte !== null }
                 : null
             }
+            disponivel={estoque[i.id]}
             paiN={i.junta_de_item_id ? itens.findIndex((j) => j.id === i.junta_de_item_id) + 1 || null : null}
           />
         ))}

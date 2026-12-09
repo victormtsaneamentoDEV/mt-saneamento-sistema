@@ -2625,6 +2625,16 @@ export type Database = {
       }
       orcamento_editavel: { Args: { orc: number }; Returns: boolean }
       painel: { Args: { mes?: string }; Returns: Json }
+      estoque_itens_orcamento: {
+        Args: { orc: number }
+        Returns: {
+          item_id: number
+          produto_id: string
+          codigo: string
+          saldo: number
+          disponivel: number
+        }[]
+      }
       pam_pintadas: {
         Args: { codigos: string[]; modalidade?: string }
         Returns: {
