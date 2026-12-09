@@ -179,7 +179,7 @@ function LinhaItem({
               {contaNova.lucro < 0 ? " — prejuízo" : ""}
               <span className="block font-normal text-texto-suave">
                 frete {moeda(contaNova.frete)} · despesas {moeda(contaNova.despesas)} · lucro {moeda(contaNova.lucro)}
-                {contaNova.fator < 1 ? " (o desconto saiu desses três)" : ""}
+                {contaNova.fator < 1 ? " (frete e despesas cheios; o desconto saiu do lucro)" : ""}
               </span>
             </p>
           ) : valorMudou ? (

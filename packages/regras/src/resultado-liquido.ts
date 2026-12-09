@@ -167,18 +167,15 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 const pct = (f: number) => `${(f * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`;
 
 /**
- * Desconto sai de frete, despesas e lucro (Victor, 25/11/2026: "tirar da margem de frete, despesas e lucro, que a
- * gente tem liberdade de mexer"). `sobra` = nota − custo − impostos − comissão − DIFAL (o que é lei/fixo).
- * Sobra ≥ cheio (frete + despesas + lucro da meta): frete e despesas cheios, o resto é lucro.
- * Sobra menor: os três encolhem na mesma proporção. Sobra negativa: frete e despesas zeram e o lucro fica negativo.
+ * Frete e despesas sempre cheios (Victor, 09/12/2026: "o padrão de frete e despesas tem que ser sempre 10%"; antes, de
+ * 25/11, o desconto encolhia frete, despesas e lucro na mesma proporção). `sobra` = nota − custo − impostos − comissão
+ * − DIFAL: frete e despesas saem inteiros e o lucro é o que resta (pode ficar abaixo da meta ou negativo).
+ * `fator` < 1 indica que o lucro ficou abaixo da meta (o preço não cobre frete + despesas + lucro alvo).
  */
 export function repartirSobra(sobra: number, cheio: { frete: number; despesas: number; lucro: number }) {
   const total = cheio.frete + cheio.despesas + cheio.lucro;
-  // Tolerância de centavos: o preço cheio (arredondado para cima) sempre cobre os três; arredondar não pode "reduzir".
-  if (sobra >= total - 0.05) return { frete: cheio.frete, despesas: cheio.despesas, lucro: sobra - cheio.frete - cheio.despesas, fator: 1 };
-  if (sobra <= 0 || total <= 0) return { frete: 0, despesas: 0, lucro: sobra, fator: 0 };
-  const f = sobra / total;
-  return { frete: cheio.frete * f, despesas: cheio.despesas * f, lucro: cheio.lucro * f, fator: f };
+  const fator = sobra >= total - 0.05 || total <= 0 ? 1 : Math.max(0, sobra / total);
+  return { frete: cheio.frete, despesas: cheio.despesas, lucro: sobra - cheio.frete - cheio.despesas, fator };
 }
 
 export function calcularResultadoLiquido(
@@ -218,18 +215,16 @@ export function calcularResultadoLiquido(
     despesas: nota * fd.despesas,
     lucro: nota * cfg.meta_lucro,
   });
-  const reduzido = rep.fator < 1 ? ` → ${pct(nota > 0 ? rep.frete / nota : 0)} (desconto)` : "";
-  const reduzidoD = rep.fator < 1 ? ` → ${pct(nota > 0 ? rep.despesas / nota : 0)} (desconto)` : "";
   descontos.push(
     {
       rotulo: "Frete",
       valor: r2(rep.frete),
-      detalhe: !opcoes.cif ? "FOB: por conta do cliente" : fd.frete === 0 ? "removido neste orçamento" : `${pct(fd.frete)} (CIF)${fd.frete !== cfg.frete_cif ? " · deste orçamento" : ""}${reduzido}`,
+      detalhe: !opcoes.cif ? "FOB: por conta do cliente" : fd.frete === 0 ? "removido neste orçamento" : `${pct(fd.frete)} (CIF)${fd.frete !== cfg.frete_cif ? " · deste orçamento" : ""}`,
     },
     {
       rotulo: "Despesas da empresa",
       valor: r2(rep.despesas),
-      detalhe: fd.despesas === 0 ? "removidas neste orçamento" : `${pct(fd.despesas)}${fd.despesas !== cfg.despesas ? " · deste orçamento" : ""}${reduzidoD}`,
+      detalhe: fd.despesas === 0 ? "removidas neste orçamento" : `${pct(fd.despesas)}${fd.despesas !== cfg.despesas ? " · deste orçamento" : ""}`,
     },
   );
   if (opcoes.comissao) descontos.push({ rotulo: "Comissão do vendedor", valor: comissao, detalhe: pct(opcoes.comissao) });
@@ -264,7 +259,7 @@ export function composicaoItem(
   const comissao = r2(p * opcoes.comissao);
   const difal = r2(p * opcoes.difal);
   const custo = r2(c.custo);
-  // Desconto sai de frete, despesas e lucro (repartirSobra).
+  // Frete e despesas cheios; o desconto sai do lucro (repartirSobra, 09/12/2026).
   const rep = repartirSobra(p - custo - impostos - comissao - difal, { frete: opcoes.cif ? p * fd.frete : 0, despesas: p * fd.despesas, lucro: p * cfg.meta_lucro });
   const frete = r2(rep.frete);
   const despesas = r2(rep.despesas);
