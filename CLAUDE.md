@@ -156,7 +156,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   Custos do Victor: **ventosa simples função DN 50 = R$ 260**; **válvula de retenção de pé com crivo DN 150 = R$ 1.600**.
   **Não temos tampão PAMREX**: usar "TAMPÃO ART DN 800 CL D400" (venda R$ 3.200).
   **Tampão DN 900 CL D400** = TAMPAO-900 (cadastrado 07/12/2026): **custo R$ 1.300, venda R$ 3.600** (Victor, 07/12/2026). Adaptador PEAD p/ FoFo = ULTRA PEAD (PAM).
-- Tubos Angolini acima de DN 700: multiplicador 1,6. Angolini sem IPI.
+- **Item da Angolini no orçamento = tabela Angolini FOB, aba principal (consulta), coluna "UNITÁRIO C/IPI" de ÁGUA para
+  água e de ESGOTO para esgoto, com o IPI da tabela (3,25%)** (Victor, 09/12/2026: "quando for itens da Angolini vc vai
+  puxar daquela planilha… se for água na de água, se for esgoto na de esgoto"; antes, de 12/11 a 09/12, era o
+  "UNITÁRIO" sem IPI e IPI 0). `custoItemTabela` (lib/custo-tabela.ts); Fanuel continua sem IPI. Peça do estoque que é
+  Angolini (conexão > DN 300) entra com o custo do cadastro (sem IPI): trocar pelo da tabela ao montar orçamento à mão.
+- Tubos Angolini acima de DN 700 (por metro, aba de tubos): multiplicador 1,6, sem IPI.
 - Fanuel: custo da tabela cheio. O desconto de 7% é na **compra** (Victor, 02/12/2026), não se dá ao cliente.
 - "Só itens que a gente trabalha": ferro fundido (PAM/Angolini) e o que temos em estoque. **DeFoFo é PVC** (não temos em tabela; quando
   o Victor passar o custo, entra avulso com margem de DeFoFo 1,60). Ao copiar dados de um cliente de orçamento antigo, copiar só o cadastro do cliente (não
@@ -343,7 +348,7 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   Entram no pedido de compra PAM normalmente. (`preco_tabela_na_unidade`, migração 55, só multiplica se algum tubo
   voltar a UN.) O "tubo água DN 50" da folha era DN 80 (Victor, 23/11/2026; corrigido). Tampões Koru PAM 600 (água, esgoto, sem descrição) na
   categoria TAMPÃO, **custo R$ 390** (Victor, 23/11/2026 — não trocar pelo da tabela PAM, R$ 678,62, se a tela sugerir).
-- Item sem PAM com preço da Angolini: custo = preço **sem IPI** da tabela Angolini mais nova (como no orçamento).
+- Item sem PAM com preço da Angolini (cadastro do estoque): custo = preço **sem IPI** da tabela Angolini mais nova (no orçamento vale a coluna C/IPI, veja Orçamento).
 - **Válvulas/ventosas Angolini** (Victor, 30/11/2026): a tabela Angolini do sistema (09/2026) só tem conexões; válvulas
   e ventosas vêm da planilha Angolini de válvulas (JAN/2023), coluna **"Representante 3%", sem reajuste**. As
   **ventosas VTF DN 50/80/100 do estoque são Angolini** (saldo na marca ANGOLINI, sem SAP PAM). Euro 25 DN 75 =
