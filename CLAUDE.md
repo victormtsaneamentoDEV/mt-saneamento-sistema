@@ -167,7 +167,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   DN 200 a 300 +10% · acima de 300 +30%. **JDTA PN 25 (exceto DN 50 e 80)**: +50%. Fora dessas faixas = +0% (mesmo
   flange). No "Adicionar item", peça Angolini com flange mostra "PN 10 / 16 / 25"; a descrição troca FF10 → FF16
   (`acrescimoPnAngolini`, packages/regras/pn-angolini.ts). Montar com IA e importar planilha ainda não aplicam.
-- Tubos Angolini acima de DN 700 (por metro, aba de tubos): multiplicador 1,6, sem IPI.
+- Tubos Angolini acima de DN 700 (por metro, aba de tubos): multiplicador 1,6. **Custo = coluna I "PREÇO (R$) C/IPI"**
+  (= coluna E "PREÇO" × 1,0325, IPI 3,25%) — Victor, 10/12/2026; antes era a coluna E, sem IPI. `custoTuboAngoliniComIpi`
+  (packages/regras/tubos-angolini.ts). Orçamentos antigos não mudaram; só o nº 13 (Brasil Infra) foi atualizado.
 - Fanuel: custo da tabela cheio. O desconto de 7% é na **compra** (Victor, 02/12/2026), não se dá ao cliente.
 - "Só itens que a gente trabalha": ferro fundido (PAM/Angolini) e o que temos em estoque. **DeFoFo é PVC** (não temos em tabela; quando
   o Victor passar o custo, entra avulso com margem de DeFoFo 1,60). Ao copiar dados de um cliente de orçamento antigo, copiar só o cadastro do cliente (não

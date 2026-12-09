@@ -21,7 +21,8 @@ import {
   DESCONTO_MAXIMO,
   MULTIPLICADOR_FABRICADO,
   formatarMultiplicador,
-  custoTuboAngolini,
+  custoTuboAngoliniComIpi,
+  IPI_TUBO_ANGOLINI,
   descricaoTuboAngolini,
   DNS_ANGOLINI,
   MULTIPLICADOR_TUBO_ANGOLINI,
@@ -1233,7 +1234,7 @@ interface ItemTubo {
 
 /**
  * Tubo com flanges ACIMA DE DN 700 = Angolini, por metro (Victor, 12/11/2026): R$/m × L + flanges + usinagem × 1,3,
- * sem IPI, × 1,6 (padrão; configuração `multiplicador_tubo_angolini`). Valores da configuração `tubos_angolini` (aba "TUBOS - ANGOLINI" da planilha); padrão no pacote regras.
+ * + IPI 3,25% (coluna I "C/IPI" da planilha; Victor, 10/12/2026 — antes sem IPI), × 1,6 (padrão; configuração `multiplicador_tubo_angolini`). Valores da configuração `tubos_angolini` (aba "TUBOS - ANGOLINI" da planilha); padrão no pacote regras.
  */
 async function calcularTuboAngolini(
   p: PedidoTubo,
@@ -1254,18 +1255,18 @@ async function calcularTuboAngolini(
   const t = tabela[String(p.dn)];
   if (!t) return { erro: `DN ${p.dn} não está na planilha de tubos da Angolini.` };
   const mult = Number(cfg?.find((c) => c.chave === "multiplicador_tubo_angolini")?.valor ?? MULTIPLICADOR_TUBO_ANGOLINI);
-  const custo = custoTuboAngolini(p.extremidades, p.comprimentoMm, t);
-  const preco = calcularPrecoItem({ custoComIpi: custo, multiplicador: mult, aliquotaIpi: 0 }).precoComIpi;
+  const custo = custoTuboAngoliniComIpi(p.extremidades, p.comprimentoMm, t);
+  const preco = calcularPrecoItem({ custoComIpi: custo, multiplicador: mult, aliquotaIpi: IPI_TUBO_ANGOLINI }).precoComIpi;
   const flanges = p.extremidades === "FLANGE_FLANGE" ? "2 flanges" : "1 flange";
   return {
     descricao: descricaoTuboAngolini(p.extremidades, p.dn, p.comprimentoMm),
     custo,
     preco,
     multiplicador: mult,
-    detalhe: `Angolini por metro: R$ ${t.metro.toLocaleString("pt-BR")}/m × ${(p.comprimentoMm / 1000).toLocaleString("pt-BR")} m + ${flanges} + usinagem × 1,3 (sem IPI, × ${String(mult).replace(".", ",")})`,
+    detalhe: `Angolini por metro: R$ ${t.metro.toLocaleString("pt-BR")}/m × ${(p.comprimentoMm / 1000).toLocaleString("pt-BR")} m + ${flanges} + usinagem × 1,3 + IPI 3,25% (× ${String(mult).replace(".", ",")})`,
     origem: "AVULSO",
     marca: "ANGOLINI",
-    aliquotaIpi: 0,
+    aliquotaIpi: IPI_TUBO_ANGOLINI,
   };
 }
 
