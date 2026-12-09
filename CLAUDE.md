@@ -158,7 +158,7 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   (`lib/meta.ts`, conta comum em `lib/resultado-orcamento.ts`). Início: painel "Meta do mês" (faturado × meta, falta por
   dia útil, lucro %, **gordura** = lucro acima de 20% no mês, para ceder num cliente difícil); antes de 2027-01 aparece
   como prévia. No orçamento, embaixo do Lucro líquido: "+R$ X acima / R$ X abaixo da meta de 20%". O `meta_lucro` (10%)
-  do preço não mudou. Margem que dá 20% (impostos de 2026, despesas 5%): CIF ≈ custo × 1,90; FOB ≈ × 1,60 (com despesas 10%: CIF ≈ × 2,2, FOB ≈ × 1,75) — o Victor decide quando
+  do preço não mudou. Margem que dá 20% (impostos de 2026, despesas 5%): CIF ≈ custo × 1,90; FOB ≈ × 1,60 (com despesas 10%: CIF ≈ × 2,1, FOB ≈ × 1,75) — o Victor decide quando
   mudar a `margem_padrao`; refazer a conta com os impostos da reforma de 2027.
 - **Mesmo visual nas outras abas** (Victor, 30/11/2026): `Titulo` com subtítulo, `Painel` (cabeçalho + contagem) e
   `Pilula` de filtro em `components/ui.tsx`; cantos de 10 px; azul da marca = azul epóxi #1C4FA0.
