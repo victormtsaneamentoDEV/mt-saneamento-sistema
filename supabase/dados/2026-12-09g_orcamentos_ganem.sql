@@ -185,3 +185,7 @@ commit;
 -- JÁ APLICADO em 09/12/2026 (Victor: "por que está puxando para esgoto? É água"): itens do nº 8 e nº 9 → ÁGUA
 -- (tinham entrado como ESGOTO pelo "ESG" da planilha do cliente). Preços não mudam.
 update orcamento_itens set aplicacao = 'ÁGUA' where orcamento_id in (532, 533) and aplicacao <> 'ÁGUA';
+
+-- JÁ APLICADO em 09/12/2026 (Victor, logo depois: "deixa como esgoto então, você estava certo"): volta ao que era —
+-- tudo ESGOTO, menos o tampão T5 DN 100 do nº 8 (id 2872), que já era ÁGUA (conferido na auditoria).
+update orcamento_itens set aplicacao = 'ESGOTO' where orcamento_id in (532, 533) and id <> 2872;
