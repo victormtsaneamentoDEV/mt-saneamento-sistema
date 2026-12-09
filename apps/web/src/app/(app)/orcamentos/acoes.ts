@@ -342,7 +342,7 @@ export async function buscarItensOrcamento(
       codigo: p.codigo!,
       descricao: p.descricao!,
       unidade: p.unidade === "M" ? "M" : "UN",
-      // Angolini e Fanuel: custo sem IPI e IPI 0 (veja lib/custo-tabela.ts).
+      // Angolini: coluna C/IPI de água/esgoto com o IPI da tabela; Fanuel: sem IPI e IPI 0 (veja lib/custo-tabela.ts).
       ipi: custoItemTabela(p, "ÁGUA").ipi,
       custoAgua: custoItemTabela(p, "ÁGUA").custo,
       custoEsgoto:

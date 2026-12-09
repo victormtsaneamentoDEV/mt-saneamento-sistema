@@ -80,10 +80,10 @@ async function main() {
     await page.getByText(/12 M × R\$ 448,00/).waitFor();
     ok("item da tabela PAM (CIF): preço = custo × 1,5 arredondado para cima (R$ 448,00/m)");
 
-    // Angolini esgoto, SEM IPI (Angolini é sempre sem IPI): 77,62 × 1,5 = 116,43 → R$ 117.
+    // Angolini esgoto, coluna ESGOTO "UNITÁRIO C/IPI" (Victor, 09/12/2026): 80,14 × 1,5 = 120,21 → R$ 121.
     await adicionar(page, "ADAPTADOR FD PB JGS PVC 65", "ADAPTADOR FD PB JGS/PVC DN 65/DE 75", "4", "ESGOTO");
-    await page.getByText(/4 UN × R\$ 117,00/).waitFor();
-    ok("item Angolini com preço de ESGOTO, sem IPI (R$ 117,00)");
+    await page.getByText(/4 UN × R\$ 121,00/).waitFor();
+    ok("item Angolini com preço de ESGOTO c/ IPI (R$ 121,00)");
 
     // Avulso: custo 38 × 1,5 = R$ 57 (s/IPI 55,21, IPI 1,79).
     await page.getByRole("button", { name: "Item avulso" }).click();

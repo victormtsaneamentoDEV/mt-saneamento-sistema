@@ -138,3 +138,17 @@ update public.orcamento_itens i set codigo_fornecedor = v.codigo, descricao = v.
  where i.orcamento_id = 543 and v.marca = 'PAM' and v.modalidade = 'CIF'
    and ((i.codigo_fornecedor = '325745' and v.codigo = '306416') or (i.codigo_fornecedor = '327119' and v.codigo = '306418'));
 commit;
+
+-- JÁ APLICADO em 09/12/2026 (Victor: item da Angolini = coluna "UNITÁRIO C/IPI" de ÁGUA da tabela FOB, com IPI): curva
+-- C90FF.10 600 do nº 10 (Angolini 27.14: R$ 10.684,91 sem IPI → R$ 11.032,16 c/ IPI 3,25%) e os 2 tês TFF.10 600 600 do
+-- nº 11 (129.66: R$ 14.000,91 → R$ 14.455,94). Margem 60% reaplicada. nº 10: R$ 121.878 → R$ 122.990; nº 11: R$ 712.440 →
+-- R$ 713.896. O tubo DN 1200 (planilha de tubos da Angolini por metro) ficou como estava.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e7c76f8e-9885-429a-bd17-a3761c36b594","role":"authenticated"}',true);
+select set_config('mt.aplicar_margem','1',true);
+update public.orcamento_itens i set custo_com_ipi = v.preco_com_ipi, aliquota_ipi = v.ipi
+  from public.precos_vigentes v
+ where v.marca = 'ANGOLINI' and ((i.orcamento_id = 542 and i.ordem = 3 and v.codigo = '27.14')
+                               or (i.orcamento_id = 543 and i.ordem in (26, 27) and v.codigo = '129.66'));
+commit;
