@@ -150,9 +150,9 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" name="encargos_no_preco" checked={encargos} onChange={(e) => setEncargos(e.target.checked)} className="mt-0.5 size-4" />
             <span>
-              <span className="font-medium">Somar impostos, frete, despesas e lucro de 10% nos preços</span>
+              <span className="font-medium">Somar impostos, frete, despesas e lucro nos preços</span>
               <span className="block text-xs text-texto-suave">
-                Preço = custo ÷ (1 − PIS − COFINS − ICMS − IPI − despesas − frete CIF − comissão − lucro). Lucro líquido de 10% da nota; multiplicador 1 (mude só para cobrar mais num item). Desconto reduz o lucro.
+                Preço = custo ÷ (1 − PIS − COFINS − ICMS − IPI − despesas − frete CIF − comissão − lucro). Lucro líquido da configuração (Mais → Impostos e custos; 20% desde 09/12/2026); multiplicador 1 (mude só para cobrar mais num item). Desconto reduz o lucro.
               </span>
             </span>
           </label>
