@@ -52,6 +52,10 @@ export function FormImpostos({ cfg, uf, ufs, pode }: { cfg: ConfigResultado; uf:
             </label>
           ))}
         </div>
+        <p className="mt-1 text-xs text-slate-500">
+          Usado no DIFAL de cliente não contribuinte com entrega fora de MT (ex.: SP 18% − 12% = 6%). Conferido em 09/12/2026;
+          quando um estado mudar a alíquota, troque aqui e salve — vale daqui em diante (orçamentos já feitos não são recalculados em massa).
+        </p>
       </fieldset>
       {pode ? (
         <Botao type="submit" className="w-full" disabled={salvando}>
