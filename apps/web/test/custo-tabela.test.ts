@@ -20,18 +20,19 @@ const pamCurva = {
 };
 
 describe("custo de item de tabela", () => {
-  it("Angolini: custo sem IPI e IPI 0", () => {
-    expect(custoItemTabela(angoliniTe, "ÁGUA")).toEqual({ custo: 16170, ipi: 0 });
+  // Victor, 09/12/2026: Angolini = coluna "UNITÁRIO C/IPI" (água ou esgoto) com o IPI da tabela.
+  it("Angolini: custo com IPI e o IPI da tabela", () => {
+    expect(custoItemTabela(angoliniTe, "ÁGUA")).toEqual({ custo: 16695.525, ipi: 0.0325 });
   });
 
-  it("Angolini sem a coluna 'sem IPI': tira o IPI do preço com IPI", () => {
-    expect(custoItemTabela({ ...angoliniTe, preco_sem_ipi: null }, "ÁGUA")).toEqual({ custo: 16170, ipi: 0 });
+  it("Angolini sem a coluna 'sem IPI': usa o preço com IPI do mesmo jeito", () => {
+    expect(custoItemTabela({ ...angoliniTe, preco_sem_ipi: null }, "ÁGUA")).toEqual({ custo: 16695.525, ipi: 0.0325 });
   });
 
-  it("Angolini esgoto usa o preço de esgoto sem IPI", () => {
+  it("Angolini esgoto usa o preço de esgoto com IPI", () => {
     const t = { ...angoliniTe, preco_sem_ipi_esgoto: "17000.0000", preco_com_ipi_esgoto: "17552.5000" };
-    expect(custoItemTabela(t, "ESGOTO")).toEqual({ custo: 17000, ipi: 0 });
-    expect(custoItemTabela(t, "ÁGUA")).toEqual({ custo: 16170, ipi: 0 });
+    expect(custoItemTabela(t, "ESGOTO")).toEqual({ custo: 17552.5, ipi: 0.0325 });
+    expect(custoItemTabela(t, "ÁGUA")).toEqual({ custo: 16695.525, ipi: 0.0325 });
   });
 
   it("Fanuel: custo sem IPI e IPI 0", () => {
