@@ -25,6 +25,11 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   migração 91): só executa `descadastrar_campanha`/`descadastrar_prospeccao` (link "sair da lista"). Objeto novo já
   nasce sem permissão para anon (default privileges). Página pública nova que precise do banco: usar função
   SECURITY DEFINER com `grant execute … to anon` só nela, nunca abrir tabela.
+- **Cadastro só por convite** (Victor, 10/12/2026): o Admin põe o e-mail em Mais → Usuários → "Convidar"; só esse
+  e-mail consegue criar conta (gatilho `exigir_convite` antes de gravar em auth.users, tabela `convites`, migração 92).
+  Depois do cadastro o Admin ainda libera o acesso e o papel, como antes.
+- **E-mail do domínio**: caixas na Locaweb, DNS na Cloudflare. Proteção contra e-mail falso (SPF/DKIM/DMARC) passada
+  ao Victor em 10/12/2026 para configurar (SPF `~all`, DKIM pela Locaweb, DMARC `quarantine`).
 
 - **Lançamentos simples de estoque pedidos pelo Victor ("coloca N peças de X"): fazer direto, sem pedir
   autorização** (Victor, 24/11/2026). Só perguntar quando houver ambiguidade real (ex.: FF ou JGS, barra ou metro).

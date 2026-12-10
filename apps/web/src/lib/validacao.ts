@@ -45,6 +45,8 @@ export function validarCadastro(
 /** Mensagens do Supabase Auth em português. */
 export function traduzirErroAuth(msg: string): string {
   const m = msg.toLowerCase();
+  if (m.includes("database error saving new user") || m.includes("cadastro_so_por_convite"))
+    return "Este e-mail não foi convidado. Peça ao administrador para liberar o seu e-mail e tente de novo.";
   if (m.includes("invalid login credentials")) return "E-mail ou senha incorretos.";
   if (m.includes("email not confirmed")) return "Confirme seu e-mail antes de entrar (veja a caixa de entrada e o spam).";
   if (m.includes("already registered") || m.includes("already been registered")) return "Este e-mail já tem cadastro. Use \"Entrar\".";
