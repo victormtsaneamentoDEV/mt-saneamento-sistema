@@ -7,3 +7,9 @@ n as (select i.id, case when i.ordem in (7,9) then '60' when i.marca='ANGOLINI' 
   when i.marca='PAM' and e.disponivel>=i.quantidade then '10' else i.entrega end v
   from orcamento_itens i left join e on e.item_id=i.id where i.orcamento_id=552)
 update orcamento_itens o set entrega=n.v from n where n.id=o.id and o.entrega is distinct from n.v;
+
+-- JÁ APLICADO em 10/12/2026 (Victor: "coloca 10 dias nos itens q tem estoque a parte"): PAM com estoque parcial → 10
+-- (itens 1, 8, 10 e 44).
+with e as (select * from estoque_itens_orcamento(552))
+update orcamento_itens o set entrega='10' from e where e.item_id=o.id and o.orcamento_id=552 and o.marca='PAM'
+  and o.entrega='15' and e.disponivel>0 and e.disponivel<o.quantidade;
