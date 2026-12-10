@@ -169,15 +169,31 @@ export function linkWhatsApp(telefone: string, razaoSocial: string): string | nu
 /** Cartão pequeno do catálogo (Victor, 10/12/2026: "coloca o catálogo no e-mail… só uma pequena arte"). */
 export function cartaoCatalogo(base: string): string {
   const fonte = "font-family:Arial,Helvetica,sans-serif;";
-  const fotos = ["tubos-flangeados", "conexoes", "valvulas"]
-    .map((f) => `<td width="33%" style="padding:3px;"><img src="${base}/email/${f}.jpg" width="170" alt="" style="display:block;width:100%;max-width:170px;height:auto;border-radius:6px;"></td>`)
+  const link = `${base}/catalogo`;
+  const fotos = [
+    ["tubos-ponta-bolsa", "Tubos ponta e bolsa"],
+    ["luvas-e-juntas", "Juntas e luvas"],
+    ["valvulas", "Válvulas"],
+  ]
+    .map(
+      ([f, r]) => `<td width="33%" valign="top" style="padding:4px;"><a href="${link}" style="text-decoration:none;">
+        <img src="${base}/email/${f}.jpg" width="176" alt="${r}" style="display:block;width:100%;max-width:176px;height:auto;border-radius:6px;">
+        <div style="${fonte}font-size:12px;font-weight:bold;color:#1F242B;padding:6px 2px 0;">${r}</div></a></td>`,
+    )
     .join("");
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;border:1px solid #DCE1E8;border-radius:10px;">
-  <tr><td style="padding:14px 14px 6px;${fonte}font-size:16px;font-weight:bold;color:#1F242B;">Catálogo de produtos</td></tr>
-  <tr><td style="padding:0 11px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${fotos}</tr></table></td></tr>
-  <tr><td style="padding:10px 14px 14px;">
-    <a href="${base}/catalogo" style="display:inline-block;padding:10px 18px;background:#1C4FA0;border-radius:8px;${fonte}font-size:14px;font-weight:bold;color:#FFFFFF;text-decoration:none;">Ver catálogo</a>
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;border:1px solid #DCE1E8;border-radius:12px;overflow:hidden;background:#FFFFFF;">
+  <tr><td style="background:#1C4FA0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+      <td valign="middle" style="padding:20px 18px;${fonte}color:#FFFFFF;">
+        <div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#F2C230;font-weight:bold;">MT Saneamento</div>
+        <div style="font-size:21px;line-height:1.2;font-weight:bold;margin-top:6px;">Catálogo de produtos</div>
+        <div style="font-size:13px;line-height:1.5;margin-top:6px;opacity:.9;">Ferro fundido dúctil<br>DN 80 a 700</div>
+        <a href="${link}" style="display:inline-block;margin-top:14px;padding:10px 18px;background:#FFFFFF;border-radius:8px;${fonte}font-size:14px;font-weight:bold;color:#1C4FA0;text-decoration:none;">Ver catálogo</a>
+      </td>
+      <td width="46%" valign="middle" style="background:#E0E1E6;"><a href="${link}"><img src="${base}/email/hero-tubos-flangeados.jpg" width="256" alt="Tubo flangeado MT Saneamento" style="display:block;width:100%;max-width:256px;height:auto;"></a></td>
+    </tr></table>
   </td></tr>
+  <tr><td style="padding:10px 10px 12px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${fotos}</tr></table></td></tr>
 </table>`;
 }
 
