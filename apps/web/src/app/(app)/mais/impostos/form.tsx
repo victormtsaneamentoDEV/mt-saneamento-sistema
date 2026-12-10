@@ -24,7 +24,7 @@ const ROTULOS: Array<[keyof ConfigResultado, string, string?]> = [
 
 const n = (f: number) => (f * 100).toLocaleString("pt-BR", { maximumFractionDigits: 4 });
 
-export function FormImpostos({ cfg, uf, ufs, pode }: { cfg: ConfigResultado; uf: Record<string, number>; ufs: string[]; pode: boolean }) {
+export function FormImpostos({ cfg, uf, fcp, ufs, pode }: { cfg: ConfigResultado; uf: Record<string, number>; fcp: Record<string, number>; ufs: string[]; pode: boolean }) {
   const [estado, acao, salvando] = useActionState(salvarImpostos, {});
   const campo = "mt-1 min-h-11 w-full rounded-xl border border-borda-forte bg-superficie px-3 text-right text-sm num";
   return (
@@ -43,17 +43,22 @@ export function FormImpostos({ cfg, uf, ufs, pode }: { cfg: ConfigResultado; uf:
       </fieldset>
       {/* DIFAL de volta ao preço (25/11/2026): ICMS interno de cada estado, para cliente não contribuinte fora de MT. */}
       <fieldset disabled={!pode}>
-        <legend className="mb-1 text-sm font-medium">ICMS interno de cada estado (%) — DIFAL = estado − interestadual</legend>
+        <legend className="mb-1 text-sm font-medium">ICMS interno de cada estado (%) — DIFAL = estado − 12% (+2% com fundo de pobreza)</legend>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
           {ufs.map((u) => (
             <label key={u} className="block text-xs font-medium">
               {u}
               <input name={`uf_${u}`} defaultValue={n(uf[u] ?? 0)} inputMode="decimal" className={campo} />
+              <span className="mt-0.5 flex items-center gap-1 font-normal text-texto-suave">
+                <input type="checkbox" name={`fcp_${u}`} defaultChecked={(fcp[u] ?? 0) > 0} className="size-3.5 accent-marca" />
+                F. pobreza +2%
+              </span>
             </label>
           ))}
         </div>
         <p className="mt-1 text-xs text-slate-500">
-          Usado no DIFAL de cliente não contribuinte com entrega fora de MT (ex.: SP 18% − 12% = 6%). Conferido em 09/12/2026;
+          Usado no DIFAL de cliente não contribuinte com entrega fora de MT: estado − 12%, e +2% se o estado tiver fundo de
+          pobreza marcado (ex.: SP 18% − 12% = 6%). Valores da tabela de alíquotas (Victor, 10/12/2026);
           quando um estado mudar a alíquota, troque aqui e salve — vale daqui em diante (orçamentos já feitos não são recalculados em massa).
         </p>
       </fieldset>

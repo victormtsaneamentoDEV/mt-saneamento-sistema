@@ -16,9 +16,10 @@ export const dynamic = "force-dynamic";
 export default async function Impostos() {
   const s = await exigirSessaoAtiva();
   if (!veCusto(s.papel)) redirect("/mais");
-  const { data } = await (await clienteServidor()).from("configuracoes").select("chave, valor").in("chave", ["resultado_liquido", "icms_interno_uf", "meta_mensal"]);
+  const { data } = await (await clienteServidor()).from("configuracoes").select("chave, valor").in("chave", ["resultado_liquido", "icms_interno_uf", "fcp_uf", "meta_mensal"]);
   const m = new Map((data ?? []).map((c) => [c.chave, c.valor]));
   const uf = (m.get("icms_interno_uf") ?? {}) as Record<string, number>;
+  const fcp = (m.get("fcp_uf") ?? {}) as Record<string, number>;
   return (
     <>
       <Titulo voltar="/mais">Impostos e custos</Titulo>
@@ -40,7 +41,7 @@ export default async function Impostos() {
       </Cartao>
       <h2 className="mb-2 text-[17px] font-semibold">Impostos e custos</h2>
       <Cartao className="p-4">
-        <FormImpostos cfg={lerConfigResultado(m.get("resultado_liquido"))} uf={uf} ufs={UFS} pode={s.papel === "admin"} />
+        <FormImpostos cfg={lerConfigResultado(m.get("resultado_liquido"))} uf={uf} fcp={fcp} ufs={UFS} pode={s.papel === "admin"} />
       </Cartao>
     </>
   );

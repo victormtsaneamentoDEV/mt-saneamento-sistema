@@ -7,6 +7,9 @@ import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { UFS } from "./ufs";
 
+/** Fundo de pobreza somado ao DIFAL do estado marcado (Victor, 10/12/2026: "+2"). */
+const FCP_PADRAO = 0.02;
+
 const CAMPOS = ["pis", "cofins", "icms", "reducao_icms", "icms_sem_ipi", "reducao_icms_sem_ipi", "ipi", "ipi_parafuso", "frete_cif", "despesas", "meta_lucro", "icms_interestadual", "reducao_icms_interestadual", "irpj_csll"] as const;
 
 /** "0,65" (%) → 0.0065. Aceita "12", "3,25", "0,65". */
@@ -38,15 +41,19 @@ export async function salvarImpostos(_: unknown, fd: FormData): Promise<{ erro?:
     .map((x) => x.trim().toUpperCase())
     .filter(Boolean);
   const uf: Record<string, number> = {};
+  const fcp: Record<string, number> = {};
   for (const u of UFS) {
     const v = pct(fd.get(`uf_${u}`));
     if (v === null) return { erro: `ICMS interno de ${u} inválido.` };
     uf[u] = v;
+    // Fundo de pobreza do estado (Victor, 10/12/2026): +2% no DIFAL.
+    if (fd.get(`fcp_${u}`) === "on") fcp[u] = FCP_PADRAO;
   }
   const supabase = await clienteServidor();
   const { error } = await supabase.from("configuracoes").upsert([
     { chave: "resultado_liquido", valor: cfg as never, descricao: "Percentuais do resultado líquido do orçamento (fração da nota de venda)" },
-    { chave: "icms_interno_uf", valor: uf as never, descricao: "Alíquota interna (modal + fundo de pobreza) de ICMS por estado; DIFAL = estado − 12% (não contribuinte fora de MT)" },
+    { chave: "icms_interno_uf", valor: uf as never, descricao: "ICMS interno de cada estado (tabela de alíquotas, diagonal); DIFAL = estado − 12% + fundo de pobreza (fcp_uf)" },
+    { chave: "fcp_uf", valor: fcp as never, descricao: "Fundo de pobreza (FCP) somado ao DIFAL por estado de destino (fração, ex.: 0.02)" },
   ]);
   if (error) return { erro: "Não foi possível salvar." };
   revalidatePath("/mais/impostos");
