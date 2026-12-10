@@ -94,16 +94,14 @@ export default function Catalogo() {
       <section className="bg-superficie px-4 py-8">
         <div className="mx-auto max-w-5xl">
           <h2 className="text-xl font-bold">Contato comercial</h2>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-3 space-y-1 text-sm">
             {EMAILS_VENDAS.map((e) => (
-              <a key={e} href={`mailto:${e}`} className="inline-flex min-h-11 items-center rounded-lg border border-borda px-4 text-sm font-semibold text-marca hover:bg-fundo">
-                {e}
-              </a>
+              <p key={e}>{e}</p>
             ))}
-            <a href={WHATSAPP} className="inline-flex min-h-11 items-center rounded-lg bg-[#1C4FA0] px-4 text-sm font-semibold text-white">
-              WhatsApp {EMPRESA.telefone}
-            </a>
           </div>
+          <a href={WHATSAPP} className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-[#1C4FA0] px-4 text-sm font-semibold text-white">
+            WhatsApp {EMPRESA.telefone}
+          </a>
         </div>
       </section>
 

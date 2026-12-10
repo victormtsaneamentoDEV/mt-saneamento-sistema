@@ -344,10 +344,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   vendedor (registra no histórico e "a contatar" → "contatado") ou, com `RESEND_API_KEY`, um e-mail para cada pelo
   sistema com "sair da lista" (`/descadastrar/[token]`, mesmo link da campanha), **até 90 por dia somando a campanha**.
   Um e-mail por endereço; quem saiu da lista ou está "sem interesse" não recebe.
-- **Catálogo público** `/catalogo` (sem login; Victor, 10/12/2026: sem botão de PDF e sem blocos de propaganda; contato vendas@, marco@ e vendas3@mtsaneamento.com.br (vendas2 não existe) + WhatsApp): linhas de produto com as fotos de
-  `public/email`; o link vai no e-mail de apresentação (`LINK_CATALOGO`). **Nos e-mails em HTML** (envio em lote pelo sistema e campanha
-  mensal) vai um banner "Catálogo de produtos" (faixa azul com o tubo flangeado + 3 fotos: ponta e bolsa, juntas, válvulas; "mais bonitas", Victor, `cartaoCatalogo` em
-  lib/campanha/email.ts; Victor, 10/12/2026: "só uma pequena arte"); o e-mail que abre no programa do vendedor é só texto, leva o link.
+- **Catálogo público** `/catalogo` (sem login; Victor, 10/12/2026: sem botão de PDF e sem blocos de propaganda; contato vendas@, marco@ e vendas3@mtsaneamento.com.br só como texto (vendas2 não existe) e um botão só, o do WhatsApp): linhas de produto com as fotos de
+  `public/email`; o link vai no e-mail de apresentação (`LINK_CATALOGO`). Banner do catálogo nos e-mails: feito e tirado no mesmo dia (Victor, 10/12/2026: "não precisa fazer essa parada dos emails agora").
 
 ## Custos e estoque
 - Custo do estoque = **tabela PAM CIF mais nova** (código igual em `produtos.codigo_sap`).
