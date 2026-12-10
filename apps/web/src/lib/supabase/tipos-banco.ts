@@ -636,6 +636,105 @@ export type Database = {
           },
         ]
       }
+      prospeccao: {
+        Row: {
+          id: number
+          nome: string
+          tipo: string
+          uf: string | null
+          cidade: string | null
+          prioridade: string
+          situacao: string
+          contato_nome: string | null
+          email: string | null
+          telefone: string | null
+          site: string | null
+          portal_compras: string | null
+          produtos: string | null
+          proxima_acao: string | null
+          proxima_data: string | null
+          observacoes: string | null
+          responsavel: string | null
+          cliente_id: number | null
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: number
+          nome: string
+          tipo?: string
+          uf?: string | null
+          cidade?: string | null
+          prioridade?: string
+          situacao?: string
+          contato_nome?: string | null
+          email?: string | null
+          telefone?: string | null
+          site?: string | null
+          portal_compras?: string | null
+          produtos?: string | null
+          proxima_acao?: string | null
+          proxima_data?: string | null
+          observacoes?: string | null
+          responsavel?: string | null
+          cliente_id?: number | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: number
+          nome?: string
+          tipo?: string
+          uf?: string | null
+          cidade?: string | null
+          prioridade?: string
+          situacao?: string
+          contato_nome?: string | null
+          email?: string | null
+          telefone?: string | null
+          site?: string | null
+          portal_compras?: string | null
+          produtos?: string | null
+          proxima_acao?: string | null
+          proxima_data?: string | null
+          observacoes?: string | null
+          responsavel?: string | null
+          cliente_id?: number | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: []
+      }
+      prospeccao_contatos: {
+        Row: {
+          id: number
+          prospeccao_id: number
+          tipo: string
+          resumo: string
+          criado_por: string | null
+          criado_em: string
+        }
+        Insert: {
+          id?: number
+          prospeccao_id: number
+          tipo?: string
+          resumo: string
+          criado_por?: string | null
+          criado_em?: string
+        }
+        Update: {
+          id?: number
+          prospeccao_id?: number
+          tipo?: string
+          resumo?: string
+          criado_por?: string | null
+          criado_em?: string
+        }
+        Relationships: []
+      }
       licitacoes: {
         Row: {
           abertura: string | null

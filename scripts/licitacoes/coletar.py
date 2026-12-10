@@ -6,10 +6,16 @@ saneamento e grava um SQL que chama public.registrar_licitacoes(). Só usa a bib
   python3 scripts/licitacoes/coletar.py --dias 2 --saida licitacoes.sql
   psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f licitacoes.sql
 
-Só interessa TUBO / TOCO FLANGEADO DE FERRO FUNDIDO (Victor, 17/11/2026). Filtro em duas etapas:
-  1. Objeto do edital já fala de tubo/toco flangeado de ferro → entra (motivo OBJETO).
-  2. Objeto AMPLO (ferro fundido, material hidráulico, saneamento, rede de água, SAAE…) → abre os itens; entra se
-     algum item for tubo/toco flangeado de ferro (motivo ITENS). Itens de PVC/PEAD/aço/serviço não contam.
+Só interessa (Victor, 10/12/2026; antes, desde 17/11, só tubo/toco flangeado), sempre DN 80 a 700:
+  - tubos/tocos de FERRO FUNDIDO DÚCTIL (ponta e bolsa ou flangeados);
+  - conexões de ferro (flangeadas ou de bolsa: curva, tê, redução, luva, cruzeta, extremidade, carretel, cap…);
+  - válvulas (gaveta, borboleta, retenção, ventosa, registro…).
+Item com DN fora de 80–700 não entra; válvula sem DN não entra (registro de 3/4" de bronze etc.).
+Filtro em duas etapas:
+  1. Objeto do edital já fala de ferro fundido/dúctil (tubo, conexão, válvula) → abre os itens (motivo OBJETO; se o
+     PNCP não devolver itens, entra pelo objeto).
+  2. Objeto AMPLO (material hidráulico, saneamento, rede de água, SAAE…) → abre os itens; entra se algum item bate
+     (motivo ITENS). Itens de PVC/PEAD/aço/serviço não contam.
 """
 import argparse
 import concurrent.futures as cf
@@ -26,30 +32,59 @@ ITENS = "https://pncp.gov.br/api/pncp/v1/orgaos/{cnpj}/compras/{ano}/{seq}/itens
 # 6 pregão eletrônico, 7 pregão presencial, 8 dispensa, 4 concorrência eletrônica, 5 concorrência presencial
 MODALIDADES = (6, 8, 4, 5, 7)
 
-# Só TUBO / TOCO FLANGEADO de FERRO FUNDIDO (Victor, 17/11/2026: "buscar apenas por tubos/tocos flangeados de ferro
-# fundido"). O item tem de COMEÇAR com tubo/toco/carretel (senão "registro… para tubo ferro fundido" entraria), ter
-# flange (flangeado, FF, FP/PF, BF/FB, flange-ponta…) e ser de ferro (ferro fundido, dúctil, FoFo, FFD, FD).
-PECA = r"(tubo|tubos|toco|tocos|carretel|carreteis)"
+# Peças que interessam (Victor, 10/12/2026). O item tem de COMEÇAR com a peça (senão "registro… para tubo ferro fundido"
+# entraria como tubo).
 FLANGE = r"(flange|flangead|\bf ?/ ?f\b|\bff\b|\bfp\b|\bpf\b|\bfb\b|\bbf\b|\bfl\b)"
-FERRO = r"(ferro|ductil|\bfo ?\.? ?fo\b|\bffd\b|\bfd\b)"
-TERMO = "tubo/toco flangeado de ferro fundido"
-ITEM_TUBO = re.compile(r"^\W*(lote \d+\W+)?(item \d+\W+)?" + PECA + r"\b")
+FERRO = r"(ferro|ductil|\bfo ?\.? ?fo\b|\bffd\b|\bfd\b|\bfof\b)"
+BOLSA = r"(bolsa|\bjgs\b|\bje\b|junta elastica|\bpb\b|\bp/b\b|\bk ?7\b|\bk ?9\b|\bjm\b|junta mecanica)"
+INICIO = r"^\W*(lote \d+\W+)?(item \d+\W+)?(\d+\W+)?"
+ITEM_TUBO = re.compile(INICIO + r"(tubo|tubos|toco|tocos)\b")
+ITEM_CONEXAO = re.compile(INICIO + r"(curva|curvas|cotovelo|joelho|te|tes|t|tee|juncao|luva|luvas|reducao|reducoes|cruzeta|"
+                          r"extremidade|carretel|carreteis|cap|caps|bujao|plug|flange|flanges|adaptador|toco|tocos)\b")
+ITEM_VALVULA = re.compile(INICIO + r"(valvula|valvulas|registro|registros|ventosa|ventosas|comporta|junta de desmontagem|"
+                          r"junta desmontagem|jdta)\b")
 TEM_FLANGE = re.compile(FLANGE)
 TEM_FERRO = re.compile(FERRO)
-OBJ_TUBO = re.compile(r"(?<!para )(?<!p/ )\b" + PECA + r"\b.{0,80}" + FLANGE)
+TEM_BOLSA = re.compile(BOLSA)
+OBJ_FERRO = re.compile(r"(ferro fundido|ductil|\bfo ?\.? ?fo\b|\bffd\b).{0,120}|(tubo|conex|valvul|registro|curva).{0,80}(ferro fundido|ductil|\bfo ?\.? ?fo\b|\bffd\b)")
+DN_MIN, DN_MAX = 80, 700
+DN = re.compile(r"\bdn ?\.? ?:? ?(\d{2,4})\b|\bd ?n ?(\d{2,4})\b|[øo] ?(\d{2,4}) ?mm\b|\b(\d{2,4}) ?mm\b")
+POLEGADA = {3: 80, 4: 100, 5: 125, 6: 150, 8: 200, 10: 250, 12: 300, 14: 350, 16: 400, 18: 450, 20: 500, 24: 600, 28: 700}
+POL = re.compile(r"\b(\d{1,2}) ?(\"|''|pol\b|polegadas?\b)")
 
 
-def eh_tubo_flangeado(descricao):
+def dn_do_item(d):
+    """DN principal (o primeiro que aparece); pela polegada se não tiver DN. None = não deu para saber."""
+    m = DN.search(d)
+    if m:
+        return int(next(g for g in m.groups() if g))
+    m = POL.search(d)
+    if m:
+        return POLEGADA.get(int(m.group(1)), -1)  # 1/2", 3/4", 2"… = fora da faixa
+    return None
+
+
+def tipo_do_item(descricao):
+    """'tubo de ferro dúctil' / 'conexão de ferro' / 'válvula' quando o item interessa; None se não."""
     d = norm(descricao)
-    return bool(ITEM_TUBO.search(d) and TEM_FLANGE.search(d) and TEM_FERRO.search(d))
+    dn = dn_do_item(d)
+    if dn is not None and not DN_MIN <= dn <= DN_MAX:
+        return None
+    if ITEM_TUBO.search(d) and TEM_FERRO.search(d):
+        return "tubo de ferro dúctil"
+    if ITEM_CONEXAO.search(d) and (TEM_FERRO.search(d) or (dn and (TEM_FLANGE.search(d) or TEM_BOLSA.search(d)))):
+        return "conexão de ferro"
+    if ITEM_VALVULA.search(d) and dn:
+        return "válvula"
+    return None
 
 
-def objeto_tubo_flangeado(objeto):
+def objeto_forte(objeto):
     d = norm(objeto)
-    return bool(OBJ_TUBO.search(d) and TEM_FERRO.search(d))
+    return bool(OBJ_FERRO.search(d))
 
 
-NAO_E_NOSSO = re.compile(r"ar.condicionado|climatiz|\bsplit\b|cassete|\bbtus?\b|concreto|\bpvc\b|\bpead\b|polietileno|\bppr\b|\bcpvc\b|\bpba\b|soldavel|esgoto predial|\bdefofo\b|cobre|galvaniz|inox")
+NAO_E_NOSSO = re.compile(r"aco carbono|\bbronze\b|\blatao\b|ar.condicionado|climatiz|\bsplit\b|cassete|\bbtus?\b|concreto|\bpvc\b|\bpead\b|polietileno|\bppr\b|\bcpvc\b|\bpba\b|soldavel|esgoto predial|\bdefofo\b|cobre|galvaniz|inox")
 AMPLO = re.compile(
     r"ferro fundido|ductil|\bfo ?\.? ?fo\b|\bffd\b|tubos? flangead|tocos?\b|material(is)? hidraulic|hidrossanit|tubos? e conex|tubulac|saneamento|abastecimento de agua|"
     r"rede(s)? (de )?(agua|distribuicao|abastecimento|esgoto)|sistema de abastecimento|esgotamento sanitario|"
@@ -178,32 +213,33 @@ def filtrar(todos):
         t = norm(texto)
         orgao = norm(f"{x['orgaoEntidade'].get('razaoSocial')} {(x.get('unidadeOrgao') or {}).get('nomeUnidade')}")
         obj = norm(x.get("objetoCompra"))
-        if objeto_tubo_flangeado(x.get("objetoCompra")) and not NAO_E_NOSSO.search(obj) and not SERVICO.search(obj):
-            fortes.append((x, [TERMO]))
+        if objeto_forte(x.get("objetoCompra")) and not NAO_E_NOSSO.search(obj) and not SERVICO.search(obj):
+            fortes.append((x, True))
         elif AMPLO.search(t) or AMPLO.search(orgao):
             amplos.append(x)
 
     saida = []
 
-    def ver(x, tf=None):
+    def ver(x, forte=False):
         itens = itens_da_compra(x)
-        bateu, palavras = [], list(tf or [])
+        bateu, palavras = [], []
         for i in itens:
             d = i.get("descricao") or ""
             if NAO_E_NOSSO.search(norm(d)) or ITEM_SERVICO.search(norm(d)):
                 continue
-            if eh_tubo_flangeado(d):
-                palavras.append(TERMO)
+            tipo = tipo_do_item(d)
+            if tipo:
+                palavras.append(tipo)
                 bateu.append({"numero": i.get("numeroItem"), "descricao": d.strip()[:300], "quantidade": i.get("quantidade"),
                               "unidade": i.get("unidadeMedida"), "valor": i.get("valorUnitarioEstimado")})
-        if tf:
-            return montar(x, "OBJETO", palavras, bateu, len(itens))
+        if forte and not itens:  # PNCP sem itens: entra pelo objeto
+            return montar(x, "OBJETO", ["ferro fundido no objeto"], [], 0)
         if bateu:
-            return montar(x, "ITENS", palavras, bateu, len(itens))
+            return montar(x, "OBJETO" if forte else "ITENS", palavras, bateu, len(itens))
         return None
 
     with cf.ThreadPoolExecutor(2) as ex:
-        for r in ex.map(lambda par: ver(*par), [(x, tf) for x, tf in fortes] + [(x, None) for x in amplos]):
+        for r in ex.map(lambda par: ver(*par), [(x, True) for x, _ in fortes] + [(x, False) for x in amplos]):
             if r:
                 saida.append(r)
     print(f"publicações: {len(vistos)} · objeto forte: {len(fortes)} · amplos (itens conferidos): {len(amplos)} · "
