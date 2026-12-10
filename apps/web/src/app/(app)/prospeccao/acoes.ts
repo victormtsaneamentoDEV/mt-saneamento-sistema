@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { BASE_PUBLICA } from "@/lib/campanha/dados";
-import { cartaoCatalogo } from "@/lib/campanha/email";
 import { enviarEmails } from "@/lib/campanha/enviar";
 import { emailApresentacao, ehSituacao, ehTipo, ehTipoContato } from "@/lib/prospeccao";
 import { exigirSessaoAtiva } from "@/lib/sessao";
@@ -168,11 +167,10 @@ export async function enviarLoteSistema(_: { erro?: string; ok?: string }, fd: F
   const resultado = await enviarEmails(
     fila.map((a) => {
       const sair = `${BASE_PUBLICA}/descadastrar/${a.token}`;
-      const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#262B32"><img src="${BASE_PUBLICA}/logo.png" width="150" alt="MT Saneamento" style="display:block;height:auto;margin-bottom:12px">${texto.corpo
-        .replace(/\n\nNosso catálogo de produtos: \S+/, "")
+      const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#262B32">${texto.corpo
         .split("\n\n")
         .map((par) => `<p>${escapar(par).replace(/\n/g, "<br>").replace(/(https?:\/\/\S+)/g, '<a href="$1">$1</a>')}</p>`)
-        .join("")}${cartaoCatalogo(BASE_PUBLICA)}<p style="font-size:12px;color:#6b7280;margin-top:16px">Não quer mais receber? <a href="${sair}">Sair da lista</a>.</p></div>`;
+        .join("")}<p style="font-size:12px;color:#6b7280">Não quer mais receber? <a href="${sair}">Sair da lista</a>.</p></div>`;
       return {
         para: a.email!,
         assunto: texto.assunto,
