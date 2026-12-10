@@ -52,9 +52,10 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   oficial. **DIFAL = ICMS interno do destino − 12% (+2% se o estado tem fundo de pobreza)** ("todos serão −12; em alguns
   estados tem o fundo de pobreza, aí será +2"). Interno de cada UF = diagonal da tabela (`configuracoes.icms_interno_uf`:
   AC 19, AL 19, AM 20, AP 18, BA 20,5, CE 20, DF 20, ES 17, GO 19, MA 22, MG 18, MS 17, PA 19, PB 20, PR 19,5, PE 20,5,
-  PI 22,5, RN 18, RS 17, RJ 20 (= 18 + 2 FECP, nota da tabela), RO 19,5, RR 20, SC 17, SP 18, SE 19, TO 20); fundo de pobreza
-  = caixa "F. pobreza +2%" de cada estado em Mais → Impostos e custos (`configuracoes.fcp_uf`, fração; migração 86,
-  `difal_orcamento`). Venda dentro de MT não tem DIFAL. Vale para itens novos/salvos de novo (não recalcula em massa).
+  PI 22,5, RN 18, RS 17, RJ 18, RO 19,5, RR 20, SC 17, SP 18, SE 19, TO 20); fundo de pobreza = campo "F. pobreza (%)" de
+  cada estado em Mais → Impostos e custos (`configuracoes.fcp_uf`, fração; migração 86, `difal_orcamento`). **Lista do
+  Victor (10/12/2026): 2% em AL, AM, BA, CE, DF, ES, GO, MA, MT, MS, MG, PB, PR, PE, PI, RN, RS, RO, RR, SE, SP, TO; RJ 4%
+  ("18% + 4%"); sem FCP: AC, AP, PA, SC** (`supabase/dados/2026-12-10a`). Venda dentro de MT não tem DIFAL. Vale para itens novos/salvos de novo (não recalcula em massa).
 - IPI de venda: conexões/tubos 3,25%; parafuso 6,5%; válvulas, tampas, anéis, arruelas e galvanizados sem IPI.
 - **Contribuinte de ICMS NÃO tira mais o ICMS do preço** (25/11/2026: a MT recolhe do mesmo jeito). **DIFAL volta ao
   preço** só para cliente **não contribuinte com entrega fora de MT** (interna do destino − 12%; a MT paga). Contribuinte

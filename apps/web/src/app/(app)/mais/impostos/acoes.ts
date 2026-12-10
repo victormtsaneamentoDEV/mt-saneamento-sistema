@@ -7,9 +7,6 @@ import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { UFS } from "./ufs";
 
-/** Fundo de pobreza somado ao DIFAL do estado marcado (Victor, 10/12/2026: "+2"). */
-const FCP_PADRAO = 0.02;
-
 const CAMPOS = ["pis", "cofins", "icms", "reducao_icms", "icms_sem_ipi", "reducao_icms_sem_ipi", "ipi", "ipi_parafuso", "frete_cif", "despesas", "meta_lucro", "icms_interestadual", "reducao_icms_interestadual", "irpj_csll"] as const;
 
 /** "0,65" (%) → 0.0065. Aceita "12", "3,25", "0,65". */
@@ -46,8 +43,10 @@ export async function salvarImpostos(_: unknown, fd: FormData): Promise<{ erro?:
     const v = pct(fd.get(`uf_${u}`));
     if (v === null) return { erro: `ICMS interno de ${u} inválido.` };
     uf[u] = v;
-    // Fundo de pobreza do estado (Victor, 10/12/2026): +2% no DIFAL.
-    if (fd.get(`fcp_${u}`) === "on") fcp[u] = FCP_PADRAO;
+    // Fundo de pobreza do estado (Victor, 10/12/2026): somado ao DIFAL (2% na maioria; RJ 4%). Vazio = 0.
+    const f = String(fd.get(`fcp_${u}`) ?? "").trim() === "" ? 0 : pct(fd.get(`fcp_${u}`));
+    if (f === null || f > 0.1) return { erro: `Fundo de pobreza de ${u} inválido.` };
+    if (f > 0) fcp[u] = f;
   }
   const supabase = await clienteServidor();
   const { error } = await supabase.from("configuracoes").upsert([
