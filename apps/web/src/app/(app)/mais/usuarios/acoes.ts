@@ -35,3 +35,27 @@ export async function salvarUsuario(_: ResultadoUsuario, form: FormData): Promis
   revalidatePath("/mais/usuarios");
   return { ok: "Salvo." };
 }
+
+/** Cadastro só por convite (migração 92): só e-mail convidado consegue criar conta. */
+export async function convidarUsuario(_: ResultadoUsuario, form: FormData): Promise<ResultadoUsuario> {
+  const s = await exigirSessaoAtiva();
+  if (!ehAdmin(s.papel)) return { erro: "Só o Admin convida." };
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { erro: "E-mail inválido." };
+  const supabase = await clienteServidor();
+  const { data: ja } = await supabase.from("perfis").select("id").eq("email", email).maybeSingle();
+  if (ja) return { erro: "Este e-mail já tem cadastro." };
+  await supabase.from("convites").delete().eq("email", email);
+  const { error } = await supabase.from("convites").insert({ email });
+  if (error) return { erro: "Não deu para convidar. Tente de novo." };
+  revalidatePath("/mais/usuarios");
+  return { ok: `Convite liberado para ${email}. Peça para criar o cadastro no sistema com esse e-mail.` };
+}
+
+export async function cancelarConvite(form: FormData): Promise<void> {
+  const s = await exigirSessaoAtiva();
+  if (!ehAdmin(s.papel)) return;
+  const supabase = await clienteServidor();
+  await supabase.from("convites").delete().eq("email", String(form.get("email") ?? "")).is("usado_em", null);
+  revalidatePath("/mais/usuarios");
+}

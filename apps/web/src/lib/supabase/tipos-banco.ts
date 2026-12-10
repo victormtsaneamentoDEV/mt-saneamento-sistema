@@ -1711,6 +1711,12 @@ export type Database = {
           },
         ]
       }
+      convites: {
+        Row: { email: string; criado_por: string | null; criado_em: string; usado_em: string | null };
+        Insert: { email: string; criado_por?: string | null; criado_em?: string; usado_em?: string | null };
+        Update: { email?: string; criado_por?: string | null; criado_em?: string; usado_em?: string | null };
+        Relationships: [];
+      };
       perfis: {
         Row: {
           ativo: boolean
