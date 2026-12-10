@@ -738,6 +738,12 @@ export type Database = {
         }
         Relationships: []
       }
+      representantes: {
+        Row: { ativo: boolean; celular: string | null; criado_em: string; email: string | null; id: number; nome: string }
+        Insert: { ativo?: boolean; celular?: string | null; criado_em?: string; email?: string | null; id?: never; nome: string }
+        Update: { ativo?: boolean; celular?: string | null; criado_em?: string; email?: string | null; id?: never; nome?: string }
+        Relationships: []
+      }
       prospeccao: {
         Row: {
           id: number
@@ -1360,6 +1366,7 @@ export type Database = {
           observacoes: string | null
           prazo_entrega: string
           raiz_id: number | null
+          representante_id: number | null
           status: Database["public"]["Enums"]["status_orcamento"]
           telefone: string | null
           validade_dias: number
@@ -1404,6 +1411,7 @@ export type Database = {
           observacoes?: string | null
           prazo_entrega?: string
           raiz_id?: number | null
+          representante_id?: number | null
           status?: Database["public"]["Enums"]["status_orcamento"]
           telefone?: string | null
           validade_dias?: number
@@ -1447,6 +1455,7 @@ export type Database = {
           observacoes?: string | null
           prazo_entrega?: string
           raiz_id?: number | null
+          representante_id?: number | null
           status?: Database["public"]["Enums"]["status_orcamento"]
           telefone?: string | null
           validade_dias?: number

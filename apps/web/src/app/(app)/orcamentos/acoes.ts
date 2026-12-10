@@ -190,6 +190,8 @@ export async function salvarCabecalho(
   const validade = Number(form.get("validade_dias"));
   if (!(validade > 0)) return { erro: "Validade em dias (ex.: 5)." };
   dados.validade_dias = validade;
+  const representante = Number(so(form.get("representante_id")));
+  dados.representante_id = representante > 0 ? representante : null;
   const finalidade = so(form.get("finalidade"));
   if (finalidade === "CONSUMO" || finalidade === "REVENDA") dados.finalidade = finalidade;
   const modalidade = so(form.get("modalidade_custo"));

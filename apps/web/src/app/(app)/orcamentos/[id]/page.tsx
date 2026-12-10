@@ -194,7 +194,7 @@ export default async function Orcamento({ params, searchParams }: { params: Prom
         </>
       ) : null}
 
-      {aba === "cliente" ? <Cabecalho key={`${orc.margem_por_grupo}-${orc.margem_custo}`} orc={orc} editavel={editavel} /> : null}
+      {aba === "cliente" ? <Cabecalho key={`${orc.margem_por_grupo}-${orc.margem_custo}`} orc={orc} editavel={editavel} representantes={dados.representantes} /> : null}
 
       {aba === "versoes" ? (
         <>
