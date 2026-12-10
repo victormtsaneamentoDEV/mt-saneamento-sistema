@@ -342,7 +342,7 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   vendedor (registra no histórico e "a contatar" → "contatado") ou, com `RESEND_API_KEY`, um e-mail para cada pelo
   sistema com "sair da lista" (`/descadastrar/[token]`, mesmo link da campanha), **até 90 por dia somando a campanha**.
   Um e-mail por endereço; quem saiu da lista ou está "sem interesse" não recebe.
-- **Catálogo público** `/catalogo` (sem login; "Salvar em PDF" pela impressão): linhas de produto com as fotos de
+- **Catálogo público** `/catalogo` (sem login; Victor, 10/12/2026: sem botão de PDF e sem blocos de propaganda; contato vendas2@ e vendas3@mtsaneamento.com.br + WhatsApp): linhas de produto com as fotos de
   `public/email`; o link vai no e-mail de apresentação (`LINK_CATALOGO`).
 
 ## Custos e estoque
