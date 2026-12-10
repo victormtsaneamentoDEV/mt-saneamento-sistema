@@ -79,7 +79,11 @@ function alturaLinha(l: LinhaCalculada, s: number): number {
   return Math.max(B.linha, linhasDescricao(l.descricao, B.fonte * s) * B.fonte * 1.2 + 4.5) * s;
 }
 
-/** Fator de escala para tudo caber numa folha (1 = tamanho da RIO+). */
+/** Menor escala aceita (Victor, 10/12/2026: "se o orçamento for mt grande assim pode deixar em 2 folhas, pq a
+ *  qualidade tem q ser boa"): abaixo disso a letra fica ruim de ler, então a proposta passa para 2+ folhas. */
+export const ESCALA_MINIMA = 0.7;
+
+/** Fator de escala para tudo caber numa folha (1 = tamanho da RIO+), sem passar de ESCALA_MINIMA. */
 export function fatorEscala(linhas: LinhaCalculada[]): number {
   const fixo = (s: number) =>
     (B.topo + B.logoA + 4 + B.propostaA + 1.5 + 5 * B.campoEmpresa + 1.5 + 4 * B.campoCliente + B.cab + 2 + B.total + B.obsTitulo + 5 * B.obsLinha) * s + MARGEM_BAIXO;
@@ -89,7 +93,7 @@ export function fatorEscala(linhas: LinhaCalculada[]): number {
   let s = 1;
   // Encolhe aos poucos até caber (a descrição quebra menos com letra menor).
   // Folga de 8%: bordas, quebras de linha e o espaçamento real do texto ocupam um pouco mais que a estimativa.
-  while (s > 0.3 && precisa(s) > ALTURA_PAGINA * 0.92) s = Math.round((s - 0.01) * 100) / 100;
+  while (s > ESCALA_MINIMA && precisa(s) > ALTURA_PAGINA * 0.92) s = Math.round((s - 0.01) * 100) / 100;
   return s;
 }
 
@@ -199,7 +203,7 @@ function Proposta({ d: original, ajuste = 1 }: { d: DadosProposta; ajuste?: numb
   // PDF: tudo em maiúsculas e itens sem "DN"/"PN" (a tela do sistema mostra o texto original).
   const d = paraPdf(original);
   const { linhas, total } = calcularLinhas(d.itens);
-  const s = Math.round(fatorEscala(linhas) * ajuste * 100) / 100;
+  const s = Math.max(ESCALA_MINIMA, Math.round(fatorEscala(linhas) * ajuste * 100) / 100);
   const C = estilos(s);
   const n = (v: number) => v * s;
   const numero = d.numeroExibido;
@@ -208,8 +212,8 @@ function Proposta({ d: original, ajuste = 1 }: { d: DadosProposta; ajuste?: numb
   const ce = n(B.campoEmpresa);
   const cc = n(B.campoCliente);
   return (
-    // A4 em pé fixo. Sem wrap={false} (ele faz a página crescer conforme o conteúdo): o fator s já encolhe tudo
-    // para caber numa folha, com folga na estimativa.
+    // A4 em pé fixo. Sem wrap={false} (ele faz a página crescer conforme o conteúdo): o fator s encolhe tudo para
+    // caber numa folha; proposta muito grande (escala mínima) quebra em mais folhas, com o cabeçalho da tabela repetido.
     <Page size="A4" orientation="portrait" style={C.pagina}>
       {/* eslint-disable-next-line jsx-a11y/alt-text */}
       <Image src={LOGO_PNG} style={C.logo} />
@@ -238,7 +242,7 @@ function Proposta({ d: original, ajuste = 1 }: { d: DadosProposta; ajuste?: numb
       <TresCampos C={C} altura={cc} campos={[["CONTATO:", d.cliente.contato], ["E-MAIL:", d.cliente.email], null]} />
 
       <View style={C.tabela}>
-        <View style={C.cab}>
+        <View style={C.cab} fixed>
           {COLS.map((c, i) => (
             <View key={c.titulo} style={[C.cabCel, { width: c.w }, i === COLS.length - 1 ? { borderRightWidth: 0 } : {}]}>
               <Text>{c.titulo}</Text>
@@ -246,7 +250,7 @@ function Proposta({ d: original, ajuste = 1 }: { d: DadosProposta; ajuste?: numb
           ))}
         </View>
         {linhas.map((l) => (
-          <View key={l.item} style={C.linha}>
+          <View key={l.item} style={C.linha} wrap={false}>
             {celulas(l).map((v, i) => {
               const c = COLS[i]!;
               return (
@@ -285,12 +289,13 @@ function paginas(pdf: Buffer): number {
   return (pdf.toString("latin1").match(/\/Type\s*\/Page(?![a-z])/g) ?? []).length;
 }
 
-/** Sempre 1 folha (Victor, 10/12/2026: "tem q sair em uma folha só"): a altura é estimada antes; se mesmo assim
- *  passar de 1 página (proposta com muitos itens), encolhe mais 4% e gera de novo. */
+/** 1 folha sempre que der (Victor, 10/12/2026): a altura é estimada antes; se mesmo assim passar de 1 página,
+ *  encolhe mais 4% e gera de novo — mas só até ESCALA_MINIMA; proposta muito grande sai em 2+ folhas legíveis. */
 export async function gerarPdfProposta(d: DadosProposta): Promise<Buffer> {
+  const fator = fatorEscala(calcularLinhas(paraPdf(d).itens).linhas);
   let ajuste = 1;
   let pdf = await renderToBuffer(<DocumentoProposta d={d} ajuste={ajuste} />);
-  for (let i = 0; i < 12 && paginas(pdf) > 1; i++) {
+  for (let i = 0; i < 12 && paginas(pdf) > 1 && fator * ajuste > ESCALA_MINIMA; i++) {
     ajuste = Math.round((ajuste - 0.04) * 100) / 100;
     pdf = await renderToBuffer(<DocumentoProposta d={d} ajuste={ajuste} />);
   }
