@@ -331,7 +331,11 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   (origem PNCP_COMPRADOR; tipo pelo nome, `tipo_comprador`); **construtoras** = quem ganhou contrato de obra de rede de
   água/esgoto/adutora ≥ R$ 300 mil no PNCP (PNCP_CONSTRUTORA; UF = onde é a obra); **concorrentes** = quem ganhou cada
   item dos editais e por quanto (`licitacao_resultados`, tela Prospecção → Concorrentes e preços); **contato** =
-  telefone/e-mail públicos do CNPJ pela BrasilAPI (só preenche vazio). CNPJ nunca duplica. Prioridade automática (só
+  telefone/e-mail públicos do CNPJ pela BrasilAPI (só preenche vazio). **Contato do edital** (Victor, 10/12/2026): o robô baixa o PDF do
+  edital no PNCP (um por órgão), tira o e-mail/telefone do setor de licitação (gmail/“vendas” de fornecedor citado não
+  vale) e o site pelo domínio do e-mail; grava em `licitacoes.contato_*` e no comprador (`registrar_contatos_editais`,
+  migração 93; número antigo da Receita é trocado pelo do edital). Carteira inicial (sem CNPJ) ganhou o site oficial;
+  e-mail geral do site vai na observação, não no "e-mail de compras" (`supabase/dados/2026-12-10e`). CNPJ nunca duplica. Prioridade automática (só
   captados e "a contatar"): A = 3+ compras ou R$ 1 mi+, B = 2 ou R$ 200 mil+, C = resto; MT/MS/GO/RO/TO sobe um nível.
   Histórico: Actions → "Captação: histórico" (`captacao-historico.yml`, 1 mês por job, até 12 meses).
 - **Apresentação em lote** (`/prospeccao/lote`, mesmos filtros da carteira): grupos de 40 em **Cco** pelo e-mail do

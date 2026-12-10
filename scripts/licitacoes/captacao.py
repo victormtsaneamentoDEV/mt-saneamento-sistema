@@ -183,6 +183,84 @@ def contato_cnpj(cnpjs):
     return saida
 
 
+EMAIL_RE = re.compile(r"[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}", re.I)
+TEL_RE = re.compile(r"\(?\b(\d{2})\)?\s?(9?\d{4})[\s.-](\d{4})\b")
+EMAIL_FORA = re.compile(r"vendas|comercial|nota|nfe|nf-e|ouvidoria|protocolo|rh@|dpo|lgpd|example|pncp|comprasnet|bll|licitanet|bnc", re.I)
+TLDS = {"br", "com", "org", "net", "gov", "edu", "leg", "jus", "mp", "def"}
+EMAIL_BOM = re.compile(r"licit|compra|pregao|pregoeir|cpl|suprimento|contrat|cojul|cel@|edital", re.I)
+
+
+def ler_edital(lic):
+    """Baixa o PDF do edital no PNCP e tira o e-mail/telefone do setor de licitação (texto das 1ªs 60 páginas)."""
+    import subprocess
+    import tempfile
+    base = f"https://pncp.gov.br/api/pncp/v1/orgaos/{lic['cnpj']}/compras/{lic['ano']}/{lic['sequencial']}/arquivos"
+    try:
+        req = urllib.request.Request(base, headers={"User-Agent": "mt-saneamento-captacao"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            arqs = json.load(r)
+    except Exception:
+        return None  # PNCP fora: tenta na próxima rodada
+    arqs = sorted(arqs, key=lambda a: (0 if "edital" in (a.get("tipoDocumentoNome") or "").lower() else 1,
+                                       a.get("sequencialDocumento") or 99))[:2]
+    texto = ""
+    for a in arqs:
+        try:
+            req = urllib.request.Request(a["url"], headers={"User-Agent": "mt-saneamento-captacao"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                corpo = r.read(25_000_000)
+            if not corpo.startswith(b"%PDF"):
+                continue
+            with tempfile.TemporaryDirectory() as d:
+                pdf = os.path.join(d, "e.pdf")
+                with open(pdf, "wb") as f:
+                    f.write(corpo)
+                out = subprocess.run(["pdftotext", "-l", "60", pdf, "-"], capture_output=True, timeout=120)
+                texto += out.stdout.decode("utf-8", "ignore")
+        except Exception:
+            continue
+        if EMAIL_RE.search(texto):
+            break
+    emails = {}
+    for e in EMAIL_RE.findall(texto):
+        e = e.lower().strip(".")
+        usuario, dom = e.split("@", 1)
+        partes = dom.split(".")
+        while len(partes) > 2 and partes[-1] not in TLDS:
+            partes.pop()  # "orgao.mg.gov.br.Ainda" (palavra grudada no fim da frase)
+        if partes[-1] not in TLDS:
+            continue
+        e = usuario + "@" + ".".join(partes)
+        gratis = re.search(r"@(gmail|hotmail|yahoo|outlook|bol|uol|terra)\.", e)
+        if not EMAIL_FORA.search(e) and not (gratis and not EMAIL_BOM.search(e)):  # gmail de fornecedor citado
+            emails[e] = emails.get(e, 0) + 1
+    escolhido = None
+    if emails:
+        escolhido = sorted(emails, key=lambda e: (0 if EMAIL_BOM.search(e) else 1, -emails[e]))[0]
+    tels = {}
+    for ddd, a1, a2 in TEL_RE.findall(texto):
+        if ddd[0] != "0":
+            t = f"({ddd}) {a1}-{a2}"
+            tels[t] = tels.get(t, 0) + 1
+    tel = max(tels, key=tels.get) if tels else None
+    dominio = escolhido.split("@")[1] if escolhido else None
+    site = None
+    if dominio and not re.search(r"gmail|hotmail|yahoo|outlook|bol\.|uol\.|terra\.", dominio):
+        site = "https://" + re.sub(r"^(mail|email|webmail)\.", "", dominio)
+    return {"numero_controle": lic["numero_controle"], "cnpj": lic["cnpj"], "email": escolhido,
+            "telefone": tel, "site": site, "outros_emails": sorted(emails)[:8]}
+
+
+def contatos_editais(lics):
+    saida = []
+    with cf.ThreadPoolExecutor(4) as ex:
+        for r in ex.map(ler_edital, lics):
+            if r:
+                saida.append(r)
+    print(f"editais lidos: {len(saida)} de {len(lics)}; com e-mail: {sum(1 for x in saida if x['email'])}", file=sys.stderr)
+    return saida
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dias", type=int, default=2, help="contratos dos últimos N dias (obras)")
@@ -198,7 +276,7 @@ def main():
     de = dt.datetime.strptime(a.de, "%Y%m%d") if a.de else ate - dt.timedelta(days=a.dias - 1)
 
     registros = obras(de, ate)
-    res, verificadas, contatos = [], [], []
+    res, verificadas, contatos, editais = [], [], [], []
     if a.historico:
         regs, pend = compradores_historico(de, ate)
         registros += regs
@@ -209,11 +287,15 @@ def main():
         r2, verificadas = resultados(p.get("licitacoes") or [])
         res += r2
         contatos = contato_cnpj(p.get("cnpjs") or [])
+        editais = contatos_editais(p.get("editais") or [])
     dados = {"registros": registros, "resultados": res, "verificadas": verificadas, "cnpjs": contatos}
     js = json.dumps(dados, ensure_ascii=False)
     assert "$CAP$" not in js
     with open(a.saida, "w", encoding="utf-8") as f:
         f.write(f"select public.registrar_captacao($CAP${js}$CAP$::jsonb) as captacao;\n")
+        ej = json.dumps(editais, ensure_ascii=False)
+        assert "$CAP$" not in ej
+        f.write(f"select public.registrar_contatos_editais($CAP${ej}$CAP$::jsonb) as editais;\n")
     print(f"gravado {a.saida} · falhas de página: {len(coletar.FALHAS)}", file=sys.stderr)
 
 
