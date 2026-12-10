@@ -21,6 +21,10 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **Supabase: acesso total liberado pelo Victor (24/11/2026)** pelo conector (MCP `execute_sql`, `get_advisors`…). Usar
   quando `scripts/supabase-sql.sh` der 401. Mesmas regras: testar com rollback, migração/dado vira arquivo.
   Função de gatilho SECURITY DEFINER: sempre `revoke execute … from public, anon, authenticated`.
+- **Visitante sem login (anon) não tem permissão nenhuma no banco** (Victor, 10/12/2026: "vamos travar ele mais";
+  migração 91): só executa `descadastrar_campanha`/`descadastrar_prospeccao` (link "sair da lista"). Objeto novo já
+  nasce sem permissão para anon (default privileges). Página pública nova que precise do banco: usar função
+  SECURITY DEFINER com `grant execute … to anon` só nela, nunca abrir tabela.
 
 - **Lançamentos simples de estoque pedidos pelo Victor ("coloca N peças de X"): fazer direto, sem pedir
   autorização** (Victor, 24/11/2026). Só perguntar quando houver ambiguidade real (ex.: FF ou JGS, barra ou metro).
