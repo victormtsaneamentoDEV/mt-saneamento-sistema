@@ -103,7 +103,7 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   líquido ("Ver conta"); abas por `?aba=` — Itens (padrão), Cliente e condições, Resultado (custo, margem e quadro),
   Versões; item mostra só descrição, qtd × preço e total (detalhes e edição ao tocar); ações em massa em "⋯ Ações
   em todos os itens"; ações do orçamento no fim e Ver/Baixar PDF presos embaixo no celular.
-- **PADRÃO ATUAL (Victor, 09/12/2026, à noite): margem sobre o custo editável, padrão 60%** ("coloca a margem para ser
+- **PADRÃO ATUAL: margem sobre o custo editável, padrão 55%** (Victor, 10/12/2026: "deixa a margem padrao 55%"; `margem_padrao.unica` 1,55, `supabase/dados/2026-12-10f`; os já feitos não mudam). **Antes (09/12/2026, à noite): padrão 60%** ("coloca a margem para ser
   alterada, mas deixe no padrão 60%"): campo "Margem sobre o custo (%)" em Cliente e condições → `orcamentos.margem_custo`
   (1,60 = custo + 60%); preço = custo × margem e frete/UF/contribuinte só mudam o lucro. Vazio = pela conta com lucro de
   10% (modelo abaixo). Mudar a margem recalcula todos os itens e desfaz valores editados à mão. Orçamento novo nasce com
