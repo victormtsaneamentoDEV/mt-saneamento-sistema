@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "MT Saneamento: tubos, conexões e válvulas em ferro fundido dúctil, fábrica de tubos flangeados do DN 80 ao DN 700 e estoque em Cuiabá-MT.",
 };
 
-const WHATSAPP = "https://wa.me/556536343194";
+const WHATSAPP = "https://wa.me/556536343194?text=" + encodeURIComponent("Olá! Vi o catálogo da MT Saneamento e gostaria de um orçamento.");
 /** E-mails de vendas do catálogo (Victor, 10/12/2026). */
 const EMAILS_VENDAS = ["vendas@mtsaneamento.com.br", "marco@mtsaneamento.com.br", "vendas3@mtsaneamento.com.br"];
 
