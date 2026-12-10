@@ -96,3 +96,46 @@ export function linkEmail(para: string, assunto: string, corpo: string): string 
 export function dataCurta(iso: string | null | undefined): string {
   return iso ? iso.slice(0, 10).split("-").reverse().join("/") : "";
 }
+
+/** Telefones da ficha ("(35) 3697-0600 / (35) 9811-1957") → links de ligar e WhatsApp. Número antigo (7 dígitos) fica sem link. */
+export function telefonesDaFicha(texto: string | null | undefined): Array<{ exibir: string; tel: string; whatsapp: string }> {
+  return (texto ?? "")
+    .split(/[\/;,]| e /)
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .flatMap((t) => {
+      const d = t.replace(/\D/g, "").replace(/^0/, "");
+      if (d.length < 10 || d.length > 11) return [];
+      return [{ exibir: t.replace(/\s*\(número antigo.*$/i, ""), tel: `+55${d}`, whatsapp: `https://wa.me/55${d}` }];
+    });
+}
+
+/** Roteiro de ligação por tipo de comprador (Victor, 10/12/2026: "pode fazer o resto"). */
+export function roteiroLigacao(tipo: string, comprou: string | null): string[] {
+  const abertura = "Bom dia! Aqui é da MT Saneamento, de Cuiabá: fabricamos tubos flangeados de ferro fundido do DN 80 ao 700 e temos estoque de conexões, válvulas e tubos ponta e bolsa.";
+  const gancho = comprou ? `Vi no PNCP que vocês compraram ${comprou}. Gostaria de participar das próximas.` : "";
+  if (tipo === "CONSTRUTORA")
+    return [
+      abertura,
+      comprou ? `Vi que vocês ganharam a obra: ${comprou}. Já fecharam o material de ferro fundido?` : "Vocês têm obra de rede de água ou esgoto em andamento?",
+      "Peça para falar com compras/suprimentos ou com o engenheiro da obra.",
+      "Ofereça cotar a lista de materiais da obra (planilha ou projeto) com prazo e frete até o canteiro.",
+      "Combine para onde mandar a apresentação e o catálogo e anote o nome e o e-mail de quem atendeu.",
+    ];
+  if (tipo === "COMPANHIA" || tipo === "CONCESSIONARIA")
+    return [
+      abertura,
+      gancho,
+      "Pergunte como é o cadastro de fornecedor (portal, documentos, prazo) e quem cuida de suprimentos de materiais hidráulicos.",
+      "Pergunte se compram por pregão, por cotação eletrônica ou por contrato de registro de preços, e quando é a próxima.",
+      "Anote o nome e o e-mail de quem atendeu e marque a próxima ação (cadastro no portal).",
+    ].filter(Boolean);
+  return [
+    abertura,
+    gancho,
+    "Peça para falar com o setor de licitação ou de compras.",
+    "Pergunte se têm cadastro de fornecedor e quais documentos pedem; avise que mandamos o pacote de habilitação.",
+    "Pergunte se compram também por dispensa/cotação (compras menores) e para qual e-mail mandar as propostas.",
+    "Anote o nome e o e-mail de quem atendeu e marque a próxima ação.",
+  ].filter(Boolean);
+}
