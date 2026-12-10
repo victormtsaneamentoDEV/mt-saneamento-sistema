@@ -735,9 +735,63 @@ export type Database = {
         }
         Relationships: []
       }
+      documentos_empresa: {
+        Row: {
+          id: number
+          tipo: string
+          nome: string
+          emissao: string | null
+          validade: string | null
+          arquivo: string | null
+          arquivo_nome: string | null
+          tamanho: number | null
+          observacoes: string | null
+          aviso_15_em: string | null
+          aviso_vencido_em: string | null
+          criado_por: string | null
+          criado_em: string
+          atualizado_em: string
+        }
+        Insert: {
+          id?: number
+          tipo: string
+          nome: string
+          emissao?: string | null
+          validade?: string | null
+          arquivo?: string | null
+          arquivo_nome?: string | null
+          tamanho?: number | null
+          observacoes?: string | null
+          aviso_15_em?: string | null
+          aviso_vencido_em?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Update: {
+          id?: number
+          tipo?: string
+          nome?: string
+          emissao?: string | null
+          validade?: string | null
+          arquivo?: string | null
+          arquivo_nome?: string | null
+          tamanho?: number | null
+          observacoes?: string | null
+          aviso_15_em?: string | null
+          aviso_vencido_em?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          atualizado_em?: string
+        }
+        Relationships: []
+      }
       licitacoes: {
         Row: {
           abertura: string | null
+          andamento: string | null
+          anotacoes: string | null
+          checklist: Json
           ano: number
           atualizado_em: string
           cnpj: string
@@ -768,6 +822,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           abertura?: string | null
+          andamento?: string | null
+          anotacoes?: string | null
+          checklist?: Json
           ano: number
           atualizado_em?: string
           cnpj: string
@@ -797,6 +854,9 @@ export type Database = {
         }
         Update: {
           abertura?: string | null
+          andamento?: string | null
+          anotacoes?: string | null
+          checklist?: Json
           ano?: number
           atualizado_em?: string
           cnpj?: string
@@ -2778,6 +2838,10 @@ export type Database = {
         Returns: number
       }
       registrar_licitacoes: { Args: { lote: Json }; Returns: number }
+      salvar_acompanhamento_licitacao: {
+        Args: { lic: number; nova_checklist: Json; novas_anotacoes: string | null; novo_andamento: string | null }
+        Returns: undefined
+      }
       remover_inscricao_push: { Args: { ep: string }; Returns: undefined }
       reservar: {
         Args: {

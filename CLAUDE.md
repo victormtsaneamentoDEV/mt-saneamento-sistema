@@ -291,6 +291,20 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   com a peça; DN pelo "DN"/"mm" ou polegada; DN fora da faixa sai; PVC/PEAD/aço carbono/bronze/serviço não contam
   (`tipo_do_item`). Hidrômetro, tampão, colar etc. não entram. Dispensa < R$ 5 mil fora. Ajustar no `coletar.py`.
   Gravação só por `registrar_licitacoes` (avisa Admin/Gerente/Vendas). Migração 48.
+- **Acompanhar licitação** (Victor, 10/12/2026): botão "Acompanhar" em cada edital → `/licitacoes/[id]`: andamento
+  (analisando → preparando → proposta cadastrada → disputa → ganhamos/perdemos/desistimos), **lista de conferência**
+  (começa com `CHECKLIST_PADRAO` de lib/documentos.ts; marca, acrescenta e tira itens), anotações e o quadro dos
+  documentos vencidos/vencendo com o pacote. Salvar passa "Nova" para "Tenho interesse"
+  (`salvar_acompanhamento_licitacao`, migração 88).
+- **Documentos da empresa** (Mais → Documentos da empresa, `/documentos`; Admin/Gerente/Vendas/Financeiro; apagar só
+  Admin/Gerente/Financeiro): certidões e documentos de habilitação (catálogo `TIPOS_DOCUMENTO` pela Lei 14.133: jurídica,
+  fiscal/trabalhista, econômico-financeira, técnica, declarações, cadastros/certificado digital) com PDF/JPG/PNG até 4 MB
+  (Storage privado `documentos-empresa`), emissão e **validade** (sugere pela validade costumeira; vale a data impressa).
+  Verde/amarelo (até 15 dias)/vermelho; **aviso no celular** para Admin/Gerente/Financeiro 15 dias antes e quando vence
+  (1 vez cada; renovar zera), rodando junto da coleta de licitações (`avisar_documentos_vencendo` dentro de
+  `registrar_licitacoes`). Renovar = mesmo documento com arquivo e validade novos (o arquivo antigo é apagado).
+  **"Baixar pacote de habilitação"** (`/api/documentos/pacote`): zip só com os válidos, por grupo, e LEIA-ME com o que
+  está vencido/faltando. Migração 88.
 
 ## Prospecção
 - **Mais → Prospecção** (`/prospeccao`; Victor, 10/12/2026, depois da pesquisa do chefe no ChatGPT sobre licitações de
