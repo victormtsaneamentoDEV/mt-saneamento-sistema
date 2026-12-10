@@ -13,3 +13,7 @@ update orcamento_itens o set entrega=n.v from n where n.id=o.id and o.entrega is
 with e as (select * from estoque_itens_orcamento(552))
 update orcamento_itens o set entrega='10' from e where e.item_id=o.id and o.orcamento_id=552 and o.marca='PAM'
   and o.entrega='15' and e.disponivel>0 and e.disponivel<o.quantidade;
+
+-- JÁ APLICADO em 10/12/2026: dados do e-mail da cotação no cabeçalho do orçamento 552.
+update orcamentos set contato='MARCELO WENDEL (EL SHADDAY REPRESENTAÇÕES)', celular='(61) 98468-6095',
+  entrega_local='OBRA NOVO GAMA - GO (SANEAGO)' where id=552;
