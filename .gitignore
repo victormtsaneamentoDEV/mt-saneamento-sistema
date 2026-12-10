@@ -6,3 +6,4 @@ dist/
 coverage/
 # Saída do importador: contém dados internos (e-mails, pedidos). Não versionar.
 dados/saida/
+__pycache__/
