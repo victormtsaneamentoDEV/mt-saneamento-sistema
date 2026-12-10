@@ -284,10 +284,24 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 
 ## Licitações
 - **Alerta de licitações** (Mais → Licitações, `/licitacoes`): coleta no PNCP 2×/dia pelo GitHub Actions
-  (`licitacoes.yml` + `scripts/licitacoes/coletar.py`, segredo SUPABASE_DB_URL). **Só busca tubo/toco flangeado de
-  ferro fundido** (Victor, 17/11/2026): item que começa com tubo/toco, com flange (FF, FP, BF…) e de ferro/dúctil;
-  hidrômetro, tampão, válvula, colar etc. não entram. Dispensa < R$ 5 mil fora. Ajustar no `coletar.py`.
+  (`licitacoes.yml` + `scripts/licitacoes/coletar.py`, segredo SUPABASE_DB_URL). **Busca, sempre DN 80 a 700**
+  (Victor, 10/12/2026; de 17/11 a 10/12 era só tubo/toco flangeado): **tubos de ferro fundido dúctil** (ponta e bolsa ou
+  flangeados), **conexões de ferro** (flangeadas ou de bolsa: curva, tê, redução, luva, cruzeta, extremidade, carretel,
+  cap…) e **válvulas** (gaveta, borboleta, retenção, ventosa, registro…; válvula sem DN não entra). O item tem de começar
+  com a peça; DN pelo "DN"/"mm" ou polegada; DN fora da faixa sai; PVC/PEAD/aço carbono/bronze/serviço não contam
+  (`tipo_do_item`). Hidrômetro, tampão, colar etc. não entram. Dispensa < R$ 5 mil fora. Ajustar no `coletar.py`.
   Gravação só por `registrar_licitacoes` (avisa Admin/Gerente/Vendas). Migração 48.
+
+## Prospecção
+- **Mais → Prospecção** (`/prospeccao`; Victor, 10/12/2026, depois da pesquisa do chefe no ChatGPT sobre licitações de
+  saneamento): carteira de compradores — companhias estaduais, serviços municipais (SAAE/DAE), concessionárias e
+  construtoras — com tipo, UF/cidade, prioridade A/B/C, **situação** (a contatar → contatado → cadastro em andamento →
+  cadastrado → homologado → já fornecemos; sem interesse), contato, e-mail de compras, portal, **próxima ação com data**
+  (filtro "Ação para hoje/atrasada", data vencida em vermelho) e **histórico de contatos** (`prospeccao`,
+  `prospeccao_contatos`, migração 87; Admin/Gerente/Vendas; apagar só Admin/Gerente; nome+UF nunca duplica).
+  **E-mail de apresentação** (`emailApresentacao` em lib/prospeccao.ts): abre pronto no programa de e-mail de quem clica
+  (mailto, assinatura de "Meus dados da proposta"), registra no histórico e "a contatar" vira "contatado"; sem e-mail,
+  "Copiar texto". Carteira inicial: 52 da pesquisa, tudo "a conferir" (`supabase/dados/2026-12-10b`).
 
 ## Custos e estoque
 - Custo do estoque = **tabela PAM CIF mais nova** (código igual em `produtos.codigo_sap`).

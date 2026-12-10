@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bell, ChevronRight, Contact, DatabaseBackup, Gavel, LifeBuoy, Sparkles, FileBarChart, IdCard, ListTodo, LogOut, Tags, Users, Percent, MonitorPlay } from "lucide-react";
+import { Bell, ChevronRight, MonitorPlay, Mail, Contact, DatabaseBackup, Gavel, LifeBuoy, Sparkles, FileBarChart, IdCard, ListTodo, LogOut, Tags, Users, Percent, Target } from "lucide-react";
 import { Cartao, Painel, Titulo, iniciais } from "@/components/ui";
 import { ehAdmin, NOME_PAPEL, veCusto } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
@@ -17,11 +17,13 @@ export default async function Mais() {
     { href: "/painel", rotulo: "Painéis para TV (diretoria, fábrica, estoque)", icone: MonitorPlay },
     { href: "/mais/notificacoes", rotulo: "Notificações no celular", icone: Bell },
     ...(["admin", "gerente", "vendas"].includes(s.papel) ? [{ href: "/licitacoes", rotulo: "Licitações (alerta do PNCP)", icone: Gavel }] : []),
+    ...(["admin", "gerente", "vendas"].includes(s.papel) ? [{ href: "/prospeccao", rotulo: "Prospecção (órgãos, SAAEs, concessionárias)", icone: Target }] : []),
     // Acertos de cadastro: Admin e Estoque (Leandro).
     ...(["admin", "estoque"].includes(s.papel) ? [{ href: "/mais/pendencias", rotulo: "Pendências do cadastro", icone: ListTodo }] : []),
     ...(veCusto(s.papel) ? [{ href: "/mais/tabelas", rotulo: "Tabelas de preço (PAM e Angolini)", icone: Tags }] : []),
     ...(veCusto(s.papel) ? [{ href: "/mais/impostos", rotulo: "Impostos e custos (resultado líquido)", icone: Percent }] : []),
     ...(["admin", "gerente", "vendas"].includes(s.papel) ? [{ href: "/mais/meus-dados", rotulo: "Meus dados da proposta", icone: IdCard }] : []),
+    ...(["admin", "gerente"].includes(s.papel) ? [{ href: "/mais/campanha", rotulo: "E-mail para clientes", icone: Mail }] : []),
     ...(ehAdmin(s.papel) ? [{ href: "/mais/usuarios", rotulo: "Usuários e permissões", icone: Users }] : []),
     ...(ehAdmin(s.papel) ? [{ href: "/mais/backup", rotulo: "Backup (cópia de segurança)", icone: DatabaseBackup }] : []),
     ...(s.papel === "admin" ? [{ href: "/mais/ia", rotulo: "Inteligência artificial", icone: Sparkles }] : []),
