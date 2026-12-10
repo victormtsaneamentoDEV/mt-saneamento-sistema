@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Aviso, Painel, Titulo } from "@/components/ui";
 import { dataHora, moeda } from "@/lib/formato";
-import { NOME_ORIGEM, SITUACOES, TIPOS, TIPOS_CONTATO, dataCurta, emailApresentacao } from "@/lib/prospeccao";
+import { NOME_ORIGEM, SITUACOES, TIPOS, TIPOS_CONTATO, dataCurta, emailApresentacao, roteiroLigacao, telefonesDaFicha } from "@/lib/prospeccao";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { apagarProspeccao } from "../acoes";
@@ -39,6 +39,12 @@ export default async function FichaProspeccao({ params, searchParams }: { params
     email: eu?.proposta_email || eu?.email || s.email,
   });
 
+  const fones = telefonesDaFicha(p.telefone);
+  const ultimo = registros?.[0];
+  const comprou = ultimo ? String(ultimo.objeto ?? "").slice(0, 120).toLowerCase() : null;
+  const roteiro = roteiroLigacao(p.tipo, comprou);
+  const msgWhats = encodeURIComponent(`${roteiro[0]} Posso enviar nossa apresentação e o catálogo?`);
+
   return (
     <>
       <Titulo voltar="/prospeccao" subtitulo={[TIPOS[p.tipo as keyof typeof TIPOS], [p.cidade, p.uf].filter(Boolean).join("/"), SITUACOES[p.situacao as keyof typeof SITUACOES]].filter(Boolean).join(" · ")}>
@@ -64,6 +70,38 @@ export default async function FichaProspeccao({ params, searchParams }: { params
           )}
           <CopiarTexto texto={`${email.assunto}\n\n${email.corpo}`} />
           <p className="text-xs text-texto-suave">O e-mail abre pronto no seu programa de e-mail (com a sua assinatura de “Meus dados da proposta”); confira e envie. Fica registrado no histórico.</p>
+        </div>
+      </Painel>
+
+      <Painel titulo="Ligar ou WhatsApp" className="mb-4">
+        <div className="space-y-3 p-4 md:p-[18px]">
+          {fones.length ? (
+            <div className="flex flex-wrap gap-2">
+              {fones.map((f) => (
+                <span key={f.tel} className="flex flex-wrap gap-2">
+                  <a href={`tel:${f.tel}`} className="inline-flex min-h-11 items-center rounded-lg border border-borda px-4 text-sm font-semibold text-marca">
+                    Ligar {f.exibir}
+                  </a>
+                  <a href={`${f.whatsapp}?text=${msgWhats}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg border border-borda px-4 text-sm font-semibold text-marca">
+                    WhatsApp
+                  </a>
+                </span>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-texto-suave">
+              Sem telefone válido na ficha{p.telefone ? ` (${p.telefone})` : ""}. {p.site ? "Procure o telefone no site em Dados." : "Preencha em Dados."}
+            </p>
+          )}
+          <details className="rounded-[10px] border border-borda p-3">
+            <summary className="cursor-pointer text-sm font-semibold">Roteiro da ligação</summary>
+            <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
+              {roteiro.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ol>
+          </details>
+          <p className="text-xs text-texto-suave">Depois da ligação, registre o que foi conversado em “Registrar contato”.</p>
         </div>
       </Painel>
 

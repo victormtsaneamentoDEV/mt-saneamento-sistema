@@ -324,7 +324,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   `prospeccao_contatos`, migração 87; Admin/Gerente/Vendas; apagar só Admin/Gerente; nome+UF nunca duplica).
   **E-mail de apresentação** (`emailApresentacao` em lib/prospeccao.ts): abre pronto no programa de e-mail de quem clica
   (mailto, assinatura de "Meus dados da proposta"), registra no histórico e "a contatar" vira "contatado"; sem e-mail,
-  "Copiar texto". Carteira inicial: 52 da pesquisa, tudo "a conferir" (`supabase/dados/2026-12-10b`).
+  "Copiar texto". **Ligar/WhatsApp e roteiro** (Victor, 10/12/2026): na ficha, botões "Ligar" (tel:) e "WhatsApp" para cada
+  telefone válido (`telefonesDaFicha`; número antigo de 7 dígitos não vira link) e "Roteiro da ligação" por tipo
+  (`roteiroLigacao`: SAAE/prefeitura, companhia/concessionária, construtora; cita a última compra/obra do PNCP). Carteira inicial: 52 da pesquisa, tudo "a conferir" (`supabase/dados/2026-12-10b`).
 - **Captação automática** (Victor, 10/12/2026: "esse do sistema estou achando mt ruim, ta mt manual"; "pode fazer tudo"):
   o robô das licitações (`licitacoes.yml`, 2×/dia) também roda `scripts/licitacoes/captacao.py` e grava por
   `registrar_captacao` (migrações 89–90): **compradores** = órgão de todo edital de ferro fundido da tela de Licitações
