@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 const WHATSAPP = "https://wa.me/556536343194";
 /** E-mails de vendas do catálogo (Victor, 10/12/2026). */
-const EMAILS_VENDAS = ["marco@mtsaneamento.com.br", "vendas3@mtsaneamento.com.br"];
+const EMAILS_VENDAS = ["vendas@mtsaneamento.com.br", "marco@mtsaneamento.com.br", "vendas3@mtsaneamento.com.br"];
 
 /** Linhas de produto (texto do site e do e-mail mensal; fotos em /public/email). */
 const LINHAS: Array<{ foto: string; titulo: string; texto: string; itens: string[] }> = [
