@@ -1,4 +1,5 @@
 # Alerta de licitações: busca no PNCP os editais de ferro fundido / saneamento e grava no sistema (tela "Licitações").
+# Depois roda a captação da Prospecção (construtoras de obras de rede, quem ganhou os itens e contato pelo CNPJ).
 # Usa o mesmo segredo do backup diário (SUPABASE_DB_URL). Roda às 7h e às 13h de Cuiabá; dá para rodar na mão em
 # Actions → "Alerta de licitações" → Run workflow.
 name: Alerta de licitações
@@ -39,3 +40,13 @@ jobs:
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -f licitacoes.sql
+
+      - name: Captação da Prospecção (construtoras, concorrentes e contatos)
+        # Não derruba o alerta se o PNCP/BrasilAPI estiverem fora: tenta de novo na próxima rodada.
+        continue-on-error: true
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -Atc "select public.captacao_pendencias()" > pendencias.json
+          python3 -I scripts/licitacoes/captacao.py --dias "${{ github.event.inputs.dias || '2' }}" --pendencias pendencias.json --saida captacao.sql
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -f captacao.sql

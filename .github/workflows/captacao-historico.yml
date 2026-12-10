@@ -1,0 +1,42 @@
+# Carga do histórico da Prospecção (Victor, 10/12/2026): para cada mês, os editais de ferro fundido (compradores e quem
+# ganhou cada item) e os contratos de obra de rede de água/esgoto (construtoras). Rodar na mão em Actions →
+# "Captação: histórico" → Run workflow. Um mês por job, em paralelo; repetir não duplica nada.
+name: "Captação: histórico"
+
+on:
+  workflow_dispatch:
+    inputs:
+      meses:
+        description: "Quantos meses para trás (1 a 12)"
+        default: "12"
+
+permissions:
+  contents: read
+
+jobs:
+  mes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 3 # o PNCP limita pedidos por minuto
+      matrix:
+        mes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ matrix.mes <= fromJSON(github.event.inputs.meses || '12') }}
+
+      - name: Buscar no PNCP
+        if: ${{ matrix.mes <= fromJSON(github.event.inputs.meses || '12') }}
+        run: |
+          ATE=$(date -u -d "$(date -u +%Y-%m-01) -$(( ${{ matrix.mes }} - 1 )) month +1 month -1 day" +%Y%m%d)
+          DE=$(date -u -d "$(date -u +%Y-%m-01) -$(( ${{ matrix.mes }} - 1 )) month" +%Y%m%d)
+          HOJE=$(date -u +%Y%m%d); [ "$ATE" -gt "$HOJE" ] && ATE=$HOJE
+          echo "Período: $DE a $ATE"
+          python3 -I scripts/licitacoes/captacao.py --historico --de "$DE" --ate "$ATE" --saida historico.sql
+
+      - name: Gravar no sistema
+        if: ${{ matrix.mes <= fromJSON(github.event.inputs.meses || '12') }}
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q -f historico.sql

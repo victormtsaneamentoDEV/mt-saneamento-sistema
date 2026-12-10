@@ -636,6 +636,108 @@ export type Database = {
           },
         ]
       }
+      captacao_registros: {
+        Row: {
+          id: string
+          tipo: string
+          prospeccao_id: number | null
+          orgao_cnpj: string | null
+          orgao: string | null
+          uf: string | null
+          municipio: string | null
+          objeto: string | null
+          valor: number | null
+          data: string | null
+          fornecedor_cnpj: string | null
+          fornecedor: string | null
+          itens: Json
+          criado_em: string
+        }
+        Insert: {
+          id: string
+          tipo: string
+          prospeccao_id?: number | null
+          orgao_cnpj?: string | null
+          orgao?: string | null
+          uf?: string | null
+          municipio?: string | null
+          objeto?: string | null
+          valor?: number | null
+          data?: string | null
+          fornecedor_cnpj?: string | null
+          fornecedor?: string | null
+          itens?: Json
+          criado_em?: string
+        }
+        Update: {
+          id?: string
+          tipo?: string
+          prospeccao_id?: number | null
+          orgao_cnpj?: string | null
+          orgao?: string | null
+          uf?: string | null
+          municipio?: string | null
+          objeto?: string | null
+          valor?: number | null
+          data?: string | null
+          fornecedor_cnpj?: string | null
+          fornecedor?: string | null
+          itens?: Json
+          criado_em?: string
+        }
+        Relationships: []
+      }
+      licitacao_resultados: {
+        Row: {
+          id: number
+          numero_controle: string
+          item: number
+          descricao: string | null
+          quantidade: number | null
+          unidade: string | null
+          valor_unitario: number | null
+          valor_estimado: number | null
+          fornecedor_cnpj: string | null
+          fornecedor: string | null
+          orgao: string | null
+          uf: string | null
+          data: string | null
+          criado_em: string
+        }
+        Insert: {
+          id?: number
+          numero_controle: string
+          item: number
+          descricao?: string | null
+          quantidade?: number | null
+          unidade?: string | null
+          valor_unitario?: number | null
+          valor_estimado?: number | null
+          fornecedor_cnpj?: string | null
+          fornecedor?: string | null
+          orgao?: string | null
+          uf?: string | null
+          data?: string | null
+          criado_em?: string
+        }
+        Update: {
+          id?: number
+          numero_controle?: string
+          item?: number
+          descricao?: string | null
+          quantidade?: number | null
+          unidade?: string | null
+          valor_unitario?: number | null
+          valor_estimado?: number | null
+          fornecedor_cnpj?: string | null
+          fornecedor?: string | null
+          orgao?: string | null
+          uf?: string | null
+          data?: string | null
+          criado_em?: string
+        }
+        Relationships: []
+      }
       prospeccao: {
         Row: {
           id: number
@@ -658,6 +760,14 @@ export type Database = {
           cliente_id: number | null
           criado_por: string | null
           criado_em: string
+          cnpj: string | null
+          origem: string
+          compras_qtd: number
+          compras_valor: number
+          ultima_compra: string | null
+          enriquecido_em: string | null
+          token: string
+          descadastrado_em: string | null
           atualizado_em: string
         }
         Insert: {
@@ -681,6 +791,14 @@ export type Database = {
           cliente_id?: number | null
           criado_por?: string | null
           criado_em?: string
+          cnpj?: string | null
+          origem?: string
+          compras_qtd?: number
+          compras_valor?: number
+          ultima_compra?: string | null
+          enriquecido_em?: string | null
+          token?: string
+          descadastrado_em?: string | null
           atualizado_em?: string
         }
         Update: {
@@ -704,6 +822,14 @@ export type Database = {
           cliente_id?: number | null
           criado_por?: string | null
           criado_em?: string
+          cnpj?: string | null
+          origem?: string
+          compras_qtd?: number
+          compras_valor?: number
+          ultima_compra?: string | null
+          enriquecido_em?: string | null
+          token?: string
+          descadastrado_em?: string | null
           atualizado_em?: string
         }
         Relationships: []
@@ -791,6 +917,7 @@ export type Database = {
           abertura: string | null
           andamento: string | null
           anotacoes: string | null
+          resultados_em: string | null
           checklist: Json
           ano: number
           atualizado_em: string
@@ -824,6 +951,7 @@ export type Database = {
           abertura?: string | null
           andamento?: string | null
           anotacoes?: string | null
+          resultados_em?: string | null
           checklist?: Json
           ano: number
           atualizado_em?: string
@@ -856,6 +984,7 @@ export type Database = {
           abertura?: string | null
           andamento?: string | null
           anotacoes?: string | null
+          resultados_em?: string | null
           checklist?: Json
           ano?: number
           atualizado_em?: string
@@ -2585,6 +2714,7 @@ export type Database = {
         Returns: number
       }
       descadastrar_campanha: { Args: { t: string }; Returns: string }
+      descadastrar_prospeccao: { Args: { t: string }; Returns: string }
       dia_cuiaba: { Args: { t: string }; Returns: string }
       difal_orcamento: {
         Args: { contribuinte: boolean; uf: string }

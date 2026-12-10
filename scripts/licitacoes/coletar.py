@@ -196,7 +196,8 @@ def montar(x, motivo, palavras, itens, total_itens):
     }
 
 
-def filtrar(todos):
+def filtrar(todos, incluir_encerradas=False):
+    """incluir_encerradas=True: histórico para a captação de compradores (captacao.py)."""
     hoje = dt.datetime.now(dt.timezone(dt.timedelta(hours=-3))).strftime("%Y-%m-%dT%H:%M")
     vistos, fortes, amplos = set(), [], []
     for x in todos:
@@ -207,7 +208,7 @@ def filtrar(todos):
         v = x.get("valorTotalEstimado") or 0
         if 0 < v < VALOR_MINIMO:
             continue
-        if enc and enc[:16] < hoje:  # já encerrou
+        if enc and enc[:16] < hoje and not incluir_encerradas:  # já encerrou
             continue
         texto = f"{x.get('objetoCompra')} {x.get('informacaoComplementar') or ''}"
         t = norm(texto)
