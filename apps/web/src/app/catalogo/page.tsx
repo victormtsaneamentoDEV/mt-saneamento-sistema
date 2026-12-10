@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 const WHATSAPP = "https://wa.me/556536343194";
 /** E-mails de vendas do catálogo (Victor, 10/12/2026). */
-const EMAILS_VENDAS = ["vendas2@mtsaneamento.com.br", "vendas3@mtsaneamento.com.br"];
+const EMAILS_VENDAS = ["marco@mtsaneamento.com.br", "vendas3@mtsaneamento.com.br"];
 
 /** Linhas de produto (texto do site e do e-mail mensal; fotos em /public/email). */
 const LINHAS: Array<{ foto: string; titulo: string; texto: string; itens: string[] }> = [
@@ -57,7 +57,7 @@ const LINHAS: Array<{ foto: string; titulo: string; texto: string; itens: string
   },
 ];
 
-/** Catálogo público (Victor, 10/12/2026): vai no e-mail de apresentação da Prospecção; contatos de vendas2/vendas3, sem botão de PDF. */
+/** Catálogo público (Victor, 10/12/2026): vai no e-mail de apresentação da Prospecção; contatos marco@ e vendas3@, sem botão de PDF. */
 export default function Catalogo() {
   return (
     <main className="bg-fundo text-texto">
