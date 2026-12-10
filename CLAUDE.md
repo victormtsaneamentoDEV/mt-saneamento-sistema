@@ -48,9 +48,13 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   do preço e o Resultado líquido também (migração 71).
 - **Frete e despesas editáveis por orçamento** (Victor, 25/11/2026): campos "Frete (% da nota)" e "Despesas da empresa
   (%)" em Cliente, entrega e condições; vazio = padrão (frete 10%, **despesas 10%** — foi 5% de 02/12 a 09/12/2026, Victor voltou a 10%); 0 = remove. Frete só vale com CIF. Mudar recalcula os preços.
-- **DIFAL por estado** (Victor, 09/12/2026): não há API oficial; a alíquota interna de cada UF fica em Mais → Impostos e
-  custos ("ICMS interno de cada estado", `configuracoes.icms_interno_uf`, editável pelo Admin). Usa a modal **com o fundo de
-  pobreza** (RJ 20+2 = 22%, SE 19+1 = 20%). Conferida em 09/12/2026 (AL 20,5% desde 04/2026). Venda dentro de MT não tem DIFAL.
+- **DIFAL por estado** (Victor, 09/12/2026; refeito em 10/12/2026 pela **tabela de alíquotas** que ele mandou): não há API
+  oficial. **DIFAL = ICMS interno do destino − 12% (+2% se o estado tem fundo de pobreza)** ("todos serão −12; em alguns
+  estados tem o fundo de pobreza, aí será +2"). Interno de cada UF = diagonal da tabela (`configuracoes.icms_interno_uf`:
+  AC 19, AL 19, AM 20, AP 18, BA 20,5, CE 20, DF 20, ES 17, GO 19, MA 22, MG 18, MS 17, PA 19, PB 20, PR 19,5, PE 20,5,
+  PI 22,5, RN 18, RS 17, RJ 20 (= 18 + 2 FECP, nota da tabela), RO 19,5, RR 20, SC 17, SP 18, SE 19, TO 20); fundo de pobreza
+  = caixa "F. pobreza +2%" de cada estado em Mais → Impostos e custos (`configuracoes.fcp_uf`, fração; migração 86,
+  `difal_orcamento`). Venda dentro de MT não tem DIFAL. Vale para itens novos/salvos de novo (não recalcula em massa).
 - IPI de venda: conexões/tubos 3,25%; parafuso 6,5%; válvulas, tampas, anéis, arruelas e galvanizados sem IPI.
 - **Contribuinte de ICMS NÃO tira mais o ICMS do preço** (25/11/2026: a MT recolhe do mesmo jeito). **DIFAL volta ao
   preço** só para cliente **não contribuinte com entrega fora de MT** (interna do destino − 12%; a MT paga). Contribuinte
