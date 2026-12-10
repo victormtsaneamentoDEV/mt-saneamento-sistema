@@ -316,6 +316,21 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   **E-mail de apresentação** (`emailApresentacao` em lib/prospeccao.ts): abre pronto no programa de e-mail de quem clica
   (mailto, assinatura de "Meus dados da proposta"), registra no histórico e "a contatar" vira "contatado"; sem e-mail,
   "Copiar texto". Carteira inicial: 52 da pesquisa, tudo "a conferir" (`supabase/dados/2026-12-10b`).
+- **Captação automática** (Victor, 10/12/2026: "esse do sistema estou achando mt ruim, ta mt manual"; "pode fazer tudo"):
+  o robô das licitações (`licitacoes.yml`, 2×/dia) também roda `scripts/licitacoes/captacao.py` e grava por
+  `registrar_captacao` (migrações 89–90): **compradores** = órgão de todo edital de ferro fundido da tela de Licitações
+  (origem PNCP_COMPRADOR; tipo pelo nome, `tipo_comprador`); **construtoras** = quem ganhou contrato de obra de rede de
+  água/esgoto/adutora ≥ R$ 300 mil no PNCP (PNCP_CONSTRUTORA; UF = onde é a obra); **concorrentes** = quem ganhou cada
+  item dos editais e por quanto (`licitacao_resultados`, tela Prospecção → Concorrentes e preços); **contato** =
+  telefone/e-mail públicos do CNPJ pela BrasilAPI (só preenche vazio). CNPJ nunca duplica. Prioridade automática (só
+  captados e "a contatar"): A = 3+ compras ou R$ 1 mi+, B = 2 ou R$ 200 mil+, C = resto; MT/MS/GO/RO/TO sobe um nível.
+  Histórico: Actions → "Captação: histórico" (`captacao-historico.yml`, 1 mês por job, até 12 meses).
+- **Apresentação em lote** (`/prospeccao/lote`, mesmos filtros da carteira): grupos de 40 em **Cco** pelo e-mail do
+  vendedor (registra no histórico e "a contatar" → "contatado") ou, com `RESEND_API_KEY`, um e-mail para cada pelo
+  sistema com "sair da lista" (`/descadastrar/[token]`, mesmo link da campanha), **até 90 por dia somando a campanha**.
+  Um e-mail por endereço; quem saiu da lista ou está "sem interesse" não recebe.
+- **Catálogo público** `/catalogo` (sem login; "Salvar em PDF" pela impressão): linhas de produto com as fotos de
+  `public/email`; o link vai no e-mail de apresentação (`LINK_CATALOGO`).
 
 ## Custos e estoque
 - Custo do estoque = **tabela PAM CIF mais nova** (código igual em `produtos.codigo_sap`).

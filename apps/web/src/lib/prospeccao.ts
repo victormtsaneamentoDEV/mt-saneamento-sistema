@@ -21,6 +21,20 @@ export const SITUACOES = {
 } as const;
 export type SituacaoProspeccao = keyof typeof SITUACOES;
 
+/** Filtro "de onde veio" (captação automática do PNCP, 10/12/2026). */
+export const ORIGENS = { "": "Todos", AUTO: "Captados sozinhos (PNCP)", MANUAL: "Cadastrados à mão" } as const;
+export const NOME_ORIGEM: Record<string, string> = {
+  MANUAL: "Cadastrado à mão",
+  PNCP_COMPRADOR: "Captado do PNCP: comprou tubo/conexão/válvula de ferro",
+  PNCP_CONSTRUTORA: "Captada do PNCP: ganhou obra de rede de água/esgoto",
+};
+export function filtroOrigem(origem: "AUTO" | "MANUAL"): string[] {
+  return origem === "AUTO" ? ["PNCP_COMPRADOR", "PNCP_CONSTRUTORA"] : ["MANUAL"];
+}
+
+/** Endereço público do catálogo (vai no e-mail de apresentação). */
+export const LINK_CATALOGO = `${process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://mt-saneamento-sistema.vercel.app"}/catalogo`;
+
 export const TIPOS_CONTATO = {
   EMAIL: "E-mail",
   LIGACAO: "Ligação",
@@ -63,6 +77,8 @@ Somos homologados pela Sabesp e atendemos companhias de saneamento, serviços mu
 - tubos flangeados e peças especiais fabricados sob encomenda.
 
 Temos interesse em participar dos processos de compra de vocês (licitações e cotações) e em fazer ou atualizar nosso cadastro de fornecedor. Poderiam nos indicar o contato do setor de compras/suprimentos e as orientações para o cadastro?
+
+Nosso catálogo de produtos: ${LINK_CATALOGO}
 
 Ficamos à disposição para enviar apresentação institucional, catálogo técnico e documentos de homologação.
 

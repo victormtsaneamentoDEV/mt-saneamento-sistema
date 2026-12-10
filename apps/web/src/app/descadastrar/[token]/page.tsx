@@ -12,8 +12,10 @@ async function sair(form: FormData) {
   const token = String(form.get("token") ?? "");
   if (!UUID.test(token)) redirect("/descadastrar/invalido");
   const supabase = await clienteServidor();
+  // O mesmo link serve para a campanha mensal (clientes) e para a apresentação em lote da Prospecção.
   const { data } = await supabase.rpc("descadastrar_campanha", { t: token });
-  redirect(`/descadastrar/${data ? "ok" : "invalido"}`);
+  const { data: prospeccao } = data ? { data: null } : await supabase.rpc("descadastrar_prospeccao", { t: token });
+  redirect(`/descadastrar/${data || prospeccao ? "ok" : "invalido"}`);
 }
 
 /** Página pública do link "sair da lista" do e-mail (pede confirmação para robôs de e-mail não descadastrarem sozinhos). */

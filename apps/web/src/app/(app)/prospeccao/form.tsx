@@ -23,6 +23,7 @@ export interface DadosProspeccao {
   proxima_acao?: string | null;
   proxima_data?: string | null;
   observacoes?: string | null;
+  cnpj?: string | null;
 }
 
 const caixa = "min-h-11 w-full rounded-xl border border-borda-forte bg-superficie px-3 text-base";
@@ -65,7 +66,10 @@ export function FormProspeccao({ p = {}, editavel }: { p?: DadosProspeccao; edit
             <Campo rotulo="Contato (nome / setor)" name="contato_nome" defaultValue={v("contato_nome")} />
             <Campo rotulo="Telefone" name="telefone" inputMode="tel" defaultValue={v("telefone")} />
           </div>
-          <Campo rotulo="E-mail de compras" name="email" type="email" defaultValue={v("email")} />
+          <div className="grid gap-3 sm:grid-cols-[1fr_14rem]">
+            <Campo rotulo="E-mail de compras" name="email" type="email" defaultValue={v("email")} />
+            <Campo rotulo="CNPJ" name="cnpj" inputMode="numeric" defaultValue={v("cnpj")} ajuda="Só números; não repete" />
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <Campo rotulo="Site" name="site" defaultValue={v("site")} />
             <Campo rotulo="Portal de compras / cadastro de fornecedor" name="portal_compras" defaultValue={v("portal_compras")} />

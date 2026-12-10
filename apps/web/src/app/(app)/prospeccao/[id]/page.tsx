@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Aviso, Painel, Titulo } from "@/components/ui";
-import { dataHora } from "@/lib/formato";
-import { SITUACOES, TIPOS, TIPOS_CONTATO, emailApresentacao } from "@/lib/prospeccao";
+import { dataHora, moeda } from "@/lib/formato";
+import { NOME_ORIGEM, SITUACOES, TIPOS, TIPOS_CONTATO, dataCurta, emailApresentacao } from "@/lib/prospeccao";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { apagarProspeccao } from "../acoes";
@@ -18,11 +18,16 @@ export default async function FichaProspeccao({ params, searchParams }: { params
   if (!(id > 0)) notFound();
   const sp = await searchParams;
   const supabase = await clienteServidor();
-  const [{ data: p }, { data: contatos }, { data: eu }] = await Promise.all([
+  const [{ data: p }, { data: contatos }, { data: eu }, { data: registros }] = await Promise.all([
     supabase.from("prospeccao").select("*").eq("id", id).maybeSingle(),
     supabase.from("prospeccao_contatos").select("id, tipo, resumo, criado_em, criado_por").eq("prospeccao_id", id).order("criado_em", { ascending: false }),
     supabase.from("perfis").select("nome, celular, email, proposta_nome, proposta_celular, proposta_email").eq("id", s.usuarioId).maybeSingle(),
+    supabase.from("captacao_registros").select("id, tipo, orgao, municipio, uf, objeto, valor, data, itens").eq("prospeccao_id", id).order("data", { ascending: false }).limit(30),
   ]);
+  const editais = (registros ?? []).filter((r) => r.tipo === "EDITAL").map((r) => r.id);
+  const { data: ganhadores } = editais.length
+    ? await supabase.from("licitacao_resultados").select("numero_controle, item, descricao, quantidade, unidade, valor_unitario, fornecedor").in("numero_controle", editais).limit(200)
+    : { data: [] };
   if (!p) notFound();
   const ids = [...new Set((contatos ?? []).map((c) => c.criado_por).filter(Boolean) as string[])];
   const { data: pessoas } = ids.length ? await supabase.from("perfis").select("id, nome").in("id", ids) : { data: [] };
@@ -39,6 +44,11 @@ export default async function FichaProspeccao({ params, searchParams }: { params
       <Titulo voltar="/prospeccao" subtitulo={[TIPOS[p.tipo as keyof typeof TIPOS], [p.cidade, p.uf].filter(Boolean).join("/"), SITUACOES[p.situacao as keyof typeof SITUACOES]].filter(Boolean).join(" · ")}>
         {p.nome}
       </Titulo>
+      <p className="-mt-2 mb-4 text-xs text-texto-suave">
+        {NOME_ORIGEM[p.origem] ?? p.origem}
+        {p.cnpj ? ` · CNPJ ${p.cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5")}` : ""}
+        {p.descadastrado_em ? " · pediu para sair da lista de e-mails" : ""}
+      </p>
       {sp.ok ? (
         <div className="mb-4">
           <Aviso tipo="ok">Cadastrado.</Aviso>
@@ -56,6 +66,37 @@ export default async function FichaProspeccao({ params, searchParams }: { params
           <p className="text-xs text-texto-suave">O e-mail abre pronto no seu programa de e-mail (com a sua assinatura de “Meus dados da proposta”); confira e envie. Fica registrado no histórico.</p>
         </div>
       </Painel>
+
+      {registros?.length ? (
+        <Painel titulo={p.origem === "PNCP_CONSTRUTORA" ? "Obras que ganhou (PNCP)" : "Compras encontradas no PNCP"} extra={`${p.compras_qtd}× · ${moeda(p.compras_valor)}`} className="mb-4">
+          <div className="divide-y divide-borda">
+            {registros.map((r) => {
+              const itens = Array.isArray(r.itens) ? (r.itens as Array<{ numero?: number; descricao?: string; quantidade?: number; unidade?: string; valor?: number }>) : [];
+              const deste = (ganhadores ?? []).filter((g) => g.numero_controle === r.id);
+              return (
+                <div key={r.id} className="space-y-1 px-4 py-3 md:px-[18px]">
+                  <p className="text-xs text-texto-suave">
+                    {dataCurta(r.data)} · {r.valor ? moeda(r.valor) : "valor não informado"}
+                    {r.tipo === "OBRA" ? ` · contratante: ${r.orgao} (${[r.municipio, r.uf].filter(Boolean).join("/")})` : ""}
+                  </p>
+                  <p className="line-clamp-3 text-sm">{r.objeto}</p>
+                  {itens.slice(0, 6).map((i, k) => (
+                    <p key={k} className="text-xs text-texto-suave">
+                      {i.quantidade} {i.unidade} · {i.descricao?.slice(0, 120)}
+                      {i.valor ? ` · estimado ${moeda(i.valor)}` : ""}
+                    </p>
+                  ))}
+                  {deste.map((g) => (
+                    <p key={`${g.item}-${g.fornecedor}`} className="text-xs font-medium">
+                      Item {g.item} ganho por {g.fornecedor} a {moeda(g.valor_unitario)}/{g.unidade || "un"}
+                    </p>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        </Painel>
+      ) : null}
 
       <Painel titulo="Registrar contato" className="mb-4">
         <FormContato id={p.id} situacao={p.situacao} />
