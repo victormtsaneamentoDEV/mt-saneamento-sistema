@@ -74,6 +74,10 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   de novo (`gerarPdfProposta`, lib/proposta/pdf.tsx).
 - **"Baixar PDF" PERGUNTA se vai mandar ao cliente** (Victor, 02/12/2026; antes, desde 30/11, marcava Enviado sozinho):
   em rascunho, "Sim, marcar como enviado" passa para Enviado; "Não, só baixei" não muda nada. "Ver PDF" não muda nada.
+- **Representante na proposta** (Victor, 10/12/2026: "esse cara é um representante… tem q sair com as informações dele"):
+  campo "Vendedor na proposta (sai no PDF)" em Cliente e condições → `orcamentos.representante_id`; o PDF sai com nome,
+  celular e e-mail do representante (tabela `representantes`, migração 94). O orçamento segue do vendedor que fez.
+  Cadastrado: FERNANDO TREZA, (11) 95106-5787, fernando@trezasaneamento.com.br.
 - **Consumo ou revenda** (Victor, 09/12/2026): campo em Cliente e condições → Condições ("Consumo ou revenda (sai no PDF)"),
   grava `orcamentos.finalidade` (padrão CONSUMO) e sai no PDF em "CONSUMO/REVENDA:".
 - **Nº da proposta**: campo no cabeçalho ("Nº da proposta (sai no PDF)"); vazio → número do sistema. A revisão

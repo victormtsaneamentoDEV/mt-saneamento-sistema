@@ -61,7 +61,11 @@ export async function carregarOrcamento(id: number) {
       email: v?.email ?? "",
     };
   }
-  return { orc, itens: itens ?? [], vendedor, versoes: versoes ?? [] };
+  // Representante (Victor, 10/12/2026): proposta feita para um representante sai com os dados dele no lugar do vendedor.
+  const { data: representantes } = await supabase.from("representantes").select("id, nome, celular, email, ativo").order("nome");
+  const rep = orc.representante_id ? representantes?.find((r) => r.id === orc.representante_id) : undefined;
+  if (rep) vendedor = { id: vendedor.id, nome: rep.nome, celular: rep.celular ?? "", email: rep.email ?? "" };
+  return { orc, itens: itens ?? [], vendedor, versoes: versoes ?? [], representantes: representantes ?? [] };
 }
 
 export function montarDadosProposta(orc: Orcamento, itens: ItemOrcamento[], vendedor: Vendedor): DadosProposta {

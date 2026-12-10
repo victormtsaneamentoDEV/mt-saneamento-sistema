@@ -19,7 +19,15 @@ const PAGAMENTOS = [
 ];
 const FRETES = ["CIF, posto obra, descarga por conta do cliente", "FOB, para retirada"];
 
-export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean }) {
+export function Cabecalho({
+  orc,
+  editavel,
+  representantes,
+}: {
+  orc: Orcamento;
+  editavel: boolean;
+  representantes: Array<{ id: number; nome: string; celular: string | null; email: string | null; ativo: boolean }>;
+}) {
   const [estado, acao, salvando] = useActionState(salvarCabecalho, {});
   const [pagamento, setPagamento] = useState(orc.condicao_pagamento);
   const [frete, setFrete] = useState(orc.frete);
@@ -190,6 +198,20 @@ export function Cabecalho({ orc, editavel }: { orc: Orcamento; editavel: boolean
             </label>
             {c("validade_dias", "Validade (dias)", { inputMode: "numeric", defaultValue: String(orc.validade_dias) })}
           </div>
+          {/* Representante (Victor, 10/12/2026): o PDF sai com nome, celular e e-mail dele no lugar do vendedor. */}
+          <label className="block">
+            <span className="mb-1 block text-sm font-medium">Vendedor na proposta (sai no PDF)</span>
+            <select name="representante_id" defaultValue={orc.representante_id ? String(orc.representante_id) : ""} className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-2">
+              <option value="">Quem fez o orçamento</option>
+              {representantes
+                .filter((r) => r.ativo || r.id === orc.representante_id)
+                .map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.nome} (representante)
+                  </option>
+                ))}
+            </select>
+          </label>
           {/* Consumo ou revenda (Victor, 09/12/2026): sai no PDF no campo "CONSUMO/REVENDA". */}
           <label className="block">
             <span className="mb-1 block text-sm font-medium">Consumo ou revenda (sai no PDF)</span>
