@@ -166,6 +166,21 @@ export function linkWhatsApp(telefone: string, razaoSocial: string): string | nu
   return `https://wa.me/${d}?text=${encodeURIComponent(msg)}`;
 }
 
+/** Cartão pequeno do catálogo (Victor, 10/12/2026: "coloca o catálogo no e-mail… só uma pequena arte"). */
+export function cartaoCatalogo(base: string): string {
+  const fonte = "font-family:Arial,Helvetica,sans-serif;";
+  const fotos = ["tubos-flangeados", "conexoes", "valvulas"]
+    .map((f) => `<td width="33%" style="padding:3px;"><img src="${base}/email/${f}.jpg" width="170" alt="" style="display:block;width:100%;max-width:170px;height:auto;border-radius:6px;"></td>`)
+    .join("");
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;border:1px solid #DCE1E8;border-radius:10px;">
+  <tr><td style="padding:14px 14px 6px;${fonte}font-size:16px;font-weight:bold;color:#1F242B;">Catálogo de produtos</td></tr>
+  <tr><td style="padding:0 11px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${fotos}</tr></table></td></tr>
+  <tr><td style="padding:10px 14px 14px;">
+    <a href="${base}/catalogo" style="display:inline-block;padding:10px 18px;background:#1C4FA0;border-radius:8px;${fonte}font-size:14px;font-weight:bold;color:#FFFFFF;text-decoration:none;">Ver catálogo</a>
+  </td></tr>
+</table>`;
+}
+
 export function montarEmailApresentacao(d: DadosEmailApresentacao): { assunto: string; html: string; texto: string; modelo: ModeloId } {
   const mod = MODELOS.find((x) => x.id === (d.modelo ?? modeloDoMes())) ?? MODELOS[0]!;
   const v = d.vendedor;
@@ -216,6 +231,7 @@ export function montarEmailApresentacao(d: DadosEmailApresentacao): { assunto: s
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${linhas.join("")}</table>
     <div style="font-size:13px;color:#5D6673;padding:6px 6px 0;">${esc(mod.rodapeProdutos)}</div>
   </td></tr>
+  <tr><td style="padding:14px 28px 0;">${cartaoCatalogo(d.base)}</td></tr>
   <tr><td style="padding:18px 28px 6px;${fonte}font-size:14px;line-height:1.6;color:#1F242B;">${mod.fechamento}</td></tr>
   <tr><td style="padding:22px 28px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #DCE1E8;border-radius:10px;">
