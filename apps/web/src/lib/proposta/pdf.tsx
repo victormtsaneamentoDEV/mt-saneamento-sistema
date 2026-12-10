@@ -83,7 +83,9 @@ function alturaLinha(l: LinhaCalculada, s: number): number {
 export function fatorEscala(linhas: LinhaCalculada[]): number {
   const fixo = (s: number) =>
     (B.topo + B.logoA + 4 + B.propostaA + 1.5 + 5 * B.campoEmpresa + 1.5 + 4 * B.campoCliente + B.cab + 2 + B.total + B.obsTitulo + 5 * B.obsLinha) * s + MARGEM_BAIXO;
-  const precisa = (s: number) => fixo(s) + linhas.reduce((t, l) => t + alturaLinha(l, s), 0);
+  // Bordas não encolhem com o fator: 0,6 pt por linha de item + as bordas grossas da tabela, do topo e dos blocos.
+  const bordas = linhas.length * 0.6 + 12;
+  const precisa = (s: number) => fixo(s) + bordas + linhas.reduce((t, l) => t + alturaLinha(l, s), 0);
   let s = 1;
   // Encolhe aos poucos até caber (a descrição quebra menos com letra menor).
   // Folga de 8%: bordas, quebras de linha e o espaçamento real do texto ocupam um pouco mais que a estimativa.
@@ -193,11 +195,11 @@ function Observacoes({ C, d }: { C: Estilos; d: DadosProposta }) {
   );
 }
 
-function Proposta({ d: original }: { d: DadosProposta }) {
+function Proposta({ d: original, ajuste = 1 }: { d: DadosProposta; ajuste?: number }) {
   // PDF: tudo em maiúsculas e itens sem "DN"/"PN" (a tela do sistema mostra o texto original).
   const d = paraPdf(original);
   const { linhas, total } = calcularLinhas(d.itens);
-  const s = fatorEscala(linhas);
+  const s = Math.round(fatorEscala(linhas) * ajuste * 100) / 100;
   const C = estilos(s);
   const n = (v: number) => v * s;
   const numero = d.numeroExibido;
@@ -270,16 +272,29 @@ function Proposta({ d: original }: { d: DadosProposta }) {
   );
 }
 
-export function DocumentoProposta({ d }: { d: DadosProposta }) {
+export function DocumentoProposta({ d, ajuste = 1 }: { d: DadosProposta; ajuste?: number }) {
   return (
     <Document title={`PROPOSTA ${d.numeroExibido}`} author="MT Saneamento" creator="Sistema MT Saneamento" language="pt-BR">
-      <Proposta d={d} />
+      <Proposta d={d} ajuste={ajuste} />
     </Document>
   );
 }
 
-export function gerarPdfProposta(d: DadosProposta): Promise<Buffer> {
-  return renderToBuffer(<DocumentoProposta d={d} />);
+/** Quantas páginas o PDF gerado tem (conta os objetos "/Type /Page", sem o "/Pages"). */
+function paginas(pdf: Buffer): number {
+  return (pdf.toString("latin1").match(/\/Type\s*\/Page(?![a-z])/g) ?? []).length;
+}
+
+/** Sempre 1 folha (Victor, 10/12/2026: "tem q sair em uma folha só"): a altura é estimada antes; se mesmo assim
+ *  passar de 1 página (proposta com muitos itens), encolhe mais 4% e gera de novo. */
+export async function gerarPdfProposta(d: DadosProposta): Promise<Buffer> {
+  let ajuste = 1;
+  let pdf = await renderToBuffer(<DocumentoProposta d={d} ajuste={ajuste} />);
+  for (let i = 0; i < 12 && paginas(pdf) > 1; i++) {
+    ajuste = Math.round((ajuste - 0.04) * 100) / 100;
+    pdf = await renderToBuffer(<DocumentoProposta d={d} ajuste={ajuste} />);
+  }
+  return pdf;
 }
 
 /** Largura útil (para testes). */

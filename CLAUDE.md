@@ -69,6 +69,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **Contribuinte de ICMS NÃO tira mais o ICMS do preço** (25/11/2026: a MT recolhe do mesmo jeito). **DIFAL volta ao
   preço** só para cliente **não contribuinte com entrega fora de MT** (interna do destino − 12%; a MT paga). Contribuinte
   "não informado" = sem DIFAL (a tela avisa quando é fora de MT). O campo contribuinte não sai no PDF.
+- **PDF da proposta SEMPRE em 1 folha** (Victor, 10/12/2026: "tem q sair em uma folha só"; o nº 14, com 112 itens, saiu
+  em 2): a conta da altura inclui as bordas das linhas e, se o PDF gerado ainda passar de 1 página, encolhe mais 4% e gera
+  de novo (`gerarPdfProposta`, lib/proposta/pdf.tsx).
 - **"Baixar PDF" PERGUNTA se vai mandar ao cliente** (Victor, 02/12/2026; antes, desde 30/11, marcava Enviado sozinho):
   em rascunho, "Sim, marcar como enviado" passa para Enviado; "Não, só baixei" não muda nada. "Ver PDF" não muda nada.
 - **Consumo ou revenda** (Victor, 09/12/2026): campo em Cliente e condições → Condições ("Consumo ou revenda (sai no PDF)"),
