@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bell, ChevronRight, MonitorPlay, Mail, Contact, DatabaseBackup, Gavel, LifeBuoy, Sparkles, FileBarChart, IdCard, ListTodo, LogOut, Tags, Users, Percent, Target } from "lucide-react";
+import { Bell, ChevronRight, MonitorPlay, Mail, Contact, DatabaseBackup, Gavel, LifeBuoy, Sparkles, FileBarChart, IdCard, ListTodo, LogOut, Tags, Users, Percent, Target, FolderCheck } from "lucide-react";
 import { Cartao, Painel, Titulo, iniciais } from "@/components/ui";
 import { ehAdmin, NOME_PAPEL, veCusto } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
@@ -17,6 +17,7 @@ export default async function Mais() {
     { href: "/painel", rotulo: "Painéis para TV (diretoria, fábrica, estoque)", icone: MonitorPlay },
     { href: "/mais/notificacoes", rotulo: "Notificações no celular", icone: Bell },
     ...(["admin", "gerente", "vendas"].includes(s.papel) ? [{ href: "/licitacoes", rotulo: "Licitações (alerta do PNCP)", icone: Gavel }] : []),
+    ...(["admin", "gerente", "vendas", "financeiro"].includes(s.papel) ? [{ href: "/documentos", rotulo: "Documentos da empresa (licitação)", icone: FolderCheck }] : []),
     ...(["admin", "gerente", "vendas"].includes(s.papel) ? [{ href: "/prospeccao", rotulo: "Prospecção (órgãos, SAAEs, concessionárias)", icone: Target }] : []),
     // Acertos de cadastro: Admin e Estoque (Leandro).
     ...(["admin", "estoque"].includes(s.papel) ? [{ href: "/mais/pendencias", rotulo: "Pendências do cadastro", icone: ListTodo }] : []),

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ExternalLink, Gavel } from "lucide-react";
+import Link from "next/link";
 import { Abas, Cartao, Titulo, cx } from "@/components/ui";
+import { ANDAMENTOS } from "@/lib/documentos";
 import { dataHora, moeda, qtd } from "@/lib/formato";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
@@ -46,7 +48,7 @@ export default async function Licitacoes({ searchParams }: { searchParams: Promi
   const supabase = await clienteServidor();
   let consulta = supabase
     .from("licitacoes")
-    .select("id, cnpj, ano, sequencial, orgao, unidade, municipio, uf, modalidade, objeto, valor_estimado, encerramento, publicado_em, link_origem, motivo, palavras, itens, total_itens, status, srp")
+    .select("id, cnpj, ano, sequencial, orgao, unidade, municipio, uf, modalidade, objeto, valor_estimado, encerramento, publicado_em, link_origem, motivo, palavras, itens, total_itens, status, srp, andamento, checklist")
     .limit(200);
   if (aba === "encerradas") consulta = consulta.lt("encerramento", agora).order("encerramento", { ascending: false });
   else {
@@ -153,6 +155,16 @@ export default async function Licitacoes({ searchParams }: { searchParams: Promi
                     Sistema de origem <ExternalLink className="size-3.5" aria-hidden />
                   </a>
                 ) : null}
+                <Link
+                  href={`/licitacoes/${l.id}`}
+                  className="inline-flex min-h-10 items-center rounded-xl border border-borda px-3 text-sm font-semibold"
+                >
+                  Acompanhar
+                  {l.andamento ? ` · ${ANDAMENTOS[l.andamento as keyof typeof ANDAMENTOS] ?? ""}` : ""}
+                  {Array.isArray(l.checklist) && l.checklist.length
+                    ? ` · ${(l.checklist as Array<{ feito?: boolean }>).filter((c) => c.feito).length}/${l.checklist.length}`
+                    : ""}
+                </Link>
                 <span className="flex-1" />
                 {aba !== "encerradas"
                   ? (l.status === "NOVA"
