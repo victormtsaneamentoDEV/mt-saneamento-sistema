@@ -70,3 +70,20 @@ describe("junta (valor sem encargos) no preço", () => {
     expect(precoAjuste(i, multiplicadorParaPreco(i, 1000)!)).toBe(1000);
   });
 });
+
+describe("Editar total com centavos (itens sem arredondar)", () => {
+  it("bate o total no centavo", () => {
+    const itens = [
+      { id: 1, quantidade: 2, custoComIpi: 6104.9953, multiplicador: 0.79803564, desconto: 0.05, encargos: 0.485138295, semArredondar: true },
+      { id: 2, quantidade: 1, custoComIpi: 812.33, multiplicador: 1, desconto: 0, encargos: 0.4, semArredondar: true },
+    ];
+    const r = ajustarParaTotal(itens, 20123.45);
+    expect(r.total).toBe(20123.45);
+    for (const i of itens) expect(precoAjuste(i, r.multiplicadores.get(i.id)!)).toBe(r.precos.get(i.id));
+  });
+  it("valor unitário com centavos", () => {
+    const i = { id: 1, quantidade: 1, custoComIpi: 812.33, multiplicador: 1, desconto: 0, encargos: 0.4, semArredondar: true };
+    const m = multiplicadorParaPreco(i, 1500.37)!;
+    expect(precoAjuste(i, m)).toBe(1500.37);
+  });
+});
