@@ -32,7 +32,7 @@ export function filtroOrigem(origem: "AUTO" | "MANUAL"): string[] {
 }
 
 /** Endereço público do catálogo (vai no e-mail de apresentação). */
-export const LINK_CATALOGO = `${process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://mt-saneamento-sistema.vercel.app"}/catalogo`;
+export const LINK_CATALOGO = "https://catalogo.mtsaneamento.com.br";
 
 export const TIPOS_CONTATO = {
   EMAIL: "E-mail",
