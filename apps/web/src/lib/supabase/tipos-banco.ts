@@ -738,6 +738,12 @@ export type Database = {
         }
         Relationships: []
       }
+      fornecedores: {
+        Row: { id: number; nome: string; documento: string | null; contato: string | null; telefone: string | null; celular: string | null; email: string | null; site: string | null; cidade: string | null; uf: string | null; materiais: string | null; marcas: string | null; condicoes: string | null; observacoes: string | null; criado_em: string; atualizado_em: string; excluido_em: string | null }
+        Insert: { id?: never; nome: string; documento?: string | null; contato?: string | null; telefone?: string | null; celular?: string | null; email?: string | null; site?: string | null; cidade?: string | null; uf?: string | null; materiais?: string | null; marcas?: string | null; condicoes?: string | null; observacoes?: string | null; criado_em?: string; atualizado_em?: string; excluido_em?: string | null }
+        Update: { id?: never; nome?: string; documento?: string | null; contato?: string | null; telefone?: string | null; celular?: string | null; email?: string | null; site?: string | null; cidade?: string | null; uf?: string | null; materiais?: string | null; marcas?: string | null; condicoes?: string | null; observacoes?: string | null; criado_em?: string; atualizado_em?: string; excluido_em?: string | null }
+        Relationships: []
+      }
       representantes: {
         Row: { ativo: boolean; celular: string | null; criado_em: string; email: string | null; id: number; nome: string }
         Insert: { ativo?: boolean; celular?: string | null; criado_em?: string; email?: string | null; id?: never; nome: string }

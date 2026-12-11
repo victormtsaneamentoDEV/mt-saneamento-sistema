@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bell, ChevronRight, MonitorPlay, Mail, Contact, DatabaseBackup, Gavel, LifeBuoy, Sparkles, FileBarChart, IdCard, ListTodo, LogOut, Tags, Users, Percent, Target, FolderCheck } from "lucide-react";
+import { Bell, ChevronRight, MonitorPlay, Mail, Contact, DatabaseBackup, Gavel, LifeBuoy, Sparkles, FileBarChart, IdCard, ListTodo, LogOut, Tags, Users, Percent, Target, FolderCheck, Factory } from "lucide-react";
 import { Cartao, Painel, Titulo, iniciais } from "@/components/ui";
 import { ehAdmin, NOME_PAPEL, veCusto } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
@@ -13,6 +13,7 @@ export default async function Mais() {
   const itens = [
     { href: "/mais/ajuda", rotulo: "Guia rápido", icone: LifeBuoy },
     ...(veCusto(s.papel) ? [{ href: "/clientes", rotulo: "Clientes", icone: Contact }] : []),
+    ...(["admin", "gerente", "vendas", "estoque", "financeiro", "leitura"].includes(s.papel) ? [{ href: "/fornecedores", rotulo: "Fornecedores", icone: Factory }] : []),
     { href: "/mais/relatorios", rotulo: "Relatórios (PDF e Excel)", icone: FileBarChart },
     { href: "/painel", rotulo: "Painéis para TV (diretoria, fábrica, estoque)", icone: MonitorPlay },
     { href: "/mais/notificacoes", rotulo: "Notificações no celular", icone: Bell },
