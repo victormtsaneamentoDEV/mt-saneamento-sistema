@@ -1,4 +1,4 @@
-import { arredondarParaCimaReais } from "./dinheiro";
+import { arredondar2, arredondarParaCimaReais } from "./dinheiro";
 import { calcularResultadoLiquido, type ConfigResultado, type Resultado } from "./resultado-liquido";
 
 /**
@@ -16,6 +16,8 @@ export interface ItemAjuste {
   encargos: number;
   /** Valor somado direto no preço, sem encargos (juntas JTI/JTE). */
   extra?: number;
+  /** Preço com centavos, sem subir ao real inteiro (orcamento_itens.sem_arredondar; Victor, 11/12/2026). */
+  semArredondar?: boolean;
 }
 
 export interface ResultadoAjuste {
@@ -30,7 +32,8 @@ export interface ResultadoAjuste {
 
 /** Mesmo cálculo do banco: ceil(round(custo × multiplicador × (1 − desconto) ÷ (1 − encargos), 4)). */
 export function precoAjuste(i: ItemAjuste, multiplicador: number): number {
-  return arredondarParaCimaReais((i.custoComIpi * multiplicador * (1 - i.desconto)) / (1 - i.encargos) + (i.extra ?? 0));
+  const x = (i.custoComIpi * multiplicador * (1 - i.desconto)) / (1 - i.encargos) + (i.extra ?? 0);
+  return i.semArredondar ? arredondar2(x) : arredondarParaCimaReais(x);
 }
 
 const oito = (m: number) => Math.round(m * 1e8) / 1e8;
@@ -44,7 +47,16 @@ export function totalAtual(itens: ItemAjuste[]): number {
 /** Menor multiplicador (8 casas) que dá exatamente o preço `alvo` (ou null se não existir). Também usado no "Editar valor" do item. */
 export function multiplicadorParaPreco(i: ItemAjuste, alvo: number): number | null {
   const base = i.custoComIpi * (1 - i.desconto);
-  if (!(base > 0) || alvo < 1) return null;
+  if (!(base > 0) || alvo < 0.01) return null;
+  if (i.semArredondar) {
+    // Preço com centavos: procura em volta do multiplicador exato o menor que dá `alvo`.
+    const m0 = oito(((alvo - (i.extra ?? 0)) * (1 - i.encargos)) / base);
+    for (let k = -200; k <= 200; k++) {
+      const m = oito(m0 + k * 1e-8);
+      if (m > 0 && precoAjuste(i, m) === alvo) return m;
+    }
+    return null;
+  }
   // Logo acima de (alvo − 1): o arredondamento para cima leva para `alvo`.
   let m = oito(((alvo - (i.extra ?? 0) - 1 + 0.001) * (1 - i.encargos)) / base);
   for (let k = 0; k < 5 && precoAjuste(i, m) < alvo; k++) m = oito(m + 1e-8 * 10 ** k);
@@ -87,6 +99,23 @@ export function ajustarParaTotal(itens: ItemAjuste[], alvo: number): ResultadoAj
       sobra = Math.round((sobra - i.quantidade) * 1000) / 1000;
       mexeu = true;
       if (sobra <= 0) break;
+    }
+  }
+  // Centavos que sobram: R$ 0,01 de cada vez nos itens sem arredondar (quantidade inteira), mesmo rodízio.
+  sobra = Math.round((alvo - somar(itens, (i) => precos.get(i.id)!)) * 1000) / 1000;
+  const comCentavos = candidatos.filter((i) => i.semArredondar);
+  for (let mexeu = true; sobra > 0.0001 && mexeu; ) {
+    mexeu = false;
+    for (const i of comCentavos) {
+      if (sobra + 0.0001 < i.quantidade * 0.01) continue;
+      const novo = arredondar2(precos.get(i.id)! + 0.01);
+      const m = multiplicadorParaPreco(i, novo);
+      if (m === null) continue;
+      multiplicadores.set(i.id, m);
+      precos.set(i.id, novo);
+      sobra = Math.round((sobra - i.quantidade * 0.01) * 1000) / 1000;
+      mexeu = true;
+      if (sobra <= 0.0001) break;
     }
   }
   const total = somar(itens, (i) => precos.get(i.id)!);

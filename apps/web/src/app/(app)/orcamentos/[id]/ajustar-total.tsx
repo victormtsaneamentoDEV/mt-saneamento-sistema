@@ -103,7 +103,9 @@ export function TotalEditavel({
   const lucro = (() => {
     if (lido === null || lido < custo) return null;
     try {
-      return previaLucro(previa.itens, lido, previa.opcoes, previa.cfg);
+      // Total com centavos: a prévia já conta os itens sem arredondar, como a ação vai gravar.
+      const itensP = Math.round(lido * 100) % 100 !== 0 ? previa.itens.map((i) => ({ ...i, semArredondar: true })) : previa.itens;
+      return previaLucro(itensP, lido, previa.opcoes, previa.cfg);
     } catch {
       return null;
     }

@@ -841,12 +841,18 @@ export async function ajustarTotal(orcamentoId: number, valor: string): Promise<
   const alvo = lerValor(valor);
   if (alvo === null) return { erro: "Digite o total (ex.: 24.000,00)." };
   const supabase = await clienteServidor();
+  // Total com centavos (Victor, 11/12/2026): os itens passam a "não arredondar" para o total bater no centavo.
+  const comCentavos = Math.round(alvo * 100) % 100 !== 0;
+  if (comCentavos) {
+    const { error } = await supabase.from("orcamento_itens").update({ sem_arredondar: true }).eq("orcamento_id", orcamentoId).eq("sem_arredondar", false);
+    if (error) return { erro: "Não deu para alterar. Este orçamento talvez não possa mais ser alterado." };
+  }
   // Multiplicador de começo de cada item (antes do primeiro "Editar total"), para o botão "Voltar ao começo".
   const comeco = new Map<number, number>();
   const ler = async (): Promise<ItemAjuste[] | null> => {
     const { data } = await supabase
       .from("orcamento_itens")
-      .select("id, quantidade, custo_com_ipi, multiplicador, desconto, encargos, multiplicador_antes_ajuste, custo_jti, custo_jte")
+      .select("id, quantidade, custo_com_ipi, multiplicador, desconto, encargos, multiplicador_antes_ajuste, custo_jti, custo_jte, sem_arredondar")
       .eq("orcamento_id", orcamentoId);
     for (const i of data ?? []) comeco.set(i.id, i.multiplicador_antes_ajuste === null ? Number(i.multiplicador) : Number(i.multiplicador_antes_ajuste));
     return (data ?? []).map((i) => ({
@@ -857,6 +863,7 @@ export async function ajustarTotal(orcamentoId: number, valor: string): Promise<
       desconto: Number(i.desconto),
       encargos: Number(i.encargos),
       extra: Number(i.custo_jti ?? 0) + Number(i.custo_jte ?? 0),
+      semArredondar: i.sem_arredondar,
     }));
   };
   let itens = await ler();
@@ -867,7 +874,7 @@ export async function ajustarTotal(orcamentoId: number, valor: string): Promise<
     return { erro: `Abaixo do custo (${custo.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}). Não dá para vender por menos.` };
   // Duas passadas: o banco recalcula os encargos ao salvar; se mudaram desde que o item entrou, a segunda acerta.
   let total = antes;
-  for (let passada = 0; passada < 2 && total !== alvo; passada++) {
+  for (let passada = 0; passada < 2 && Math.abs(total - alvo) >= 0.005; passada++) {
     let r;
     try {
       r = ajustarParaTotal(itens, alvo);
@@ -892,7 +899,11 @@ export async function ajustarTotal(orcamentoId: number, valor: string): Promise<
   return {
     ok:
       `Total ${brl(antes)} → ${brl(total)} (${pct}% em todos os itens). Confira o lucro no quadro "Resultado líquido".` +
-      (Math.abs(total - alvo) >= 0.01 ? ` Ficou ${brl(total)} porque os preços são em reais inteiros.` : ""),
+      (Math.abs(total - alvo) >= 0.01
+        ? comCentavos
+          ? ` Ficou ${brl(total)}: não deu para chegar no centavo exato com as quantidades dos itens.`
+          : ` Ficou ${brl(total)} porque os preços são em reais inteiros.`
+        : ""),
   };
 }
 
@@ -935,24 +946,26 @@ export async function ajustarPrecoItem(itemId: number, valor: string): Promise<{
   }
   const lido = lerValor(valor);
   if (lido === null) return { erro: "Digite o valor unitário (ex.: 759,00)." };
-  const alvo = Math.ceil(lido - 1e-9);
   const supabase = await clienteServidor();
   let orcId = 0;
+  let alvo = 0;
   for (let passada = 0; passada < 2; passada++) {
     const { data: it } = await supabase
       .from("orcamento_itens")
-      .select("orcamento_id, quantidade, custo_com_ipi, multiplicador, desconto, encargos, preco_com_ipi, multiplicador_antes_ajuste, custo_jti, custo_jte")
+      .select("orcamento_id, quantidade, custo_com_ipi, multiplicador, desconto, encargos, preco_com_ipi, multiplicador_antes_ajuste, custo_jti, custo_jte, sem_arredondar")
       .eq("id", itemId)
       .single();
     if (!it) return { erro: "Item não encontrado." };
     orcId = it.orcamento_id;
+    // Item "não arredondar" aceita centavos; os demais sobem ao real inteiro.
+    alvo = it.sem_arredondar ? Math.round(lido * 100) / 100 : Math.ceil(lido - 1e-9);
     if (Number(it.preco_com_ipi) === alvo) break;
     if (Number(it.custo_com_ipi) <= 0)
       return { erro: "Item sem custo: informe o custo c/ IPI no item e salve; depois ajuste o valor." };
     if (alvo < Number(it.custo_com_ipi))
       return { erro: `Abaixo do custo (${Number(it.custo_com_ipi).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}).` };
     const m = multiplicadorParaPreco(
-      { id: itemId, quantidade: Number(it.quantidade), custoComIpi: Number(it.custo_com_ipi), multiplicador: Number(it.multiplicador), desconto: Number(it.desconto), encargos: Number(it.encargos), extra: Number(it.custo_jti ?? 0) + Number(it.custo_jte ?? 0) },
+      { id: itemId, quantidade: Number(it.quantidade), custoComIpi: Number(it.custo_com_ipi), multiplicador: Number(it.multiplicador), desconto: Number(it.desconto), encargos: Number(it.encargos), extra: Number(it.custo_jti ?? 0) + Number(it.custo_jte ?? 0), semArredondar: it.sem_arredondar },
       alvo,
     );
     if (m === null || m > 10) return { erro: "Não deu para chegar nesse valor com o custo deste item." };

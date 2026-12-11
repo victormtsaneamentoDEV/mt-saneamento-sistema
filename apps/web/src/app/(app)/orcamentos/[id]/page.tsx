@@ -77,6 +77,7 @@ export default async function Orcamento({ params, searchParams }: { params: Prom
     desconto: Number(i.desconto),
     encargos: Number(i.encargos),
     extra: juntasItem(i),
+    semArredondar: i.sem_arredondar,
     aliquotaIpi: Number(i.aliquota_ipi),
   }));
   return (
