@@ -315,6 +315,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   com a peça; DN pelo "DN"/"mm" ou polegada; DN fora da faixa sai; PVC/PEAD/aço carbono/bronze/serviço não contam
   (`tipo_do_item`). Hidrômetro, tampão, colar etc. não entram. Dispensa < R$ 5 mil fora. Ajustar no `coletar.py`.
   Gravação só por `registrar_licitacoes` (avisa Admin/Gerente/Vendas). Migração 48.
+- **A MT é empresa de GRANDE PORTE** (Victor, 11/12/2026: "retira da lista os que a gente não pode participar"): o robô
+  ignora item **exclusivo ou cota reservada para ME/EPP** (PNCP `tipoBeneficio` 1 e 3); edital só com esses itens não
+  entra. Na captação (histórico de compradores) continuam contando. Abertas descartadas: Aeronáutica, CESAMA, SAAE (53).
 - **Acompanhar licitação** (Victor, 10/12/2026): botão "Acompanhar" em cada edital → `/licitacoes/[id]`: andamento
   (analisando → preparando → proposta cadastrada → disputa → ganhamos/perdemos/desistimos), **lista de conferência**
   (começa com `CHECKLIST_PADRAO` de lib/documentos.ts; marca, acrescenta e tira itens), anotações e o quadro dos

@@ -1,4 +1,4 @@
--- JÁ APLICADO em 11/12/2026: orçamentos id 555 (nº 15, Aeronáutica) e 556 (nº 16, SAECIL Leme). Não rodar de novo.
+-- JÁ APLICADO em 11/12/2026: orçamentos id 555 e 556 — APAGADOS no mesmo dia (Victor), ver 2026-12-11e. Não rodar de novo.
 -- Orçamentos de estudo de 2 licitações marcadas "Tenho interesse" (Victor: "monte um orçamento
 -- no sistema dos 3 separados só para eu dar uma olhada"). A 3ª (Sapucaia-PA, ferragens) não tem item nosso: sem orçamento.
 -- Órgão público = não contribuinte (DIFAL de SP no preço). Margem padrão, CIF, custo PAM CIF pintada; tubo fabricado
