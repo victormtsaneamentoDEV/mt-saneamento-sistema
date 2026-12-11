@@ -637,13 +637,15 @@ export async function atualizarItem(d: {
   const multDigitado = lerQuantidade(d.multiplicador);
   // Campo do multiplicador sem mudança (a tela mostra 4 casas): mantém o valor exato do item (ex.: 1,32822964),
   // para mexer só no desconto não alterar o preço base.
+  // O campo é o multiplicador SOBRE O CUSTO (preço ≈ custo × número; Victor, 11/12/2026); o banco guarda × (1 − encargos).
+  const fatorEnc = 1 - Number(it.encargos);
   const multIgual =
-    d.multiplicador.trim() === formatarMultiplicador(Number(it.multiplicador));
+    d.multiplicador.trim() === formatarMultiplicador(Math.round((Number(it.multiplicador) / fatorEnc) * 1e8) / 1e8);
   const mult = multIgual
     ? Number(it.multiplicador)
     : multDigitado === null
       ? null
-      : normalizarMultiplicador(multDigitado);
+      : Math.round(normalizarMultiplicador(multDigitado) * fatorEnc * 1e10) / 1e10;
   if (qtd === null || qtd <= 0) return { erro: "Quantidade inválida." };
   if (it.unidade === "UN" && !Number.isInteger(qtd))
     return { erro: "Item em UN não aceita fração." };
@@ -741,7 +743,7 @@ export async function multiplicadorParaTodos(
   const supabase = await clienteServidor();
   const { data: itens } = await supabase
     .from("orcamento_itens")
-    .select("id, produto_id, custo_com_ipi, aliquota_ipi, desconto")
+    .select("id, produto_id, custo_com_ipi, aliquota_ipi, desconto, encargos")
     .eq("orcamento_id", orcamentoId);
   if (!itens) return { erro: "Orçamento não encontrado." };
   const ids = [...new Set(itens.map((i) => i.produto_id).filter((x): x is string => !!x))];
@@ -760,7 +762,8 @@ export async function multiplicadorParaTodos(
   for (const i of itens) {
     const proprio = i.produto_id ? multProduto.get(i.produto_id) : undefined;
     if (proprio !== undefined) mantidos++;
-    const m = proprio ?? mult;
+    // Número digitado = sobre o custo; o banco guarda × (1 − encargos) do item.
+    const m = Math.round((proprio ?? mult) * (1 - Number(i.encargos)) * 1e10) / 1e10;
     const preco = calcularPrecoItem({
       custoComIpi: Number(i.custo_com_ipi),
       multiplicador: m,
