@@ -36,3 +36,7 @@ update public.licitacoes set status = 'DESCARTADA', status_em = now() where id i
 select o.id, o.numero, i.ordem, i.descricao, i.custo_com_ipi, i.preco_com_ipi
   from public.orcamentos o join novo n on n.id = o.id join public.orcamento_itens i on i.orcamento_id = o.id order by i.ordem;
 commit;
+
+-- Depois (Victor: "os que forem, marca com interesse"): Passos (válvulas BB DN 100/150/250) e Araranguá (toco FF DN 400
+-- × 4 m) cabem no estimado por item → voltaram para "Tenho interesse".
+update public.licitacoes set status = 'INTERESSE', status_em = now() where id in (56, 59);
