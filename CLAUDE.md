@@ -299,6 +299,13 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   **Começa desligada** (`configuracoes.campanha_email.ativa = false`): falta ligar o serviço de envio (Vercel
   Marketplace → Messaging), o DNS do domínio, o teste para os 4 vendedores e o ok do Victor.
 
+## Fornecedores
+- **Aba Fornecedores** (`/fornecedores`; Victor, 11/12/2026: "uma aba ali em cima… contato e os materiais ou itens que eles
+  trabalham"): no menu do computador depois de Pedidos; no celular em Mais. Lista com busca (nome, material, marca, cidade,
+  contato), ficha com contato, telefones, e-mail, site, cidade/UF, **materiais/itens**, marcas, condições e observações;
+  botões WhatsApp/Ligar/E-mail. Nome e CNPJ nunca duplicam. Veem: todos menos Fábrica; cadastram/alteram:
+  Admin/Gerente/Vendas/Estoque; tirar da lista: Admin/Gerente (tabela `fornecedores`, migração 95).
+
 ## Licitações
 - **Alerta de licitações** (Mais → Licitações, `/licitacoes`): coleta no PNCP 2×/dia pelo GitHub Actions
   (`licitacoes.yml` + `scripts/licitacoes/coletar.py`, segredo SUPABASE_DB_URL). **Busca, sempre DN 80 a 700**

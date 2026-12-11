@@ -4,7 +4,7 @@ import { BotaoTema } from "@/components/botao-tema";
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, Boxes, ClipboardList, FileBarChart, House, Menu, Search, Truck, Users, type LucideIcon } from "lucide-react";
+import { Bell, Boxes, Factory, ClipboardList, FileBarChart, House, Menu, Search, Truck, Users, type LucideIcon } from "lucide-react";
 import { irComMemoria } from "@/lib/memoria-navegacao";
 import { cx, iniciais } from "./ui";
 
@@ -24,6 +24,8 @@ const ITENS: Item[] = [
   // Clientes logo abaixo de Orçamentos (Victor, 19/11/2026); no celular fica em Mais (a barra de baixo tem 5 lugares).
   { href: "/clientes", rotulo: "Clientes", icone: Users, soComputador: true },
   { href: "/pedidos", rotulo: "Pedidos", icone: Truck },
+  // Fornecedores (Victor, 11/12/2026): contato e o que cada um trabalha; no celular fica em Mais.
+  { href: "/fornecedores", rotulo: "Fornecedores", icone: Factory, soComputador: true },
   { href: "/mais/relatorios", rotulo: "Relatórios", icone: FileBarChart, soComputador: true },
   { href: "/mais", rotulo: "Mais", icone: Menu },
 ];
