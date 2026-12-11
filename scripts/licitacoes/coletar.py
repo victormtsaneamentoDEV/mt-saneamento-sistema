@@ -228,6 +228,10 @@ def filtrar(todos, incluir_encerradas=False):
             d = i.get("descricao") or ""
             if NAO_E_NOSSO.search(norm(d)) or ITEM_SERVICO.search(norm(d)):
                 continue
+            # A MT é empresa de GRANDE PORTE (Victor, 11/12/2026): item exclusivo ou cota reservada para ME/EPP
+            # (tipoBeneficio 1 e 3 no PNCP) não serve. Na captação (histórico) o item conta, o comprador interessa.
+            if not incluir_encerradas and i.get("tipoBeneficio") in (1, 3):
+                continue
             tipo = tipo_do_item(d)
             if tipo:
                 palavras.append(tipo)
