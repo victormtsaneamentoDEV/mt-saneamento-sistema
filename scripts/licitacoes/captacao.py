@@ -4,7 +4,7 @@ Roda no mesmo robô do alerta de licitações (GitHub Actions) e grava um SQL qu
   * CONSTRUTORAS: contratos do PNCP de obra de rede de água/esgoto/adutora (R$ 300 mil+) → a empresa que ganhou;
   * COMPRADORES (só no --historico; no dia a dia o banco pega da tela de Licitações): órgão que publicou edital com
     tubo/conexão/válvula de ferro fundido DN 80–700 (o mesmo filtro do coletar.py, incluindo os já encerrados);
-  * CONCORRENTES: quem ganhou cada item desses editais e por quanto (resultado do PNCP);
+  * CONCORRENTES: DESLIGADO (Victor, 11/12/2026: "não quero que busque concorrentes"); resultados() ficou sem uso;
   * CONTATO: telefone e e-mail públicos do CNPJ (cadastro da Receita, pela BrasilAPI).
 
   psql "$SUPABASE_DB_URL" -Atc "select public.captacao_pendencias()" > pendencias.json
@@ -278,14 +278,11 @@ def main():
     registros = obras(de, ate)
     res, verificadas, contatos, editais = [], [], [], []
     if a.historico:
-        regs, pend = compradores_historico(de, ate)
+        regs, _pend = compradores_historico(de, ate)
         registros += regs
-        res, _ = resultados(pend)
     if a.pendencias:
         txt = open(a.pendencias, encoding="utf-8").read().strip() or "{}"
         p = json.loads(txt)
-        r2, verificadas = resultados(p.get("licitacoes") or [])
-        res += r2
         contatos = contato_cnpj(p.get("cnpjs") or [])
         editais = contatos_editais(p.get("editais") or [])
     dados = {"registros": registros, "resultados": res, "verificadas": verificadas, "cnpjs": contatos}

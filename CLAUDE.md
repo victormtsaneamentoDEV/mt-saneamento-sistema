@@ -319,6 +319,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **A MT é empresa de GRANDE PORTE** (Victor, 11/12/2026: "retira da lista os que a gente não pode participar"): o robô
   ignora item **exclusivo ou cota reservada para ME/EPP** (PNCP `tipoBeneficio` 1 e 3); edital só com esses itens não
   entra. Na captação (histórico de compradores) continuam contando. Abertas descartadas: Aeronáutica, CESAMA, SAAE (53).
+  **Ler o edital antes de orçar** (11/12/2026): o PNCP pode mostrar "por item" e o edital ser **por lote** (Passos-MG:
+  registros de ferro no lote 21 junto com 2.500 registros de latão → descartada) ou a dispensa já ter vencido (Araras:
+  prazo 12/08/2026, tubo de 1,35 m → descartada).
 - **Acompanhar licitação** (Victor, 10/12/2026): botão "Acompanhar" em cada edital → `/licitacoes/[id]`: andamento
   (analisando → preparando → proposta cadastrada → disputa → ganhamos/perdemos/desistimos), **lista de conferência**
   (começa com `CHECKLIST_PADRAO` de lib/documentos.ts; marca, acrescenta e tira itens), anotações e o quadro dos
@@ -350,8 +353,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   o robô das licitações (`licitacoes.yml`, 2×/dia) também roda `scripts/licitacoes/captacao.py` e grava por
   `registrar_captacao` (migrações 89–90): **compradores** = órgão de todo edital de ferro fundido da tela de Licitações
   (origem PNCP_COMPRADOR; tipo pelo nome, `tipo_comprador`); **construtoras** = quem ganhou contrato de obra de rede de
-  água/esgoto/adutora ≥ R$ 300 mil no PNCP (PNCP_CONSTRUTORA; UF = onde é a obra); **concorrentes** = quem ganhou cada
-  item dos editais e por quanto (`licitacao_resultados`, tela Prospecção → Concorrentes e preços); **contato** =
+  água/esgoto/adutora ≥ R$ 300 mil no PNCP (PNCP_CONSTRUTORA; UF = onde é a obra); **concorrentes: DESLIGADO** (Victor, 11/12/2026:
+  "não quero que busque concorrentes"; a tela Concorrentes e preços saiu, `licitacao_resultados` ficou parado); **contato** =
   telefone/e-mail públicos do CNPJ pela BrasilAPI (só preenche vazio). **Contato do edital** (Victor, 10/12/2026): o robô baixa o PDF do
   edital no PNCP (um por órgão), tira o e-mail/telefone do setor de licitação (gmail/“vendas” de fornecedor citado não
   vale) e o site pelo domínio do e-mail; grava em `licitacoes.contato_*` e no comprador (`registrar_contatos_editais`,
