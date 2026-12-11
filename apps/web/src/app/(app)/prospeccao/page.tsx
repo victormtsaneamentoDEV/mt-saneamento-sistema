@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronRight, Mail, Plus, Swords, Target } from "lucide-react";
+import { ChevronRight, Mail, Plus, Target } from "lucide-react";
 import { Painel, Pilula, Titulo, cx } from "@/components/ui";
 import { ORIGENS, SITUACOES, TIPOS, dataCurta as dataBr, ehSituacao, ehTipo, filtroOrigem } from "@/lib/prospeccao";
 import { moeda } from "@/lib/formato";
@@ -122,9 +122,6 @@ export default async function Prospeccao({ searchParams }: { searchParams: Promi
       <div className="mb-4 flex flex-wrap gap-2">
         <Link href={loteHref} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-borda bg-superficie px-3.5 text-sm font-semibold hover:bg-superficie-2">
           <Mail className="size-4 text-marca" aria-hidden /> Enviar apresentação para estes ({lista.filter((p) => p.email).length} com e-mail)
-        </Link>
-        <Link href="/prospeccao/concorrentes" className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-borda bg-superficie px-3.5 text-sm font-semibold hover:bg-superficie-2">
-          <Swords className="size-4 text-marca" aria-hidden /> Concorrentes e preços
         </Link>
         <Link href="/catalogo" target="_blank" className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-borda bg-superficie px-3.5 text-sm font-semibold hover:bg-superficie-2">
           Catálogo (link público)
