@@ -29,8 +29,8 @@ function SelectDesconto({ valor, onChange, className, id }: { valor: string; onC
 /** Multiplicador sobre o custo (Victor, 11/12/2026: "1,67 = ÷ 0,6"): preço ≈ custo × este número. O banco guarda
  *  multiplicador × (1 − encargos) por baixo; a tela mostra e recebe sempre o número sobre o custo. */
 export function multSobreCusto(i: { multiplicador: number | string; encargos: number | string; aliquota_ipi: number | string | null }): number {
-  // Sobre o custo SEM IPI (o "custo" da conta do item): preço c/ IPI ≈ custo s/ IPI × número.
-  return Math.round(((Number(i.multiplicador) * (1 + Number(i.aliquota_ipi ?? 0))) / (1 - Number(i.encargos))) * 1e8) / 1e8;
+  // Sobre o custo COM IPI (Victor, 11/12/2026: "11,70 + 6,5% × 1,75 = 21,81"): preço c/ IPI ≈ custo c/ IPI × número.
+  return Math.round((Number(i.multiplicador) / (1 - Number(i.encargos))) * 1e8) / 1e8;
 }
 
 export type Composicao = OpcoesComposicao & { cfg: ConfigResultado };
@@ -141,7 +141,7 @@ function LinhaItem({
           </span>
           {composicao ? <ContaItem i={i} c={composicao} /> : null}
           <span className="num block text-xs">
-            custo {moeda(Number(i.custo_com_ipi) / (1 + Number(i.aliquota_ipi ?? 0)))} × {formatarMultiplicador(multSobreCusto(i))}
+            custo c/ IPI {moeda(Number(i.custo_com_ipi))} × {formatarMultiplicador(multSobreCusto(i))}
             {Number(i.desconto) > 0 ? <span className="font-semibold text-alerta"> − {pct(Number(i.desconto))}%</span> : null}
             <span className={cx("ml-1 font-semibold", margem < 0 ? "text-perigo" : margem < 30 ? "text-alerta" : "text-ok")}>
               ({margem.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%)
