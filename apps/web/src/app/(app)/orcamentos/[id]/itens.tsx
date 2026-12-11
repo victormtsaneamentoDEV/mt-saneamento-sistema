@@ -7,7 +7,7 @@ import { useAvisar, useConfirmar } from "@/components/feedback";
 import { Aviso, Botao, Cartao, cx } from "@/components/ui";
 import { moeda, qtd } from "@/lib/formato";
 import type { ItemOrcamento } from "@/lib/orcamentos";
-import { ajustarPrecoItem, alternarJunta, atualizarItem, descontoParaTodos, voltarPrecoItem, entregaParaTodos, multiplicadorParaTodos, removerItem } from "../acoes";
+import { ajustarPrecoItem, alternarArredondar, alternarJunta, atualizarItem, descontoParaTodos, voltarPrecoItem, entregaParaTodos, multiplicadorParaTodos, removerItem } from "../acoes";
 import { plural } from "@/lib/plural";
 
 const br = (n: number) => String(n).replace(".", ",");
@@ -208,6 +208,24 @@ function LinhaItem({
           ) : valorMudou && !semValor ? (
             <p className="text-xs text-texto-suave">Margem sobre o custo: {((valorLido! / custoReal - 1) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</p>
           ) : null}
+          {/* Arredondamento do preço (Victor, 11/12/2026): marcado = preço com centavos, sem subir para o real inteiro. */}
+          <label className="flex items-center gap-2 rounded-lg border border-borda bg-superficie px-3 py-2 text-sm">
+            <input
+              type="checkbox"
+              checked={i.sem_arredondar}
+              disabled={ocupado}
+              onChange={(e) => {
+                const marcar = e.target.checked;
+                iniciar(async () => {
+                  const r = await alternarArredondar(i.id, marcar);
+                  setErro(r.erro ?? null);
+                  if (r.ok) avisar(r.ok);
+                });
+              }}
+              className="size-4 accent-marca"
+            />
+            Não arredondar o preço (manter os centavos)
+          </label>
           {juntas ? (
             // Junta travada por bolsa (Victor, 26/11/2026): marca e o sistema põe a junta do mesmo DN logo abaixo.
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-borda bg-superficie px-3 py-2 text-sm">
