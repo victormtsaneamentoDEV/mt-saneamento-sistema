@@ -26,6 +26,12 @@ function SelectDesconto({ valor, onChange, className, id }: { valor: string; onC
   );
 }
 
+/** Multiplicador sobre o custo (Victor, 11/12/2026: "1,67 = ÷ 0,6"): preço ≈ custo × este número. O banco guarda
+ *  multiplicador × (1 − encargos) por baixo; a tela mostra e recebe sempre o número sobre o custo. */
+export function multSobreCusto(i: { multiplicador: number | string; encargos: number | string }): number {
+  return Math.round((Number(i.multiplicador) / (1 - Number(i.encargos))) * 1e8) / 1e8;
+}
+
 export type Composicao = OpcoesComposicao & { cfg: ConfigResultado };
 
 function LinhaItem({
@@ -50,7 +56,7 @@ function LinhaItem({
 }) {
   const inicial = {
     quantidade: br(Number(i.quantidade)),
-    multiplicador: formatarMultiplicador(Number(i.multiplicador)),
+    multiplicador: formatarMultiplicador(multSobreCusto(i)),
     desconto: pct(Number(i.desconto)),
     aplicacao: i.aplicacao as "ÁGUA" | "ESGOTO",
     entrega: i.entrega ?? "",
@@ -134,7 +140,7 @@ function LinhaItem({
           </span>
           {composicao ? <ContaItem i={i} c={composicao} /> : null}
           <span className="num block text-xs">
-            custo {moeda(Number(i.custo_com_ipi))} × {formatarMultiplicador(Number(i.multiplicador))}
+            custo {moeda(Number(i.custo_com_ipi))} × {formatarMultiplicador(multSobreCusto(i))}
             {Number(i.desconto) > 0 ? <span className="font-semibold text-alerta"> − {pct(Number(i.desconto))}%</span> : null}
             <span className={cx("ml-1 font-semibold", margem < 0 ? "text-perigo" : margem < 30 ? "text-alerta" : "text-ok")}>
               ({margem.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%)
@@ -440,7 +446,7 @@ export function ListaItens({
             onClick={async () => {
               // Itens com multiplicador diferente do digitado (ex.: × 1,45 negociado) vão mudar: pergunta antes.
               const novo = Number(multTodos.replace(",", "."));
-              const diferentes = itens.filter((i) => Math.abs(Number(i.multiplicador) - novo) > 0.00005).length;
+              const diferentes = itens.filter((i) => Math.abs(multSobreCusto(i) - novo) > 0.00005).length;
               if (
                 diferentes &&
                 !(await confirmar({
