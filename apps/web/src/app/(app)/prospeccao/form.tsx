@@ -54,7 +54,7 @@ export function FormProspeccao({ p = {}, editavel }: { p?: DadosProspeccao; edit
         <fieldset className="space-y-3" disabled={!editavel}>
           <Campo rotulo="Nome do órgão / empresa" name="nome" required defaultValue={v("nome")} autoFocus={!p.id} />
           <div className="grid gap-3 sm:grid-cols-2">
-            <Selecao rotulo="Tipo" name="tipo" valor={v("tipo") || "COMPANHIA"} opcoes={TIPOS} />
+            <Selecao rotulo="Tipo" name="tipo" valor={v("tipo") || "CONSTRUTORA"} opcoes={TIPOS} />
             <Selecao rotulo="Situação" name="situacao" valor={v("situacao") || "A_CONTATAR"} opcoes={SITUACOES} />
           </div>
           <div className="grid grid-cols-[1fr_5rem_6rem] gap-3">
