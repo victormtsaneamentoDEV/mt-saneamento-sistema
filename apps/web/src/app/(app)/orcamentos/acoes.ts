@@ -638,7 +638,7 @@ export async function atualizarItem(d: {
   // Campo do multiplicador sem mudança (a tela mostra 4 casas): mantém o valor exato do item (ex.: 1,32822964),
   // para mexer só no desconto não alterar o preço base.
   // O campo é o multiplicador SOBRE O CUSTO (preço ≈ custo × número; Victor, 11/12/2026); o banco guarda × (1 − encargos).
-  const fatorEnc = (1 - Number(it.encargos)) / (1 + Number(it.aliquota_ipi ?? 0));
+  const fatorEnc = 1 - Number(it.encargos);
   const multIgual =
     d.multiplicador.trim() === formatarMultiplicador(Math.round((Number(it.multiplicador) / fatorEnc) * 1e8) / 1e8);
   const mult = multIgual
@@ -763,7 +763,7 @@ export async function multiplicadorParaTodos(
     const proprio = i.produto_id ? multProduto.get(i.produto_id) : undefined;
     if (proprio !== undefined) mantidos++;
     // Número digitado = sobre o custo; o banco guarda × (1 − encargos) do item.
-    const m = Math.round((proprio ?? mult) * ((1 - Number(i.encargos)) / (1 + Number(i.aliquota_ipi ?? 0))) * 1e10) / 1e10;
+    const m = Math.round((proprio ?? mult) * (1 - Number(i.encargos)) * 1e10) / 1e10;
     const preco = calcularPrecoItem({
       custoComIpi: Number(i.custo_com_ipi),
       multiplicador: m,
