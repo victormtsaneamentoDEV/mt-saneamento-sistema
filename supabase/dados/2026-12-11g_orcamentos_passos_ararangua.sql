@@ -40,5 +40,7 @@ select n.orc, o.id, o.numero, i.ordem, i.descricao, i.quantidade, i.custo_com_ip
 commit;
 
 -- Depois de ler os editais: Passos é "menor preço POR LOTE" (lote 21 com 2.500 registros de latão) e a dispensa de
--- Araras venceu em 12/08/2026 (tubo de 1,35 m) → descartadas. Orçamentos 557 e 558 ficaram (não apagados).
+-- Araras venceu em 12/08/2026 (tubo de 1,35 m) → descartadas. Orçamentos 557 e 558 apagados depois (Victor).
 update public.licitacoes set status = 'DESCARTADA', status_em = now() where id in (47, 59);
+select public.apagar_orcamento(557);  -- Araras
+select public.apagar_orcamento(558);  -- Passos
