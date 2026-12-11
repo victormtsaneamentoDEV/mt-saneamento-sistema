@@ -373,7 +373,7 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   sistema com "sair da lista" (`/descadastrar/[token]`, mesmo link da campanha), **até 90 por dia somando a campanha**.
   Um e-mail por endereço; quem saiu da lista ou está "sem interesse" não recebe.
 - **Catálogo público** `/catalogo` (sem login; Victor, 10/12/2026: sem botão de PDF e sem blocos de propaganda; contato vendas@, marco@ e vendas3@mtsaneamento.com.br só como texto (vendas2 não existe) e um botão só, o do WhatsApp): linhas de produto com as fotos de
-  `public/email`; o link vai no e-mail de apresentação (`LINK_CATALOGO`). **Endereço: https://catalogo.mtsaneamento.com.br** (Victor, 11/12/2026: "não quero mostrar esse link feio"; domínio no projeto Vercel, CNAME na Cloudflare; o middleware só deixa esse endereço abrir o catálogo). Banner do catálogo nos e-mails: feito e tirado no mesmo dia (Victor, 10/12/2026: "não precisa fazer essa parada dos emails agora").
+  `public/email`; o link vai no e-mail de apresentação (`LINK_CATALOGO`). **Endereço: https://catalogo.mtsaneamento.com.br** (Victor, 11/12/2026: "não quero mostrar esse link feio"; domínio no projeto Vercel, CNAME na Cloudflare; o middleware só deixa esse endereço abrir o catálogo). **Tubo ponta e bolsa: DN 80 ao DN 1200** (chefe, 11/12/2026; flangeado segue até DN 700) e **destacar "fabricação própria"** dos flangeados. Banner do catálogo nos e-mails: feito e tirado no mesmo dia (Victor, 10/12/2026: "não precisa fazer essa parada dos emails agora").
 
 ## Custos e estoque
 - Custo do estoque = **tabela PAM CIF mais nova** (código igual em `produtos.codigo_sap`).

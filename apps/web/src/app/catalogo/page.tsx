@@ -17,13 +17,13 @@ const LINHAS: Array<{ foto: string; titulo: string; texto: string; itens: string
     foto: "tubos-flangeados",
     titulo: "Tubos flangeados",
     texto: "Fabricação própria, em ferro fundido dúctil, no comprimento do projeto.",
-    itens: ["DN 80 ao DN 700", "Flange-flange (FF) e flange-ponta (FP), no comprimento pedido", "Flanges PN 10, PN 16 e PN 25", "Água, esgoto, irrigação, mineração e indústria"],
+    itens: ["DN 80 ao DN 700", "Flange-flange (FF) e flange-ponta (FP), no comprimento pedido", "Flanges PN 10, PN 16 e PN 25", "Água, esgoto e indústria"],
   },
   {
     foto: "tubos-ponta-bolsa",
     titulo: "Tubos ponta e bolsa",
     texto: "Tubos de ferro fundido dúctil com junta elástica (JGS) para adutoras e redes de água e esgoto.",
-    itens: ["DN 80 ao DN 700", "Classes K7 e K9", "Barras de 6 metros", "Linha PAM Saint-Gobain"],
+    itens: ["DN 80 ao DN 1200", "Classes K7 e K9", "Barras de 6 metros", "Linha PAM Saint-Gobain"],
   },
   {
     foto: "conexoes",
