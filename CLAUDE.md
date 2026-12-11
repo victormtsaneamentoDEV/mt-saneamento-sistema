@@ -453,6 +453,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   "só altera as marcas, não mude o valor de custo").
 - **Ultralink/Ultraquick com o tipo no nome** (Victor, 03/12/2026): "ULTRAQUICK D DN 100 NG DE 97 A 127" — letra do campo de
   DE (A 49–71, B 62–84, C 80–102, D 97–127, E 123–153, F 151–181, H 211–241, J 260–290, K 306–336) e DN da figura PAM.
+- **Joelho 87°30' J87SBB (linha predial, marca TAMPELLI)** (Victor, 11/12/2026): códigos J87SBB-050/075/100/150, categoria
+  JOELHO PREDIAL; cada joelho acompanha **2 anéis AFLEX** (ANEL AFLEX DN …, códigos AFLEX-…, sem IPI); o anel HL é para
+  tubo de PVC. Entraram 6/9/7/10 joelhos e o dobro de anéis, sem custo (`supabase/dados/2026-12-11a`).
 - **Lista do estoque mostra "Valor unit."** antes do "Valor" (total) (Victor, 03/12/2026; só quem vê custo).
 - Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); **demais 20** (Victor, 30/11/2026: os 719 que
   estavam com 5 passaram a 20; `supabase/dados/2026-11-30d`). Produto novo já entra com 20 (migração 72).
