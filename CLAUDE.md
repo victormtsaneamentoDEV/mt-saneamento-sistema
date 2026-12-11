@@ -146,6 +146,7 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   cobre a quantidade, amarelo "faltam X", vermelho "sem saldo"; "não encontrado" se o item não está ligado a produto).
   Disponível = saldo − reservado, todas as marcas. Liga por produto_id → código SAP → par pintada/SP da PAM
   (`estoque_itens_orcamento`, migração 83).
+- **Não arredondar o preço do item** (Victor, 11/12/2026): ao abrir o item, caixa "Não arredondar o preço (manter os centavos)" → `orcamento_itens.sem_arredondar`; o preço fica com centavos (round 2 casas) em vez de subir ao real inteiro (`arredondar_preco`, gatilho e `preco_regra`; nova versão copia; migração 97). Padrão continua arredondado.
 - Card "Margem" do topo = quanto o preço está acima do custo (não é lucro). Lucro real = quadro "Resultado líquido".
 - **Item avulso sem valor** (Victor, 09/12/2026: "libera para colocar itens avulsos sem o valor"): no "Item avulso" o custo
   pode ficar em branco (entra com custo 0 e selo "SEM VALOR"); ao abrir o item, campo "Custo c/ IPI" (só avulso) — salvar
