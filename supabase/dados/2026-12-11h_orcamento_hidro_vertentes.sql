@@ -47,3 +47,9 @@ end $$;
 select o.id, o.numero, i.ordem, i.descricao, i.quantidade, i.custo_com_ipi, i.preco_com_ipi, i.entrega
   from novo n join public.orcamentos o on o.id=n.id join public.orcamento_itens i on i.orcamento_id=o.id order by i.ordem;
 commit;
+
+-- JÁ APLICADO em 11/12/2026: cliente = CARISMA INVESTIMENTOS E PARTICIPACOES S/A (CNPJ 07.701.775/0003-03, cliente 3250),
+-- Primavera do Leste-MT (Victor). Itens amarelos da lista dele = os que já tinham ficado fora.
+update public.orcamentos o set cliente_id=c.id, cliente_nome=c.razao_social, cliente_documento=c.documento, cliente_ie=c.ie,
+  cliente_contribuinte=c.contribuinte_icms, entrega_cidade=c.cidade, entrega_uf=c.uf, telefone=c.telefone, email=c.email
+ from public.clientes c where c.id=3250 and o.id=564;
