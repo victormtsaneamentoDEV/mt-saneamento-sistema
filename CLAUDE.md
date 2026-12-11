@@ -361,6 +361,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   migração 93; número antigo da Receita é trocado pelo do edital). Carteira inicial (sem CNPJ) ganhou o site oficial;
   e-mail geral do site vai na observação, não no "e-mail de compras" (`supabase/dados/2026-12-10e`). CNPJ nunca duplica. Prioridade automática (só
   captados e "a contatar"): A = 3+ compras ou R$ 1 mi+, B = 2 ou R$ 200 mil+, C = resto; MT/MS/GO/RO/TO sobe um nível.
+  **Só EMPRESAS PRIVADAS** (Victor, 11/12/2026: "tira os órgãos públicos e municipais, aqueles que a gente só venderia
+  sob licitação"): tipos = construtora, concessionária privada, outra empresa; SAAE/prefeitura/companhia estadual/órgão
+  saíram da carteira (ficam na tela de Licitações) e o gatilho `prospeccao_tipo_captado` não deixa o robô trazer de
+  volta (migração 96). **WhatsApp** = `prospeccao.whatsapp` (coluna gerada do telefone: 1º celular, número antigo de 8
+  dígitos 6–9 ganha o 9; `whatsapp_do_telefone`); filtro "Com WhatsApp" e "Baixar planilha com WhatsApp"
+  (`/api/prospeccao/whatsapp`, CSV com link wa.me) para um agente oferecer o catálogo. Em 11/12/2026: 144 com WhatsApp.
   Histórico: Actions → "Captação: histórico" (`captacao-historico.yml`, 1 mês por job, até 12 meses).
 - **Apresentação em lote** (`/prospeccao/lote`, mesmos filtros da carteira): grupos de 40 em **Cco** pelo e-mail do
   vendedor (registra no histórico e "a contatar" → "contatado") ou, com `RESEND_API_KEY`, um e-mail para cada pelo

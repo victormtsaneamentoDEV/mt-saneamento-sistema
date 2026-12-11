@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronRight, Mail, Plus, Target } from "lucide-react";
+import { ChevronRight, Mail, MessageCircle, Plus, Target } from "lucide-react";
 import { Painel, Pilula, Titulo, cx } from "@/components/ui";
 import { ORIGENS, SITUACOES, TIPOS, dataCurta as dataBr, ehSituacao, ehTipo, filtroOrigem } from "@/lib/prospeccao";
 import { moeda } from "@/lib/formato";
@@ -16,7 +16,7 @@ function hoje(): string {
   return new Date(Date.now() - 4 * 3_600_000).toISOString().slice(0, 10);
 }
 
-export default async function Prospeccao({ searchParams }: { searchParams: Promise<{ q?: string; tipo?: string; sit?: string; uf?: string; origem?: string }> }) {
+export default async function Prospeccao({ searchParams }: { searchParams: Promise<{ q?: string; tipo?: string; sit?: string; uf?: string; origem?: string; wa?: string }> }) {
   const s = await exigirSessaoAtiva();
   if (!["admin", "gerente", "vendas"].includes(s.papel)) redirect("/");
   const sp = await searchParams;
@@ -25,12 +25,13 @@ export default async function Prospeccao({ searchParams }: { searchParams: Promi
   const sit = sp.sit && (ehSituacao(sp.sit) || sp.sit === "atrasadas") ? sp.sit : "";
   const uf = (sp.uf ?? "").toUpperCase().slice(0, 2);
   const origem = sp.origem === "AUTO" || sp.origem === "MANUAL" ? sp.origem : "";
+  const wa = sp.wa === "1";
   const h = hoje();
 
   const supabase = await clienteServidor();
   let consulta = supabase
     .from("prospeccao")
-    .select("id, nome, tipo, uf, cidade, prioridade, situacao, proxima_acao, proxima_data, origem, compras_qtd, compras_valor, ultima_compra, email", { count: "exact" })
+    .select("id, nome, tipo, uf, cidade, prioridade, situacao, proxima_acao, proxima_data, origem, compras_qtd, compras_valor, ultima_compra, email, whatsapp", { count: "exact" })
     .order("prioridade")
     .order("compras_valor", { ascending: false })
     .order("proxima_data", { ascending: true, nullsFirst: false })
@@ -43,6 +44,7 @@ export default async function Prospeccao({ searchParams }: { searchParams: Promi
   if (tipo) consulta = consulta.eq("tipo", tipo);
   if (uf) consulta = consulta.eq("uf", uf);
   if (origem) consulta = consulta.in("origem", filtroOrigem(origem));
+  if (wa) consulta = consulta.not("whatsapp", "is", null);
   if (sit === "atrasadas") consulta = consulta.lte("proxima_data", h).not("situacao", "eq", "SEM_INTERESSE");
   else if (sit) consulta = consulta.eq("situacao", sit);
   const { data, count } = await consulta;
@@ -53,7 +55,7 @@ export default async function Prospeccao({ searchParams }: { searchParams: Promi
   const atrasadas = (todos ?? []).filter((l) => l.proxima_data && l.proxima_data <= h && l.situacao !== "SEM_INTERESSE").length;
 
   const url = (mud: Record<string, string>) => {
-    const p = new URLSearchParams({ ...(q ? { q } : {}), ...(tipo ? { tipo } : {}), ...(sit ? { sit } : {}), ...(uf ? { uf } : {}), ...(origem ? { origem } : {}), ...mud });
+    const p = new URLSearchParams({ ...(q ? { q } : {}), ...(tipo ? { tipo } : {}), ...(sit ? { sit } : {}), ...(uf ? { uf } : {}), ...(origem ? { origem } : {}), ...(wa ? { wa: "1" } : {}), ...mud });
     for (const [k, v] of [...p.entries()]) if (!v) p.delete(k);
     const t = p.toString();
     return `/prospeccao${t ? `?${t}` : ""}`;
@@ -99,6 +101,9 @@ export default async function Prospeccao({ searchParams }: { searchParams: Promi
       <form className="mb-4 flex flex-wrap gap-2" action="/prospeccao">
         {sit ? <input type="hidden" name="sit" value={sit} /> : null}
         {origem ? <input type="hidden" name="origem" value={origem} /> : null}
+        <label className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-borda bg-superficie px-3 text-sm">
+          <input type="checkbox" name="wa" value="1" defaultChecked={wa} /> Com WhatsApp
+        </label>
         <input name="q" defaultValue={q} placeholder="Buscar (nome, cidade, CNPJ, produto)" aria-label="Buscar" className="min-h-11 min-w-0 flex-1 rounded-xl border border-borda bg-superficie px-3 text-sm" />
         <select name="tipo" defaultValue={tipo} aria-label="Tipo" className="min-h-11 rounded-xl border border-borda bg-superficie px-2 text-sm">
           <option value="">Todos os tipos</option>
@@ -123,6 +128,12 @@ export default async function Prospeccao({ searchParams }: { searchParams: Promi
         <Link href={loteHref} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-borda bg-superficie px-3.5 text-sm font-semibold hover:bg-superficie-2">
           <Mail className="size-4 text-marca" aria-hidden /> Enviar apresentação para estes ({lista.filter((p) => p.email).length} com e-mail)
         </Link>
+        <a
+          href={`/api/prospeccao/whatsapp?${new URLSearchParams({ ...(q ? { q } : {}), ...(tipo ? { tipo } : {}), ...(uf ? { uf } : {}), ...(sit ? { sit } : {}) }).toString()}`}
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-borda bg-superficie px-3.5 text-sm font-semibold hover:bg-superficie-2"
+        >
+          <MessageCircle className="size-4 text-marca" aria-hidden /> Baixar planilha com WhatsApp
+        </a>
         <Link href="/catalogo" target="_blank" className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-borda bg-superficie px-3.5 text-sm font-semibold hover:bg-superficie-2">
           Catálogo (link público)
         </Link>
@@ -158,6 +169,7 @@ export default async function Prospeccao({ searchParams }: { searchParams: Promi
                       {p.origem === "PNCP_CONSTRUTORA" ? "Obras de rede" : "Compras de ferro fundido"}: {p.compras_qtd}× · {moeda(p.compras_valor)}
                       {p.ultima_compra ? ` · última ${dataBr(p.ultima_compra)}` : ""}
                       {p.email ? "" : " · sem e-mail"}
+                      {p.whatsapp ? " · WhatsApp" : ""}
                     </p>
                   ) : null}
                   {p.proxima_acao || p.proxima_data ? (

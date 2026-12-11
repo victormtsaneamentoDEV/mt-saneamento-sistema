@@ -1,11 +1,10 @@
 /** Prospecção de compradores (Victor, 10/12/2026): nomes das situações/tipos e o e-mail de apresentação. */
 
+/** Só empresas privadas (Victor, 11/12/2026): órgão público fica na tela de Licitações. */
 export const TIPOS = {
-  COMPANHIA: "Companhia estadual",
-  MUNICIPAL: "Serviço municipal (SAAE/DAE)",
-  CONCESSIONARIA: "Concessionária privada",
   CONSTRUTORA: "Construtora / engenharia",
-  OUTRO: "Outro",
+  CONCESSIONARIA: "Concessionária privada",
+  OUTRO: "Outra empresa privada",
 } as const;
 export type TipoProspeccao = keyof typeof TIPOS;
 

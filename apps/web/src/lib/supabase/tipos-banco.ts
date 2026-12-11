@@ -762,6 +762,7 @@ export type Database = {
           contato_nome: string | null
           email: string | null
           telefone: string | null
+          whatsapp: string | null
           site: string | null
           portal_compras: string | null
           produtos: string | null
