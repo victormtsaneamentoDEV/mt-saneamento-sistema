@@ -531,7 +531,7 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   DE (A 49–71, B 62–84, C 80–102, D 97–127, E 123–153, F 151–181, H 211–241, J 260–290, K 306–336) e DN da figura PAM.
 - **Joelho 87°30' J87SBB (linha predial, marca TAMPELLI)** (Victor, 11/12/2026): códigos J87SBB-050/075/100/150, categoria
   JOELHO PREDIAL; cada joelho acompanha **2 anéis AFLEX** (ANEL AFLEX DN …, códigos AFLEX-…, sem IPI); o anel HL é para
-  tubo de PVC. Entraram 6/9/7/10 joelhos e o dobro de anéis, sem custo (`supabase/dados/2026-12-11a`).
+  tubo de PVC. Entraram 6/9/7/10 joelhos e o dobro de anéis, sem custo (`supabase/dados/2026-12-11a`). **Custos (Tampelli DAV 12005, 14/12/2026)**: joelho DN 50 R$ 46,90, DN 100 R$ 102,69 ("JOELHO 87 30 - HL" da Tampelli = J87SBB); AFLEX 50 R$ 4,08, 75 R$ 4,81, 100 R$ 5,37; joelho 75/150 e AFLEX 150 ainda sem custo.
 - **Lista do estoque mostra "Valor unit."** antes do "Valor" (total) (Victor, 03/12/2026; só quem vê custo).
 - Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); **demais 20** (Victor, 30/11/2026: os 719 que
   estavam com 5 passaram a 20; `supabase/dados/2026-11-30d`). Produto novo já entra com 20 (migração 72).
