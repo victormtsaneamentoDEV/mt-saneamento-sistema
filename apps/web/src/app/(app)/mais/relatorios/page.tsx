@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Titulo } from "@/components/ui";
+import { Painel, Titulo } from "@/components/ui";
 import { podeRelatorio, RELATORIOS } from "@/lib/relatorios/dados";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
@@ -16,21 +16,22 @@ export default async function Relatorios() {
     supabase.from("inventarios").select("id, titulo, status, criado_em").order("criado_em", { ascending: false }).limit(30),
   ]);
   const lista = RELATORIOS.filter((r) => podeRelatorio(r.tipo, s.papel));
+  const grupos = [...new Set(lista.map((r) => r.grupo))];
+  const invs = (inventarios ?? []).map((i) => ({ id: i.id, titulo: `${i.titulo}${i.status === "FINALIZADO" ? "" : " (em andamento)"}` }));
   return (
     <>
-      <Titulo voltar="/mais" subtitulo="Escolha o relatório e baixe em PDF (para imprimir ou enviar) ou Excel (para mexer nos números).">
-        Relatórios
-      </Titulo>
-      <div className="grid gap-3 lg:grid-cols-2">
-        {lista.map((r) => (
-          <CartaoRelatorio
-            key={r.tipo}
-            tipo={r.tipo}
-            titulo={r.titulo}
-            descricao={r.descricao}
-            categorias={categorias ?? []}
-            inventarios={(inventarios ?? []).map((i) => ({ id: i.id, titulo: `${i.titulo}${i.status === "FINALIZADO" ? "" : " (em andamento)"}` }))}
-          />
+      <Titulo voltar="/mais">Relatórios</Titulo>
+      <div className="space-y-4">
+        {grupos.map((g) => (
+          <Painel key={g} titulo={g}>
+            <div className="divide-y divide-borda">
+              {lista
+                .filter((r) => r.grupo === g)
+                .map((r) => (
+                  <CartaoRelatorio key={r.tipo} tipo={r.tipo} titulo={r.titulo} descricao={r.descricao} categorias={categorias ?? []} inventarios={invs} />
+                ))}
+            </div>
+          </Painel>
         ))}
       </div>
     </>

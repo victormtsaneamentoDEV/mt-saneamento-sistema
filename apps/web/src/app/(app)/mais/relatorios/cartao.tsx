@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { FileDown, FileSpreadsheet } from "lucide-react";
-import { Cartao } from "@/components/ui";
 import type { TipoRelatorio } from "@/lib/relatorios/dados";
 
 const COM_CATEGORIA: TipoRelatorio[] = ["estoque", "estoque_dn", "compra", "movimentacoes"];
@@ -12,7 +11,7 @@ function hoje() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Cuiaba" }).format(new Date());
 }
 
-const campo = "min-h-11 w-full rounded-xl border border-borda bg-superficie px-3 text-base";
+const campo = "min-h-10 w-full rounded-lg border border-borda bg-superficie px-2 text-sm";
 
 export function CartaoRelatorio(p: {
   tipo: TipoRelatorio;
@@ -44,17 +43,32 @@ export function CartaoRelatorio(p: {
   const semInventario = p.tipo === "inventario" && !inventario;
   const id = (s: string) => `${p.tipo}-${s}`;
 
-  return (
-    <Cartao className="p-4" aria-labelledby={id("titulo")}>
-      <h2 id={id("titulo")} className="font-semibold">
-        {p.titulo}
-      </h2>
-      <p className="mt-0.5 text-sm text-texto-suave">{p.descricao}</p>
+  const temFiltro = COM_CATEGORIA.includes(p.tipo) || COM_PERIODO.includes(p.tipo) || p.tipo === "inventario";
+  const botao = "flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold aria-disabled:pointer-events-none aria-disabled:opacity-50";
 
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+  return (
+    <div className="px-4 py-3" aria-labelledby={id("titulo")}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="min-w-0 flex-1">
+          <h3 id={id("titulo")} className="font-semibold leading-tight">
+            {p.titulo}
+          </h3>
+          <p className="text-xs text-texto-suave">{p.descricao}</p>
+        </div>
+        <div className="flex gap-2">
+          <a href={semInventario ? undefined : url("pdf")} target="_blank" rel="noopener" aria-disabled={semInventario} className={`${botao} bg-marca text-sobre-marca`}>
+            <FileDown className="size-4" aria-hidden /> PDF
+          </a>
+          <a href={semInventario ? undefined : url("xlsx")} aria-disabled={semInventario} className={`${botao} border border-borda bg-superficie`}>
+            <FileSpreadsheet className="size-4" aria-hidden /> Excel
+          </a>
+        </div>
+      </div>
+      {temFiltro ? (
+      <div className="mt-2 grid gap-2 sm:grid-cols-4">
         {COM_CATEGORIA.includes(p.tipo) ? (
           <label className="block" htmlFor={id("categoria")}>
-            <span className="mb-1 block text-sm font-medium">Categoria</span>
+            <span className="mb-0.5 block text-xs text-texto-suave">Categoria</span>
             <select id={id("categoria")} value={categoria} onChange={(e) => setCategoria(e.target.value)} className={campo}>
               <option value="">Todas</option>
               {p.categorias.map((c) => (
@@ -66,26 +80,26 @@ export function CartaoRelatorio(p: {
           </label>
         ) : null}
         {p.tipo === "estoque" || p.tipo === "estoque_dn" ? (
-          <label className="flex items-center gap-2 self-end pb-2 text-sm">
-            <input type="checkbox" className="size-5" checked={comSaldo} onChange={(e) => setComSaldo(e.target.checked)} />
-            Só produtos com saldo
+          <label className="flex items-center gap-2 self-end pb-2 text-xs">
+            <input type="checkbox" className="size-4" checked={comSaldo} onChange={(e) => setComSaldo(e.target.checked)} />
+            Só com saldo
           </label>
         ) : null}
         {COM_PERIODO.includes(p.tipo) ? (
           <>
             <label className="block" htmlFor={id("de")}>
-              <span className="mb-1 block text-sm font-medium">De</span>
+              <span className="mb-0.5 block text-xs text-texto-suave">De</span>
               <input id={id("de")} type="date" value={de} onChange={(e) => setDe(e.target.value)} className={campo} />
             </label>
             <label className="block" htmlFor={id("ate")}>
-              <span className="mb-1 block text-sm font-medium">Até</span>
+              <span className="mb-0.5 block text-xs text-texto-suave">Até</span>
               <input id={id("ate")} type="date" value={ate} onChange={(e) => setAte(e.target.value)} className={campo} />
             </label>
           </>
         ) : null}
         {p.tipo === "movimentacoes" ? (
           <label className="block" htmlFor={id("tipo")}>
-            <span className="mb-1 block text-sm font-medium">Tipo</span>
+            <span className="mb-0.5 block text-xs text-texto-suave">Tipo</span>
             <select id={id("tipo")} value={tipoMov} onChange={(e) => setTipoMov(e.target.value)} className={campo}>
               <option value="">Entradas e saídas</option>
               <option value="ENTRADAS">Só entradas</option>
@@ -96,7 +110,7 @@ export function CartaoRelatorio(p: {
         {p.tipo === "inventario" ? (
           p.inventarios.length ? (
             <label className="block" htmlFor={id("inventario")}>
-              <span className="mb-1 block text-sm font-medium">Inventário</span>
+              <span className="mb-0.5 block text-xs text-texto-suave">Inventário</span>
               <select id={id("inventario")} value={inventario} onChange={(e) => setInventario(e.target.value)} className={campo}>
                 {p.inventarios.map((i) => (
                   <option key={i.id} value={i.id}>
@@ -111,24 +125,7 @@ export function CartaoRelatorio(p: {
         ) : null}
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <a
-          href={semInventario ? undefined : url("pdf")}
-          target="_blank"
-          rel="noopener"
-          aria-disabled={semInventario}
-          className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-marca text-sm font-semibold text-sobre-marca aria-disabled:pointer-events-none aria-disabled:opacity-50"
-        >
-          <FileDown className="size-4" aria-hidden /> PDF
-        </a>
-        <a
-          href={semInventario ? undefined : url("xlsx")}
-          aria-disabled={semInventario}
-          className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-borda bg-superficie text-sm font-semibold aria-disabled:pointer-events-none aria-disabled:opacity-50"
-        >
-          <FileSpreadsheet className="size-4" aria-hidden /> Excel
-        </a>
-      </div>
-    </Cartao>
+      ) : null}
+    </div>
   );
 }
