@@ -260,8 +260,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   emissor pago + contador).
 - **Baixa da fábrica pela planilha do Taigner** (Victor, 14/12/2026): Google Sheets "requerimentos" (id
   1UshlJmk5ZzzE--FTckEfu7kA31_g3QUx33NAi1xas6Q, uma aba por requerimento "NNN- CLIENTE"; à direita os itens, "FABRICA" na
-  observação). Enquanto houver orçamento feito fora do sistema, **conferir a planilha e dar baixa (SAIDA) só dos tubos, em
-  METROS** (comprimento × quantidade) no tubo ponta e bolsa K9 do mesmo DN e aplicação (água/esgoto), motivo "Fábrica —
+  observação). Enquanto houver orçamento feito fora do sistema, **conferir a planilha e dar baixa (SAIDA) só dos tubos/tocos
+  fabricados, em METROS, e das flanges usadas neles (FF 2, FP 1, aba não conta)**; os demais itens o estoque baixa aqui (comprimento × quantidade) no tubo ponta e bolsa K9 do mesmo DN e aplicação (água/esgoto), motivo "Fábrica —
   requerimento N (cliente)", documento "REQ N". Começou **depois do 317 (Tigre)**; já baixados: 319 e 320
   (`supabase/dados/2026-12-14b`). Sem saldo → não lançar, avisar. Quando tudo vier do sistema, a baixa fica automática.
 - **Pedidos → aba "Orçamentos perdidos/cancelados"** (Victor, 24/11/2026): lista os orçamentos (versão atual) com
