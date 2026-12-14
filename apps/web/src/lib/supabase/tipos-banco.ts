@@ -1544,6 +1544,57 @@ export type Database = {
           },
         ]
       }
+      pedido_notas: {
+        Row: {
+          id: number
+          numero: string
+          serie: string | null
+          emitida_em: string | null
+          valor: number | null
+          transportadora: string | null
+          destinatario_doc: string | null
+          destinatario_nome: string | null
+          xml_path: string
+          pdf_path: string | null
+          criado_por: string | null
+          criado_em: string
+          pedido_id: number
+          chave: string
+        }
+        Insert: {
+          id?: number
+          numero?: string
+          serie?: string | null
+          emitida_em?: string | null
+          valor?: number | null
+          transportadora?: string | null
+          destinatario_doc?: string | null
+          destinatario_nome?: string | null
+          xml_path?: string
+          pdf_path?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          pedido_id?: number
+          chave?: string
+        }
+        Update: {
+          id?: number
+          numero?: string
+          serie?: string | null
+          emitida_em?: string | null
+          valor?: number | null
+          transportadora?: string | null
+          destinatario_doc?: string | null
+          destinatario_nome?: string | null
+          xml_path?: string
+          pdf_path?: string | null
+          criado_por?: string | null
+          criado_em?: string
+          pedido_id?: number
+          chave?: string
+        }
+        Relationships: []
+      }
       pedido_itens: {
         Row: {
           descricao: string
@@ -2556,6 +2607,22 @@ export type Database = {
       }
     }
     Functions: {
+      registrar_nota_pedido: {
+        Args: {
+          ped: number
+          chave: string
+          numero: string
+          serie: string
+          emitida_em: string
+          valor: number
+          transportadora: string
+          destinatario_doc: string
+          destinatario_nome: string
+          xml_path: string
+          pdf_path: string
+        }
+        Returns: number
+      }
       apagar_orcamento: { Args: { orc: number }; Returns: number }
       aplicar_custos_tabela: { Args: { tabela: number }; Returns: number }
       aprovar_orcamento: { Args: { orc: number }; Returns: number }
