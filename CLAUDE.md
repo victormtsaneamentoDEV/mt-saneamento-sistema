@@ -212,11 +212,25 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   Acessórios de junta de flange (parafusos) = **parafusos do estoque**, não o kit PAM: PN 10 DN 200 = 8 × 20/90 por
   junta; DN 50 = 4 × 16/80. Retenção "fechamento rápido" = modelo Angolini da BASE (aba VALVULAS; DN 200 R$ 3.961,85).
 
-- **Pedido simplificado** (Victor, 07/12/2026: "só reservar os itens no estoque igual como está; depois só retirar do
+- **(Antes de 14/12/2026) Pedido simplificado** (Victor, 07/12/2026: "só reservar os itens no estoque igual como está; depois só retirar do
   estoque e marcar como retirado"): Vendido → Conferência (itens do estoque **reservados**) → Confirmado → **Retirado**
   (a etapa ENVIADO aparece como "Retirado"; os itens reservados **saem do estoque** com motivo "Pedido nº X — cliente";
   NF/transportadora opcionais) → Entregue. **"Pago" saiu do caminho**: o pagamento fica na aba Pagamento, sem travar
   (pedido antigo em Pago conta como Confirmado). Migração 80. Pedido nº 49 (Tigre) marcado Retirado em 07/12/2026.
+- **Esteira do pedido por setor + alertas** (Victor, 14/12/2026: "quero que o sistema gere alertas… padronizar e colocar mais
+  setores"; substitui o "Pedido simplificado" acima): **Vendido** (Vendas define de onde sai cada item; estoque já reservado)
+  → **Separação** (`CONFERENCIA`, Estoque) → **Fabricação** (`FABRICACAO`, setor **Fábrica**, só se tem item FABRICAR; senão
+  pula) → **Paletização** (`PALETIZADO`, Estoque) → **Enviado** (destino, NF, transportadora; os itens reservados saem do
+  estoque) → **Entregue**. Cada setor avança a própria etapa (`mudar_etapa_pedido`, `podeAvancar` em lib/pedidos.ts); voltar
+  etapa e cancelar só Vendas/Gerente/Admin. **O Financeiro NÃO trava** ("não precisa travar por agora"): recebe o alerta do
+  pedido novo e marca "Financeiro conferiu" (`financeiro_conferir_pedido`, avisa o vendedor). Cada passagem avisa no celular
+  o setor da próxima etapa + vendedor, Gerente e Admin (`notificar_setor`, `setor_da_etapa`). **Alertas de atraso** 1×/dia útil
+  às 7h40 (Vercel Schedules `pedidos-alertas-diario` → `/api/pedidos/alertas`, `avisar_pedidos_atrasados`, uma vez cada,
+  `pedido_alertas`): financeiro sem conferir > 1 dia útil, Separação > 2, Fabricação > 5, Paletização > 1, e entrega a 3 dias
+  sem estar paletizado. Prazos em Mais → Impostos e custos → "Prazos dos pedidos" (`configuracoes.prazos_pedido`, só Admin).
+  Papel novo **Fábrica** (`fabrica`, não vê custo) e destino do pedido (`pedidos.destino`). "O que precisa de você hoje" mostra
+  o que está com cada setor (`minhas_pendencias`). Compra do que falta vai junto (não espera o financeiro); alerta só no celular.
+  Migrações 98–100.
 - **Pedidos → aba "Orçamentos perdidos/cancelados"** (Victor, 24/11/2026): lista os orçamentos (versão atual) com
   status PERDIDO ou CANCELADO e abre o orçamento; só para quem vê orçamentos. Pedido só nasce de orçamento Aprovado.
 

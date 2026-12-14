@@ -2,13 +2,14 @@ import type { Database } from "./supabase/tipos-banco";
 
 export type Papel = Database["public"]["Enums"]["papel"];
 
-export const PAPEIS: Papel[] = ["admin", "gerente", "vendas", "estoque", "financeiro", "logistica", "leitura"];
+export const PAPEIS: Papel[] = ["admin", "gerente", "vendas", "estoque", "fabrica", "financeiro", "logistica", "leitura"];
 
 export const NOME_PAPEL: Record<Papel, string> = {
   admin: "Admin",
   gerente: "Gerente (chefe)",
   vendas: "Vendas",
   estoque: "Estoque",
+  fabrica: "Fábrica",
   financeiro: "Financeiro",
   logistica: "Logística",
   leitura: "Só leitura",
@@ -19,8 +20,9 @@ export const DESCRICAO_PAPEL: Record<Papel, string> = {
   gerente: "Tudo de Vendas, mais custo, margem e visão gerencial.",
   vendas: "Orça, aprova, vê custo e margem.",
   estoque: "Lança entradas e saídas. Não vê custo.",
-  financeiro: "Cuida da etapa Pago dos pedidos.",
-  logistica: "Pedidos a partir de Confirmado. Não vê custo.",
+  fabrica: "Recebe os pedidos com itens a fabricar e marca quando termina. Não vê custo.",
+  financeiro: "Confere os pedidos novos e cuida dos pagamentos.",
+  logistica: "Envia os pedidos paletizados e marca a entrega. Não vê custo.",
   leitura: "Só consulta.",
 };
 

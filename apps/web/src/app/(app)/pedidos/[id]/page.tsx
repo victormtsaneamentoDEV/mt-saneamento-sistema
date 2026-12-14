@@ -6,13 +6,13 @@ import { BotaoVoltar } from "@/components/botao-voltar";
 import { numeroExibido } from "@mt-saneamento/regras";
 import { Abas, Aviso, Cartao, cx } from "@/components/ui";
 import { dataHora, moeda } from "@/lib/formato";
-import { COR_ETAPA, NOME_ETAPA, NOME_SITUACAO, conduzPedidos, vePagamentos } from "@/lib/pedidos";
+import { COR_ETAPA, NOME_ETAPA, NOME_SITUACAO, confereFinanceiro, conduzPedidos, vePagamentos } from "@/lib/pedidos";
 import { lancaPagamento, veCusto } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { Comentar } from "./comentar";
 import { DadosEntrega } from "./dados-entrega";
-import { BarraAcao, MaisAcoes, Progresso } from "./etapas";
+import { BarraAcao, ConferenciaFinanceiro, MaisAcoes, Progresso } from "./etapas";
 import { ItensPedido } from "./itens";
 import { Pagamentos } from "./pagamentos";
 
@@ -56,6 +56,7 @@ export default async function Pedido({ params, searchParams }: { params: Promise
   const mostraValor = veCusto(s.papel) || s.papel === "financeiro";
   const encerrado = p.etapa === "ENTREGUE" || p.etapa === "CANCELADO";
   const pendentes = (itens ?? []).filter((i) => i.situacao === "PENDENTE").length;
+  const temFabricar = (itens ?? []).some((i) => i.situacao === "FABRICAR");
   const entradaRecebida = (pagamentos ?? []).some((x) => (x.tipo === "ENTRADA" || x.tipo === "A_VISTA") && x.recebido_em);
 
   const aba = (["itens", "pagamento", "entrega", "historico"] as const).find((x) => x === sp.aba) ?? "itens";
@@ -72,7 +73,7 @@ export default async function Pedido({ params, searchParams }: { params: Promise
         <BotaoVoltar href="/pedidos" rotulo="Voltar para pedidos" />
         <h1 className="flex-1 text-xl font-bold tracking-tight">Pedido {p.numero}</h1>
         <span className={cx("rounded-full px-2.5 py-1 text-xs font-semibold", COR_ETAPA[p.etapa])}>{NOME_ETAPA[p.etapa]}</span>
-        <MaisAcoes pedidoId={p.id} etapa={p.etapa} podeConduzir={conduz} />
+        <MaisAcoes pedidoId={p.id} etapa={p.etapa} podeConduzir={conduz} temFabricar={temFabricar} />
       </div>
       {sp.novo ? (
         <div className="mb-3">
@@ -96,7 +97,16 @@ export default async function Pedido({ params, searchParams }: { params: Promise
           </div>
           {mostraValor ? <p className="num text-xl font-bold">{moeda(p.total)}</p> : null}
         </div>
-        <Progresso etapa={p.etapa} />
+        <Progresso etapa={p.etapa} temFabricar={temFabricar} />
+        {p.destino ? <p className="text-[13px] text-texto-suave">Destino: <strong className="text-texto">{p.destino}</strong></p> : null}
+        {p.etapa !== "CANCELADO" ? (
+          <ConferenciaFinanceiro
+            pedidoId={p.id}
+            conferidoEm={p.financeiro_ok_em}
+            conferidoPor={p.financeiro_ok_por ? (nomes.get(p.financeiro_ok_por) ?? null) : null}
+            podeConferir={confereFinanceiro(s.papel)}
+          />
+        ) : null}
       </Cartao>
 
       <Abas
@@ -143,13 +153,14 @@ export default async function Pedido({ params, searchParams }: { params: Promise
 
       {aba === "entrega" ? (
         <DadosEntrega
-          key={`${p.prazo_entrega}|${p.nota_fiscal}|${p.transportadora}|${p.codigo_rastreio}`}
+          key={`${p.prazo_entrega}|${p.nota_fiscal}|${p.transportadora}|${p.codigo_rastreio}|${p.destino}`}
           pedidoId={p.id}
           podeEditar={conduz && p.etapa !== "CANCELADO"}
           prazo={p.prazo_entrega ?? ""}
           nf={p.nota_fiscal ?? ""}
           transportadora={p.transportadora ?? ""}
           rastreio={p.codigo_rastreio ?? ""}
+          destino={p.destino ?? ""}
         />
       ) : null}
 
@@ -192,12 +203,14 @@ export default async function Pedido({ params, searchParams }: { params: Promise
       <BarraAcao
         pedidoId={p.id}
         etapa={p.etapa}
-        podeConduzir={conduz}
+        papel={s.papel}
+        temFabricar={temFabricar}
         pendentes={pendentes}
         entradaRecebida={entradaRecebida}
         nf={p.nota_fiscal ?? ""}
         transportadora={p.transportadora ?? ""}
         rastreio={p.codigo_rastreio ?? ""}
+        destino={p.destino ?? ""}
       />
     </>
   );

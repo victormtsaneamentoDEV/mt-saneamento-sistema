@@ -8,6 +8,8 @@ import { clienteServidor } from "@/lib/supabase/servidor";
 import { UFS } from "./ufs";
 import { FormImpostos } from "./form";
 import { FormMeta } from "./form-meta";
+import { FormPrazos } from "./form-prazos";
+import { lerPrazos } from "./acoes";
 import { lerMeta } from "@/lib/meta";
 
 export const metadata: Metadata = { title: "Impostos e custos" };
@@ -16,7 +18,7 @@ export const dynamic = "force-dynamic";
 export default async function Impostos() {
   const s = await exigirSessaoAtiva();
   if (!veCusto(s.papel)) redirect("/mais");
-  const { data } = await (await clienteServidor()).from("configuracoes").select("chave, valor").in("chave", ["resultado_liquido", "icms_interno_uf", "fcp_uf", "meta_mensal"]);
+  const { data } = await (await clienteServidor()).from("configuracoes").select("chave, valor").in("chave", ["resultado_liquido", "icms_interno_uf", "fcp_uf", "meta_mensal", "prazos_pedido"]);
   const m = new Map((data ?? []).map((c) => [c.chave, c.valor]));
   const uf = (m.get("icms_interno_uf") ?? {}) as Record<string, number>;
   const fcp = (m.get("fcp_uf") ?? {}) as Record<string, number>;
@@ -38,6 +40,13 @@ export default async function Impostos() {
       </p>
       <Cartao className="mb-6 p-4">
         <FormMeta meta={lerMeta(m.get("meta_mensal"))} pode={s.papel === "admin"} />
+      </Cartao>
+      <h2 className="mb-2 text-[17px] font-semibold">Prazos dos pedidos</h2>
+      <p className="mb-3 text-sm text-texto-suave">
+        Pedido parado além do prazo avisa no celular o setor da etapa (e o vendedor, Gerente e Admin), uma vez. O aviso sai todo dia útil às 7h40.
+      </p>
+      <Cartao className="mb-6 p-4">
+        <FormPrazos prazos={await lerPrazos(m.get("prazos_pedido"))} pode={s.papel === "admin"} />
       </Cartao>
       <h2 className="mb-2 text-[17px] font-semibold">Impostos e custos</h2>
       <Cartao className="p-4">

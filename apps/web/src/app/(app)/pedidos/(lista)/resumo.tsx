@@ -35,7 +35,7 @@ export async function ResumoPedido({ id, papel, mostraValor }: { id: number; pap
           </div>
           {mostraValor ? <p className="num text-lg font-bold">{moeda(p.total)}</p> : null}
         </div>
-        <Progresso etapa={p.etapa} />
+        <Progresso etapa={p.etapa} temFabricar={(itens ?? []).some((i) => i.situacao === "FABRICAR")} />
       </div>
       <ul className="divide-y divide-borda px-5">
         {(itens ?? []).slice(0, 8).map((i) => (

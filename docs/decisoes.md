@@ -303,3 +303,8 @@ impostos entrarem sozinhos. Decidiu: empresa sem IE = NÃO contribuinte (fora de
 A planilha enviada (fev/2025) é a tabela Angolini anterior: a de 09/2026 do sistema = planilha × 1,10. Os custos
 Angolini 2026 ficaram como estão; 4 itens sem SAP que ainda tinham o custo antigo do AppSheet foram para a 2026
 (`supabase/dados/2026-11-30f`). Não importar essa planilha como tabela nova.
+
+## 14/12/2026 — Esteira do pedido por setor e alertas
+Etapas Vendido → Separação → Fabricação (se houver) → Paletização → Enviado → Entregue; cada setor avança a sua e o
+próximo é avisado no celular. Financeiro confere sem travar. Alertas diários de atraso por etapa (prazos editáveis) e de
+entrega chegando. Novo papel Fábrica. Migrações 98–100.
