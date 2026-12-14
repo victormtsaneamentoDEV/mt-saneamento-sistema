@@ -62,7 +62,9 @@ async function nomesCategorias() {
   return new Map((data ?? []).map((c) => [c.id, c.nome]));
 }
 
-function base(titulo: string, filtros: string[], colunas: Coluna[], quem: Quem, notas?: string[]) {
+// Notas explicativas saíram do PDF/Excel (Victor, 14/12/2026: "muita escrita"); o parâmetro fica para não mexer nas chamadas.
+function base(titulo: string, filtros: string[], colunas: Coluna[], quem: Quem, _notas?: string[]) {
+  const notas = undefined;
   const agora = new Date();
   return { titulo, filtros, colunas, notas, geradoEm: agora, geradoPor: quem.nome, arquivo: nomeArquivo(titulo, agora) };
 }
@@ -271,7 +273,7 @@ async function encomendar(_p: Parametros, quem: Quem): Promise<Relatorio> {
     { chave: "quantidade", rotulo: "Qtd.", tipo: "qtd", peso: 6 },
     { chave: "unidade", rotulo: "Un.", tipo: "texto", peso: 4 },
   ];
-  return montarRelatorio(base("Itens a encomendar e fabricar", ["Pedidos em andamento (até Pago)"], colunas, quem), linhas, { agruparPor: "situacao" });
+  return montarRelatorio(base("Itens a encomendar e fabricar", ["Pedidos em andamento"], colunas, quem), linhas, { agruparPor: "situacao" });
 }
 
 /* ------------------------------------------------ Movimentações ------------------------------------------------ */
@@ -534,14 +536,14 @@ export async function gerarDadosRelatorio(tipo: TipoRelatorio, p: Parametros, qu
   return f(p, quem);
 }
 
-export const RELATORIOS: Array<{ tipo: TipoRelatorio; titulo: string; descricao: string }> = [
-  { tipo: "resumo", titulo: "Resumo geral", descricao: "O painel em uma folha: estoque, vendas, orçamentos, pedidos e a receber." },
-  { tipo: "estoque_dn", titulo: "Estoque por categoria e DN", descricao: "Resumo: em cada categoria, uma linha por DN com quantidade e valor, subtotal por categoria e total geral." },
-  { tipo: "estoque", titulo: "Estoque por categoria (detalhado)", descricao: "Produto a produto, em ordem de DN: saldo por marca, mínimo, situação e valor, com subtotal por categoria." },
-  { tipo: "compra", titulo: "Compra sugerida", descricao: "Produtos no mínimo ou abaixo (descontando reservas) e quanto comprar." },
-  { tipo: "encomendar", titulo: "Itens a encomendar e fabricar", descricao: "O que os pedidos em andamento precisam que não sai do estoque." },
-  { tipo: "movimentacoes", titulo: "Movimentações do estoque", descricao: "Entradas, saídas e ajustes do período, dia a dia, com motivo e quem lançou." },
-  { tipo: "inventario", titulo: "Inventário", descricao: "Contado × sistema e diferenças de um inventário." },
-  { tipo: "vendas", titulo: "Vendas por vendedor", descricao: "Pedidos do período por vendedor, com subtotal." },
-  { tipo: "receber", titulo: "Contas a receber", descricao: "Entradas e parcelas em aberto, vencidas e por mês." },
+export const RELATORIOS: Array<{ tipo: TipoRelatorio; titulo: string; descricao: string; grupo: "Geral" | "Estoque" | "Vendas e financeiro" }> = [
+  { tipo: "resumo", titulo: "Resumo geral", descricao: "Tudo em uma folha", grupo: "Geral" },
+  { tipo: "estoque_dn", titulo: "Estoque por DN", descricao: "Quantidade e valor por categoria", grupo: "Estoque" },
+  { tipo: "estoque", titulo: "Estoque detalhado", descricao: "Produto a produto, por marca", grupo: "Estoque" },
+  { tipo: "compra", titulo: "Compra sugerida", descricao: "Abaixo do mínimo", grupo: "Estoque" },
+  { tipo: "encomendar", titulo: "Encomendar e fabricar", descricao: "O que os pedidos precisam", grupo: "Estoque" },
+  { tipo: "movimentacoes", titulo: "Movimentações", descricao: "Entradas e saídas", grupo: "Estoque" },
+  { tipo: "inventario", titulo: "Inventário", descricao: "Contado × sistema", grupo: "Estoque" },
+  { tipo: "vendas", titulo: "Vendas por vendedor", descricao: "Pedidos do período", grupo: "Vendas e financeiro" },
+  { tipo: "receber", titulo: "Contas a receber", descricao: "Em aberto e vencidas", grupo: "Vendas e financeiro" },
 ];
