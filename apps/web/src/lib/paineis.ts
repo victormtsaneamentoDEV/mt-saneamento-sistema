@@ -57,6 +57,7 @@ export interface ItemPainel {
   quantidade: number;
   unidade: string;
   situacao: SituacaoItem;
+  fab_status?: string | null;
 }
 
 export interface PedidoPainel {
@@ -88,11 +89,11 @@ interface LinhaPedido {
 
 async function pedidosComItens(sb: Cliente, pedidos: LinhaPedido[], situacoes?: SituacaoItem[]): Promise<PedidoPainel[]> {
   const ids = pedidos.map((p) => p.id);
-  const itens: Array<{ pedido_id: number; ordem: number; descricao: string; quantidade: number; unidade: string; situacao: SituacaoItem }> = [];
+  const itens: Array<{ pedido_id: number; ordem: number; descricao: string; quantidade: number; unidade: string; situacao: SituacaoItem; fab_status: string | null }> = [];
   for (let i = 0; i < ids.length; i += 200) {
     const lote = ids.slice(i, i + 200);
     const l = await todas<(typeof itens)[number]>((de, ate) => {
-      let q = sb.from("pedido_itens").select("pedido_id, ordem, descricao, quantidade, unidade, situacao").in("pedido_id", lote);
+      let q = sb.from("pedido_itens").select("pedido_id, ordem, descricao, quantidade, unidade, situacao, fab_status").in("pedido_id", lote);
       if (situacoes) q = q.in("situacao", situacoes);
       return q.order("pedido_id").order("ordem").range(de, ate);
     });
@@ -101,7 +102,7 @@ async function pedidosComItens(sb: Cliente, pedidos: LinhaPedido[], situacoes?: 
   const porPedido = new Map<number, ItemPainel[]>();
   for (const it of itens) {
     const lista = porPedido.get(it.pedido_id) ?? [];
-    lista.push({ descricao: it.descricao, quantidade: Number(it.quantidade), unidade: it.unidade, situacao: it.situacao });
+    lista.push({ descricao: it.descricao, quantidade: Number(it.quantidade), unidade: it.unidade, situacao: it.situacao, fab_status: it.fab_status });
     porPedido.set(it.pedido_id, lista);
   }
   return pedidos.map((p) => ({
@@ -129,6 +130,10 @@ async function pedidosAbertos(sb: Cliente): Promise<LinhaPedido[] | null> {
 
 export interface DadosFabrica {
   pedidos: PedidoPainel[];
+  /** Pedidos com os itens de cada fase da tela da Fábrica (Victor, 14/12/2026). */
+  aFazer: PedidoPainel[];
+  fazendo: PedidoPainel[];
+  prontos: PedidoPainel[];
   totalPecas: number;
   atrasados: number;
 }
@@ -141,8 +146,13 @@ export async function carregarFabrica(): Promise<DadosFabrica | null> {
   const comItens = await pedidosComItens(sb, abertos, ["FABRICAR"]);
   const pedidos = comItens.filter((p) => p.itens.length > 0).sort(porPrazo);
   const hoje = hojeCuiaba();
+  const fase = (f: (st: string | null | undefined) => boolean) =>
+    pedidos.map((p) => ({ ...p, itens: p.itens.filter((i) => f(i.fab_status)) })).filter((p) => p.itens.length > 0);
   return {
     pedidos,
+    aFazer: fase((st) => !st),
+    fazendo: fase((st) => st === "FAZENDO"),
+    prontos: fase((st) => st === "PRONTO"),
     totalPecas: pedidos.reduce((s, p) => s + p.itens.reduce((t, i) => t + (i.unidade === "UN" ? i.quantidade : 0), 0), 0),
     atrasados: pedidos.filter((p) => urgencia(p.prazo_entrega, hoje) === "atrasado").length,
   };
