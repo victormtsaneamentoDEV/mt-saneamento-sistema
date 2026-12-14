@@ -313,3 +313,7 @@ tratados). Preparado e desligado; só liga depois do teste com os vendedores e d
 Etapas Vendido → Separação → Fabricação (se houver) → Paletização → Enviado → Entregue; cada setor avança a sua e o
 próximo é avisado no celular. Financeiro confere sem travar. Alertas diários de atraso por etapa (prazos editáveis) e de
 entrega chegando. Novo papel Fábrica. Migrações 98–100.
+
+## 14/12/2026 — Importar orçamento feito fora do sistema
+PDF ou Excel lido pela IA e conferido pelo vendedor; itens com o preço do documento (preco_fixo) em vez da conta
+custo × margem, para o orçamento ficar igual ao enviado ao cliente. Custo fica para depois. Migração 101.

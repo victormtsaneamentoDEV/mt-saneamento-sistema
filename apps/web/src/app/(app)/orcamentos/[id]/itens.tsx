@@ -7,7 +7,7 @@ import { useAvisar, useConfirmar } from "@/components/feedback";
 import { Aviso, Botao, Cartao, cx } from "@/components/ui";
 import { moeda, qtd } from "@/lib/formato";
 import type { ItemOrcamento } from "@/lib/orcamentos";
-import { ajustarPrecoItem, alternarArredondar, alternarJunta, atualizarItem, descontoParaTodos, voltarPrecoItem, entregaParaTodos, multiplicadorParaTodos, removerItem } from "../acoes";
+import { ajustarPrecoItem, alternarArredondar, alternarJunta, atualizarItem, descontoParaTodos, voltarPrecoItem, entregaParaTodos, multiplicadorParaTodos, removerItem, soltarPrecoFixo } from "../acoes";
 import { plural } from "@/lib/plural";
 
 const br = (n: number) => String(n).replace(".", ",");
@@ -84,7 +84,8 @@ function LinhaItem({
     let t = valor.replace(/R\$|\s/g, "");
     if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
     const x = Number(t);
-    return Number.isFinite(x) && x > 0 ? Math.ceil(x - 1e-9) : null;
+    if (!Number.isFinite(x) || x <= 0) return null;
+    return i.sem_arredondar ? Math.round(x * 100) / 100 : Math.ceil(x - 1e-9);
   })();
   const valorMudou = valorLido !== null && valorLido !== preco;
   const contaNova =
@@ -100,6 +101,7 @@ function LinhaItem({
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-medium leading-snug">
             {i.descricao}
+            {i.preco_fixo !== null ? <span className="ml-1.5 rounded bg-marca-suave px-1.5 text-[10.5px] font-bold text-marca">PREÇO DO DOCUMENTO</span> : null}
             {semValor ? <span className="ml-1.5 rounded bg-alerta-fundo px-1.5 text-[10.5px] font-bold text-alerta">SEM VALOR — informe o custo</span> : null}
           </span>
           {/* Linha enxuta (Victor, 27/11/2026): descrição, qtd × preço e total; o resto ao tocar. */}
@@ -170,6 +172,14 @@ function LinhaItem({
               onClick={async () => {
                 if (valorLido === null) return;
                 if (valorLido < custoReal) return setErro(`Abaixo do custo (${moeda(custoReal)}).`);
+                if (i.preco_fixo !== null) {
+                  iniciar(async () => {
+                    const r = await ajustarPrecoItem(i.id, valor);
+                    setErro(r.erro ?? null);
+                    if (r.ok) avisar(r.ok);
+                  });
+                  return;
+                }
                 const ok = await confirmar({
                   titulo: `Mudar o valor do item para ${moeda(valorLido)}?`,
                   texto: `Era ${moeda(preco)}. Só o multiplicador deste item muda; custo, desconto e impostos ficam.${contaNova ? ` Lucro líquido do item: ${(contaNova.percentual * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%.` : ""}`,
@@ -186,6 +196,29 @@ function LinhaItem({
             >
               Aplicar valor
             </button>
+            {i.preco_fixo !== null ? (
+              <button
+                type="button"
+                disabled={ocupado || semValor}
+                title={semValor ? "Informe o custo do item antes" : undefined}
+                onClick={async () => {
+                  const ok = await confirmar({
+                    titulo: "Usar a conta do sistema neste item?",
+                    texto: "O preço deixa de ser o do documento importado e passa a ser calculado pelo custo e pela margem do orçamento.",
+                    botao: "Usar a conta do sistema",
+                  });
+                  if (!ok) return;
+                  iniciar(async () => {
+                    const r = await soltarPrecoFixo(i.id);
+                    setErro(r.erro ?? null);
+                    if (r.ok) avisar(r.ok);
+                  });
+                }}
+                className="flex min-h-10 items-center gap-1 rounded-lg border border-borda bg-superficie px-3 text-sm font-medium text-texto-suave disabled:opacity-50"
+              >
+                Usar a conta do sistema
+              </button>
+            ) : null}
             {editado ? (
               <button
                 type="button"

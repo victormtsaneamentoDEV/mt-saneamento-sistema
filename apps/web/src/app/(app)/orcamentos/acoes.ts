@@ -844,6 +844,13 @@ export async function ajustarTotal(orcamentoId: number, valor: string): Promise<
   const alvo = lerValor(valor);
   if (alvo === null) return { erro: "Digite o total (ex.: 24.000,00)." };
   const supabase = await clienteServidor();
+  const { count: fixos } = await supabase
+    .from("orcamento_itens")
+    .select("id", { count: "exact", head: true })
+    .eq("orcamento_id", orcamentoId)
+    .not("preco_fixo", "is", null);
+  if (fixos)
+    return { erro: "Orçamento importado (preços do documento): mude o valor item a item, ou use a conta do sistema nos itens antes." };
   // Total com centavos (Victor, 11/12/2026): os itens passam a "não arredondar" para o total bater no centavo.
   const comCentavos = Math.round(alvo * 100) % 100 !== 0;
   if (comCentavos) {
@@ -950,6 +957,15 @@ export async function ajustarPrecoItem(itemId: number, valor: string): Promise<{
   const lido = lerValor(valor);
   if (lido === null) return { erro: "Digite o valor unitário (ex.: 759,00)." };
   const supabase = await clienteServidor();
+  // Item de orçamento importado (preço do documento): troca o preço direto (Victor, 14/12/2026).
+  const { data: fixo } = await supabase.from("orcamento_itens").select("orcamento_id, preco_fixo").eq("id", itemId).single();
+  if (fixo && fixo.preco_fixo !== null) {
+    const novo = Math.round(lido * 100) / 100;
+    const { error } = await supabase.from("orcamento_itens").update({ preco_fixo: novo, preco_com_ipi: novo }).eq("id", itemId);
+    if (error) return { erro: "Não deu para alterar. Este orçamento talvez não possa mais ser alterado." };
+    revalidatePath(`/orcamentos/${fixo.orcamento_id}`);
+    return { ok: `Valor do item: ${novo.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}.` };
+  }
   let orcId = 0;
   let alvo = 0;
   for (let passada = 0; passada < 2; passada++) {
@@ -1634,4 +1650,28 @@ export async function alternarArredondar(itemId: number, semArredondar: boolean)
   if (error) return { erro: "Não deu para mudar o arredondamento. Tente de novo." };
   revalidatePath(`/orcamentos/${it.orcamento_id}`);
   return { ok: semArredondar ? "Preço do item com centavos (sem arredondar)." : "Preço do item arredondado para cima." };
+}
+
+/** Item importado volta à conta do sistema (custo × margem): tira o preço do documento (Victor, 14/12/2026). */
+export async function soltarPrecoFixo(itemId: number): Promise<{ erro?: string; ok?: string }> {
+  try {
+    await exigirVendas();
+  } catch (e) {
+    return { erro: (e as Error).message };
+  }
+  const supabase = await clienteServidor();
+  const { data: it } = await supabase.from("orcamento_itens").select("orcamento_id, custo_com_ipi").eq("id", itemId).single();
+  if (!it) return { erro: "Item não encontrado." };
+  if (Number(it.custo_com_ipi) <= 0) return { erro: "Informe o custo c/ IPI do item antes." };
+  const { data: orc } = await supabase.from("orcamentos").select("margem_custo").eq("id", it.orcamento_id).single();
+  // Item importado entrou com multiplicador 1: aplica a margem do orçamento (o gatilho recalcula encargos e preço).
+  const { data: enc } = await supabase.from("orcamento_itens").select("encargos").eq("id", itemId).single();
+  const margem = Number(orc?.margem_custo ?? 1.55);
+  const { error } = await supabase
+    .from("orcamento_itens")
+    .update({ preco_fixo: null, multiplicador: Math.round(margem * (1 - Number(enc?.encargos ?? 0)) * 1e10) / 1e10, preco_com_ipi: 0 })
+    .eq("id", itemId);
+  if (error) return { erro: "Não deu para alterar. Este orçamento talvez não possa mais ser alterado." };
+  revalidatePath(`/orcamentos/${it.orcamento_id}`);
+  return { ok: "O item passou a usar a conta do sistema." };
 }

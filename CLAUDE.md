@@ -142,6 +142,14 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   fator × (1 − encargos) e **mudar frete/despesas/UF/contribuinte não muda o preço, só o lucro** (Resultado líquido). Em 02/12/2026
   o Victor mandou passar **todos os abertos** (rascunho/enviado) para a margem por grupo; aprovados/perdidos ficaram como estavam. Editar total/valor/multiplicador continuam. Migração 77. O HRC (nº 6)
   já está assim.
+- **Orçamento feito fora do sistema** (Victor, 14/12/2026: "arrastar um pdf ou um excel… colocar ele exatamente igual no
+  sistema"): em Novo orçamento → "Importar orçamento feito fora do sistema", arrasta PDF ou .xlsx; a IA copia cliente
+  (acha pelo CNPJ, nunca duplica; cadastra se não houver), nº da proposta, condições e itens na mesma ordem; o vendedor
+  confere (soma × total do documento) e cria. Itens entram avulsos com o **preço do documento** (`orcamento_itens.preco_fixo`,
+  selo "PREÇO DO DOCUMENTO"; o gatilho mantém esse preço), custo em branco (informar depois para o lucro ficar certo).
+  "Aplicar valor" troca o preço direto; "Usar a conta do sistema" volta ao custo × margem; "Editar total" não vale com
+  preço do documento. Depois segue normal (Enviado, Aprovado, pedido). `orcamentos.importado_de` = nome do arquivo.
+  Migração 101 (`acoes-importar.ts`, `lib/ia/ler-orcamento-externo.ts`).
 - **Estoque disponível ao lado de cada item** (Victor, 09/12/2026): na lista de itens, "Estoque: N disponível" (verde se
   cobre a quantidade, amarelo "faltam X", vermelho "sem saldo"; "não encontrado" se o item não está ligado a produto).
   Disponível = saldo − reservado, todas as marcas. Liga por produto_id → código SAP → par pintada/SP da PAM
