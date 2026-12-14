@@ -1,78 +1,56 @@
 import type { Metadata } from "next";
-import { dataHora, inteiro } from "@/lib/formato";
+import { inteiro } from "@/lib/formato";
 import { carregarEstoque, urgencia } from "@/lib/paineis";
-import { Bloco, ColunasPorPrazo, Indicador, Indicadores, ItensDoPedido, Quadro, SeloPrazo, SemPermissao, Vazio } from "../componentes";
+import { Bloco, ColunaFase, Indicador, Indicadores, ItensDoPedido, Quadro, SeloPrazo, SemPermissao, Vazio } from "../componentes";
 
 export const metadata: Metadata = { title: "Painel do Estoque" };
 export const dynamic = "force-dynamic";
 
+/** Estoque (Victor, 14/12/2026): colunas pelas fases do setor — Para separar · Para paletizar — e compras chegando. */
 export default async function PainelEstoque() {
   const d = await carregarEstoque();
   if (!d) {
     return (
-      <Quadro area="estoque" titulo="Pedidos a separar e enviar">
+      <Quadro area="estoque" titulo="Separar e paletizar">
         <SemPermissao />
       </Quadro>
     );
   }
-  const atrasados = d.abertos.filter((p) => urgencia(p.prazo_entrega) === "atrasado").length;
-  const breve = d.abertos.filter((p) => ["hoje", "semana"].includes(urgencia(p.prazo_entrega))).length;
+  const separar = d.abertos.filter((p) => ["CONFERENCIA", "CONFIRMADO", "PAGO"].includes(p.etapa));
+  const paletizar = d.abertos.filter((p) => p.etapa === "PALETIZADO");
+  const chegando = d.abertos.filter((p) => p.etapa === "VENDIDO" || p.etapa === "FABRICACAO");
+  const atrasados = [...separar, ...paletizar].filter((p) => urgencia(p.prazo_entrega) === "atrasado").length;
+  const doEstoque = (p: (typeof d.abertos)[number]) => <ItensDoPedido itens={p.itens.filter((i) => i.situacao !== "FABRICAR")} maximo={4} />;
   return (
-    <Quadro area="estoque" titulo="Pedidos a separar e enviar" subtitulo="Prioridade pelo prazo de entrega · o mais cedo vem primeiro">
+    <Quadro area="estoque" titulo="Separar e paletizar">
       <Indicadores>
-        <Indicador rotulo="Pedidos a separar" valor={inteiro(d.abertos.length)} detalhe="em andamento (até retirar)" />
-        <Indicador rotulo="Atrasados" valor={inteiro(atrasados)} tom={atrasados > 0 ? "perigo" : "ok"} detalhe={atrasados > 0 ? "prazo de entrega vencido" : "nenhum atraso"} />
-        <Indicador rotulo="Vencem em até 3 dias" valor={inteiro(breve)} tom={breve > 0 ? "alerta" : "ok"} detalhe="separar primeiro" />
-        <Indicador rotulo="Enviados (15 dias)" valor={inteiro(d.enviados.length)} tom="ok" detalhe="pedidos que já saíram" />
+        <Indicador rotulo="Para separar" valor={inteiro(separar.length)} />
+        <Indicador rotulo="Para paletizar" valor={inteiro(paletizar.length)} />
+        <Indicador rotulo="Atrasados" valor={inteiro(atrasados)} tom={atrasados > 0 ? "perigo" : "ok"} />
+        <Indicador rotulo="Vindo aí" valor={inteiro(chegando.length)} detalhe="vendidos e na fábrica" />
       </Indicadores>
-      <div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-[1fr_380px]">
-        <ColunasPorPrazo
-          pedidos={d.abertos}
-          vazio="Nenhum pedido para separar agora."
-          maximo={3}
-          conteudo={(p) => <ItensDoPedido itens={p.itens} maximo={3} mostrarSituacao />}
-        />
+      <div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-[1fr_1fr_340px]">
+        <ColunaFase titulo="Para separar" pedidos={separar} conteudo={doEstoque} maximo={3} vazio="Nada para separar" destaque />
+        <ColunaFase titulo="Para paletizar" pedidos={paletizar} conteudo={doEstoque} maximo={3} vazio="Nada para paletizar" destaque />
         <div className="flex min-h-0 flex-col gap-4">
+          <ColunaFase titulo="Vindo aí" pedidos={chegando} maximo={3} vazio="Nenhum" />
           {d.compras ? (
             <Bloco titulo="Compras chegando" extra={inteiro(d.compras.length)} className="flex-1">
               {d.compras.length === 0 ? (
-                <Vazio>Nenhuma compra a caminho.</Vazio>
+                <Vazio>Nenhuma</Vazio>
               ) : (
                 <ul className="divide-y divide-borda">
-                  {d.compras.slice(0, 6).map((c) => (
-                    <li key={c.id} className="py-2.5">
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="min-w-0 truncate text-lg font-bold">{c.fornecedor}</span>
-                        <SeloPrazo prazo={c.previsao} />
-                      </div>
-                      <p className="num text-base text-texto-suave">
-                        Pedido {c.numero} · {inteiro(c.itens)} {c.itens === 1 ? "item" : "itens"}
-                      </p>
+                  {d.compras.slice(0, 4).map((c) => (
+                    <li key={c.id} className="flex items-center justify-between gap-3 py-2">
+                      <span className="min-w-0 truncate text-lg font-bold">{c.fornecedor}</span>
+                      <SeloPrazo prazo={c.previsao} />
                     </li>
                   ))}
-                  {d.compras.length > 6 ? <li className="pt-2 text-base font-semibold text-texto-suave">+ {d.compras.length - 6} compras</li> : null}
+                  {d.compras.length > 4 ? <li className="pt-2 text-base font-semibold text-texto-suave">+ {d.compras.length - 4}</li> : null}
                 </ul>
               )}
             </Bloco>
           ) : null}
-          <Bloco titulo="Enviados nos últimos 15 dias" extra={inteiro(d.enviados.length)} className="flex-1">
-            {d.enviados.length === 0 ? (
-              <Vazio>Nenhum pedido enviado nos últimos 15 dias.</Vazio>
-            ) : (
-              <ul className="divide-y divide-borda">
-                {d.enviados.slice(0, 6).map((p) => (
-                  <li key={p.id} className="py-2.5">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <span className="num text-lg font-bold">Pedido {p.numero}</span>
-                      <span className="num text-base text-texto-suave">{dataHora(p.atualizado_em)}</span>
-                    </div>
-                    <p className="truncate text-base text-texto-suave">{p.cliente}</p>
-                  </li>
-                ))}
-                {d.enviados.length > 6 ? <li className="pt-2 text-base font-semibold text-texto-suave">+ {d.enviados.length - 6} pedidos</li> : null}
-              </ul>
-            )}
-          </Bloco>
         </div>
       </div>
     </Quadro>

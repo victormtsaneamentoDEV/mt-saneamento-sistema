@@ -67,6 +67,9 @@ export interface PedidoPainel {
   prazo_entrega: string | null;
   criado_em: string;
   atualizado_em: string;
+  destino: string | null;
+  transportadora: string | null;
+  nota_fiscal: string | null;
   itens: ItemPainel[];
 }
 
@@ -78,6 +81,9 @@ interface LinhaPedido {
   prazo_entrega: string | null;
   criado_em: string;
   atualizado_em: string;
+  destino: string | null;
+  transportadora: string | null;
+  nota_fiscal: string | null;
 }
 
 async function pedidosComItens(sb: Cliente, pedidos: LinhaPedido[], situacoes?: SituacaoItem[]): Promise<PedidoPainel[]> {
@@ -106,11 +112,14 @@ async function pedidosComItens(sb: Cliente, pedidos: LinhaPedido[], situacoes?: 
     prazo_entrega: p.prazo_entrega,
     criado_em: p.criado_em,
     atualizado_em: p.atualizado_em,
+    destino: p.destino,
+    transportadora: p.transportadora,
+    nota_fiscal: p.nota_fiscal,
     itens: porPedido.get(p.id) ?? [],
   }));
 }
 
-const CAMPOS_PEDIDO = "id, numero, cliente_nome, etapa, prazo_entrega, criado_em, atualizado_em";
+const CAMPOS_PEDIDO = "id, numero, cliente_nome, etapa, prazo_entrega, criado_em, atualizado_em, destino, transportadora, nota_fiscal";
 
 async function pedidosAbertos(sb: Cliente): Promise<LinhaPedido[] | null> {
   return todas<LinhaPedido>((de, ate) => sb.from("pedidos").select(CAMPOS_PEDIDO).in("etapa", ETAPAS_ABERTAS).order("id").range(de, ate));
@@ -193,6 +202,39 @@ export async function carregarEstoque(): Promise<DadosEstoque | null> {
           itens: c.compra_itens?.length ?? 0,
         }))
       : null,
+  };
+}
+
+// ---------------------------------------------------------------- Logística
+
+export interface DadosLogistica {
+  paraEnviar: PedidoPainel[];
+  emPreparo: PedidoPainel[];
+  enviados: PedidoPainel[];
+}
+
+/** Logística (Victor, 14/12/2026): para emitir nota e enviar (paletização), o que vem chegando e os enviados (7 dias). */
+export async function carregarLogistica(): Promise<DadosLogistica | null> {
+  const sb = await clienteServidor();
+  const hoje = hojeCuiaba();
+  const [abertos, enviados] = await Promise.all([
+    pedidosAbertos(sb),
+    todas<LinhaPedido>((de, ate) =>
+      sb
+        .from("pedidos")
+        .select(CAMPOS_PEDIDO)
+        .in("etapa", ["ENVIADO", "ENTREGUE"])
+        .gte("atualizado_em", `${somarDias(hoje, -7)}T04:00:00Z`)
+        .order("atualizado_em", { ascending: false })
+        .range(de, ate),
+    ),
+  ]);
+  if (!abertos) return null;
+  const todos = (await pedidosComItens(sb, abertos)).sort(porPrazo);
+  return {
+    paraEnviar: todos.filter((p) => p.etapa === "PALETIZADO"),
+    emPreparo: todos.filter((p) => p.etapa !== "PALETIZADO"),
+    enviados: enviados ? await pedidosComItens(sb, enviados) : [],
   };
 }
 

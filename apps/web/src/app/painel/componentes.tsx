@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BarChart3, CheckCircle2, Factory, Package, type LucideIcon } from "lucide-react";
+import { BarChart3, CheckCircle2, Factory, Package, Truck, type LucideIcon } from "lucide-react";
 import { cx } from "@/components/ui";
 import { dataLonga, hojeCuiaba } from "@/lib/datas";
 import { qtd } from "@/lib/formato";
@@ -17,12 +17,13 @@ import { TelaTV } from "./tela-tv";
  * Cor = situação (vermelho atrasado, amarelo até 3 dias, verde em dia, cinza sem prazo); a cor da área só marca o painel.
  */
 
-export type Area = "diretoria" | "fabrica" | "estoque";
+export type Area = "diretoria" | "fabrica" | "estoque" | "logistica";
 
 export const AREAS: Record<Area, { nome: string; cor: string; icone: LucideIcon; href: string }> = {
   diretoria: { nome: "Diretoria", cor: "#5b8def", icone: BarChart3, href: "/painel/diretoria" },
   fabrica: { nome: "Fábrica", cor: "#a78bfa", icone: Factory, href: "/painel/fabrica" },
-  estoque: { nome: "Estoque e expedição", cor: "#22b8cf", icone: Package, href: "/painel/estoque" },
+  estoque: { nome: "Estoque", cor: "#22b8cf", icone: Package, href: "/painel/estoque" },
+  logistica: { nome: "Logística", cor: "#fb923c", icone: Truck, href: "/painel/logistica" },
 };
 
 export type Tom = "perigo" | "alerta" | "ok" | "neutro";
@@ -295,4 +296,75 @@ export function SemPermissao() {
 /** Luz de situação de uma área: vermelho se há atraso, amarelo se algo vence em 3 dias, verde se em dia. */
 export function corDoTom(t: Tom): string {
   return COR_TOM[t];
+}
+
+/* --------------------------------------------------------------- Colunas por fase (Victor, 14/12/2026) */
+
+/**
+ * Uma coluna por fase do trabalho do setor (ex.: Para separar · Para paletizar). Dentro, o prazo mais cedo em cima;
+ * a faixa do cartão tem a cor do prazo (vermelho atrasado, amarelo até 3 dias…). O que não cabe vira "+ N pedidos".
+ */
+export function ColunaFase({
+  titulo,
+  pedidos,
+  conteudo,
+  maximo = 4,
+  vazio = "Nada aqui",
+  destaque,
+}: {
+  titulo: string;
+  pedidos: PedidoPainel[];
+  conteudo?: (p: PedidoPainel) => ReactNode;
+  maximo?: number;
+  vazio?: string;
+  destaque?: boolean;
+}) {
+  const atrasados = pedidos.filter((p) => urgencia(p.prazo_entrega) === "atrasado").length;
+  return (
+    <section className={cx("flex min-h-0 flex-col rounded-[14px] border bg-superficie/60", destaque ? "border-borda-forte" : "border-borda")}>
+      <div className="flex shrink-0 items-center gap-3 rounded-t-[14px] bg-superficie px-4 py-3">
+        <h2 className="flex-1 text-2xl font-bold">{titulo}</h2>
+        {atrasados > 0 ? (
+          <span className="num rounded-full px-3 py-0.5 text-lg font-bold" style={{ background: `${COR_TOM.perigo}22`, color: COR_TOM.perigo }}>
+            {atrasados} atrasado{atrasados > 1 ? "s" : ""}
+          </span>
+        ) : null}
+        <span className="num min-w-12 rounded-full bg-marca px-3 py-0.5 text-center text-2xl font-bold text-white">{pedidos.length}</span>
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden p-3">
+        {pedidos.length === 0 ? (
+          <p className="py-8 text-center text-xl text-texto-suave">{vazio}</p>
+        ) : (
+          <>
+            {pedidos.slice(0, maximo).map((p) => {
+              const cor = COR_TOM[tomDoPrazo(p.prazo_entrega)];
+              return (
+                <article key={p.id} className="relative shrink-0 overflow-hidden rounded-xl border border-borda bg-superficie p-4 pl-5">
+                  <span className="absolute inset-y-0 left-0 w-2" style={{ background: cor }} aria-hidden />
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="num text-2xl leading-tight font-bold">Pedido {p.numero}</p>
+                    <SeloPrazo prazo={p.prazo_entrega} />
+                  </div>
+                  <p className="mt-0.5 truncate text-lg text-texto-suave">{p.cliente}</p>
+                  {conteudo ? conteudo(p) : null}
+                </article>
+              );
+            })}
+            {pedidos.length > maximo ? (
+              <p className="shrink-0 rounded-xl border border-dashed border-borda-forte py-2 text-center text-lg font-semibold text-texto-suave">
+                + {pedidos.length - maximo} {pedidos.length - maximo === 1 ? "pedido" : "pedidos"}
+              </p>
+            ) : null}
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Linha de envio: destino, transportadora e NF (o que tiver). */
+export function DadosEnvio({ p }: { p: PedidoPainel }) {
+  const partes = [p.destino, p.transportadora, p.nota_fiscal ? `NF ${p.nota_fiscal}` : null].filter(Boolean);
+  if (!partes.length) return <p className="mt-2 text-base font-semibold" style={{ color: COR_TOM.alerta }}>Sem destino informado</p>;
+  return <p className="mt-2 truncate text-lg font-semibold">{partes.join(" · ")}</p>;
 }

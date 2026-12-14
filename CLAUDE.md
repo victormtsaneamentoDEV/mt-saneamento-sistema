@@ -311,6 +311,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   linha, filtros pequenos só onde precisa; PDF/Excel sem as notas explicativas no rodapé. Próximo: painéis de TV por
   setor (só mostram; marcar é no celular/computador) e limpeza das outras telas.
 
+- **Painéis de TV pelas fases** (Victor, 14/12/2026: "painel atualizado automaticamente com base nessas fases"; TVs só
+  mostram, marcar é no celular/computador): **Estoque** = colunas "Para separar" (Separação) e "Para paletizar", "Vindo aí"
+  (vendidos e na fábrica) e compras chegando; **Logística** (`/painel/logistica`, laranja) = "Emitir nota e enviar"
+  (Paletização, com destino/transportadora/NF; "Sem nota" em amarelo), "Vindo aí" e "Enviados (7 dias)". Cartão com faixa
+  na cor do prazo, mais urgente em cima, textos curtos (`ColunaFase`, `carregarLogistica`). Fábrica espera a planilha do Taigner.
+
 ## Permissões (30/11/2026, migração permissoes_por_setor)
 - Cadastro de produto e custo: só Admin e Gerente. Pagamentos dos pedidos: Admin, Gerente e Financeiro (Vendas só
   vê). Compras: Admin, Gerente e Estoque criam. Vendedor vê só os próprios orçamentos e pedidos. As telas seguem
