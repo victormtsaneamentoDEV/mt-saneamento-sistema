@@ -264,6 +264,11 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   fabricados, em METROS, e das flanges usadas neles (FF 2, FP 1, aba não conta)**; os demais itens o estoque baixa aqui (comprimento × quantidade) no tubo ponta e bolsa K9 do mesmo DN e aplicação (água/esgoto), motivo "Fábrica —
   requerimento N (cliente)", documento "REQ N". Começou **depois do 317 (Tigre)**; já baixados: 319 e 320
   (`supabase/dados/2026-12-14b`). Sem saldo → não lançar, avisar. Quando tudo vier do sistema, a baixa fica automática.
+- **Tela da Fábrica** (`/fabrica`; Victor, 14/12/2026: "faz a tela da fabrica pro taigner"): itens FABRICAR dos pedidos
+  em andamento por prazo, abas A fazer / Fazendo / Prontos; "Comecei", "Pronto" (escolhe o tubo K9 usado, marca e metros,
+  já sugeridos pelo DN e comprimento; dá SAIDA em metros "Fábrica — Pedido nº X — item N") e "Desfazer" (estorna a baixa).
+  Todos prontos com o pedido em Fabricação → vai sozinho para Paletização (avisos normais). Fábrica/Gerente/Admin marcam
+  (`fabrica_item`, `pedido_itens.fab_*`, migração 104). Menu: Fábrica (celular só para o papel Fábrica).
 - **Pedidos → aba "Orçamentos perdidos/cancelados"** (Victor, 24/11/2026): lista os orçamentos (versão atual) com
   status PERDIDO ou CANCELADO e abre o orçamento; só para quem vê orçamentos. Pedido só nasce de orçamento Aprovado.
 

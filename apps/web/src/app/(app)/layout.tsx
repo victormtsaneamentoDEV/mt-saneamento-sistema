@@ -24,9 +24,9 @@ export default async function LayoutApp({
         <MemoriaNavegacao />
       </Suspense>
       {/* A barra de baixo vem antes no HTML (os testes e2e contam com essa ordem do menu "Principal"). */}
-      <Navegacao veOrcamentos={veCusto(s.papel)} avisos={s.avisos} />
+      <Navegacao veOrcamentos={veCusto(s.papel)} avisos={s.avisos} veFabrica={["admin", "gerente", "fabrica"].includes(s.papel)} />
       <div className="min-w-0">
-        <BarraTopo nome={s.nome} avisos={s.avisos} papel={NOME_PAPEL[s.papel]} veOrcamentos={veCusto(s.papel)} />
+        <BarraTopo nome={s.nome} avisos={s.avisos} papel={NOME_PAPEL[s.papel]} veOrcamentos={veCusto(s.papel)} veFabrica={["admin", "gerente", "fabrica"].includes(s.papel)} />
         <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-4 md:px-8 md:pb-10 md:pt-8">
           <SincronizadorOffline
             usuarioId={s.usuarioId}

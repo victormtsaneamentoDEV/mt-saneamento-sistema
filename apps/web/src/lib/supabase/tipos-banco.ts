@@ -1598,6 +1598,11 @@ export type Database = {
       pedido_itens: {
         Row: {
           descricao: string
+          fab_inicio: string | null
+          fab_mov_id: string | null
+          fab_por: string | null
+          fab_pronto: string | null
+          fab_status: string | null
           id: number
           ordem: number
           pedido_id: number
@@ -1609,6 +1614,11 @@ export type Database = {
         ComputedFields: never
         Insert: {
           descricao: string
+          fab_inicio?: string | null
+          fab_mov_id?: string | null
+          fab_por?: string | null
+          fab_pronto?: string | null
+          fab_status?: string | null
           id?: never
           ordem: number
           pedido_id: number
@@ -1619,6 +1629,11 @@ export type Database = {
         }
         Update: {
           descricao?: string
+          fab_inicio?: string | null
+          fab_mov_id?: string | null
+          fab_por?: string | null
+          fab_pronto?: string | null
+          fab_status?: string | null
           id?: never
           ordem?: number
           pedido_id?: number
@@ -2989,6 +3004,10 @@ export type Database = {
       mudar_desconto_item: {
         Args: { desconto: number | null; item: number }
         Returns: number
+      }
+      fabrica_item: {
+        Args: { item: number; acao: string; tubo?: string; marca?: number; metros?: number }
+        Returns: undefined
       }
       financeiro_conferir_pedido: {
         Args: { ped: number; texto?: string }
