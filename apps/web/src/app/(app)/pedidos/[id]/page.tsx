@@ -12,6 +12,7 @@ import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { Comentar } from "./comentar";
 import { DadosEntrega } from "./dados-entrega";
+import { NotasDoPedido } from "./notas";
 import { BarraAcao, ConferenciaFinanceiro, MaisAcoes, Progresso } from "./etapas";
 import { ItensPedido } from "./itens";
 import { Pagamentos } from "./pagamentos";
@@ -41,6 +42,7 @@ export default async function Pedido({ params, searchParams }: { params: Promise
     supabase.from("orcamentos").select("id, numero, numero_proposta").eq("id", p.orcamento_id).maybeSingle(),
     supabase.from("marcas").select("id, nome"),
   ]);
+  const { data: notas } = await supabase.from("pedido_notas").select("*").eq("pedido_id", id).order("criado_em");
   // Avisos deste pedido viram "lidos" ao abrir.
   await supabase.from("notificacoes").update({ lida_em: new Date().toISOString() }).eq("usuario_id", s.usuarioId).eq("pedido_id", id).is("lida_em", null);
 
@@ -161,6 +163,24 @@ export default async function Pedido({ params, searchParams }: { params: Promise
           transportadora={p.transportadora ?? ""}
           rastreio={p.codigo_rastreio ?? ""}
           destino={p.destino ?? ""}
+        />
+      ) : null}
+      {aba === "entrega" ? (
+        <NotasDoPedido
+          pedidoId={p.id}
+          podeAnexar={["admin", "gerente", "vendas", "estoque", "logistica"].includes(s.papel) && p.etapa !== "CANCELADO"}
+          podeTirar={["admin", "gerente", "logistica"].includes(s.papel)}
+          notas={(notas ?? []).map((n) => ({
+            id: n.id,
+            numero: n.numero,
+            serie: n.serie,
+            chave: n.chave,
+            emitidaEm: n.emitida_em,
+            valor: n.valor === null ? null : Number(n.valor),
+            transportadora: n.transportadora,
+            destinatario: n.destinatario_nome,
+            temPdf: !!n.pdf_path,
+          }))}
         />
       ) : null}
 

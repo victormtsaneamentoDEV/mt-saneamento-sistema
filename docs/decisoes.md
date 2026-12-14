@@ -312,3 +312,7 @@ entrega chegando. Novo papel Fábrica. Migrações 98–100.
 ## 14/12/2026 — Importar orçamento feito fora do sistema
 PDF ou Excel lido pela IA e conferido pelo vendedor; itens com o preço do documento (preco_fixo) em vez da conta
 custo × margem, para o orçamento ficar igual ao enviado ao cliente. Custo fica para depois. Migração 101.
+
+## 14/12/2026 — Nota fiscal anexada ao pedido (sem emitir pelo sistema)
+Victor escolheu, por enquanto, só anexar o XML/DANFE emitidos fora; o sistema lê o XML e preenche o pedido. Emissão
+direta na Sefaz fica para quando sair da fase de testes. Migração 102.

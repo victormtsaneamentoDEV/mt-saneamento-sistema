@@ -243,6 +243,14 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   Papel novo **Fábrica** (`fabrica`, não vê custo) e destino do pedido (`pedidos.destino`). "O que precisa de você hoje" mostra
   o que está com cada setor (`minhas_pendencias`). Compra do que falta vai junto (não espera o financeiro); alerta só no celular.
   Migrações 98–100.
+- **Nota fiscal anexada no pedido** (Victor, 14/12/2026: a Logística "gera a DANFE/XML para o cliente"; escolheu "o 1 por
+  enquanto, estamos em teste" = o sistema NÃO emite nota): elas emitem no emissor de sempre e, no pedido → aba Entrega →
+  "Nota fiscal", arrastam o **XML** (obrigatório) e o PDF da DANFE (opcional). O sistema lê nº, série, chave, emissão,
+  valor, transportadora e destinatário (`lib/nfe.ts`, só procura as tags), guarda no Storage privado `notas-pedido`,
+  preenche NF/transportadora do pedido, registra no histórico e avisa se o CNPJ do destinatário difere do cliente. Chave
+  nunca repete. Anexam: Admin/Gerente/Vendas/Estoque/Logística; tiram: Admin/Gerente/Logística. Baixar: `/api/notas/[id]`.
+  Tabela `pedido_notas`, `registrar_nota_pedido` (migração 102). Emitir direto na Sefaz fica para depois (certificado +
+  emissor pago + contador).
 - **Pedidos → aba "Orçamentos perdidos/cancelados"** (Victor, 24/11/2026): lista os orçamentos (versão atual) com
   status PERDIDO ou CANCELADO e abre o orçamento; só para quem vê orçamentos. Pedido só nasce de orçamento Aprovado.
 
