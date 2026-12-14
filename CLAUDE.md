@@ -326,7 +326,7 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   mostram, marcar é no celular/computador): **Estoque** = colunas "Para separar" (Separação) e "Para paletizar", "Vindo aí"
   (vendidos e na fábrica) e compras chegando; **Logística** (`/painel/logistica`, laranja) = "Emitir nota e enviar"
   (Paletização, com destino/transportadora/NF; "Sem nota" em amarelo), "Vindo aí" e "Enviados (7 dias)". Cartão com faixa
-  na cor do prazo, mais urgente em cima, textos curtos (`ColunaFase`, `carregarLogistica`). Fábrica espera a planilha do Taigner.
+  na cor do prazo, mais urgente em cima, textos curtos (`ColunaFase`, `carregarLogistica`). **Fábrica** = colunas "A fazer", "Fazendo" e "Prontos", pelo que o Taigner marca em `/fabrica`.
 
 ## Permissões (30/11/2026, migração permissoes_por_setor)
 - Cadastro de produto e custo: só Admin e Gerente. Pagamentos dos pedidos: Admin, Gerente e Financeiro (Vendas só
