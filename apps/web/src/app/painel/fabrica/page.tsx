@@ -18,11 +18,11 @@ export default async function PainelFabrica() {
   const breve = d.pedidos.filter((p) => ["hoje", "semana"].includes(urgencia(p.prazo_entrega))).length;
   const proximo = d.pedidos[0];
   return (
-    <Quadro area="fabrica" titulo="Tubos e tocos a fabricar" subtitulo="Pedidos em andamento com itens da fábrica · o prazo mais cedo vem primeiro">
+    <Quadro area="fabrica" titulo="Tubos e tocos a fabricar">
       <Indicadores>
-        <Indicador rotulo="Pedidos na fábrica" valor={inteiro(d.pedidos.length)} detalhe="com tubo ou toco a fazer" />
-        <Indicador rotulo="Peças a fabricar" valor={inteiro(d.totalPecas)} detalhe="somando todos os pedidos" />
-        <Indicador rotulo="Atrasados" valor={inteiro(d.atrasados)} tom={d.atrasados > 0 ? "perigo" : "ok"} detalhe={d.atrasados > 0 ? "prazo de entrega vencido" : "nenhum atraso"} />
+        <Indicador rotulo="Pedidos na fábrica" valor={inteiro(d.pedidos.length)} />
+        <Indicador rotulo="Peças a fabricar" valor={inteiro(d.totalPecas)} />
+        <Indicador rotulo="Atrasados" valor={inteiro(d.atrasados)} tom={d.atrasados > 0 ? "perigo" : "ok"} />
         <Indicador
           rotulo="Vencem em até 3 dias"
           valor={inteiro(breve)}

@@ -6,17 +6,18 @@ import { AREAS, Quadro, type Area } from "./componentes";
 export const metadata: Metadata = { title: "Painéis para TV" };
 
 const DETALHE: Record<Area, string> = {
-  diretoria: "Como está cada área, vendas do mês, fluxo dos pedidos e estoque",
-  fabrica: "Pedidos com tubos e tocos a fabricar, separados pelo prazo de entrega",
-  estoque: "Pedidos a separar pelo prazo, compras chegando e o que já foi enviado",
+  diretoria: "Visão geral",
+  fabrica: "Tubos e tocos a fabricar",
+  estoque: "Separar e paletizar",
+  logistica: "Nota e envio",
 };
 
 export default async function EscolherPainel() {
   const s = await exigirSessaoAtiva();
-  const areas: Area[] = [...(["admin", "gerente", "leitura"].includes(s.papel) ? (["diretoria"] as Area[]) : []), "fabrica", "estoque"];
+  const areas: Area[] = [...(["admin", "gerente", "leitura"].includes(s.papel) ? (["diretoria"] as Area[]) : []), "fabrica", "estoque", "logistica"];
   return (
-    <Quadro area="diretoria" titulo="Escolha o painel desta tela" subtitulo="Todos seguem o mesmo padrão e atualizam sozinhos a cada minuto.">
-      <div className="grid gap-5 md:grid-cols-3">
+    <Quadro area="diretoria" titulo="Escolha o painel desta tela" >
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {areas.map((k) => {
           const a = AREAS[k];
           const Icone = a.icone;
@@ -36,10 +37,7 @@ export default async function EscolherPainel() {
           );
         })}
       </div>
-      <p className="text-lg text-texto-suave">
-        Na TV: entre com um usuário &quot;Só leitura&quot; do setor, abra o painel e deixe o navegador em tela cheia (F11). Toque na
-        logo para voltar a esta escolha.
-      </p>
+      <p className="text-lg text-texto-suave">Na TV: usuário &quot;Só leitura&quot; do setor, tela cheia (F11). Toque na logo para trocar.</p>
     </Quadro>
   );
 }
