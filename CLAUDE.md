@@ -173,6 +173,11 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - Tubos ponta-bolsa da tabela PAM têm preço por metro (12 barras de 6 m = 72 M) — confirmar com o Victor antes
   de lançar tubo assim.
 - **Tubo sem comprimento no edital/pedido = tubo cheio, 5,8 m ou 6 m** (Victor, 11/12/2026); cotar a barra inteira (ex.: TFL 6 m), não supor tubo curto pelo valor estimado.
+- **Tubo flangeado/cilíndrico é SEMPRE fabricado** (Victor, 14/12/2026: "os tubos q são sempre fabricados sempre vai puxar
+  o cálculo da planilha. Só os maiores q puxa o cálculo da tabela da angolini"): custo pela calculadora "Tubo fabricado"
+  (tubo base K9 por metro + flange avulso + solda + adicional × 1,05) até DN 700; acima, tubos Angolini. **Nunca** o tubo
+  pronto da tabela PAM (TUBO-FL/FP/FB/CILIND): a busca do orçamento esconde e a IA não usa. América nº 19: itens 19/24
+  refeitos (R$ 2.487 → 1.027 e 2.131 → 1.078) e tampão DN 900 a R$ 3.000 (`supabase/dados/2026-12-14c`).
 - **"Tubo camisa" = tubo cilíndrico ponta-ponta de 6 m** (TUBO TCL DN 6000, fabricado: TK9JGSAZ R$/m × 6 × 1,05) — Victor,
   02/12/2026.
 - **Conexões: custo da tabela PAM atual até DN 300; acima de DN 300, Angolini** (Victor, 02/12/2026 para curva, tê e

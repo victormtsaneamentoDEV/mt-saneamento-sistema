@@ -334,6 +334,9 @@ export async function buscarItensOrcamento(
   ]);
   const daTabela = (tab ?? [])
     .filter((p) => p.marca !== "PAM" || p.modalidade === modalidade)
+    // Tubo flangeado/cilíndrico é sempre fabricado: custo pela calculadora "Tubo fabricado" (até DN 700) ou
+    // Angolini (maiores), nunca o pronto da tabela PAM (Victor, 14/12/2026).
+    .filter((p) => !(p.marca === "PAM" && /^TUBO-(FL|FP|FB|CILIND)\b/i.test(p.descricao ?? "")))
     // Conexões: custo da PAM até DN 300 e da Angolini acima (Victor, 02/12 e 07/12/2026).
     .filter((p) => {
       const so = marcaDoCusto(p.descricao ?? "");
