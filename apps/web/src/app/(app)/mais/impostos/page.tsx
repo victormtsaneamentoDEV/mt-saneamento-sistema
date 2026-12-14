@@ -36,14 +36,14 @@ export default async function Impostos() {
       ) : null}
       <h2 className="mb-2 text-[17px] font-semibold">Meta do mês</h2>
       <p className="mb-3 text-sm text-texto-suave">
-        Aparece no Início (Admin e Gerente) e ao lado do lucro de cada orçamento. O que passar da meta de lucro vira “gordura” para negociar.
+        Aparece no Início e no orçamento.
       </p>
       <Cartao className="mb-6 p-4">
         <FormMeta meta={lerMeta(m.get("meta_mensal"))} pode={s.papel === "admin"} />
       </Cartao>
       <h2 className="mb-2 text-[17px] font-semibold">Prazos dos pedidos</h2>
       <p className="mb-3 text-sm text-texto-suave">
-        Pedido parado além do prazo avisa no celular o setor da etapa (e o vendedor, Gerente e Admin), uma vez. O aviso sai todo dia útil às 7h40.
+        Dias úteis até avisar o setor.
       </p>
       <Cartao className="mb-6 p-4">
         <FormPrazos prazos={await lerPrazos(m.get("prazos_pedido"))} pode={s.papel === "admin"} />

@@ -308,8 +308,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **Menos texto no sistema** (Victor, 14/12/2026: "muita informação desnecessária, muita escrita em todas as partes"):
   textos de tela curtos, sem explicação longa; só o que a pessoa precisa para trabalhar. **Relatórios** (Mais → Relatórios)
   viraram lista compacta em 3 grupos (Geral, Estoque, Vendas e financeiro), título + 3–5 palavras, PDF/Excel na mesma
-  linha, filtros pequenos só onde precisa; PDF/Excel sem as notas explicativas no rodapé. Próximo: painéis de TV por
-  setor (só mostram; marcar é no celular/computador) e limpeza das outras telas.
+  linha, filtros pequenos só onde precisa; PDF/Excel sem as notas explicativas no rodapé. Demais telas (14/12/2026): sem
+  subtítulos fixos no título e textos de ajuda cortados a uma frase.
 
 - **Painéis de TV pelas fases** (Victor, 14/12/2026: "painel atualizado automaticamente com base nessas fases"; TVs só
   mostram, marcar é no celular/computador): **Estoque** = colunas "Para separar" (Separação) e "Para paletizar", "Vindo aí"

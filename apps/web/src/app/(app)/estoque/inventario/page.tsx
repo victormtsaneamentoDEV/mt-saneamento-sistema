@@ -30,7 +30,7 @@ export default async function Inventarios() {
     <>
       <Titulo voltar="/estoque">Inventário</Titulo>
       <p className="mb-4 text-sm text-texto-suave">
-        Conte o que tem na prateleira, por marca. No fim, o sistema mostra as diferenças e gera os ajustes com motivo.
+        Conte por marca; no fim aparecem as diferenças.
       </p>
       {lancaEstoque(s.papel) ? (
         <Cartao className="mb-6 p-4">

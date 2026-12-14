@@ -71,7 +71,6 @@ export default async function Prospeccao({ searchParams }: { searchParams: Promi
             <Plus className="size-4" aria-hidden /> Novo
           </Link>
         }
-        subtitulo="Companhias de saneamento, SAAEs, concessionárias e construtoras: cadastro de fornecedor, contatos e próxima ação"
       >
         Prospecção
       </Titulo>

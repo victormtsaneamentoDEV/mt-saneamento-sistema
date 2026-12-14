@@ -36,7 +36,6 @@ export default async function Fornecedores({ searchParams }: { searchParams: Pro
             </Link>
           ) : null
         }
-        subtitulo="Contatos e o que cada fornecedor trabalha"
       >
         Fornecedores
       </Titulo>

@@ -21,7 +21,7 @@ export default async function NovaCompra() {
     <>
       <Titulo voltar="/estoque/compras">Nova compra</Titulo>
       <p className="mb-4 text-sm text-texto-suave">
-        Registre o que foi pedido ao fornecedor. Nada entra no estoque agora: os itens ficam &quot;a caminho&quot; e a entrada é lançada quando chegarem.
+        Fica a caminho até lançar a entrada.
       </p>
       <FormCompra marcas={marcas ?? []} fornecedores={fornecedores} veCusto={veCusto(s.papel)} />
     </>

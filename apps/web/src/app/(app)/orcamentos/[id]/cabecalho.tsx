@@ -83,8 +83,7 @@ export function Cabecalho({
               <option value="nao">Não contribuinte (prefeitura, órgão público, sem IE)</option>
             </select>
             <span className="mt-1 block text-xs text-texto-suave">
-              Vem do cadastro do cliente: com IE = contribuinte; sem IE, CPF ou órgão público = não contribuinte. Não sai na proposta. O ICMS
-              fica no preço nos dois casos (pela UF de entrega). Entrega fora de MT + não contribuinte: a MT paga o DIFAL e ele entra no preço.
+              Pela IE do cliente.
             </span>
           </label>
           <div className="grid grid-cols-2 gap-3">
@@ -127,7 +126,7 @@ export function Cabecalho({
               className="min-h-11 w-full rounded-xl border border-borda bg-superficie px-3"
             />
             <span className="mt-1 block text-xs text-texto-suave">
-              Preço = custo + essa %. Padrão 60. Mudar recalcula todos os itens (desfaz valores editados à mão).
+              Preço = custo + essa %.
             </span>
           </label>
           {/* Frete e despesas só deste orçamento (Victor, 25/11/2026): vazio = padrão (10%); 0 = remove. */}
@@ -180,7 +179,7 @@ export function Cabecalho({
             <span>
               <span className="font-medium">Somar impostos, frete, despesas e lucro nos preços</span>
               <span className="block text-xs text-texto-suave">
-                Preço = custo ÷ (1 − PIS − COFINS − ICMS − IPI − despesas − frete CIF − comissão − lucro). Lucro líquido da configuração (Mais → Impostos e custos; 10% em 2026); multiplicador 1 (mude só para cobrar mais num item). Desconto reduz o lucro.
+                Conta com lucro de 10%.
               </span>
             </span>
           </label>

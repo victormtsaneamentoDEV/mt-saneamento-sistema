@@ -38,7 +38,7 @@ export default async function Documentos() {
 
   return (
     <>
-      <Titulo voltar="/mais" subtitulo="Certidões e documentos para licitação, com validade. Avisa no celular 15 dias antes de vencer e quando vence.">
+      <Titulo voltar="/mais">
         Documentos da empresa
       </Titulo>
 

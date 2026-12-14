@@ -122,7 +122,7 @@ export function FormNovoOrcamento() {
               <option value="nao">Não (sem IE, CPF ou órgão público)</option>
             </select>
           </label>
-          <p className="text-xs text-texto-suave">Contato, telefone, endereço e IE você completa dentro do orçamento. Eles vão direto para o cadastro do cliente.</p>
+          <p className="text-xs text-texto-suave">O resto você completa no orçamento.</p>
           <Botao type="submit" className="w-full" disabled={enviando}>
             {enviando ? "Criando…" : "Cadastrar e começar orçamento"}
           </Botao>

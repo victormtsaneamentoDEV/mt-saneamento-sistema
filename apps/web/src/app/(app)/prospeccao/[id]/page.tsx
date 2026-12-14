@@ -66,10 +66,10 @@ export default async function FichaProspeccao({ params, searchParams }: { params
           {p.email ? (
             <BotaoEmailApresentacao id={p.id} para={p.email} assunto={email.assunto} corpo={email.corpo} />
           ) : (
-            <p className="text-sm text-texto-suave">Sem e-mail de compras cadastrado. Preencha abaixo para enviar a apresentação, ou copie o texto para o WhatsApp/portal.</p>
+            <p className="text-sm text-texto-suave">Sem e-mail de compras. Preencha abaixo ou copie o texto.</p>
           )}
           <CopiarTexto texto={`${email.assunto}\n\n${email.corpo}`} />
-          <p className="text-xs text-texto-suave">O e-mail abre pronto no seu programa de e-mail (com a sua assinatura de “Meus dados da proposta”); confira e envie. Fica registrado no histórico.</p>
+          <p className="text-xs text-texto-suave">Abre pronto no seu e-mail.</p>
         </div>
       </Painel>
 

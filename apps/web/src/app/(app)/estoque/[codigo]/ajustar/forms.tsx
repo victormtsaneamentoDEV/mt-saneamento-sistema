@@ -396,7 +396,7 @@ export function FormSaldo({
         <Botao type="submit" className="w-full" disabled={ocupado || !mudancas.length}>
           {ocupado ? "Salvando…" : `Corrigir saldo${mudancas.length ? ` (${mudancas.length} ${mudancas.length === 1 ? "marca" : "marcas"})` : ""}`}
         </Botao>
-        <p className="text-xs text-texto-suave">A diferença vira ajuste (+/−) com o motivo e fica no histórico do produto. Para trocar a marca, ponha 0 numa e o saldo na outra.</p>
+        <p className="text-xs text-texto-suave">A diferença vira ajuste com o motivo.</p>
       </form>
     </Cartao>
   );

@@ -15,8 +15,7 @@ export default async function Notificacoes() {
     <>
       <Titulo voltar="/mais">Notificações no celular</Titulo>
       <p className="mb-4 text-sm text-texto-suave">
-        Receba os avisos dos pedidos (pedido novo, reserva, envio, cancelamento…) na tela do celular ou do computador, mesmo com o sistema fechado. Ative em cada aparelho que
-        você usa.
+        Avisos dos pedidos no celular.
       </p>
       <AtivarNotificacoes
         chavePublica={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""}

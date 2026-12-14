@@ -32,7 +32,7 @@ export default async function Mais() {
   ];
   return (
     <>
-      <Titulo subtitulo="Sua conta, ferramentas e configurações">Mais</Titulo>
+      <Titulo>Mais</Titulo>
       <Cartao className="mb-5 flex items-center gap-3 p-4 md:px-[18px]">
         <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-grafite text-sm font-bold text-white">{iniciais(s.nome)}</span>
         <span className="min-w-0">

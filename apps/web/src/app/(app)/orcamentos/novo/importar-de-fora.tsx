@@ -93,8 +93,7 @@ export function ImportarDeFora() {
       <div>
         <h2 className="text-[17px] font-semibold">Importar orçamento feito fora do sistema</h2>
         <p className="text-sm text-texto-suave">
-          Arraste o PDF ou o Excel (.xlsx). O sistema copia cliente, condições e itens com os mesmos preços; você confere antes
-          de criar. Depois segue normal: Enviado, Aprovado, pedido.
+          Arraste o PDF ou o Excel (.xlsx).
         </p>
       </div>
 
@@ -226,7 +225,7 @@ export function ImportarDeFora() {
               <p className="text-ok">Soma confere com o total do documento.</p>
             ) : null}
             <p className="text-texto-suave">
-              O custo dos itens fica em branco (o lucro só aparece certo depois de informar o custo ao abrir cada item).
+              Informe o custo depois para ver o lucro.
             </p>
           </div>
 
