@@ -58,6 +58,7 @@ export interface ItemPainel {
   unidade: string;
   situacao: SituacaoItem;
   fab_status?: string | null;
+  ordem?: number;
 }
 
 export interface PedidoPainel {
@@ -102,7 +103,7 @@ async function pedidosComItens(sb: Cliente, pedidos: LinhaPedido[], situacoes?: 
   const porPedido = new Map<number, ItemPainel[]>();
   for (const it of itens) {
     const lista = porPedido.get(it.pedido_id) ?? [];
-    lista.push({ descricao: it.descricao, quantidade: Number(it.quantidade), unidade: it.unidade, situacao: it.situacao, fab_status: it.fab_status });
+    lista.push({ descricao: it.descricao, quantidade: Number(it.quantidade), unidade: it.unidade, situacao: it.situacao, fab_status: it.fab_status, ordem: it.ordem });
     porPedido.set(it.pedido_id, lista);
   }
   return pedidos.map((p) => ({
@@ -391,7 +392,7 @@ const TUBO = /^(TUBO|TOCO|TFL|TFP|TFF|TFLAV|TK[79]|TUBINT|TCL)/i;
 
 export function corPintura(descricao: string): CorPintura | null {
   const d = descricao.trim();
-  if (SEM_PINTURA.test(d) || /p\/ tubo do item/i.test(d)) return null;
+  if (SEM_PINTURA.test(d)) return null;
   if (TUBO.test(d)) return /ESG|TUBINT|K7/i.test(d) ? "esgoto" : "agua";
   return "preta";
 }
@@ -408,7 +409,14 @@ export async function carregarPintura(): Promise<DadosPintura | null> {
   if (!abertos) return null;
   const antes = abertos.filter((p) => p.etapa !== "PALETIZADO");
   const todos = (await pedidosComItens(sb, antes, ["ESTOQUE", "FABRICAR", "ENCOMENDAR", "PENDENTE"])).sort(porPrazo);
+  // Flange do tubo fabricado é soldada no tubo e pintada junto, na fábrica (Victor, 14/12/2026): cor do tubo dela.
+  const cor = (p: PedidoPainel, i: ItemPainel): CorPintura | null => {
+    const m = i.descricao.match(/p\/ tubo do item (\d+)/i);
+    if (!m) return corPintura(i.descricao);
+    const tubo = p.itens.find((x) => x.ordem === Number(m[1]));
+    return tubo ? corPintura(tubo.descricao) : "agua";
+  };
   const de = (c: CorPintura) =>
-    todos.map((p) => ({ ...p, itens: p.itens.filter((i) => corPintura(i.descricao) === c) })).filter((p) => p.itens.length > 0);
+    todos.map((p) => ({ ...p, itens: p.itens.filter((i) => cor(p, i) === c) })).filter((p) => p.itens.length > 0);
   return { agua: de("agua"), esgoto: de("esgoto"), preta: de("preta") };
 }
