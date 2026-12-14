@@ -213,6 +213,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - Tubos Angolini acima de DN 700 (por metro, aba de tubos): multiplicador 1,6. **Custo = coluna I "PREÇO (R$) C/IPI"**
   (= coluna E "PREÇO" × 1,0325, IPI 3,25%) — Victor, 10/12/2026; antes era a coluna E, sem IPI. `custoTuboAngoliniComIpi`
   (packages/regras/tubos-angolini.ts). Atualizados: nº 13 (Brasil Infra) e nº 12 (Álya); os demais antigos não mudaram.
+- **Tubo Angolini (> DN 700) em PN 16/25 e com aba** (Victor, 14/12/2026, COMPESA nº 20: "pode manter a conta dos tubos"):
+  a planilha é PN 10 sem aba; **aba = mais 1 flange** (flanges + usinagem da linha PF) e a PN soma pela regra da Angolini
+  sobre a peça toda (flanges: FP 1, FF 2, +1 com aba; PN16 +20/25/30%, PN25 +25/30/35%), depois × 1,0325 de IPI.
 - Fanuel: custo da tabela cheio. O desconto de 7% é na **compra** (Victor, 02/12/2026), não se dá ao cliente.
 - "Só itens que a gente trabalha": ferro fundido (PAM/Angolini) e o que temos em estoque. **DeFoFo é PVC** (não temos em tabela; quando
   o Victor passar o custo, entra avulso com margem de DeFoFo 1,60). Ao copiar dados de um cliente de orçamento antigo, copiar só o cadastro do cliente (não
