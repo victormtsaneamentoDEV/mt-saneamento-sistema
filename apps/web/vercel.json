@@ -1,11 +1,19 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["gru1"],
+  "regions": [
+    "gru1"
+  ],
   "schedules": {
     "campanha-email-diario": {
       "schedule": "0 9 * * 1-5",
       "timezone": "America/Cuiaba",
       "path": "/api/campanha/diario",
+      "requestMethod": "POST"
+    },
+    "pedidos-alertas-diario": {
+      "schedule": "40 7 * * 1-5",
+      "timezone": "America/Cuiaba",
+      "path": "/api/pedidos/alertas",
       "requestMethod": "POST"
     }
   }

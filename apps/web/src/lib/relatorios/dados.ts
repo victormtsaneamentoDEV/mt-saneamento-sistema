@@ -240,7 +240,7 @@ async function compra(p: Parametros, quem: Quem): Promise<Relatorio> {
 async function encomendar(_p: Parametros, quem: Quem): Promise<Relatorio> {
   const supabase = await clienteServidor();
   const peds = await todas((de, ate) =>
-    supabase.from("pedidos").select("id, numero, cliente_nome, etapa, prazo_entrega").in("etapa", ["VENDIDO", "CONFERENCIA", "CONFIRMADO", "PAGO"]).order("numero").range(de, ate),
+    supabase.from("pedidos").select("id, numero, cliente_nome, etapa, prazo_entrega").in("etapa", ["VENDIDO", "CONFERENCIA", "FABRICACAO", "PALETIZADO", "CONFIRMADO", "PAGO"]).order("numero").range(de, ate),
   );
   const porId = new Map(peds.map((x) => [x.id, x]));
   const itens = peds.length

@@ -79,3 +79,38 @@ export async function salvarMeta(_: unknown, fd: FormData): Promise<{ erro?: str
   revalidatePath("/");
   return { ok: "Meta salva." };
 }
+
+/* ------------------------------------------------ Prazos dos pedidos (alertas de atraso) ------------------------------------------------ */
+
+export type PrazosPedido = { financeiro: number; separacao: number; fabricacao: number; paletizacao: number; aviso_entrega: number };
+
+const PRAZOS_PADRAO: PrazosPedido = { financeiro: 1, separacao: 2, fabricacao: 5, paletizacao: 1, aviso_entrega: 3 };
+
+export async function lerPrazos(v: unknown): Promise<PrazosPedido> {
+  const o = (v ?? {}) as Partial<Record<keyof PrazosPedido, unknown>>;
+  const r = { ...PRAZOS_PADRAO };
+  for (const k of Object.keys(r) as Array<keyof PrazosPedido>) {
+    const n = Number(o[k]);
+    if (Number.isInteger(n) && n >= 0) r[k] = n;
+  }
+  return r;
+}
+
+export async function salvarPrazos(_: unknown, fd: FormData): Promise<{ erro?: string; ok?: string }> {
+  const s = await exigirSessaoAtiva();
+  if (s.papel !== "admin") return { erro: "Só o administrador muda os prazos." };
+  const valor = { ...PRAZOS_PADRAO };
+  for (const k of Object.keys(valor) as Array<keyof PrazosPedido>) {
+    const n = Number(String(fd.get(k) ?? "").trim());
+    if (!Number.isInteger(n) || n < 0 || n > 60) return { erro: "Use dias inteiros de 0 a 60." };
+    valor[k] = n;
+  }
+  const { error } = await (await clienteServidor()).from("configuracoes").upsert({
+    chave: "prazos_pedido",
+    valor: valor as never,
+    descricao: "Prazos dos pedidos em dias úteis (alertas de atraso por setor)",
+  });
+  if (error) return { erro: "Não foi possível salvar." };
+  revalidatePath("/mais/impostos");
+  return { ok: "Prazos salvos." };
+}

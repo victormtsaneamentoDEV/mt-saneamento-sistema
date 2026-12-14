@@ -308,3 +308,8 @@ Angolini 2026 ficaram como estão; 4 itens sem SAP que ainda tinham o custo anti
 Victor: apresentação da MT, 1 vez por semana, para todos os clientes com e-mail, dividindo os clientes entre os 4
 vendedores (contato e WhatsApp de cada um). 934 e-mails de 872 clientes (repetidos e campos com vários e-mails
 tratados). Preparado e desligado; só liga depois do teste com os vendedores e do ok do Victor.
+
+## 14/12/2026 — Esteira do pedido por setor e alertas
+Etapas Vendido → Separação → Fabricação (se houver) → Paletização → Enviado → Entregue; cada setor avança a sua e o
+próximo é avisado no celular. Financeiro confere sem travar. Alertas diários de atraso por etapa (prazos editáveis) e de
+entrega chegando. Novo papel Fábrica. Migrações 98–100.

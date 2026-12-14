@@ -24,7 +24,7 @@ async function todas<T>(pagina: (de: number, ate: number) => PromiseLike<{ data:
 }
 
 /** Pedido em andamento: ainda não saiu (Enviado/Entregue) nem foi cancelado. */
-export const ETAPAS_ABERTAS: Etapa[] = ["VENDIDO", "CONFERENCIA", "CONFIRMADO", "PAGO"];
+export const ETAPAS_ABERTAS: Etapa[] = ["VENDIDO", "CONFERENCIA", "FABRICACAO", "PALETIZADO", "CONFIRMADO", "PAGO"];
 
 export type Urgencia = "atrasado" | "hoje" | "semana" | "normal" | "sem-prazo";
 

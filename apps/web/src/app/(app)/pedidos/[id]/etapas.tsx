@@ -2,20 +2,21 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { AlertCircle, MessageSquare, MoreHorizontal } from "lucide-react";
+import { AlertCircle, CheckCircle2, MessageSquare, MoreHorizontal } from "lucide-react";
 import { useAvisar, useConfirmar } from "@/components/feedback";
 import { Aviso, Botao, Campo, cx } from "@/components/ui";
-import { AJUDA_PROXIMA, ETAPAS, NOME_ETAPA, etapaAnterior, proximaEtapa, type Etapa } from "@/lib/pedidos";
-import { mudarEtapa } from "../acoes";
+import { AJUDA_PROXIMA, NOME_ETAPA, etapaAnterior, etapasDoPedido, podeAvancar, proximaEtapa, type Etapa } from "@/lib/pedidos";
+import { conferirFinanceiro, mudarEtapa } from "../acoes";
 
 /** Barra de progresso das etapas + texto "Etapa X de N · depois: Y". */
-export function Progresso({ etapa }: { etapa: Etapa }) {
-  const atual = etapa === "PAGO" ? ETAPAS.indexOf("CONFIRMADO") : ETAPAS.indexOf(etapa);
+export function Progresso({ etapa, temFabricar }: { etapa: Etapa; temFabricar: boolean }) {
+  const ETAPAS = etapasDoPedido(temFabricar);
+  const atual = etapa === "PAGO" || etapa === "CONFIRMADO" ? ETAPAS.indexOf("PALETIZADO") : ETAPAS.indexOf(etapa);
   const cancelado = etapa === "CANCELADO";
-  const proxima = proximaEtapa(etapa);
+  const proxima = proximaEtapa(etapa, temFabricar);
   return (
     <div>
-      <ol className="grid grid-cols-5 gap-1" aria-label="Etapas do pedido">
+      <ol className={cx("grid gap-1", ETAPAS.length === 6 ? "grid-cols-6" : "grid-cols-5")} aria-label="Etapas do pedido">
         {ETAPAS.map((e, i) => (
           <li
             key={e}
@@ -48,26 +49,72 @@ export function Progresso({ etapa }: { etapa: Etapa }) {
 interface PropsAcao {
   pedidoId: number;
   etapa: Etapa;
-  podeConduzir: boolean;
+  papel: string;
+  temFabricar: boolean;
   pendentes: number;
   entradaRecebida: boolean;
   nf: string;
   transportadora: string;
   rastreio: string;
+  destino: string;
+}
+
+type Envio = { nf: string; transportadora: string; rastreio: string; destino: string };
+
+/** Financeiro conferiu? Não trava o pedido (Victor, 14/12/2026): só registra e avisa o vendedor. */
+export function ConferenciaFinanceiro(p: { pedidoId: number; conferidoEm: string | null; conferidoPor: string | null; podeConferir: boolean }) {
+  const [erro, setErro] = useState<string | null>(null);
+  const [ocupado, iniciar] = useTransition();
+  const avisar = useAvisar();
+  if (p.conferidoEm) {
+    const d = new Date(p.conferidoEm).toLocaleDateString("pt-BR", { timeZone: "America/Cuiaba" });
+    return (
+      <p className="flex items-center gap-1.5 text-[13px] text-ok">
+        <CheckCircle2 className="size-4" aria-hidden /> Financeiro conferiu em {d}
+        {p.conferidoPor ? ` · ${p.conferidoPor.split(" ")[0]}` : ""}
+      </p>
+    );
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <p className="flex items-center gap-1.5 text-[13px] text-alerta">
+        <AlertCircle className="size-4" aria-hidden /> Financeiro ainda não conferiu
+      </p>
+      {p.podeConferir ? (
+        <Botao
+          type="button"
+          variante="secundario"
+          className="min-h-9 px-3 text-sm"
+          disabled={ocupado}
+          onClick={() => {
+            setErro(null);
+            iniciar(async () => {
+              const r = await conferirFinanceiro({ pedidoId: p.pedidoId });
+              if (r.erro) setErro(r.erro);
+              else avisar("Conferência do financeiro registrada");
+            });
+          }}
+        >
+          {ocupado ? "Salvando…" : "Marcar como conferido"}
+        </Botao>
+      ) : null}
+      {erro ? <Aviso tipo="erro">{erro}</Aviso> : null}
+    </div>
+  );
 }
 
 function useMudarEtapa(pedidoId: number) {
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, iniciar] = useTransition();
   const avisar = useAvisar();
-  function ir(para: Etapa, extra: { texto?: string; nf?: string; transportadora?: string; rastreio?: string } = {}, depois?: () => void) {
+  function ir(para: Etapa, extra: { texto?: string; nf?: string; transportadora?: string; rastreio?: string; destino?: string } = {}, depois?: () => void) {
     setErro(null);
     iniciar(async () => {
       const r = await mudarEtapa({ pedidoId, para, ...extra });
       if (r.erro) setErro(r.erro);
       else {
         depois?.();
-        avisar(para === "CANCELADO" ? "Pedido cancelado e reservas liberadas" : para === "ENVIADO" ? "Retirado: os itens saíram do estoque" : `Pedido em ${NOME_ETAPA[para]}`);
+        avisar(para === "CANCELADO" ? "Pedido cancelado e reservas liberadas" : para === "ENVIADO" ? "Enviado: os itens saíram do estoque" : `Pedido em ${NOME_ETAPA[para]} · setor avisado`);
       }
     });
   }
@@ -75,10 +122,10 @@ function useMudarEtapa(pedidoId: number) {
 }
 
 /** Menu "⋯" com voltar etapa e cancelar (ações raras ficam fora do caminho). */
-export function MaisAcoes(p: { pedidoId: number; etapa: Etapa; podeConduzir: boolean }) {
+export function MaisAcoes(p: { pedidoId: number; etapa: Etapa; podeConduzir: boolean; temFabricar: boolean }) {
   const confirmar = useConfirmar();
   const { erro, ocupado, ir } = useMudarEtapa(p.pedidoId);
-  const anterior = etapaAnterior(p.etapa);
+  const anterior = etapaAnterior(p.etapa, p.temFabricar);
   const podeCancelar = !["ENVIADO", "ENTREGUE", "CANCELADO"].includes(p.etapa);
   if (!p.podeConduzir || (!anterior && !podeCancelar)) return null;
   return (
@@ -131,15 +178,23 @@ export function MaisAcoes(p: { pedidoId: number; etapa: Etapa; podeConduzir: boo
 /** Rodapé fixo: o que falta + botão da próxima etapa (e o formulário de envio, em janela). */
 export function BarraAcao(p: PropsAcao) {
   const { erro, setErro, ocupado, ir } = useMudarEtapa(p.pedidoId);
-  const [envio, setEnvio] = useState<{ nf: string; transportadora: string; rastreio: string } | null>(null);
-  const proxima = proximaEtapa(p.etapa);
+  const [envio, setEnvio] = useState<Envio | null>(null);
+  const proxima = proximaEtapa(p.etapa, p.temFabricar);
   if (!proxima || p.etapa === "CANCELADO") return null;
+  const pode = podeAvancar(p.papel, p.etapa, proxima);
 
   const bloqueio =
-    proxima === "CONFIRMADO" && p.pendentes > 0
-      ? `Falta definir ${p.pendentes} ${p.pendentes === 1 ? "item" : "itens"} para confirmar`
+    p.etapa === "VENDIDO" && p.pendentes > 0
+      ? `Falta definir ${p.pendentes} ${p.pendentes === 1 ? "item" : "itens"} para mandar para a separação`
       : null;
-  const ajuda = bloqueio ?? (p.podeConduzir ? AJUDA_PROXIMA[p.etapa] : "As etapas do pedido são conduzidas pelos vendedores.");
+  const ajuda = bloqueio ?? AJUDA_PROXIMA[p.etapa];
+  const rotulo =
+    proxima === "CONFERENCIA" ? "Mandar para a separação"
+    : proxima === "FABRICACAO" ? "Separado: mandar para a fábrica"
+    : proxima === "PALETIZADO" ? (p.etapa === "FABRICACAO" ? "Fabricado: mandar para paletização" : "Separado: mandar para paletização")
+    : proxima === "ENVIADO" ? "Marcar como enviado"
+    : proxima === "ENTREGUE" ? "Marcar como entregue"
+    : `Avançar para ${NOME_ETAPA[proxima]}`;
 
   return (
     <>
@@ -158,19 +213,18 @@ export function BarraAcao(p: PropsAcao) {
               <MessageSquare className="size-5" aria-hidden />
               <span className="hidden md:inline">Comentar</span>
             </Link>
-            {p.podeConduzir ? (
+            {pode ? (
               <Botao
                 type="button"
                 className="min-h-[3.25rem] flex-1 text-[15px] md:flex-none md:px-6"
                 disabled={ocupado || Boolean(bloqueio)}
                 onClick={() => {
                   setErro(null);
-                  if (proxima === "ENVIADO") setEnvio({ nf: p.nf, transportadora: p.transportadora, rastreio: p.rastreio });
-                  else if (proxima === "CONFERENCIA") ir(proxima, { texto: "Conferência iniciada." });
+                  if (proxima === "ENVIADO") setEnvio({ nf: p.nf, transportadora: p.transportadora, rastreio: p.rastreio, destino: p.destino });
                   else ir(proxima);
                 }}
               >
-                {ocupado ? "Salvando…" : proxima === "ENVIADO" ? "Retirar do estoque" : `Avançar para ${NOME_ETAPA[proxima]}`}
+                {ocupado ? "Salvando…" : rotulo}
               </Botao>
             ) : null}
           </div>
@@ -190,11 +244,11 @@ export function BarraAcao(p: PropsAcao) {
 }
 
 function JanelaEnvio(p: {
-  inicial: { nf: string; transportadora: string; rastreio: string };
+  inicial: Envio;
   ocupado: boolean;
   erro: string | null;
   fechar: () => void;
-  enviar: (v: { nf: string; transportadora: string; rastreio: string }) => void;
+  enviar: (v: Envio) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [v, setV] = useState(p.inicial);
@@ -220,10 +274,11 @@ function JanelaEnvio(p: {
         }}
       >
         <h2 id="envio-titulo" className="text-lg font-bold">
-          Marcar como retirado
+          Marcar como enviado
         </h2>
-        <p className="text-sm text-texto-suave">Os itens reservados saem do estoque agora (saída com o número do pedido e o nome do cliente). Depois disso o pedido não volta de etapa. Nota fiscal e transportadora são opcionais.</p>
-        <Campo rotulo="Nota fiscal" name="nf-envio" value={v.nf} onChange={(e) => setV({ ...v, nf: e.target.value })} inputMode="numeric" autoFocus />
+        <p className="text-sm text-texto-suave">Os itens reservados saem do estoque agora (saída com o número do pedido e o nome do cliente). Depois disso o pedido não volta de etapa. Destino, nota fiscal e transportadora são opcionais.</p>
+        <Campo rotulo="Destino (para onde vão os itens)" name="destino-envio" value={v.destino} onChange={(e) => setV({ ...v, destino: e.target.value })} />
+        <Campo rotulo="Nota fiscal" name="nf-envio" value={v.nf} onChange={(e) => setV({ ...v, nf: e.target.value })} inputMode="numeric" />
         <Campo rotulo="Transportadora" name="transp-envio" value={v.transportadora} onChange={(e) => setV({ ...v, transportadora: e.target.value })} />
         <Campo rotulo="Rastreio (opcional)" name="rastreio-envio" value={v.rastreio} onChange={(e) => setV({ ...v, rastreio: e.target.value })} />
         {p.erro ? <Aviso tipo="erro">{p.erro}</Aviso> : null}

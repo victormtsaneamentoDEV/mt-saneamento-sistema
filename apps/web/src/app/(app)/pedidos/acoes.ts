@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { dividirParcelas } from "@mt-saneamento/regras";
-import { conduzPedidos, type Etapa, type SituacaoItem } from "@/lib/pedidos";
+import { conduzPedidos, confereFinanceiro, type Etapa, type SituacaoItem } from "@/lib/pedidos";
 import { hojeCuiaba } from "@/lib/datas";
 import { enviarPushesPendentes } from "@/lib/push";
 import { lerQuantidade } from "@/lib/quantidade";
@@ -22,13 +22,14 @@ async function exigirVendas() {
   return s;
 }
 
-export async function mudarEtapa(d: { pedidoId: number; para: Etapa; texto?: string; nf?: string; transportadora?: string; rastreio?: string }): Promise<R> {
-  try {
-    await exigirVendas();
-  } catch (e) {
-    return { erro: (e as Error).message };
-  }
+export async function mudarEtapa(d: { pedidoId: number; para: Etapa; texto?: string; nf?: string; transportadora?: string; rastreio?: string; destino?: string }): Promise<R> {
+  // Cada setor avança a própria etapa (Victor, 14/12/2026): quem pode o quê é conferido no banco.
+  await exigirSessaoAtiva();
   const supabase = await clienteServidor();
+  if (d.para === "ENVIADO" && d.destino !== undefined) {
+    const { error: e1 } = await supabase.rpc("definir_destino_pedido", { ped: d.pedidoId, novo: d.destino });
+    if (e1) return { erro: limpar(e1.message) };
+  }
   const { error } = await supabase.rpc("mudar_etapa_pedido", {
     ped: d.pedidoId,
     para: d.para,
@@ -63,7 +64,20 @@ export async function definirItem(d: { itemId: number; pedidoId: number; situaca
   return {};
 }
 
-export async function salvarDadosPedido(d: { pedidoId: number; prazo: string; nf: string; transportadora: string; rastreio: string }): Promise<R> {
+/** Financeiro conferiu o pedido (não trava; avisa o vendedor). */
+export async function conferirFinanceiro(d: { pedidoId: number; texto?: string }): Promise<R> {
+  const s = await exigirSessaoAtiva();
+  if (!confereFinanceiro(s.papel)) return { erro: "Só o Financeiro (ou Gerente/Admin) marca a conferência." };
+  const supabase = await clienteServidor();
+  const { error } = await supabase.rpc("financeiro_conferir_pedido", { ped: d.pedidoId, texto: d.texto?.trim() || undefined });
+  if (error) return { erro: limpar(error.message) };
+  await enviarPushesPendentes();
+  revalidatePath(`/pedidos/${d.pedidoId}`);
+  revalidatePath("/");
+  return { ok: "Conferência registrada." };
+}
+
+export async function salvarDadosPedido(d: { pedidoId: number; prazo: string; nf: string; transportadora: string; rastreio: string; destino: string }): Promise<R> {
   try {
     await exigirVendas();
   } catch (e) {
@@ -79,6 +93,8 @@ export async function salvarDadosPedido(d: { pedidoId: number; prazo: string; nf
     codigo_rastreio: d.rastreio,
   });
   if (error) return { erro: limpar(error.message) };
+  const { error: e2 } = await supabase.rpc("definir_destino_pedido", { ped: d.pedidoId, novo: d.destino });
+  if (e2) return { erro: limpar(e2.message) };
   revalidatePath(`/pedidos/${d.pedidoId}`);
   return { ok: "Salvo." };
 }

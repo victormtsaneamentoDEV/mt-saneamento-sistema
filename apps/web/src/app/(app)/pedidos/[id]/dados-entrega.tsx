@@ -4,11 +4,11 @@ import { useState, useTransition } from "react";
 import { Aviso, Botao, Campo, Cartao } from "@/components/ui";
 import { salvarDadosPedido } from "../acoes";
 
-export function DadosEntrega(p: { pedidoId: number; podeEditar: boolean; prazo: string; nf: string; transportadora: string; rastreio: string }) {
-  const [v, setV] = useState({ prazo: p.prazo, nf: p.nf, transportadora: p.transportadora, rastreio: p.rastreio });
+export function DadosEntrega(p: { pedidoId: number; podeEditar: boolean; prazo: string; nf: string; transportadora: string; rastreio: string; destino: string }) {
+  const [v, setV] = useState({ prazo: p.prazo, nf: p.nf, transportadora: p.transportadora, rastreio: p.rastreio, destino: p.destino });
   const [msg, setMsg] = useState<{ tipo: "ok" | "erro"; texto: string } | null>(null);
   const [ocupado, iniciar] = useTransition();
-  const mudou = v.prazo !== p.prazo || v.nf !== p.nf || v.transportadora !== p.transportadora || v.rastreio !== p.rastreio;
+  const mudou = v.prazo !== p.prazo || v.nf !== p.nf || v.transportadora !== p.transportadora || v.rastreio !== p.rastreio || v.destino !== p.destino;
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement>) => setV({ ...v, [k]: e.target.value });
   return (
     <Cartao className="p-4">
@@ -24,6 +24,9 @@ export function DadosEntrega(p: { pedidoId: number; podeEditar: boolean; prazo: 
         className="grid gap-3 sm:grid-cols-2"
       >
         <fieldset disabled={!p.podeEditar} className="contents">
+          <div className="sm:col-span-2">
+            <Campo rotulo="Destino (para onde vão os itens)" name="destino" value={v.destino} onChange={set("destino")} placeholder="Ex.: Obra da Carisma — Primavera do Leste/MT" />
+          </div>
           <Campo rotulo="Previsão de entrega" type="date" name="prazo" value={v.prazo} onChange={set("prazo")} />
           <Campo rotulo="Nota fiscal" name="nf" value={v.nf} onChange={set("nf")} inputMode="numeric" />
           <Campo rotulo="Transportadora" name="transportadora" value={v.transportadora} onChange={set("transportadora")} />

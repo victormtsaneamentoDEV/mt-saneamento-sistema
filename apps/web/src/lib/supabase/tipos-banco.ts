@@ -1658,6 +1658,10 @@ export type Database = {
       }
       pedidos: {
         Row: {
+          destino: string | null
+          etapa_desde: string
+          financeiro_ok_em: string | null
+          financeiro_ok_por: string | null
           atualizado_em: string
           cliente_id: number | null
           cliente_nome: string | null
@@ -1675,6 +1679,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          destino?: string | null
+          etapa_desde?: string
+          financeiro_ok_em?: string | null
+          financeiro_ok_por?: string | null
           atualizado_em?: string
           cliente_id?: number | null
           cliente_nome?: string | null
@@ -1691,6 +1699,10 @@ export type Database = {
           vendedor_id: string
         }
         Update: {
+          destino?: string | null
+          etapa_desde?: string
+          financeiro_ok_em?: string | null
+          financeiro_ok_por?: string | null
           atualizado_em?: string
           cliente_id?: number | null
           cliente_nome?: string | null
@@ -2905,6 +2917,30 @@ export type Database = {
         Args: { desconto: number | null; item: number }
         Returns: number
       }
+      financeiro_conferir_pedido: {
+        Args: { ped: number; texto?: string }
+        Returns: undefined
+      }
+      definir_destino_pedido: {
+        Args: { ped: number; novo: string }
+        Returns: undefined
+      }
+      avisar_pedidos_atrasados: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      pegar_pushes_robo: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          auth: string
+          endpoint: string
+          notificacao_id: number
+          p256dh: string
+          pedido_id: number
+          texto: string
+          url: string
+        }[]
+      }
       mudar_etapa_pedido: {
         Args: {
           codigo_rastreio?: string
@@ -3059,6 +3095,8 @@ export type Database = {
       etapa_pedido:
         | "VENDIDO"
         | "CONFERENCIA"
+        | "FABRICACAO"
+        | "PALETIZADO"
         | "CONFIRMADO"
         | "PAGO"
         | "ENVIADO"
@@ -3070,6 +3108,7 @@ export type Database = {
         | "gerente"
         | "vendas"
         | "estoque"
+        | "fabrica"
         | "financeiro"
         | "logistica"
         | "leitura"
@@ -3226,6 +3265,8 @@ export const Constants = {
       etapa_pedido: [
         "VENDIDO",
         "CONFERENCIA",
+        "FABRICACAO",
+        "PALETIZADO",
         "CONFIRMADO",
         "PAGO",
         "ENVIADO",
@@ -3238,6 +3279,7 @@ export const Constants = {
         "gerente",
         "vendas",
         "estoque",
+        "fabrica",
         "financeiro",
         "logistica",
         "leitura",
