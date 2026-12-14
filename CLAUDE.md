@@ -263,7 +263,7 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   observação). Enquanto houver orçamento feito fora do sistema, **conferir a planilha e dar baixa (SAIDA) só dos tubos/tocos
   fabricados, em METROS, e das flanges usadas neles (FF 2, FP 1, aba não conta)**; os demais itens o estoque baixa aqui (comprimento × quantidade) no tubo ponta e bolsa K9 do mesmo DN e aplicação (água/esgoto), motivo "Fábrica —
   requerimento N (cliente)", documento "REQ N". Começou **depois do 317 (Tigre)**; já baixados: 319 e 320
-  (`supabase/dados/2026-12-14b`). Sem saldo → não lançar, avisar. Quando tudo vier do sistema, a baixa fica automática.
+  (`supabase/dados/2026-12-14b`). Sem saldo → não lançar, avisar. **Conferir a planilha às 8h e às 16h** (Victor, 14/12/2026; tarefa agendada "Conferir planilha do Taigner", seg–sáb, horário de Cuiabá). Quando tudo vier do sistema, a baixa fica automática.
 - **Tela da Fábrica** (`/fabrica`; Victor, 14/12/2026: "faz a tela da fabrica pro taigner"): itens FABRICAR dos pedidos
   em andamento por prazo, abas A fazer / Fazendo / Prontos; "Comecei", "Pronto" (escolhe o tubo K9 usado, marca e metros,
   já sugeridos pelo DN e comprimento; dá SAIDA em metros "Fábrica — Pedido nº X — item N") e "Desfazer" (estorna a baixa).
