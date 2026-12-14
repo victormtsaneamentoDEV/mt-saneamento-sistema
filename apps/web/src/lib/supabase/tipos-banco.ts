@@ -1223,6 +1223,7 @@ export type Database = {
           origem: string
           prazo_entrega_dias: number | null
           preco_com_ipi: number
+          preco_fixo: number | null
           produto_id: string | null
           quantidade: number
           unidade: string
@@ -1253,6 +1254,7 @@ export type Database = {
           origem: string
           prazo_entrega_dias?: number | null
           preco_com_ipi: number
+          preco_fixo?: number | null
           produto_id?: string | null
           quantidade: number
           unidade: string
@@ -1282,6 +1284,7 @@ export type Database = {
           origem?: string
           prazo_entrega_dias?: number | null
           preco_com_ipi?: number
+          preco_fixo?: number | null
           produto_id?: string | null
           quantidade?: number
           unidade?: string
@@ -1366,6 +1369,7 @@ export type Database = {
           frete: string
           frete_pct: number | null
           id: number
+          importado_de: string | null
           impostos: string
           impostos_removidos: string[]
           modalidade_custo: Database["public"]["Enums"]["modalidade_preco"]
@@ -1411,6 +1415,7 @@ export type Database = {
           frete?: string
           frete_pct?: number | null
           id?: never
+          importado_de?: string | null
           impostos?: string
           impostos_removidos?: string[]
           modalidade_custo?: Database["public"]["Enums"]["modalidade_preco"]
@@ -1455,6 +1460,7 @@ export type Database = {
           frete?: string
           frete_pct?: number | null
           id?: never
+          importado_de?: string | null
           impostos?: string
           impostos_removidos?: string[]
           modalidade_custo?: Database["public"]["Enums"]["modalidade_preco"]
