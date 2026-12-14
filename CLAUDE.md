@@ -330,8 +330,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **Painel da Pintura** (`/painel/pintura`, rosa; Victor, 14/12/2026: "só pros caras saber q itens eles tem q pintar", ninguém
   marca nada): **toda válvula, tubo e conexão passa pela pintura**; **tubos** = pintura da fábrica, **azul (água)** ou
   **vermelho (esgoto)**; **conexões e válvulas** = **pintura preta**, perto do estoque. Itens dos pedidos em andamento até
-  Paletização (aí somem), por prazo. Fora: anéis, arruelas, parafusos, tampões, volantes, hidrômetros, Gibault, flanges
-  dos tubos (`corPintura` em lib/paineis.ts). TV da fábrica: `?local=fabrica` (só tubos); TV da pintura preta:
+  Paletização (aí somem), por prazo. Fora: anéis, arruelas, parafusos, tampões, volantes, hidrômetros, Gibault. **Flange do tubo fabricado** ("p/ tubo do item N") vai junto com o tubo, na cor
+  dele (é soldada e pintada na fábrica) (`corPintura` em lib/paineis.ts). TV da fábrica: `?local=fabrica` (só tubos); TV da pintura preta:
   `?local=estoque`. Painéis têm botão **Sair** (volta ao sistema).
 
 ## Permissões (30/11/2026, migração permissoes_por_setor)
