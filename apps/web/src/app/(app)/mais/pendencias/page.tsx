@@ -29,7 +29,7 @@ export default async function Pendencias({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <Titulo voltar="/mais" subtitulo="Acertos de cadastro do estoque">Pendências</Titulo>
+      <Titulo voltar="/mais">Pendências</Titulo>
       <div className="mb-4 flex gap-2 overflow-x-auto">
         {abas.map((a) => (
           <Pilula key={a} href={`/mais/pendencias?filtro=${a}`} ativa={a === filtro}>

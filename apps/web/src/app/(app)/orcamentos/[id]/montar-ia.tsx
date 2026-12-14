@@ -119,7 +119,7 @@ export function MontarComIa({ orcamentoId }: { orcamentoId: number }) {
         </Botao>
       </div>
       <p className="text-xs text-texto-suave">
-        A IA procura cada item nas tabelas, no estoque e calcula tubo fabricado. Ela só sugere: nada entra no orçamento sem você marcar e clicar em adicionar.
+        A IA sugere os itens; confira antes de criar.
       </p>
 
       {lendo ? <IaTrabalhando texto={texto} arquivo={arquivo?.name ?? null} /> : null}

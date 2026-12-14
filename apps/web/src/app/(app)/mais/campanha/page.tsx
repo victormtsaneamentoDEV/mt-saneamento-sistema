@@ -47,7 +47,7 @@ export default async function Campanha({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <Titulo voltar="/mais" subtitulo="Apresentação da MT, 1 vez por mês para cada cliente; a arte muda a cada mês">
+      <Titulo voltar="/mais">
         E-mail para clientes
       </Titulo>
 

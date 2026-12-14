@@ -75,7 +75,6 @@ export default async function Licitacoes({ searchParams }: { searchParams: Promi
     <>
       <Titulo
         voltar="/mais"
-        subtitulo="Editais do PNCP com tubos de ferro fundido dúctil (ponta e bolsa ou flangeados), conexões e válvulas, DN 80 a 700. A busca roda sozinha duas vezes por dia; quando chega edital novo, aparece um aviso."
       >
         Licitações
       </Titulo>

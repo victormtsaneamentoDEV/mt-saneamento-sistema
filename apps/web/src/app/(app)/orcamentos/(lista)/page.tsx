@@ -40,7 +40,6 @@ export default async function Orcamentos({ searchParams }: { searchParams: Promi
             </Link>
           ) : null
         }
-        subtitulo="Propostas em aberto, enviadas e decididas"
       >
         Orçamentos
       </Titulo>

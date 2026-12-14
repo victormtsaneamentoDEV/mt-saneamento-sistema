@@ -13,8 +13,7 @@ export default async function NovoCliente() {
     <>
       <Titulo voltar="/clientes">Novo cliente</Titulo>
       <p className="mb-3 text-sm text-texto-suave">
-        Digite o CNPJ e toque em “Consultar CNPJ na Receita”: o número é copiado e o site da Receita abre em outra aba. Cole, confira e copie a
-        razão social para cá.
+        Digite o CNPJ e consulte na Receita.
       </p>
       <FormCliente editavel />
     </>

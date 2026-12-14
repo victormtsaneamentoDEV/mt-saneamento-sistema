@@ -72,8 +72,7 @@ export default async function Compras() {
         Compras
       </Titulo>
       <p className="mb-4 text-sm text-texto-suave">
-        Pedidos feitos aos fornecedores para abastecer o estoque. Ficam &quot;a caminho&quot; até chegar; quando chegam, a entrada no estoque é
-        lançada por aqui.
+        A caminho até lançar a entrada.
       </p>
 
       {fazPedidoPam(s.papel) ? (

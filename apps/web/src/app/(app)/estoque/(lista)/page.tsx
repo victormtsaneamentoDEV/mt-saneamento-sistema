@@ -49,7 +49,6 @@ export default async function Estoque({ searchParams }: { searchParams: Promise<
             ) : null}
           </div>
         }
-        subtitulo="Saldo por marca, compras e conferência"
       >
         Estoque
       </Titulo>

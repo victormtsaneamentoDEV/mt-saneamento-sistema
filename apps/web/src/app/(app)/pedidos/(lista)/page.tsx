@@ -61,7 +61,6 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
             {avisos ? <span className="absolute right-1 top-1 min-w-4 rounded-full bg-perigo px-1 text-center text-[10px] font-bold leading-4 text-white">{avisos}</span> : null}
           </Link>
         }
-        subtitulo="Do vendido à entrega"
       >
         Pedidos
       </Titulo>
@@ -215,7 +214,6 @@ async function OrcamentosPerdidos({
             {avisos ? <span className="absolute right-1 top-1 min-w-4 rounded-full bg-perigo px-1 text-center text-[10px] font-bold leading-4 text-white">{avisos}</span> : null}
           </Link>
         }
-        subtitulo="Do vendido à entrega"
       >
         Pedidos
       </Titulo>
@@ -237,7 +235,7 @@ async function OrcamentosPerdidos({
           </Pilula>
         ))}
       </div>
-      <p className="mb-3 text-sm text-texto-suave">Orçamentos marcados como perdidos (o cliente não fechou) ou cancelados. Não viraram pedido; toque para abrir o orçamento.</p>
+      <p className="mb-3 text-sm text-texto-suave">Perdidos ou cancelados.</p>
       {lista.length === 0 ? (
         <Cartao className="px-4 py-8 text-center text-sm text-texto-suave">{termo ? "Nenhum orçamento encontrado." : "Nenhum orçamento perdido ou cancelado."}</Cartao>
       ) : (

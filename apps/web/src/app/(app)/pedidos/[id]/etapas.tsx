@@ -276,7 +276,7 @@ function JanelaEnvio(p: {
         <h2 id="envio-titulo" className="text-lg font-bold">
           Marcar como enviado
         </h2>
-        <p className="text-sm text-texto-suave">Os itens reservados saem do estoque agora (saída com o número do pedido e o nome do cliente). Depois disso o pedido não volta de etapa. Destino, nota fiscal e transportadora são opcionais.</p>
+        <p className="text-sm text-texto-suave">Os itens reservados saem do estoque agora.</p>
         <Campo rotulo="Destino (para onde vão os itens)" name="destino-envio" value={v.destino} onChange={(e) => setV({ ...v, destino: e.target.value })} />
         <Campo rotulo="Nota fiscal" name="nf-envio" value={v.nf} onChange={(e) => setV({ ...v, nf: e.target.value })} inputMode="numeric" />
         <Campo rotulo="Transportadora" name="transp-envio" value={v.transportadora} onChange={(e) => setV({ ...v, transportadora: e.target.value })} />

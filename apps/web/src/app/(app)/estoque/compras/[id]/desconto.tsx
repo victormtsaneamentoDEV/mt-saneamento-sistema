@@ -56,7 +56,7 @@ export function DescontoPedido({ compraId, desconto, total, cheio }: { compraId:
           {salvando ? "Aplicando…" : "Aplicar desconto"}
         </button>
       </div>
-      <p className="mt-1.5 text-xs text-texto-suave">Vale para todos os itens (tira o desconto próprio de cada um). Para um item só, use o campo no item. O Excel e o PDF seguem os descontos aplicados.</p>
+      <p className="mt-1.5 text-xs text-texto-suave">Vale para todos os itens.</p>
       {msg.erro ? <Aviso tipo="erro">{msg.erro}</Aviso> : null}
       {msg.ok ? <Aviso tipo="ok">{msg.ok}</Aviso> : null}
     </div>

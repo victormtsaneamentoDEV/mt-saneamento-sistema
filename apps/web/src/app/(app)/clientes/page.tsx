@@ -49,7 +49,6 @@ export default async function Clientes({ searchParams }: { searchParams: Promise
             </Link>
           ) : null
         }
-        subtitulo="Cadastro de clientes, CNPJ e contatos"
       >
         Clientes
       </Titulo>
