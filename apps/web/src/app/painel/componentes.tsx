@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BarChart3, CheckCircle2, Factory, LogOut, Package, Truck, type LucideIcon } from "lucide-react";
+import { BarChart3, CheckCircle2, Factory, LogOut, Package, PaintBucket, Truck, type LucideIcon } from "lucide-react";
 import { cx } from "@/components/ui";
 import { dataLonga, hojeCuiaba } from "@/lib/datas";
 import { qtd } from "@/lib/formato";
@@ -17,13 +17,14 @@ import { TelaTV } from "./tela-tv";
  * Cor = situação (vermelho atrasado, amarelo até 3 dias, verde em dia, cinza sem prazo); a cor da área só marca o painel.
  */
 
-export type Area = "diretoria" | "fabrica" | "estoque" | "logistica";
+export type Area = "diretoria" | "fabrica" | "estoque" | "logistica" | "pintura";
 
 export const AREAS: Record<Area, { nome: string; cor: string; icone: LucideIcon; href: string }> = {
   diretoria: { nome: "Diretoria", cor: "#5b8def", icone: BarChart3, href: "/painel/diretoria" },
   fabrica: { nome: "Fábrica", cor: "#a78bfa", icone: Factory, href: "/painel/fabrica" },
   estoque: { nome: "Estoque", cor: "#22b8cf", icone: Package, href: "/painel/estoque" },
   logistica: { nome: "Logística", cor: "#fb923c", icone: Truck, href: "/painel/logistica" },
+  pintura: { nome: "Pintura", cor: "#f472b6", icone: PaintBucket, href: "/painel/pintura" },
 };
 
 export type Tom = "perigo" | "alerta" | "ok" | "neutro";

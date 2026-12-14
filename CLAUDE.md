@@ -327,6 +327,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   (vendidos e na fábrica) e compras chegando; **Logística** (`/painel/logistica`, laranja) = "Emitir nota e enviar"
   (Paletização, com destino/transportadora/NF; "Sem nota" em amarelo), "Vindo aí" e "Enviados (7 dias)". Cartão com faixa
   na cor do prazo, mais urgente em cima, textos curtos (`ColunaFase`, `carregarLogistica`). **Fábrica** = colunas "A fazer", "Fazendo" e "Prontos", pelo que o Taigner marca em `/fabrica`.
+- **Painel da Pintura** (`/painel/pintura`, rosa; Victor, 14/12/2026: "só pros caras saber q itens eles tem q pintar", ninguém
+  marca nada): **toda válvula, tubo e conexão passa pela pintura**; **tubos** = pintura da fábrica, **azul (água)** ou
+  **vermelho (esgoto)**; **conexões e válvulas** = **pintura preta**, perto do estoque. Itens dos pedidos em andamento até
+  Paletização (aí somem), por prazo. Fora: anéis, arruelas, parafusos, tampões, volantes, hidrômetros, Gibault, flanges
+  dos tubos (`corPintura` em lib/paineis.ts). TV da fábrica: `?local=fabrica` (só tubos); TV da pintura preta:
+  `?local=estoque`. Painéis têm botão **Sair** (volta ao sistema).
 
 ## Permissões (30/11/2026, migração permissoes_por_setor)
 - Cadastro de produto e custo: só Admin e Gerente. Pagamentos dos pedidos: Admin, Gerente e Financeiro (Vendas só

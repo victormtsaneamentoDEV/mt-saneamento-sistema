@@ -376,3 +376,39 @@ export async function carregarDiretoria(): Promise<DadosDiretoria> {
     porVendedor,
   };
 }
+
+// ---------------------------------------------------------------- Pintura
+
+/*
+ * Pintura (Victor, 14/12/2026): toda válvula, tubo e conexão passa pela pintura. Tubos vão para a pintura da
+ * fábrica (azul = água, vermelho = esgoto); conexões e válvulas, para a pintura preta perto do estoque.
+ * Painel só mostra (ninguém marca); o pedido sai quando vai para Paletização.
+ */
+export type CorPintura = "agua" | "esgoto" | "preta";
+
+const SEM_PINTURA = /^(ANEL|ARRUELA|PARAFUSO|PORCA|TAMP|VOLANTE|HIDR|MEDIDOR|JGIBAULT|JUNTA GIBAULT|KIT|LUVA.*FLEX|UNI[AÃ]O)/i;
+const TUBO = /^(TUBO|TOCO|TFL|TFP|TFF|TFLAV|TK[79]|TUBINT|TCL)/i;
+
+export function corPintura(descricao: string): CorPintura | null {
+  const d = descricao.trim();
+  if (SEM_PINTURA.test(d) || /p\/ tubo do item/i.test(d)) return null;
+  if (TUBO.test(d)) return /ESG|TUBINT|K7/i.test(d) ? "esgoto" : "agua";
+  return "preta";
+}
+
+export interface DadosPintura {
+  agua: PedidoPainel[];
+  esgoto: PedidoPainel[];
+  preta: PedidoPainel[];
+}
+
+export async function carregarPintura(): Promise<DadosPintura | null> {
+  const sb = await clienteServidor();
+  const abertos = await pedidosAbertos(sb);
+  if (!abertos) return null;
+  const antes = abertos.filter((p) => p.etapa !== "PALETIZADO");
+  const todos = (await pedidosComItens(sb, antes, ["ESTOQUE", "FABRICAR", "ENCOMENDAR", "PENDENTE"])).sort(porPrazo);
+  const de = (c: CorPintura) =>
+    todos.map((p) => ({ ...p, itens: p.itens.filter((i) => corPintura(i.descricao) === c) })).filter((p) => p.itens.length > 0);
+  return { agua: de("agua"), esgoto: de("esgoto"), preta: de("preta") };
+}

@@ -10,14 +10,15 @@ const DETALHE: Record<Area, string> = {
   fabrica: "Tubos e tocos a fabricar",
   estoque: "Separar e paletizar",
   logistica: "Nota e envio",
+  pintura: "Peças a pintar",
 };
 
 export default async function EscolherPainel() {
   const s = await exigirSessaoAtiva();
-  const areas: Area[] = [...(["admin", "gerente", "leitura"].includes(s.papel) ? (["diretoria"] as Area[]) : []), "fabrica", "estoque", "logistica"];
+  const areas: Area[] = [...(["admin", "gerente", "leitura"].includes(s.papel) ? (["diretoria"] as Area[]) : []), "fabrica", "pintura", "estoque", "logistica"];
   return (
     <Quadro area="diretoria" titulo="Escolha o painel desta tela" >
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-5">
         {areas.map((k) => {
           const a = AREAS[k];
           const Icone = a.icone;
