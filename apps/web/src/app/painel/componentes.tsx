@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BarChart3, CheckCircle2, Factory, Package, Truck, type LucideIcon } from "lucide-react";
+import { BarChart3, CheckCircle2, Factory, LogOut, Package, Truck, type LucideIcon } from "lucide-react";
 import { cx } from "@/components/ui";
 import { dataLonga, hojeCuiaba } from "@/lib/datas";
 import { qtd } from "@/lib/formato";
@@ -63,6 +63,15 @@ export function Quadro({ area, titulo, subtitulo, children }: { area: Area; titu
           <TelaTV />
           <p className="text-base text-texto-suave">{dataLonga(hojeCuiaba())}</p>
         </div>
+        {/* Sair do painel (Victor, 14/12/2026): volta ao sistema. */}
+        <Link
+          href="/"
+          title="Sair do painel"
+          className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-xl border border-borda px-4 text-base font-semibold text-texto-suave hover:bg-superficie-2 hover:text-texto"
+        >
+          <LogOut className="size-5" aria-hidden />
+          Sair
+        </Link>
       </header>
       <main className="flex min-h-0 flex-1 flex-col gap-4">{children}</main>
       <Legenda />
