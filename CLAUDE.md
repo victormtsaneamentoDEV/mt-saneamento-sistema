@@ -129,6 +129,10 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   `meta_lucro` voltou a 10% (`supabase/dados/2026-12-09f`). O modelo abaixo fica em `configuracoes.modelo_2027`; ligar
   na virada do ano (com os impostos da reforma). Despesas seguem 10%. **Os 20% valem só quando entrar a nova regra de impostos (2027)**: até lá a linha "acima/abaixo da meta" do orçamento compara com 10% (`meta_lucro`); a partir de `meta_mensal.inicio`, com 20%. Os 5 rascunhos de 09/12 (nº 19 a 23) nasceram no
   modelo de 20%.
+- **Reforma tributária (CBS/IBS) só quando for oficial** (Victor, 14/12/2026: "deixa para quando for oficial"): a
+  calculadora da Receita (github ReceitaFederal/calculadora-rtc-regime-regular, Java 25 + SQLite) foi testada com 4 itens;
+  2026 = teste (CBS 0,9% + IBS 0,1%, compensado, não entra no preço); 2027 ainda sem alíquota oficial (a calculadora exige
+  informar). Na hora: pôr o NCM em cada produto (puxar das notas de compra), conferir com o contador e ligar o `modelo_2027`.
 - **(Guardado) Lucro líquido de 20% em cada orçamento NOVO** (de 09/12/2026, desligado no mesmo dia) (Victor: "arruma para igualar e ficar esses
   20% de lucro líquido na proposta de cada orçamento"; escolheu "novos, a partir de agora"): orçamento novo nasce com
   `margem_por_grupo = false` (`configuracoes.margem_padrao.ativa = false`; true volta à margem por grupo) e o preço sai da
