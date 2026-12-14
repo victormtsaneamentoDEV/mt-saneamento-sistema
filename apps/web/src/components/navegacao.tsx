@@ -4,7 +4,7 @@ import { BotaoTema } from "@/components/botao-tema";
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, Boxes, Factory, ClipboardList, FileBarChart, House, Menu, Search, Truck, Users, type LucideIcon } from "lucide-react";
+import { Bell, Boxes, Factory, ClipboardList, FileBarChart, House, Menu, Search, Truck, Users, Hammer, type LucideIcon } from "lucide-react";
 import { irComMemoria } from "@/lib/memoria-navegacao";
 import { cx, iniciais } from "./ui";
 
@@ -14,6 +14,8 @@ interface Item {
   icone: LucideIcon;
   /** Só no menu lateral do computador. */
   soComputador?: boolean;
+  /** Só para Fábrica, Gerente e Admin. */
+  soFabrica?: boolean;
 }
 
 // Celular: máximo de 5 itens na barra de baixo.
@@ -24,6 +26,8 @@ const ITENS: Item[] = [
   // Clientes logo abaixo de Orçamentos (Victor, 19/11/2026); no celular fica em Mais (a barra de baixo tem 5 lugares).
   { href: "/clientes", rotulo: "Clientes", icone: Users, soComputador: true },
   { href: "/pedidos", rotulo: "Pedidos", icone: Truck },
+  // Tela da Fábrica (Victor, 14/12/2026): Taigner marca o que fez; no celular aparece só para a Fábrica.
+  { href: "/fabrica", rotulo: "Fábrica", icone: Hammer, soFabrica: true },
   // Fornecedores (Victor, 11/12/2026): contato e o que cada um trabalha; no celular fica em Mais.
   { href: "/fornecedores", rotulo: "Fornecedores", icone: Factory, soComputador: true },
   { href: "/mais/relatorios", rotulo: "Relatórios", icone: FileBarChart, soComputador: true },
@@ -59,11 +63,11 @@ function Marca({ className }: { className?: string }) {
  * Barra do sistema (grafite, prévia aprovada em 30/11/2026). Celular: marca, tema, busca, avisos e você.
  * Computador: marca + menu em pílulas (o ativo em pílula clara), busca, tema, avisos e você.
  */
-export function BarraTopo({ nome, avisos, papel = "", veOrcamentos = true }: { nome: string; avisos: number; papel?: string; veOrcamentos?: boolean }) {
+export function BarraTopo({ nome, avisos, papel = "", veOrcamentos = true, veFabrica = false }: { nome: string; avisos: number; papel?: string; veOrcamentos?: boolean; veFabrica?: boolean }) {
   const caminho = usePathname();
   const router = useRouter();
   const ir = (destino: string) => router.push(destino, { scroll: false });
-  const itens = ITENS.filter((i) => veOrcamentos || (i.href !== "/orcamentos" && i.href !== "/clientes"));
+  const itens = ITENS.filter((i) => (veOrcamentos || (i.href !== "/orcamentos" && i.href !== "/clientes")) && (!i.soFabrica || veFabrica));
   return (
     <header className="barra-sistema sticky top-0 z-20 pt-[env(safe-area-inset-top)]">
       {/* Celular */}
@@ -131,11 +135,12 @@ export function BarraTopo({ nome, avisos, papel = "", veOrcamentos = true }: { n
 }
 
 /** Barra de baixo (celular). No computador o menu fica na barra do sistema (BarraTopo). Orçamentos só para quem vê custo. */
-export function Navegacao({ veOrcamentos = true, avisos = 0 }: { veOrcamentos?: boolean; avisos?: number }) {
+export function Navegacao({ veOrcamentos = true, avisos = 0, veFabrica = false }: { veOrcamentos?: boolean; avisos?: number; veFabrica?: boolean }) {
   const caminho = usePathname();
   const router = useRouter();
-  const itens = ITENS.filter((i) => veOrcamentos || (i.href !== "/orcamentos" && i.href !== "/clientes"));
-  const doCelular = itens.filter((i) => !i.soComputador);
+  const itens = ITENS.filter((i) => (veOrcamentos || (i.href !== "/orcamentos" && i.href !== "/clientes")) && (!i.soFabrica || veFabrica));
+  // Gerente/Admin veem Fábrica só no computador (a barra do celular tem 5 lugares).
+  const doCelular = itens.filter((i) => !i.soComputador && (!i.soFabrica || !veOrcamentos)).slice(0, 5);
 
   // Atalho: "/" abre a busca (fora de campos de texto).
   useEffect(() => {
