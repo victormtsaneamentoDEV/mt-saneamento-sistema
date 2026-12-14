@@ -243,6 +243,13 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   Papel novo **Fábrica** (`fabrica`, não vê custo) e destino do pedido (`pedidos.destino`). "O que precisa de você hoje" mostra
   o que está com cada setor (`minhas_pendencias`). Compra do que falta vai junto (não espera o financeiro); alerta só no celular.
   Migrações 98–100.
+- **Alerta específico por setor** (Victor, 14/12/2026: "num pedido saiu 3 tubos fabricados, gerar esse alerta para a
+  FÁBRICA… estoque… e para elas"): vendedor/Gerente/Admin recebem o aviso geral; cada setor recebe só a sua parte com os
+  itens dele (`notificar_papeis`, `resumo_itens_pedido`, `entrega_do_pedido`). **Pedido novo** (`avisar_setores_pedido_novo`,
+  chamado no `aprovar_orcamento`): Fábrica = itens FABRICAR (só se houver); Estoque = itens do estoque a separar e o que
+  falta; Financeiro = valor e pagamento, conferir; Logística = envio previsto/destino, preparar a nota. **Mudança de etapa**
+  (`avisar_etapa_setor`): Separação → Estoque com os itens; Fabricação → Fábrica com os itens; Paletização → Estoque
+  (paletizar) e Logística (emitir nota e enviar); Enviado → Financeiro (NF/transportadora). Migração 103.
 - **Nota fiscal anexada no pedido** (Victor, 14/12/2026: a Logística "gera a DANFE/XML para o cliente"; escolheu "o 1 por
   enquanto, estamos em teste" = o sistema NÃO emite nota): elas emitem no emissor de sempre e, no pedido → aba Entrega →
   "Nota fiscal", arrastam o **XML** (obrigatório) e o PDF da DANFE (opcional). O sistema lê nº, série, chave, emissão,
