@@ -568,6 +568,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   nome igual) e grava o NCM no produto que não tem (`produtos.ncm`, `registrar_nota_compra`). Aba "Itens sem produto": liga
   pelo código do sistema e o código do fornecedor fica lembrado (`produto_codigos_fornecedor`); aba "Produtos sem NCM":
   digitar à mão. Chave da nota nunca repete. Tabelas `notas_compra`, `notas_compra_itens` (migração 107).
+- **NCM da MT por categoria** (Victor, 15/12/2026, tabela dele; o NCM da MT manda sobre o da nota): tubos/tocos 73063090;
+  conexões (curvas, tês, reduções, extremidades, flanges, JDTA, luva JM, Gibault, colar, Ultra, joelho) 73072200; gaveta
+  84818093; retenção/VRPUS 84813000; parafusos 73181500; anéis/arruelas de borracha 40169300; tampão 73251000; hidrômetro
+  90282010; medidor de gás 90281019; hidrante 84818099; ventosa 84814000; PVC: tubo 39172300, conexão 39174090; galv.: tubo
+  73064000, conexão 73071990; registro AL 84818095 (`supabase/dados/2026-12-15a`). Sem NCM ainda: filtro Y, flap, pedestal,
+  volante, VBW (borboleta), JTI, luva/união flexível. Aba "Por NCM" em Estoque → Notas de compra.
 - **Lista do estoque mostra "Valor unit."** antes do "Valor" (total) (Victor, 03/12/2026; só quem vê custo).
 - Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); **demais 20** (Victor, 30/11/2026: os 719 que
   estavam com 5 passaram a 20; `supabase/dados/2026-11-30d`). Produto novo já entra com 20 (migração 72).
