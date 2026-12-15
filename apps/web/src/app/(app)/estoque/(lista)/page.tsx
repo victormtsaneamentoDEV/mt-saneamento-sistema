@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { CalendarCheck, ClipboardCheck, FileSpreadsheet, Layers, Plus, Truck } from "lucide-react";
+import { CalendarCheck, ClipboardCheck, FileSpreadsheet, FileText, Layers, Plus, Truck } from "lucide-react";
 import { BuscaEstoque } from "@/components/busca-estoque";
 import { EsqueletoLista } from "@/components/esqueleto";
 import { ListaEstoque, Paginacao, type MarcaFiltro } from "@/components/lista-estoque";
@@ -59,6 +59,7 @@ export default async function Estoque({ searchParams }: { searchParams: Promise<
           { href: "/estoque/compras", rotulo: "Compras", icone: Truck },
           { href: "/estoque/dia", rotulo: "Conferência do dia", icone: CalendarCheck },
           { href: "/estoque/inventario", rotulo: "Inventário", icone: ClipboardCheck },
+          ...(["admin", "gerente", "estoque"].includes(s.papel) ? [{ href: "/estoque/notas", rotulo: "Notas de compra (NCM)", icone: FileText }] : []),
         ].map(({ href, rotulo, icone: Icone }) => (
           <Link
             key={href}
