@@ -85,3 +85,5 @@ commit;
 
 -- JÁ APLICADO em 15/12/2026: Victor "pode tirar os tubos acima de dn 700" → saem os tubos Angolini dos nº 21 e 22.
 delete from public.orcamento_itens where orcamento_id in (587,588) and origem='FABRICADO' and marca='ANGOLINI' and descricao like 'TUBO FD K9%';
+-- JÁ APLICADO em 15/12/2026: Victor "pode tirar esses itens com dn acima de 700" → saem todos os itens DN 800/900 dos nº 21 e 22.
+delete from public.orcamento_itens where orcamento_id in (587,588) and descricao ~ 'DN (800|900)\M';
