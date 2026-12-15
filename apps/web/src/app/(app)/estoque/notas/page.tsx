@@ -4,7 +4,7 @@ import { Painel, Pilula, Titulo } from "@/components/ui";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
 import { moeda } from "@/lib/formato";
-import { definirNcm, ligarItem } from "./acoes";
+import { definirNcm, definirNcmEntrada, ligarItem } from "./acoes";
 import { ImportarNotas } from "./form";
 
 export const metadata: Metadata = { title: "Notas de compra" };
@@ -12,10 +12,10 @@ export const metadata: Metadata = { title: "Notas de compra" };
 const ncmFmt = (n: string | null) => (n ? `${n.slice(0, 4)}.${n.slice(4, 6)}.${n.slice(6)}` : "—");
 const data = (d: string | null) => (d ? new Date(d).toLocaleDateString("pt-BR") : "");
 
-export default async function NotasCompra({ searchParams }: { searchParams: Promise<{ aba?: string; q?: string }> }) {
+export default async function NotasCompra({ searchParams }: { searchParams: Promise<{ aba?: string; q?: string; so?: string }> }) {
   const s = await exigirSessaoAtiva();
   if (!["admin", "gerente", "estoque"].includes(s.papel)) redirect("/estoque");
-  const { aba = "notas", q = "" } = await searchParams;
+  const { aba = "notas", q = "", so = "" } = await searchParams;
   const supabase = await clienteServidor();
 
   const [{ count: semNcm }, { count: total }, { count: soltos }] = await Promise.all([
@@ -33,10 +33,11 @@ export default async function NotasCompra({ searchParams }: { searchParams: Prom
       <div className="mb-4 flex flex-wrap gap-2">
         <Pilula href="?aba=notas" ativa={aba === "notas"}>Importar e notas</Pilula>
         <Pilula href="?aba=ligar" ativa={aba === "ligar"}>Itens sem produto ({soltos ?? 0})</Pilula>
+        <Pilula href="?aba=entrada" ativa={aba === "entrada"}>NCM de entrada</Pilula>
         <Pilula href="?aba=porncm" ativa={aba === "porncm"}>Por NCM</Pilula>
         <Pilula href="?aba=semncm" ativa={aba === "semncm"}>Produtos sem NCM ({semNcm ?? 0})</Pilula>
       </div>
-      {aba === "ligar" ? <Ligar /> : aba === "semncm" ? <SemNcm q={q} /> : aba === "porncm" ? <PorNcm q={q} /> : <Notas />}
+      {aba === "ligar" ? <Ligar /> : aba === "semncm" ? <SemNcm q={q} /> : aba === "porncm" ? <PorNcm q={q} /> : aba === "entrada" ? <NcmEntrada q={q} so={so} /> : <Notas />}
     </>
   );
 
@@ -186,6 +187,48 @@ export default async function NotasCompra({ searchParams }: { searchParams: Prom
                   ))}
                 </ul>
               </details>
+            </li>
+          ))}
+        </ul>
+      </Painel>
+    );
+  }
+
+  async function NcmEntrada({ q, so }: { q: string; so: string }) {
+    let consulta = supabase
+      .from("produtos")
+      .select("id, codigo, descricao, ncm, ncm_entrada, categorias(nome)")
+      .eq("ativo", true)
+      .is("excluido_em", null)
+      .order("descricao")
+      .limit(300);
+    if (so === "sem") consulta = consulta.is("ncm_entrada", null);
+    if (q) consulta = consulta.or(`descricao.ilike.%${q.replace(/[%_,()]/g, "")}%,codigo.ilike.%${q.replace(/[%_,()]/g, "")}%`);
+    const { data: prods } = await consulta;
+    return (
+      <Painel titulo="NCM de entrada" extra="separado do NCM atual">
+        <form className="flex flex-wrap gap-2 border-b border-borda px-4 py-2.5">
+          <input type="hidden" name="aba" value="entrada" />
+          <input name="q" defaultValue={q} placeholder="Procurar produto ou código" className="h-9 min-w-0 flex-1 rounded-lg border border-borda bg-fundo px-2 text-sm" />
+          <label className="flex items-center gap-1 text-sm">
+            <input type="checkbox" name="so" value="sem" defaultChecked={so === "sem"} /> Só sem NCM de entrada
+          </label>
+          <button className="h-9 rounded-lg border border-borda px-3 text-sm font-semibold">Filtrar</button>
+        </form>
+        <ul className="divide-y divide-borda text-sm">
+          {(prods ?? []).map((p) => (
+            <li key={p.id} className="flex flex-wrap items-center gap-2 px-4 py-2.5">
+              <span className="min-w-0 flex-1">
+                <b>{p.descricao}</b>
+                <span className="block text-xs text-texto-suave">
+                  {p.codigo} · {(p.categorias as unknown as { nome: string } | null)?.nome ?? ""} · NCM atual {p.ncm ?? "—"}
+                </span>
+              </span>
+              <form action={definirNcmEntrada} className="flex gap-1">
+                <input type="hidden" name="produto" value={p.id} />
+                <input name="ncm" defaultValue={p.ncm_entrada ?? ""} placeholder="NCM entrada" inputMode="numeric" className="h-9 w-32 rounded-lg border border-borda bg-fundo px-2" />
+                <button className="h-9 rounded-lg border border-borda px-3 text-sm font-semibold">Salvar</button>
+              </form>
             </li>
           ))}
         </ul>
