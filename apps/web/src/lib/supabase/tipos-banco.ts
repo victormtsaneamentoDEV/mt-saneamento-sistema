@@ -1959,6 +1959,7 @@ export type Database = {
       produtos: {
         Row: {
           ncm: string | null
+          ncm_entrada: string | null
           aliquota_ipi: number | null
           apelidos: string[]
           ativo: boolean
@@ -1986,6 +1987,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           ncm?: string | null
+          ncm_entrada?: string | null
           aliquota_ipi?: number | null
           apelidos?: string[]
           ativo?: boolean
@@ -2012,6 +2014,7 @@ export type Database = {
         }
         Update: {
           ncm?: string | null
+          ncm_entrada?: string | null
           aliquota_ipi?: number | null
           apelidos?: string[]
           ativo?: boolean
@@ -3098,6 +3101,10 @@ export type Database = {
       voltar_pedido_para_orcamento: {
         Args: { ped: number }
         Returns: number
+      }
+      definir_ncm_entrada: {
+        Args: { produto: string; ncm: string }
+        Returns: undefined
       }
       registrar_nota_compra: {
         Args: { nota: Json; itens: Json }

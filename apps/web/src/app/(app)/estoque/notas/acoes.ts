@@ -94,3 +94,14 @@ export async function definirNcm(fd: FormData): Promise<void> {
   await supabase.rpc("definir_ncm_produto", { produto, ncm });
   revalidatePath("/estoque/notas");
 }
+
+export async function definirNcmEntrada(fd: FormData): Promise<void> {
+  const s = await exigirSessaoAtiva();
+  if (!PODE.includes(s.papel)) return;
+  const produto = String(fd.get("produto") ?? "");
+  const ncm = String(fd.get("ncm") ?? "").replace(/\D/g, "");
+  if (!produto || (ncm && ncm.length !== 8)) return;
+  const supabase = await clienteServidor();
+  await supabase.rpc("definir_ncm_entrada", { produto, ncm });
+  revalidatePath("/estoque/notas");
+}

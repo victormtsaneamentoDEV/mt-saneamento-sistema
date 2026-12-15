@@ -565,7 +565,7 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **Notas de compra e NCM** (Victor, 15/12/2026: "preciso da nota de cada categoria/produto… nova reforma tributária";
   só notas de **compra**): Estoque → "Notas de compra (NCM)" (`/estoque/notas`; Admin/Gerente/Estoque). Arrasta vários XMLs;
   o sistema lê itens (`lerNotaCompra` em lib/nfe.ts), liga ao produto (código do fornecedor já ligado → código SAP/código →
-  nome igual) e grava o NCM no produto que não tem (`produtos.ncm`, `registrar_nota_compra`). Aba "Itens sem produto": liga
+  nome igual) e grava o NCM da nota no **NCM de entrada** do produto, se vazio (`registrar_nota_compra`; antes de 15/12 ia no `ncm`). Aba "Itens sem produto": liga
   pelo código do sistema e o código do fornecedor fica lembrado (`produto_codigos_fornecedor`); aba "Produtos sem NCM":
   digitar à mão. Chave da nota nunca repete. Tabelas `notas_compra`, `notas_compra_itens` (migração 107).
 - **NCM da MT por categoria** (Victor, 15/12/2026, tabela dele; o NCM da MT manda sobre o da nota): tubos/tocos 73063090;
@@ -574,6 +574,10 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   90282010; medidor de gás 90281019; hidrante 84818099; ventosa 84814000; PVC: tubo 39172300, conexão 39174090; galv.: tubo
   73064000, conexão 73071990; registro AL 84818095; VBW (borboleta) 84818092; volante e filtro Y 84819090 (`supabase/dados/2026-12-15a`). Sem NCM
   ainda: flap, pedestal, JTI, luva/união flexível. Aba "Por NCM" em Estoque → Notas de compra.
+- **NCM de entrada (para a reforma)** (Victor, 15/12/2026: "vai ser os NCM de entrada… das notas da PAM e alguns
+  fornecedores… quando tiver pronto… se todos autorizarem… vamos trocar tudo"): campo separado `produtos.ncm_entrada`,
+  preenchido pelas notas de compra (só se vazio) e à mão em Estoque → Notas de compra → aba **"NCM de entrada"**
+  (`definir_ncm_entrada`, migração 109). O NCM atual (`produtos.ncm`, tabela da MT) **não muda** até o Victor mandar trocar.
 - **Lista do estoque mostra "Valor unit."** antes do "Valor" (total) (Victor, 03/12/2026; só quem vê custo).
 - Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); **demais 20** (Victor, 30/11/2026: os 719 que
   estavam com 5 passaram a 20; `supabase/dados/2026-11-30d`). Produto novo já entra com 20 (migração 72).
