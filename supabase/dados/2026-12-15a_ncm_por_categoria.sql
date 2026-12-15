@@ -18,3 +18,7 @@ with m(ncm, cats) as (values
 update public.produtos p set ncm = m.ncm
   from m, public.categorias c
  where c.id = p.categoria_id and c.nome = any(m.cats);
+
+-- JÁ APLICADO em 15/12/2026 (Victor): VBW 84818092; volante e filtro Y 84819090.
+update public.produtos p set ncm = case c.nome when 'VBW ALAVANCA' then '84818092' else '84819090' end
+  from public.categorias c where c.id = p.categoria_id and c.nome in ('VBW ALAVANCA', 'VOLANTE', 'FILTRO Y');
