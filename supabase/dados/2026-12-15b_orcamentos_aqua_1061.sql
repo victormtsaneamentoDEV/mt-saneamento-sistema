@@ -87,3 +87,9 @@ commit;
 delete from public.orcamento_itens where orcamento_id in (587,588) and origem='FABRICADO' and marca='ANGOLINI' and descricao like 'TUBO FD K9%';
 -- JÁ APLICADO em 15/12/2026: Victor "pode tirar esses itens com dn acima de 700" → saem todos os itens DN 800/900 dos nº 21 e 22.
 delete from public.orcamento_itens where orcamento_id in (587,588) and descricao ~ 'DN (800|900)\M';
+-- JÁ APLICADO em 15/12/2026: Victor "pode juntar tudo no 23" → itens dos nº 21 e 22 passam para o nº 23 (depois dos dele,
+-- na ordem 21 → 22); nº 21 e 22 ficam CANCELADO.
+update public.orcamento_itens i set orcamento_id=589, ordem = 100 + case i.orcamento_id when 587 then 0 else 50 end + i.ordem where i.orcamento_id in (587,588);
+update public.orcamento_itens i set ordem = r.n from (select id, row_number() over (order by ordem) n from public.orcamento_itens where orcamento_id=589) r where i.id=r.id;
+update public.orcamentos set status='CANCELADO' where id in (587,588);
+update public.orcamentos set obra='AQUA 1061 — ID 8024, 8026 e DN 800' where id=589;
