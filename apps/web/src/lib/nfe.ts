@@ -48,3 +48,50 @@ export function lerXmlNfe(xml: string): DadosNfe | { erro: string } {
     destinatarioNome: tag(dest, "xNome"),
   };
 }
+
+/** Nota de COMPRA (Victor, 15/12/2026): fornecedor e itens com NCM, para ligar ao produto e preencher o NCM. */
+export interface ItemNfe {
+  codigo: string | null;
+  descricao: string;
+  ncm: string | null;
+  cfop: string | null;
+  unidade: string | null;
+  quantidade: number | null;
+  valorUnit: number | null;
+  valorTotal: number | null;
+}
+
+export interface NotaCompra extends DadosNfe {
+  fornecedorDoc: string | null;
+  fornecedorNome: string | null;
+  itens: ItemNfe[];
+}
+
+const num = (s: string | null) => {
+  const v = Number(s);
+  return s !== null && Number.isFinite(v) ? v : null;
+};
+
+export function lerNotaCompra(xml: string): NotaCompra | { erro: string } {
+  const d = lerXmlNfe(xml);
+  if ("erro" in d) return d;
+  const emit = bloco(xml, "emit");
+  const itens: ItemNfe[] = [];
+  for (const m of xml.matchAll(/<(?:\w+:)?det(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?det>/g)) {
+    const p = bloco(m[1], "prod");
+    const descricao = tag(p, "xProd");
+    if (!descricao) continue;
+    itens.push({
+      codigo: tag(p, "cProd"),
+      descricao,
+      ncm: tag(p, "NCM"),
+      cfop: tag(p, "CFOP"),
+      unidade: tag(p, "uCom"),
+      quantidade: num(tag(p, "qCom")),
+      valorUnit: num(tag(p, "vUnCom")),
+      valorTotal: num(tag(p, "vProd")),
+    });
+  }
+  if (!itens.length) return { erro: "A nota não tem itens." };
+  return { ...d, fornecedorDoc: tag(emit, "CNPJ") ?? tag(emit, "CPF"), fornecedorNome: tag(emit, "xNome"), itens };
+}

@@ -738,6 +738,93 @@ export type Database = {
         }
         Relationships: []
       }
+      notas_compra: {
+        Row: {
+          id: number
+          chave: string
+          numero: string
+          serie: string | null
+          emitida_em: string | null
+          fornecedor_doc: string | null
+          fornecedor_nome: string | null
+          valor: number | null
+          importada_por: string | null
+          importada_em: string
+        }
+        Insert: {
+          id?: number
+          chave?: string
+          numero?: string
+          serie?: string | null
+          emitida_em?: string | null
+          fornecedor_doc?: string | null
+          fornecedor_nome?: string | null
+          valor?: number | null
+          importada_por?: string | null
+          importada_em?: string
+        }
+        Update: {
+          id?: number
+          chave?: string
+          numero?: string
+          serie?: string | null
+          emitida_em?: string | null
+          fornecedor_doc?: string | null
+          fornecedor_nome?: string | null
+          valor?: number | null
+          importada_por?: string | null
+          importada_em?: string
+        }
+        Relationships: []
+      }
+      notas_compra_itens: {
+        Row: {
+          id: number
+          nota_id: number
+          ordem: number
+          codigo: string | null
+          descricao: string
+          ncm: string | null
+          cfop: string | null
+          unidade: string | null
+          quantidade: number | null
+          valor_unit: number | null
+          valor_total: number | null
+          produto_id: string | null
+          ligado_por: string | null
+        }
+        Insert: {
+          id?: number
+          nota_id?: number
+          ordem?: number
+          codigo?: string | null
+          descricao?: string
+          ncm?: string | null
+          cfop?: string | null
+          unidade?: string | null
+          quantidade?: number | null
+          valor_unit?: number | null
+          valor_total?: number | null
+          produto_id?: string | null
+          ligado_por?: string | null
+        }
+        Update: {
+          id?: number
+          nota_id?: number
+          ordem?: number
+          codigo?: string | null
+          descricao?: string
+          ncm?: string | null
+          cfop?: string | null
+          unidade?: string | null
+          quantidade?: number | null
+          valor_unit?: number | null
+          valor_total?: number | null
+          produto_id?: string | null
+          ligado_por?: string | null
+        }
+        Relationships: []
+      }
       fornecedores: {
         Row: { id: number; nome: string; documento: string | null; contato: string | null; telefone: string | null; celular: string | null; email: string | null; site: string | null; cidade: string | null; uf: string | null; materiais: string | null; marcas: string | null; condicoes: string | null; observacoes: string | null; criado_em: string; atualizado_em: string; excluido_em: string | null }
         Insert: { id?: never; nome: string; documento?: string | null; contato?: string | null; telefone?: string | null; celular?: string | null; email?: string | null; site?: string | null; cidade?: string | null; uf?: string | null; materiais?: string | null; marcas?: string | null; condicoes?: string | null; observacoes?: string | null; criado_em?: string; atualizado_em?: string; excluido_em?: string | null }
@@ -1871,6 +1958,7 @@ export type Database = {
       }
       produtos: {
         Row: {
+          ncm: string | null
           aliquota_ipi: number | null
           apelidos: string[]
           ativo: boolean
@@ -1897,6 +1985,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          ncm?: string | null
           aliquota_ipi?: number | null
           apelidos?: string[]
           ativo?: boolean
@@ -1922,6 +2011,7 @@ export type Database = {
           unidade: string
         }
         Update: {
+          ncm?: string | null
           aliquota_ipi?: number | null
           apelidos?: string[]
           ativo?: boolean
@@ -3004,6 +3094,18 @@ export type Database = {
       mudar_desconto_item: {
         Args: { desconto: number | null; item: number }
         Returns: number
+      }
+      registrar_nota_compra: {
+        Args: { nota: Json; itens: Json }
+        Returns: Json
+      }
+      ligar_item_nota_compra: {
+        Args: { item: number; produto: string }
+        Returns: number
+      }
+      definir_ncm_produto: {
+        Args: { produto: string; ncm: string }
+        Returns: undefined
       }
       fabrica_item: {
         Args: { item: number; acao: string; tubo?: string; marca?: number; metros?: number }

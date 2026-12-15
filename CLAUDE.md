@@ -557,6 +557,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **Joelho 87°30' J87SBB (linha predial, marca TAMPELLI)** (Victor, 11/12/2026): códigos J87SBB-050/075/100/150, categoria
   JOELHO PREDIAL; cada joelho acompanha **2 anéis AFLEX** (ANEL AFLEX DN …, códigos AFLEX-…, sem IPI); o anel HL é para
   tubo de PVC. Entraram 6/9/7/10 joelhos e o dobro de anéis, sem custo (`supabase/dados/2026-12-11a`). **Custos (Tampelli DAV 12005, 14/12/2026)**: joelho DN 50 R$ 46,90, DN 100 R$ 102,69 ("JOELHO 87 30 - HL" da Tampelli = J87SBB); AFLEX 50 R$ 4,08, 75 R$ 4,81, 100 R$ 5,37; joelho 75/150 e AFLEX 150 ainda sem custo.
+- **Notas de compra e NCM** (Victor, 15/12/2026: "preciso da nota de cada categoria/produto… nova reforma tributária";
+  só notas de **compra**): Estoque → "Notas de compra (NCM)" (`/estoque/notas`; Admin/Gerente/Estoque). Arrasta vários XMLs;
+  o sistema lê itens (`lerNotaCompra` em lib/nfe.ts), liga ao produto (código do fornecedor já ligado → código SAP/código →
+  nome igual) e grava o NCM no produto que não tem (`produtos.ncm`, `registrar_nota_compra`). Aba "Itens sem produto": liga
+  pelo código do sistema e o código do fornecedor fica lembrado (`produto_codigos_fornecedor`); aba "Produtos sem NCM":
+  digitar à mão. Chave da nota nunca repete. Tabelas `notas_compra`, `notas_compra_itens` (migração 107).
 - **Lista do estoque mostra "Valor unit."** antes do "Valor" (total) (Victor, 03/12/2026; só quem vê custo).
 - Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); **demais 20** (Victor, 30/11/2026: os 719 que
   estavam com 5 passaram a 20; `supabase/dados/2026-11-30d`). Produto novo já entra com 20 (migração 72).
