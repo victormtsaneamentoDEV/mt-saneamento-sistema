@@ -82,3 +82,6 @@ do $$ begin
 end $$;
 select n.orc, o.id, o.numero from novo n join public.orcamentos o on o.id=n.id order by 1;
 commit;
+
+-- JÁ APLICADO em 15/12/2026: Victor "pode tirar os tubos acima de dn 700" → saem os tubos Angolini dos nº 21 e 22.
+delete from public.orcamento_itens where orcamento_id in (587,588) and origem='FABRICADO' and marca='ANGOLINI' and descricao like 'TUBO FD K9%';
