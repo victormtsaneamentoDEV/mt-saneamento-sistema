@@ -6,7 +6,8 @@ import { AlertCircle, CheckCircle2, MessageSquare, MoreHorizontal } from "lucide
 import { useAvisar, useConfirmar } from "@/components/feedback";
 import { Aviso, Botao, Campo, cx } from "@/components/ui";
 import { AJUDA_PROXIMA, NOME_ETAPA, etapaAnterior, etapasDoPedido, podeAvancar, proximaEtapa, type Etapa } from "@/lib/pedidos";
-import { conferirFinanceiro, mudarEtapa } from "../acoes";
+import { conferirFinanceiro, mudarEtapa, voltarParaOrcamento } from "../acoes";
+import { useRouter } from "next/navigation";
 
 /** Barra de progresso das etapas + texto "Etapa X de N · depois: Y". */
 export function Progresso({ etapa, temFabricar }: { etapa: Etapa; temFabricar: boolean }) {
@@ -127,7 +128,10 @@ export function MaisAcoes(p: { pedidoId: number; etapa: Etapa; podeConduzir: boo
   const { erro, ocupado, ir } = useMudarEtapa(p.pedidoId);
   const anterior = etapaAnterior(p.etapa, p.temFabricar);
   const podeCancelar = !["ENVIADO", "ENTREGUE", "CANCELADO"].includes(p.etapa);
-  if (!p.podeConduzir || (!anterior && !podeCancelar)) return null;
+  const podeVoltarOrc = !["ENVIADO", "ENTREGUE"].includes(p.etapa);
+  const router = useRouter();
+  const [erroOrc, setErroOrc] = useState<string | null>(null);
+  if (!p.podeConduzir || (!anterior && !podeCancelar && !podeVoltarOrc)) return null;
   return (
     <div className="relative">
       <details className="group">
@@ -143,6 +147,27 @@ export function MaisAcoes(p: { pedidoId: number; etapa: Etapa; podeConduzir: boo
               className="block w-full px-4 py-3 text-left text-sm hover:bg-superficie-2"
             >
               Voltar para {NOME_ETAPA[anterior]}
+            </button>
+          ) : null}
+          {podeVoltarOrc ? (
+            <button
+              type="button"
+              disabled={ocupado}
+              onClick={async () => {
+                const r = await confirmar({
+                  titulo: "Voltar para orçamento?",
+                  texto: "O pedido é apagado, o que saiu do estoque volta e o orçamento fica em rascunho para editar. Depois é só aprovar de novo.",
+                  botao: "Voltar para orçamento",
+                  perigo: true,
+                });
+                if (!r) return;
+                const res = await voltarParaOrcamento(p.pedidoId);
+                if (res.erro) setErroOrc(res.erro);
+                else router.push(res.orcamentoId ? `/orcamentos/${res.orcamentoId}` : "/pedidos");
+              }}
+              className="block w-full border-t border-borda px-4 py-3 text-left text-sm hover:bg-superficie-2"
+            >
+              Voltar para orçamento (rascunho)
             </button>
           ) : null}
           {podeCancelar ? (
@@ -166,9 +191,9 @@ export function MaisAcoes(p: { pedidoId: number; etapa: Etapa; podeConduzir: boo
           ) : null}
         </div>
       </details>
-      {erro ? (
+      {erro || erroOrc ? (
         <div className="absolute right-0 z-30 mt-1 w-72">
-          <Aviso tipo="erro">{erro}</Aviso>
+          <Aviso tipo="erro">{erro ?? erroOrc}</Aviso>
         </div>
       ) : null}
     </div>

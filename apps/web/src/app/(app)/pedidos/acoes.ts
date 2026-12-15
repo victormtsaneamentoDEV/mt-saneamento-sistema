@@ -46,6 +46,19 @@ export async function mudarEtapa(d: { pedidoId: number; para: Etapa; texto?: str
   return {};
 }
 
+export async function voltarParaOrcamento(pedidoId: number): Promise<R & { orcamentoId?: number }> {
+  // Victor, 15/12/2026: pedido saiu com valor errado → volta o orçamento a rascunho para editar e aprovar de novo.
+  await exigirVendas();
+  const supabase = await clienteServidor();
+  const { data: ped } = await supabase.from("pedidos").select("orcamento_id").eq("id", pedidoId).maybeSingle();
+  const { error } = await supabase.rpc("voltar_pedido_para_orcamento", { ped: pedidoId });
+  if (error) return { erro: limpar(error.message) };
+  revalidatePath("/pedidos");
+  revalidatePath("/orcamentos");
+  revalidatePath("/estoque");
+  return { orcamentoId: ped?.orcamento_id ?? undefined };
+}
+
 export async function definirItem(d: { itemId: number; pedidoId: number; situacao: SituacaoItem; produtoId?: string; marcaId?: number }): Promise<R> {
   try {
     await exigirVendas();
