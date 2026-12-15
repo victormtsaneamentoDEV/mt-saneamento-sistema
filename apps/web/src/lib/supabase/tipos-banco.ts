@@ -3095,6 +3095,10 @@ export type Database = {
         Args: { desconto: number | null; item: number }
         Returns: number
       }
+      voltar_pedido_para_orcamento: {
+        Args: { ped: number }
+        Returns: number
+      }
       registrar_nota_compra: {
         Args: { nota: Json; itens: Json }
         Returns: Json

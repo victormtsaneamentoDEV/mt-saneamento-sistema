@@ -277,6 +277,11 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   já sugeridos pelo DN e comprimento; dá SAIDA em metros "Fábrica — Pedido nº X — item N") e "Desfazer" (estorna a baixa).
   Todos prontos com o pedido em Fabricação → vai sozinho para Paletização (avisos normais). Fábrica/Gerente/Admin marcam
   (`fabrica_item`, `pedido_itens.fab_*`, migração 104). Menu: Fábrica (celular só para o papel Fábrica).
+- **Voltar pedido para orçamento** (Victor, 15/12/2026: "o pedido saiu pelo valor errado… voltar para orçamento em
+  rascunho para editar"): no pedido, "⋯" → "Voltar para orçamento (rascunho)" (Vendas/Gerente/Admin, quem pode mexer no
+  orçamento; antes de Enviado, inclusive cancelado). Devolve ao estoque com ENTRADA o que já saiu (flanges da aprovação,
+  baixas da fábrica), apaga o pedido e o orçamento volta a RASCUNHO; aprovar de novo gera pedido novo. Bloqueia se tiver
+  pagamento ou nota anexada (`voltar_pedido_para_orcamento`, migração 108).
 - **Pedidos → aba "Orçamentos perdidos/cancelados"** (Victor, 24/11/2026): lista os orçamentos (versão atual) com
   status PERDIDO ou CANCELADO e abre o orçamento; só para quem vê orçamentos. Pedido só nasce de orçamento Aprovado.
 
