@@ -103,7 +103,8 @@ export function montarDadosProposta(orc: Orcamento, itens: ItemOrcamento[], vend
       aplicacao: i.aplicacao,
       quantidade: Number(i.quantidade),
       unidade: i.unidade,
-      aliquotaIpi: Number(i.aliquota_ipi),
+      // "Esconder IPI" (Victor, 16/12/2026): o PDF mostra o item sem IPI; o preço não muda.
+      aliquotaIpi: i.esconder_ipi ? 0 : Number(i.aliquota_ipi),
       precoComIpi: Number(i.preco_com_ipi),
       entrega: i.entrega ?? (i.prazo_entrega_dias === null ? null : String(i.prazo_entrega_dias)),
     })),
