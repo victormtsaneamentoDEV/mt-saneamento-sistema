@@ -43,3 +43,13 @@ end $$;
 select o.id, o.numero, (select sum(quantidade*preco_com_ipi) from public.orcamento_itens where orcamento_id=o.id) total
   from novo n join public.orcamentos o on o.id=n.id;
 commit;
+
+-- JÁ APLICADO em 16/12/2026: Victor "um kit desse… é 8 parafusos + 1 anel abf do tamanho" → 4 jogos avulsos no nº 24
+-- (custo = 8 parafusos do estoque + anel ABF comum; DN 225/250 = DN 250).
+insert into public.orcamento_itens (orcamento_id, ordem, origem, marca, codigo_fornecedor, produto_id, descricao, material, aplicacao,
+  unidade, quantidade, custo_com_ipi, aliquota_ipi, multiplicador, preco_com_ipi, entrega, desconto)
+select 601, k.ord, 'AVULSO', null, null, null, k.d, 'AÇO', 'ESGOTO', 'UN', k.q, k.c, 0.065, 1, 0, 'IMEDIATO', 0 from (values
+ (16,'JOGO DE PARAFUSOS DN 200 (8 PARAFUSOS 20/90 C/ PORCA + 1 ANEL ABF DN 200)',22,8*9.1+5.1),
+ (17,'JOGO DE PARAFUSOS DN 150 (8 PARAFUSOS 20/90 C/ PORCA + 1 ANEL ABF DN 150)',4,8*9.1+4.1),
+ (18,'JOGO DE PARAFUSOS DN 80 (8 PARAFUSOS 16/80 C/ PORCA + 1 ANEL ABF DN 80)',2,8*7+2.4),
+ (19,'JOGO DE PARAFUSOS DN 250 (8 PARAFUSOS 20/90 C/ PORCA + 1 ANEL ABF DN 250)',4,8*9.1+5.9)) k(ord,d,q,c);
