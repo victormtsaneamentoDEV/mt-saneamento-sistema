@@ -1,0 +1,2 @@
+-- JÁ APLICADO em 16/12/2026 (Victor: "pode dar baixa"). Req 322 Encore: 2 curvas C45 JGS DN 150 (PAM).
+insert into movimentos(produto_id,marca_id,tipo,quantidade,motivo,documento,usuario_id) values ('9f31424d-d1af-4a1c-a139-045f32fdb653',(select id from marcas where nome='PAM'),'SAIDA',2,'Requerimento 322 (Encore Empreendimentos): CURVA C45JGS DN 150 esgoto','REQ 322','e7c76f8e-9885-429a-bd17-a3761c36b594');
