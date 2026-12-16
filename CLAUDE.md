@@ -221,7 +221,7 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - "Só itens que a gente trabalha": ferro fundido (PAM/Angolini) e o que temos em estoque. **DeFoFo é PVC** (não temos em tabela; quando
   o Victor passar o custo, entra avulso com margem de DeFoFo 1,60). Ao copiar dados de um cliente de orçamento antigo, copiar só o cadastro do cliente (não
   condições nem entregas separadas); condições ficam no padrão do sistema.
-- **"Jogo de parafusos" de flange = 8 parafusos + 1 anel ABF do DN** (Victor, 16/12/2026), uma linha por jogo.
+- **"Jogo de parafusos" de flange = 8 parafusos + 1 anel ABF do DN** (Victor, 16/12/2026), uma linha por jogo, nome "KIT PARAFUSOS 20/90 E ANEL ABF DN 200".
 - Parafuso 5/8" × 3" ≈ nosso parafuso sextavado 16/80 com porca.
 - **Orçamento segue a planilha do cliente: mesma sequência, item repetido fica em linhas separadas** (Victor, 07/12/2026:
   "pode deixar separado, vamos seguir conforme a planilha, os itens, as sequências"). Não juntar linhas iguais.
