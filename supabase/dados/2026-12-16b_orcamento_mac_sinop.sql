@@ -53,3 +53,6 @@ select 601, k.ord, 'AVULSO', null, null, null, k.d, 'AÇO', 'ESGOTO', 'UN', k.q,
  (17,'JOGO DE PARAFUSOS DN 150 (8 PARAFUSOS 20/90 C/ PORCA + 1 ANEL ABF DN 150)',4,8*9.1+4.1),
  (18,'JOGO DE PARAFUSOS DN 80 (8 PARAFUSOS 16/80 C/ PORCA + 1 ANEL ABF DN 80)',2,8*7+2.4),
  (19,'JOGO DE PARAFUSOS DN 250 (8 PARAFUSOS 20/90 C/ PORCA + 1 ANEL ABF DN 250)',4,8*9.1+5.9)) k(ord,d,q,c);
+-- JÁ APLICADO em 16/12/2026: Victor pediu o nome "kit parafusos <medida> e anel ABF DN <dn>".
+update public.orcamento_itens set descricao = case ordem when 16 then 'KIT PARAFUSOS 20/90 E ANEL ABF DN 200' when 17 then 'KIT PARAFUSOS 20/90 E ANEL ABF DN 150' when 18 then 'KIT PARAFUSOS 16/80 E ANEL ABF DN 80' else 'KIT PARAFUSOS 20/90 E ANEL ABF DN 250' end
+ where orcamento_id=601 and ordem between 16 and 19;
