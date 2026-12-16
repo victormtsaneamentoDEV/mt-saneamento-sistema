@@ -7,7 +7,7 @@ import { useAvisar, useConfirmar } from "@/components/feedback";
 import { Aviso, Botao, Cartao, cx } from "@/components/ui";
 import { moeda, qtd } from "@/lib/formato";
 import type { ItemOrcamento } from "@/lib/orcamentos";
-import { ajustarPrecoItem, alternarArredondar, alternarJunta, atualizarItem, descontoParaTodos, voltarPrecoItem, entregaParaTodos, multiplicadorParaTodos, removerItem, soltarPrecoFixo } from "../acoes";
+import { ajustarPrecoItem, alternarArredondar, alternarEsconderIpi, alternarJunta, atualizarItem, descontoParaTodos, voltarPrecoItem, entregaParaTodos, multiplicadorParaTodos, removerItem, soltarPrecoFixo } from "../acoes";
 import { plural } from "@/lib/plural";
 
 const br = (n: number) => String(n).replace(".", ",");
@@ -266,6 +266,26 @@ function LinhaItem({
             />
             Não arredondar o preço (manter os centavos)
           </label>
+          {/* Esconder IPI (Victor, 16/12/2026): tubo que sai direto da PAM; só some do PDF, o preço não muda. */}
+          {/^(TUBO|TOCO)/i.test(i.descricao) ? (
+            <label className="flex items-center gap-2 rounded-lg border border-borda bg-superficie px-3 py-2 text-sm">
+              <input
+                type="checkbox"
+                checked={i.esconder_ipi}
+                disabled={ocupado}
+                onChange={(e) => {
+                  const marcar = e.target.checked;
+                  iniciar(async () => {
+                    const r = await alternarEsconderIpi(i.id, marcar);
+                    setErro(r.erro ?? null);
+                    if (r.ok) avisar(r.ok);
+                  });
+                }}
+                className="size-4 accent-marca"
+              />
+              Esconder o IPI na proposta (sai direto da PAM)
+            </label>
+          ) : null}
           {juntas ? (
             // Junta travada por bolsa (Victor, 26/11/2026): marca e o sistema põe a junta do mesmo DN logo abaixo.
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-borda bg-superficie px-3 py-2 text-sm">

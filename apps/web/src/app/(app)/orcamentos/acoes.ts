@@ -1655,6 +1655,27 @@ export async function alternarArredondar(itemId: number, semArredondar: boolean)
   return { ok: semArredondar ? "Preço do item com centavos (sem arredondar)." : "Preço do item arredondado para cima." };
 }
 
+/** Esconde o IPI do item na proposta (Victor, 16/12/2026): só a apresentação do PDF; o preço não muda. */
+export async function alternarEsconderIpi(itemId: number, esconder: boolean): Promise<{ erro?: string; ok?: string }> {
+  try {
+    await exigirVendas();
+  } catch (e) {
+    return { erro: (e as Error).message };
+  }
+  const supabase = await clienteServidor();
+  const { data: it } = await supabase
+    .from("orcamento_itens")
+    .select("id, orcamento_id, orcamentos(atual, status)")
+    .eq("id", itemId)
+    .maybeSingle();
+  const orc = it?.orcamentos;
+  if (!it || !orc || !orc.atual || !["RASCUNHO", "ENVIADO"].includes(orc.status)) return { erro: "Este orçamento não pode mais ser alterado." };
+  const { error } = await supabase.from("orcamento_itens").update({ esconder_ipi: esconder }).eq("id", itemId);
+  if (error) return { erro: "Não deu para mudar. Tente de novo." };
+  revalidatePath(`/orcamentos/${it.orcamento_id}`);
+  return { ok: esconder ? "IPI escondido na proposta deste item." : "IPI volta a aparecer na proposta." };
+}
+
 /** Item importado volta à conta do sistema (custo × margem): tira o preço do documento (Victor, 14/12/2026). */
 export async function soltarPrecoFixo(itemId: number): Promise<{ erro?: string; ok?: string }> {
   try {

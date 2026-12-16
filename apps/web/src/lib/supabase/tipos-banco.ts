@@ -1291,6 +1291,7 @@ export type Database = {
           codigo_fornecedor: string | null
           custo_com_ipi: number
           custo_jte: number | null
+          esconder_ipi: boolean
           sem_arredondar: boolean
           custo_jti: number | null
           desconto: number
@@ -1322,6 +1323,7 @@ export type Database = {
           codigo_fornecedor?: string | null
           custo_com_ipi: number
           custo_jte?: number | null
+          esconder_ipi?: boolean
           sem_arredondar?: boolean
           custo_jti?: number | null
           desconto?: number
@@ -1352,6 +1354,7 @@ export type Database = {
           codigo_fornecedor?: string | null
           custo_com_ipi?: number
           custo_jte?: number | null
+          esconder_ipi?: boolean
           sem_arredondar?: boolean
           custo_jti?: number | null
           desconto?: number
