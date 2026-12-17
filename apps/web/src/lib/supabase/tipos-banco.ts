@@ -3414,6 +3414,7 @@ export type Database = {
       produto_flange: { Args: { dn: number; pn: number }; Returns: string }
       proximo_numero_proposta: { Args: { vendedor: string }; Returns: number }
       reavaliar_revisao: { Args: { produto: string }; Returns: boolean }
+      desfazer_entrada_compra: { Args: { compra: number; nota: string }; Returns: number }
       receber_compra: {
         Args: { compra: number; itens: Json; nota: string }
         Returns: number

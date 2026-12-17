@@ -10,7 +10,7 @@ import { FileSpreadsheet, FileText } from "lucide-react";
 import { nomeArquivoPedido, numeroPedido } from "@/lib/compras/dados-pedido";
 import { COR_STATUS, NOME_STATUS, dataBr } from "../status";
 import { DescontoPedido } from "./desconto";
-import { Receber } from "./receber";
+import { DesfazerNf, Receber } from "./receber";
 import { ConfirmarRascunho, DescontoItem } from "./rascunho";
 
 export const metadata: Metadata = { title: "Compra" };
@@ -30,8 +30,8 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
       .order("ordem"),
     supabase
       .from("movimentos")
-      .select("documento, ocorrido_em, quantidade, produto_id, marca_id")
-      .like("motivo", `Compra nº ${id} — %`)
+      .select("documento, ocorrido_em, quantidade, produto_id, marca_id, tipo")
+      .or(`motivo.like.Compra nº ${id} — %,motivo.like.Estorno — Compra nº ${id} — %`)
       .order("ocorrido_em"),
   ]);
   if (!c) notFound();
@@ -46,13 +46,21 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
   const total = lista.reduce((a, i) => a + (i.custo_com_ipi === null ? 0 : Number(i.custo_com_ipi) * Number(i.quantidade)), 0);
   // Valor cheio de tabela (antes dos descontos), para a prévia do desconto do pedido todo.
   const cheio = lista.reduce((a, i) => a + (i.custo_com_ipi === null ? 0 : (Number(i.custo_com_ipi) / (1 - Number(i.desconto ?? c?.desconto ?? 0))) * Number(i.quantidade)), 0);
-  // NFs de cada item (o mesmo item pode chegar em várias notas).
+  // Entradas menos estornos ("Desfazer"), por NF e item.
+  const sinal = (m: { tipo: string; quantidade: number }) => (m.tipo === "ENTRADA" ? 1 : -1) * Number(m.quantidade);
+  const liquido = new Map<string, number>();
+  for (const m of movs ?? []) {
+    const k = `${m.documento}|${m.produto_id}|${m.marca_id}`;
+    liquido.set(k, (liquido.get(k) ?? 0) + sinal(m));
+  }
   const nfsDoItem = (produto: string, marca: number) =>
-    (movs ?? [])
-      .filter((m) => m.produto_id === produto && m.marca_id === marca)
-      .map((m) => `${m.documento}: ${qtd(m.quantidade)}`)
+    [...liquido.entries()]
+      .filter(([k, q]) => q > 0 && k.endsWith(`|${produto}|${marca}`))
+      .map(([k, q]) => `${k.split("|")[0]}: ${qtd(q)}`)
       .join(" · ");
-  const notas = [...new Map((movs ?? []).map((m) => [m.documento, m.ocorrido_em])).entries()];
+  const notas = [...new Map((movs ?? []).filter((m) => m.tipo === "ENTRADA").map((m) => [m.documento ?? "", m.ocorrido_em])).entries()].filter(
+    ([nf]) => [...liquido.entries()].some(([k, q]) => q > 0 && k.startsWith(`${nf}|`)),
+  );
 
   return (
     <>
@@ -86,7 +94,16 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
           {notas.length ? (
             <div>
               <dt className="text-texto-suave">Notas recebidas</dt>
-              <dd className="font-medium">{notas.map(([nf, quando]) => `${nf} (${dataHora(quando)})`).join(" · ")}</dd>
+              <dd className="space-y-1 font-medium">
+                {notas.map(([nf, quando]) => (
+                  <div key={nf} className="flex flex-wrap items-center gap-x-2">
+                    <span>
+                      {nf} <span className="text-xs font-normal text-texto-suave">({dataHora(quando)})</span>
+                    </span>
+                    {lancaEstoque(s.papel) && c.status !== "CANCELADA" ? <DesfazerNf compraId={c.id} nota={nf} /> : null}
+                  </div>
+                ))}
+              </dd>
             </div>
           ) : null}
           {c.observacoes ? (
