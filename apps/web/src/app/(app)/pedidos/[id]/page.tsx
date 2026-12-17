@@ -13,6 +13,7 @@ import { clienteServidor } from "@/lib/supabase/servidor";
 import { Comentar } from "./comentar";
 import { DadosEntrega } from "./dados-entrega";
 import { NotasDoPedido } from "./notas";
+import { NotasSistema } from "./notas-sistema";
 import { BarraAcao, ConferenciaFinanceiro, MaisAcoes, Progresso } from "./etapas";
 import { ItensPedido } from "./itens";
 import { Pagamentos } from "./pagamentos";
@@ -43,6 +44,11 @@ export default async function Pedido({ params, searchParams }: { params: Promise
     supabase.from("marcas").select("id, nome"),
   ]);
   const { data: notas } = await supabase.from("pedido_notas").select("*").eq("pedido_id", id).order("criado_em");
+  const { data: notasSistema } = await supabase
+    .from("notas_fiscais")
+    .select("id, status, numero, serie, valor_total, emitida_em")
+    .eq("pedido_id", id)
+    .order("criado_em");
   // Avisos deste pedido viram "lidos" ao abrir.
   await supabase.from("notificacoes").update({ lida_em: new Date().toISOString() }).eq("usuario_id", s.usuarioId).eq("pedido_id", id).is("lida_em", null);
 
@@ -163,6 +169,13 @@ export default async function Pedido({ params, searchParams }: { params: Promise
           transportadora={p.transportadora ?? ""}
           rastreio={p.codigo_rastreio ?? ""}
           destino={p.destino ?? ""}
+        />
+      ) : null}
+      {aba === "entrega" ? (
+        <NotasSistema
+          pedidoId={p.id}
+          podeGerar={["admin", "gerente", "vendas", "estoque", "logistica"].includes(s.papel) && p.etapa !== "CANCELADO"}
+          notas={(notasSistema ?? []).map((n) => ({ id: n.id, status: n.status, numero: n.numero, serie: n.serie, valor: Number(n.valor_total), emitidaEm: n.emitida_em }))}
         />
       ) : null}
       {aba === "entrega" ? (

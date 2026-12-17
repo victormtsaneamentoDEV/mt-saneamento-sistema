@@ -1634,6 +1634,177 @@ export type Database = {
           },
         ]
       }
+      notas_fiscais: {
+        Row: {
+          id: number
+          pedido_id: number
+          ambiente: string
+          status: string
+          numero: number | null
+          serie: string
+          natureza: string
+          emitida_em: string | null
+          cliente_nome: string | null
+          cliente_documento: string | null
+          cliente_ie: string | null
+          cliente_endereco: string | null
+          cliente_bairro: string | null
+          cliente_cidade: string | null
+          cliente_uf: string | null
+          cliente_cep: string | null
+          contribuinte: boolean | null
+          condicao_pagamento: string | null
+          informacoes: string | null
+          valor_produtos: number
+          valor_ipi: number
+          base_icms: number
+          valor_icms: number
+          valor_pis: number
+          valor_cofins: number
+          valor_total: number
+          cancelada_em: string | null
+          motivo_cancelamento: string | null
+          criado_por: string | null
+          criado_em: string
+        }
+        Insert: {
+          id?: number
+          pedido_id?: number
+          ambiente?: string
+          status?: string
+          numero?: number | null
+          serie?: string
+          natureza?: string
+          emitida_em?: string | null
+          cliente_nome?: string | null
+          cliente_documento?: string | null
+          cliente_ie?: string | null
+          cliente_endereco?: string | null
+          cliente_bairro?: string | null
+          cliente_cidade?: string | null
+          cliente_uf?: string | null
+          cliente_cep?: string | null
+          contribuinte?: boolean | null
+          condicao_pagamento?: string | null
+          informacoes?: string | null
+          valor_produtos?: number
+          valor_ipi?: number
+          base_icms?: number
+          valor_icms?: number
+          valor_pis?: number
+          valor_cofins?: number
+          valor_total?: number
+          cancelada_em?: string | null
+          motivo_cancelamento?: string | null
+          criado_por?: string | null
+          criado_em?: string
+        }
+        Update: {
+          id?: number
+          pedido_id?: number
+          ambiente?: string
+          status?: string
+          numero?: number | null
+          serie?: string
+          natureza?: string
+          emitida_em?: string | null
+          cliente_nome?: string | null
+          cliente_documento?: string | null
+          cliente_ie?: string | null
+          cliente_endereco?: string | null
+          cliente_bairro?: string | null
+          cliente_cidade?: string | null
+          cliente_uf?: string | null
+          cliente_cep?: string | null
+          contribuinte?: boolean | null
+          condicao_pagamento?: string | null
+          informacoes?: string | null
+          valor_produtos?: number
+          valor_ipi?: number
+          base_icms?: number
+          valor_icms?: number
+          valor_pis?: number
+          valor_cofins?: number
+          valor_total?: number
+          cancelada_em?: string | null
+          motivo_cancelamento?: string | null
+          criado_por?: string | null
+          criado_em?: string
+        }
+        Relationships: []
+      }
+      notas_fiscais_itens: {
+        Row: {
+          id: number
+          nota_id: number
+          ordem: number
+          produto_id: string | null
+          codigo: string | null
+          descricao: string
+          ncm: string | null
+          cfop: string
+          industrializado: boolean
+          unidade: string
+          quantidade: number
+          valor_unitario: number
+          valor_produtos: number
+          aliquota_ipi: number
+          valor_ipi: number
+          aliquota_icms: number
+          reducao_icms: number
+          base_icms: number
+          valor_icms: number
+          valor_pis: number
+          valor_cofins: number
+        }
+        Insert: {
+          id?: number
+          nota_id?: number
+          ordem?: number
+          produto_id?: string | null
+          codigo?: string | null
+          descricao?: string
+          ncm?: string | null
+          cfop?: string
+          industrializado?: boolean
+          unidade?: string
+          quantidade?: number
+          valor_unitario?: number
+          valor_produtos?: number
+          aliquota_ipi?: number
+          valor_ipi?: number
+          aliquota_icms?: number
+          reducao_icms?: number
+          base_icms?: number
+          valor_icms?: number
+          valor_pis?: number
+          valor_cofins?: number
+        }
+        Update: {
+          id?: number
+          nota_id?: number
+          ordem?: number
+          produto_id?: string | null
+          codigo?: string | null
+          descricao?: string
+          ncm?: string | null
+          cfop?: string
+          industrializado?: boolean
+          unidade?: string
+          quantidade?: number
+          valor_unitario?: number
+          valor_produtos?: number
+          aliquota_ipi?: number
+          valor_ipi?: number
+          aliquota_icms?: number
+          reducao_icms?: number
+          base_icms?: number
+          valor_icms?: number
+          valor_pis?: number
+          valor_cofins?: number
+        }
+        Relationships: []
+      }
       pedido_notas: {
         Row: {
           id: number
@@ -2718,6 +2889,11 @@ export type Database = {
       }
     }
     Functions: {
+      gerar_nota_teste: { Args: { ped: number }; Returns: number }
+      emitir_nota_teste: { Args: { nf: number }; Returns: number }
+      cancelar_nota_teste: { Args: { nf: number; motivo: string }; Returns: undefined }
+      ajustar_item_nota: { Args: { item: number; ncm: string; cfop: string; descricao: string }; Returns: undefined }
+      ajustar_nota: { Args: { nf: number; natureza: string; condicao: string; informacoes: string; contribuinte: boolean }; Returns: undefined }
       registrar_nota_pedido: {
         Args: {
           ped: number
