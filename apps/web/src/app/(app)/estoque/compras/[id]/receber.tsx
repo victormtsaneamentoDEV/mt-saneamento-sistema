@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { FileUp, PackageCheck } from "lucide-react";
 import { useAvisar, useConfirmar } from "@/components/feedback";
-import { Aviso, Botao, Campo, Cartao } from "@/components/ui";
+import { Aviso, Botao, Cartao } from "@/components/ui";
 import { qtd } from "@/lib/formato";
 import { lerNotaCompra } from "@/lib/nfe";
 import { erroQuantidade, lerQuantidade } from "@/lib/quantidade";
@@ -35,7 +35,7 @@ export function Receber({
   const router = useRouter();
   const confirmar = useConfirmar();
   const avisar = useAvisar();
-  const [nota, setNota] = useState("");
+  const nota = ""; // NF vem só do XML anexado
   // Cada linha = uma quantidade com a sua NF; o mesmo item pode ter várias linhas (várias NFs).
   const [linhas, setLinhas] = useState<Array<{ chave: number; itemId: number; qtd: string; nota: string }>>(() =>
     itens.map((i, k) => ({ chave: k, itemId: i.id, qtd: qtd(i.falta), nota: "" })),
@@ -111,20 +111,9 @@ export function Receber({
   function mudar(chave: number, campo: "qtd" | "nota", v: string) {
     setLinhas((ls) => ls.map((l) => (l.chave === chave ? { ...l, [campo]: v } : l)));
   }
-  function outraNf(itemId: number) {
-    setLinhas((ls) => {
-      const pos = ls.map((l) => l.itemId).lastIndexOf(itemId);
-      const nova = { chave: Math.max(...ls.map((l) => l.chave)) + 1, itemId, qtd: "", nota: "" };
-      return [...ls.slice(0, pos + 1), nova, ...ls.slice(pos + 1)];
-    });
-  }
-  function tirar(chave: number) {
-    setLinhas((ls) => ls.filter((l) => l.chave !== chave));
-  }
-
   async function receber() {
     if (lidas.some((l) => l.erro) || itens.some((i) => passou(i.id))) return setEstado({ erro: "Confira as quantidades marcadas em vermelho." });
-    if (semNota) return setEstado({ erro: "Informe a NF de cada linha (ou a NF geral)." });
+    if (semNota) return setEstado({ erro: "Anexe o XML da nota dos itens que chegaram (ou deixe 0)." });
     const parcial = itens.some((i) => (somaItem.get(i.id) ?? 0) < i.falta);
     const ok = await confirmar({
       titulo: "Lançar a entrada no estoque?",
@@ -165,8 +154,14 @@ export function Receber({
           <h2 className="flex items-center gap-1.5 font-semibold">
             <PackageCheck className="size-5 text-marca" aria-hidden /> Chegou? Lançar a entrada
           </h2>
-          <label className="flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-borda-forte px-3 text-sm font-semibold text-marca">
-            <FileUp className="size-5" aria-hidden /> Anexar XML das notas (pode ser várias)
+          <label
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              anexar(e.dataTransfer.files);
+            }}
+            className="flex min-h-20 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-borda-forte px-3 text-sm font-semibold text-marca">
+            <FileUp className="size-5" aria-hidden /> Arraste aqui o XML das notas (ou toque para escolher)
             <input type="file" accept=".xml,text/xml,application/xml" multiple className="sr-only" onChange={(e) => { anexar(e.target.files); e.target.value = ""; }} />
           </label>
           {xmls.length ? (
@@ -179,12 +174,6 @@ export function Receber({
               ))}
             </ul>
           ) : null}
-          <details className="text-sm">
-            <summary className="cursor-pointer text-texto-suave">Sem XML? Digitar a NF</summary>
-            <div className="mt-2">
-              <Campo rotulo="NF geral (vale para as linhas sem NF)" name="nota" value={nota} onChange={(e) => setNota(e.target.value)} placeholder="ex.: NF 12345" />
-            </div>
-          </details>
           <div className="divide-y divide-borda rounded-xl border border-borda">
             {lidas.map((l, k) => {
               const primeira = k === 0 || lidas[k - 1].itemId !== l.itemId;
@@ -202,27 +191,9 @@ export function Receber({
                       className={`num min-h-10 w-24 rounded-lg border bg-superficie px-2 text-right ${vermelho ? "border-perigo" : "border-borda"}`}
                     />
                     <span className="w-8 text-xs text-texto-suave">{l.item.unidade}</span>
-                    <input
-                      aria-label={`NF de ${l.item.descricao}`}
-                      value={l.nota}
-                      onChange={(e) => mudar(l.chave, "nota", e.target.value)}
-                      placeholder={nota.trim() || "NF"}
-                      className="min-h-10 min-w-0 flex-1 rounded-lg border border-borda bg-superficie px-2 text-sm"
-                    />
-                    {!primeira ? (
-                      <button type="button" onClick={() => tirar(l.chave)} className="px-1 text-sm text-perigo" aria-label="Tirar esta linha">
-                        ✕
-                      </button>
-                    ) : null}
+                    <span className={`min-w-0 flex-1 truncate text-sm ${l.nota ? "font-semibold" : "text-texto-suave"}`}>{l.nota || "sem NF"}</span>
                   </div>
-                  {ultima ? (
-                    <div className="mt-1 flex justify-between text-xs">
-                      <button type="button" onClick={() => outraNf(l.itemId)} className="font-medium text-marca">
-                        + outra NF
-                      </button>
-                      {passou(l.itemId) ? <span className="text-perigo">Máximo {qtd(l.item.falta)}</span> : null}
-                    </div>
-                  ) : null}
+                  {ultima && passou(l.itemId) ? <p className="mt-1 text-xs text-perigo">Máximo {qtd(l.item.falta)}</p> : null}
                 </div>
               );
             })}
