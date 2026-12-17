@@ -32,29 +32,54 @@ export function Receber({
   const confirmar = useConfirmar();
   const avisar = useAvisar();
   const [nota, setNota] = useState("");
-  const [qtds, setQtds] = useState<Record<number, string>>(() => Object.fromEntries(itens.map((i) => [i.id, qtd(i.falta)])));
+  // Cada linha = uma quantidade com a sua NF; o mesmo item pode ter várias linhas (várias NFs).
+  const [linhas, setLinhas] = useState<Array<{ chave: number; itemId: number; qtd: string; nota: string }>>(() =>
+    itens.map((i, k) => ({ chave: k, itemId: i.id, qtd: qtd(i.falta), nota: "" })),
+  );
   const [estado, setEstado] = useState<{ erro?: string; ok?: string }>({});
   const [ocupado, iniciar] = useTransition();
 
-  const lidas = itens.map((i) => {
-    const t = qtds[i.id] ?? "";
-    const n = t.trim() ? lerQuantidade(t) : 0;
-    const erro = t.trim() && t.trim() !== "0" ? erroQuantidade(t, i.unidade) : null;
-    return { ...i, n, erro: erro ?? (n !== null && n > i.falta ? `Máximo ${qtd(i.falta)}` : null) };
+  const porId = new Map(itens.map((i) => [i.id, i]));
+  const lidas = linhas.map((l) => {
+    const i = porId.get(l.itemId)!;
+    const t = l.qtd.trim();
+    const n = t ? lerQuantidade(t) : 0;
+    return { ...l, item: i, n, erro: t && t !== "0" ? erroQuantidade(t, i.unidade) : null };
   });
-  const totalItens = lidas.filter((l) => (l.n ?? 0) > 0).length;
+  const somaItem = new Map<number, number>();
+  for (const l of lidas) somaItem.set(l.itemId, (somaItem.get(l.itemId) ?? 0) + (l.n ?? 0));
+  const passou = (id: number) => (somaItem.get(id) ?? 0) > porId.get(id)!.falta + 1e-9;
+  const comQtd = lidas.filter((l) => (l.n ?? 0) > 0);
+  const totalItens = new Set(comQtd.map((l) => l.itemId)).size;
+  const semNota = comQtd.some((l) => !l.nota.trim() && !nota.trim());
+  const nfs = [...new Set(comQtd.map((l) => l.nota.trim() || nota.trim()))];
+
+  function mudar(chave: number, campo: "qtd" | "nota", v: string) {
+    setLinhas((ls) => ls.map((l) => (l.chave === chave ? { ...l, [campo]: v } : l)));
+  }
+  function outraNf(itemId: number) {
+    setLinhas((ls) => {
+      const pos = ls.map((l) => l.itemId).lastIndexOf(itemId);
+      const nova = { chave: Math.max(...ls.map((l) => l.chave)) + 1, itemId, qtd: "", nota: "" };
+      return [...ls.slice(0, pos + 1), nova, ...ls.slice(pos + 1)];
+    });
+  }
+  function tirar(chave: number) {
+    setLinhas((ls) => ls.filter((l) => l.chave !== chave));
+  }
 
   async function receber() {
-    if (lidas.some((l) => l.erro)) return setEstado({ erro: "Confira as quantidades marcadas em vermelho." });
-    const parcial = lidas.some((l) => (l.n ?? 0) < l.falta);
+    if (lidas.some((l) => l.erro) || itens.some((i) => passou(i.id))) return setEstado({ erro: "Confira as quantidades marcadas em vermelho." });
+    if (semNota) return setEstado({ erro: "Informe a NF de cada linha (ou a NF geral)." });
+    const parcial = itens.some((i) => (somaItem.get(i.id) ?? 0) < i.falta);
     const ok = await confirmar({
       titulo: "Lançar a entrada no estoque?",
-      texto: `${totalItens} ${totalItens === 1 ? "item entra" : "itens entram"} no estoque com a NF ${nota.trim()}.${parcial ? " O que não chegou continua a caminho." : ""}`,
+      texto: `${totalItens} ${totalItens === 1 ? "item entra" : "itens entram"} no estoque com ${nfs.length === 1 ? "a NF" : "as NFs"} ${nfs.join(", ")}.${parcial ? " O que não chegou continua a caminho." : ""}`,
       botao: "Lançar entrada",
     });
     if (!ok) return;
     iniciar(async () => {
-      const r = await receberCompra({ compraId, nota, itens: lidas.map((l) => ({ itemId: l.id, quantidade: l.n ?? 0 })) });
+      const r = await receberCompra({ compraId, nota, itens: comQtd.map((l) => ({ itemId: l.itemId, quantidade: l.n ?? 0, nota: l.nota })) });
       if (r.ok) {
         avisar(r.ok);
         router.refresh();
@@ -86,24 +111,51 @@ export function Receber({
           <h2 className="flex items-center gap-1.5 font-semibold">
             <PackageCheck className="size-5 text-marca" aria-hidden /> Chegou? Lançar a entrada
           </h2>
-          <p className="text-sm text-texto-suave">Já vem preenchido com o que falta. Se chegou só parte, troque a quantidade (0 = não chegou).</p>
+          <p className="text-sm text-texto-suave">Já vem o que falta (0 = não chegou). Item em mais de uma NF: “+ outra NF”.</p>
+          <Campo rotulo="NF geral (vale para as linhas sem NF)" name="nota" value={nota} onChange={(e) => setNota(e.target.value)} placeholder="ex.: NF 12345" />
           <div className="divide-y divide-borda rounded-xl border border-borda">
-            {lidas.map((l) => (
-              <div key={l.id} className="flex items-center gap-2 px-3 py-2">
-                <p className="min-w-0 flex-1 truncate text-sm">{l.descricao}</p>
-                <input
-                  aria-label={`Quantidade que chegou de ${l.descricao}`}
-                  value={qtds[l.id] ?? ""}
-                  inputMode={l.unidade === "UN" ? "numeric" : "decimal"}
-                  onChange={(e) => setQtds((q) => ({ ...q, [l.id]: e.target.value }))}
-                  className={`num min-h-10 w-24 rounded-lg border bg-superficie px-2 text-right ${l.erro ? "border-perigo" : "border-borda"}`}
-                />
-                <span className="w-8 text-xs text-texto-suave">{l.unidade}</span>
-              </div>
-            ))}
+            {lidas.map((l, k) => {
+              const primeira = k === 0 || lidas[k - 1].itemId !== l.itemId;
+              const ultima = k === lidas.length - 1 || lidas[k + 1].itemId !== l.itemId;
+              const vermelho = !!l.erro || passou(l.itemId);
+              return (
+                <div key={l.chave} className="px-3 py-2">
+                  {primeira ? <p className="mb-1 truncate text-sm">{l.item.descricao}</p> : null}
+                  <div className="flex items-center gap-2">
+                    <input
+                      aria-label={`Quantidade que chegou de ${l.item.descricao}`}
+                      value={l.qtd}
+                      inputMode={l.item.unidade === "UN" ? "numeric" : "decimal"}
+                      onChange={(e) => mudar(l.chave, "qtd", e.target.value)}
+                      className={`num min-h-10 w-24 rounded-lg border bg-superficie px-2 text-right ${vermelho ? "border-perigo" : "border-borda"}`}
+                    />
+                    <span className="w-8 text-xs text-texto-suave">{l.item.unidade}</span>
+                    <input
+                      aria-label={`NF de ${l.item.descricao}`}
+                      value={l.nota}
+                      onChange={(e) => mudar(l.chave, "nota", e.target.value)}
+                      placeholder={nota.trim() || "NF"}
+                      className="min-h-10 min-w-0 flex-1 rounded-lg border border-borda bg-superficie px-2 text-sm"
+                    />
+                    {!primeira ? (
+                      <button type="button" onClick={() => tirar(l.chave)} className="px-1 text-sm text-perigo" aria-label="Tirar esta linha">
+                        ✕
+                      </button>
+                    ) : null}
+                  </div>
+                  {ultima ? (
+                    <div className="mt-1 flex justify-between text-xs">
+                      <button type="button" onClick={() => outraNf(l.itemId)} className="font-medium text-marca">
+                        + outra NF
+                      </button>
+                      {passou(l.itemId) ? <span className="text-perigo">Máximo {qtd(l.item.falta)}</span> : null}
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
           </div>
-          <Campo rotulo="Nota fiscal (obrigatório)" name="nota" value={nota} onChange={(e) => setNota(e.target.value)} placeholder="ex.: NF 12345" />
-          <Botao type="button" className="w-full text-base" onClick={receber} disabled={ocupado || !nota.trim() || !totalItens}>
+          <Botao type="button" className="w-full text-base" onClick={receber} disabled={ocupado || semNota || !totalItens}>
             {ocupado ? "Lançando…" : `Lançar entrada (${totalItens} ${totalItens === 1 ? "item" : "itens"})`}
           </Botao>
         </Cartao>

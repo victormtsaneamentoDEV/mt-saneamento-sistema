@@ -49,17 +49,18 @@ export async function criarCompra(d: {
 export async function receberCompra(d: {
   compraId: number;
   nota: string;
-  itens: Array<{ itemId: number; quantidade: number }>;
+  itens: Array<{ itemId: number; quantidade: number; nota?: string }>;
 }): Promise<{ erro?: string; ok?: string }> {
   const s = await exigirSessaoAtiva();
   if (!lancaEstoque(s.papel)) return { erro: "Só Admin, Gerente ou Estoque lançam a entrada da compra." };
-  if (!d.nota.trim()) return { erro: "Informe a nota fiscal." };
   const itens = d.itens.filter((i) => i.quantidade > 0);
   if (!itens.length) return { erro: "Nenhuma quantidade para receber." };
+  const nfs = [...new Set(itens.map((i) => (i.nota?.trim() || d.nota.trim())))];
+  if (nfs.some((n) => !n)) return { erro: "Informe a nota fiscal." };
   const supabase = await clienteServidor();
   const { data, error } = await supabase.rpc("receber_compra", {
     compra: d.compraId,
-    itens: itens.map((i) => ({ item_id: i.itemId, quantidade: i.quantidade })),
+    itens: itens.map((i) => ({ item_id: i.itemId, quantidade: i.quantidade, nota: i.nota?.trim() || null })),
     nota: d.nota.trim(),
   });
   if (error) return { erro: erroBanco(error.message) };
@@ -67,7 +68,7 @@ export async function receberCompra(d: {
   revalidatePath("/estoque/compras");
   revalidatePath("/estoque");
   revalidatePath("/");
-  return { ok: `Entrada lançada no estoque: ${data} ${data === 1 ? "item" : "itens"} (NF ${d.nota.trim()}).` };
+  return { ok: `Entrada lançada no estoque: ${data} ${data === 1 ? "item" : "itens"} (${nfs.length === 1 ? "NF" : "NFs"} ${nfs.join(", ")}).` };
 }
 
 export async function cancelarCompra(compraId: number): Promise<{ erro?: string; ok?: string }> {
