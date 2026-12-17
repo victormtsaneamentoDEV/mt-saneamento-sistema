@@ -777,6 +777,12 @@ export type Database = {
         }
         Relationships: []
       }
+      compra_notas: {
+        Row: { id: number; compra_id: number; numero: string; chave: string; fornecedor: string | null; valor: number | null; emitida_em: string | null; xml: string; criado_em: string; criado_por: string | null };
+        Insert: { compra_id: number; numero: string; chave: string; xml: string; fornecedor?: string | null; valor?: number | null; emitida_em?: string | null };
+        Update: { numero?: string };
+        Relationships: [];
+      };
       produto_codigos_fornecedor: {
         Row: { fornecedor_doc: string; codigo: string; produto_id: string };
         Insert: { fornecedor_doc: string; codigo: string; produto_id: string };
@@ -3414,6 +3420,8 @@ export type Database = {
       produto_flange: { Args: { dn: number; pn: number }; Returns: string }
       proximo_numero_proposta: { Args: { vendedor: string }; Returns: number }
       reavaliar_revisao: { Args: { produto: string }; Returns: boolean }
+      anexar_nota_compra: { Args: { compra: number; nota: Json }; Returns: number }
+      remover_nota_compra: { Args: { nota: number }; Returns: undefined }
       desfazer_entrada_compra: { Args: { compra: number; nota: string }; Returns: number }
       receber_compra: {
         Args: { compra: number; itens: Json; nota: string }

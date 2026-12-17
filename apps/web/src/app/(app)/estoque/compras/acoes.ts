@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { lerNotaCompra } from "@/lib/nfe";
+import { lerXmlNfe } from "@/lib/nfe";
 import { fazPedidoPam, lancaEstoque, registraCompra } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
@@ -51,7 +51,6 @@ export async function receberCompra(d: {
   compraId: number;
   nota: string;
   itens: Array<{ itemId: number; quantidade: number; nota?: string }>;
-  xmls?: string[];
 }): Promise<{ erro?: string; ok?: string }> {
   const s = await exigirSessaoAtiva();
   if (!lancaEstoque(s.papel)) return { erro: "Só Admin, Gerente ou Estoque lançam a entrada da compra." };
@@ -66,21 +65,54 @@ export async function receberCompra(d: {
     nota: d.nota.trim(),
   });
   if (error) return { erro: erroBanco(error.message) };
-  // Os XMLs anexados também entram em Notas de compra (NCM de entrada); nota já guardada antes é ignorada.
-  for (const x of d.xmls ?? []) {
-    const n = lerNotaCompra(x);
-    if ("erro" in n) continue;
-    await supabase.rpc("registrar_nota_compra", {
-      nota: { chave: n.chave, numero: n.numero, serie: n.serie, emitida_em: n.emitidaEm, fornecedor_doc: n.fornecedorDoc, fornecedor_nome: n.fornecedorNome, valor: n.valor },
-      itens: n.itens.map((i) => ({ codigo: i.codigo, descricao: i.descricao, ncm: i.ncm, cfop: i.cfop, unidade: i.unidade, quantidade: i.quantidade, valor_unit: i.valorUnit, valor_total: i.valorTotal })),
-    });
-  }
   revalidatePath(`/estoque/compras/${d.compraId}`);
   revalidatePath("/estoque/compras");
   revalidatePath("/estoque");
   revalidatePath("/estoque/notas");
   revalidatePath("/");
   return { ok: `Entrada lançada no estoque: ${data} ${data === 1 ? "item" : "itens"} (${nfs.length === 1 ? "NF" : "NFs"} ${nfs.join(", ")}).` };
+}
+
+/** Guarda o XML das NFs no pedido de compra (não preenche itens; a quantidade é digitada). */
+export async function anexarNotasCompra(compraId: number, fd: FormData): Promise<{ erro?: string; ok?: string }> {
+  const s = await exigirSessaoAtiva();
+  if (!lancaEstoque(s.papel)) return { erro: "Só Admin, Gerente ou Estoque anexam notas." };
+  const arquivos = fd.getAll("xml").filter((f): f is File => f instanceof File && f.size > 0);
+  const supabase = await clienteServidor();
+  const ok: string[] = [];
+  const erros: string[] = [];
+  for (const f of arquivos) {
+    if (!/\.xml$/i.test(f.name) || f.size > 5 * 1024 * 1024) {
+      erros.push(`${f.name}: não é XML.`);
+      continue;
+    }
+    const xml = await f.text();
+    const n = lerXmlNfe(xml);
+    if ("erro" in n) {
+      erros.push(`${f.name}: ${n.erro}`);
+      continue;
+    }
+    const fornecedor = xml.match(/<(?:\w+:)?emit[\s>][\s\S]*?<(?:\w+:)?xNome>([^<]*)</)?.[1] ?? null;
+    const { error } = await supabase.rpc("anexar_nota_compra", {
+      compra: compraId,
+      nota: { numero: n.numero, chave: n.chave, fornecedor, valor: n.valor, emitida_em: n.emitidaEm, xml },
+    });
+    if (error) erros.push(error.message.replace(/^.*?ERROR:\s*/i, ""));
+    else ok.push(`NF ${n.numero}`);
+  }
+  revalidatePath(`/estoque/compras/${compraId}`);
+  if (erros.length) return { erro: erros.join(" ") + (ok.length ? ` Anexadas: ${ok.join(", ")}.` : "") };
+  return { ok: `Anexada${ok.length > 1 ? "s" : ""}: ${ok.join(", ")}.` };
+}
+
+export async function removerNotaCompra(notaId: number, compraId: number): Promise<{ erro?: string; ok?: string }> {
+  const s = await exigirSessaoAtiva();
+  if (!lancaEstoque(s.papel)) return { erro: "Só Admin, Gerente ou Estoque removem notas." };
+  const supabase = await clienteServidor();
+  const { error } = await supabase.rpc("remover_nota_compra", { nota: notaId });
+  if (error) return { erro: "Não foi possível remover. Tente de novo." };
+  revalidatePath(`/estoque/compras/${compraId}`);
+  return { ok: "Nota removida." };
 }
 
 export async function desfazerEntrada(compraId: number, nota: string): Promise<{ erro?: string; ok?: string }> {

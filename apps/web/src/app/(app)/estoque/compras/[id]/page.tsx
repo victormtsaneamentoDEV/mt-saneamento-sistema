@@ -35,11 +35,11 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
       .order("ocorrido_em"),
   ]);
   if (!c) notFound();
-  // Códigos do fornecedor já ligados aos produtos (das notas de compra), para achar o item ao anexar o XML.
-  const { data: codForn } = await supabase
-    .from("produto_codigos_fornecedor")
-    .select("codigo, produto_id")
-    .in("produto_id", (itens ?? []).map((i) => i.produto_id));
+  const { data: notasXml } = await supabase
+    .from("compra_notas")
+    .select("id, numero, fornecedor, valor")
+    .eq("compra_id", id)
+    .order("criado_em");
   const aberta = c.status === "PEDIDO" || c.status === "PARCIAL";
   const custo = veCusto(s.papel);
   const lista = itens ?? [];
@@ -174,7 +174,7 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
       {aberta ? (
         <Receber
           // Depois de cada entrada o quadro recomeça com o que falta (senão ficaria a quantidade digitada antes).
-          key={lista.map((i) => `${i.id}:${i.recebido}`).join("|")}
+          key={lista.map((i) => `${i.id}:${i.recebido}`).join("|") + (notasXml ?? []).map((n) => n.id).join(",")}
           compraId={c.id}
           itens={lista
             .filter((i) => Number(i.quantidade) > Number(i.recebido))
@@ -183,13 +183,14 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
               descricao: i.produtos?.descricao ?? "",
               unidade: i.produtos?.unidade ?? "UN",
               falta: Number(i.quantidade) - Number(i.recebido),
-              codigos: [
-                i.produtos?.codigo,
-                i.produtos?.codigo_sap,
-                i.produtos?.codigo_original,
-                ...(codForn ?? []).filter((f) => f.produto_id === i.produto_id).map((f) => f.codigo),
-              ].filter((x): x is string => !!x),
             }))}
+          notas={(notasXml ?? []).map((n) => ({
+            id: n.id,
+            numero: n.numero,
+            fornecedor: n.fornecedor,
+            valor: n.valor === null ? null : Number(n.valor),
+            usada: [...liquido.entries()].some(([k, q]) => q > 0 && k.split("|")[0].split(", ").includes(`NF ${n.numero}`)),
+          }))}
           podeReceber={lancaEstoque(s.papel)}
           podeCancelar={registraCompra(s.papel)}
         />

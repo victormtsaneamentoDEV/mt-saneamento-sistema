@@ -506,13 +506,12 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
 - **NF por item na entrada da compra** (Victor, 17/12/2026: "mais de uma NF de um item… tem várias"): em "Chegou? Lançar
   a entrada" cada linha tem a sua NF (vazia = NF geral) e "+ outra NF" divide o mesmo item em várias notas; a ficha da
   compra mostra as NFs de cada item (`receber_compra` aceita `nota` por item, migração 112).
-  **Anexar o XML em vez de digitar** (Victor, 17/12/2026): "Anexar XML das notas" (várias) lê nº e itens, acha o item da
-  compra pelo código (nosso, SAP, antigo ou do fornecedor já ligado) ou nome igual e preenche quantidade e NF; item que
-  nenhuma nota trouxe fica 0; item da nota fora da compra aparece em amarelo. Os XMLs também entram em Notas de compra
-  (NCM de entrada). **Só arrastar o XML** (Victor, 17/12/2026: "tira esses aí, deixa só para arrastar"): sem campo de
-  digitar NF nem "+ outra NF"; a quantidade de cada linha ainda pode ser corrigida.
+  **XML só fica guardado no pedido de compra; a quantidade é digitada** (Victor, 17/12/2026: "as empresas mandam a nota
+  toda misturada… a quantidade que chegou eu marco manualmente"): arrastar o XML grava em `compra_notas` (nº, fornecedor,
+  valor, XML; `anexar_nota_compra`, migração 114), lista com "Remover"; não preenche nada nem vai para Notas de compra.
+  Sem campo de digitar NF. "Lançar entrada" exige XML anexado e leva no documento as NFs ainda não lançadas ("NF 1, NF 2").
   **Conferir e corrigir** (Victor, 17/12/2026): anexar só preenche a tela (grava ao "Lançar entrada", que pede confirmação);
-  XML errado → "tirar" ao lado da NF. Já lançada → na ficha, "Notas recebidas" → "Desfazer" na NF: AJUSTE_SAIDA "Estorno —
+  XML errado → "Remover" ao lado da NF. Já lançada → na ficha, "Notas recebidas" → "Desfazer" na NF: AJUSTE_SAIDA "Estorno —
   Compra nº X" da quantidade líquida da nota, o item volta a a caminho e é só anexar a certa (`desfazer_entrada_compra`, migração 113).
 - **Pedido de compra PAM** (Compras → Pedido de compra PAM): itens acabando (saldo ≤ mínimo, ou zerado que já teve
   estoque, descontando o que está a caminho) aparecem sozinhos; só pôr quantidade. Gera compra a caminho com nº
