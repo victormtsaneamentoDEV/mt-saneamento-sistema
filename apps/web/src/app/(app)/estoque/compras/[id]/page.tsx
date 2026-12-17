@@ -25,12 +25,12 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
     supabase.from("compras").select("*").eq("id", id).maybeSingle(),
     supabase
       .from("compra_itens")
-      .select("id, ordem, quantidade, recebido, custo_com_ipi, desconto, produtos(codigo, descricao, unidade), marcas(nome)")
+      .select("id, ordem, quantidade, recebido, custo_com_ipi, desconto, produto_id, marca_id, produtos(codigo, descricao, unidade), marcas(nome)")
       .eq("compra_id", id)
       .order("ordem"),
     supabase
       .from("movimentos")
-      .select("documento, ocorrido_em, quantidade")
+      .select("documento, ocorrido_em, quantidade, produto_id, marca_id")
       .like("motivo", `Compra nº ${id} — %`)
       .order("ocorrido_em"),
   ]);
@@ -41,6 +41,12 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
   const total = lista.reduce((a, i) => a + (i.custo_com_ipi === null ? 0 : Number(i.custo_com_ipi) * Number(i.quantidade)), 0);
   // Valor cheio de tabela (antes dos descontos), para a prévia do desconto do pedido todo.
   const cheio = lista.reduce((a, i) => a + (i.custo_com_ipi === null ? 0 : (Number(i.custo_com_ipi) / (1 - Number(i.desconto ?? c?.desconto ?? 0))) * Number(i.quantidade)), 0);
+  // NFs de cada item (o mesmo item pode chegar em várias notas).
+  const nfsDoItem = (produto: string, marca: number) =>
+    (movs ?? [])
+      .filter((m) => m.produto_id === produto && m.marca_id === marca)
+      .map((m) => `${m.documento}: ${qtd(m.quantidade)}`)
+      .join(" · ");
   const notas = [...new Map((movs ?? []).map((m) => [m.documento, m.ocorrido_em])).entries()];
 
   return (
@@ -136,6 +142,7 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
                 <p className={cx("text-xs", falta > 0 && aberta ? "text-alerta" : "text-texto-suave")}>
                   {falta > 0 ? (aberta ? `falta ${qtd(falta)}` : `não veio ${qtd(falta)}`) : "chegou tudo"}
                 </p>
+                {nfsDoItem(i.produto_id, i.marca_id) ? <p className="text-xs text-texto-suave">{nfsDoItem(i.produto_id, i.marca_id)}</p> : null}
               </div>
             </div>
           );

@@ -503,6 +503,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   "Lançar entrada" com a NF dá ENTRADA no estoque (aceita parcial). Cria: Admin/Gerente/Estoque (permissões por setor, 30/11/2026); recebe:
   Admin/Gerente/Estoque (migração 43). Pedido a caminho aparece no estoque como "50 (+100 pedido)"; o saldo só muda
   quando confirma a chegada (entrada).
+- **NF por item na entrada da compra** (Victor, 17/12/2026: "mais de uma NF de um item… tem várias"): em "Chegou? Lançar
+  a entrada" cada linha tem a sua NF (vazia = NF geral) e "+ outra NF" divide o mesmo item em várias notas; a ficha da
+  compra mostra as NFs de cada item (`receber_compra` aceita `nota` por item, migração 112).
 - **Pedido de compra PAM** (Compras → Pedido de compra PAM): itens acabando (saldo ≤ mínimo, ou zerado que já teve
   estoque, descontando o que está a caminho) aparecem sozinhos; só pôr quantidade. Gera compra a caminho com nº
   "033/2026" (continua a planilha) e baixa Excel/PDF no template da MT (`lib/compras`: modelo limpo em base64; aba
