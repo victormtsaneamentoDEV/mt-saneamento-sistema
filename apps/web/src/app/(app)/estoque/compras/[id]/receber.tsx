@@ -2,10 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { PackageCheck } from "lucide-react";
+import { FileUp, PackageCheck } from "lucide-react";
 import { useAvisar, useConfirmar } from "@/components/feedback";
 import { Aviso, Botao, Campo, Cartao } from "@/components/ui";
 import { qtd } from "@/lib/formato";
+import { lerNotaCompra } from "@/lib/nfe";
 import { erroQuantidade, lerQuantidade } from "@/lib/quantidade";
 import { cancelarCompra, receberCompra } from "../acoes";
 
@@ -14,7 +15,10 @@ interface ItemFalta {
   descricao: string;
   unidade: string;
   falta: number;
+  codigos: string[];
 }
+
+const norm = (t: string) => t.toUpperCase().replace(/[\s\-_.]/g, "");
 
 /** Chegou a mercadoria: confere as quantidades (já vem o que falta), informa a NF e lança a entrada no estoque. */
 export function Receber({
@@ -36,6 +40,7 @@ export function Receber({
   const [linhas, setLinhas] = useState<Array<{ chave: number; itemId: number; qtd: string; nota: string }>>(() =>
     itens.map((i, k) => ({ chave: k, itemId: i.id, qtd: qtd(i.falta), nota: "" })),
   );
+  const [xmls, setXmls] = useState<Array<{ nome: string; numero: string; texto: string; fora: string[] }>>([]);
   const [estado, setEstado] = useState<{ erro?: string; ok?: string }>({});
   const [ocupado, iniciar] = useTransition();
 
@@ -53,6 +58,55 @@ export function Receber({
   const totalItens = new Set(comQtd.map((l) => l.itemId)).size;
   const semNota = comQtd.some((l) => !l.nota.trim() && !nota.trim());
   const nfs = [...new Set(comQtd.map((l) => l.nota.trim() || nota.trim()))];
+
+  // Anexar o XML da NF: lê número e itens, acha o item da compra pelo código (nosso, SAP ou do fornecedor) ou nome
+  // e já preenche quantidade e NF (Victor, 17/12/2026: "anexar as NF ao invés de escrever").
+  async function anexar(arquivos: FileList | null) {
+    if (!arquivos?.length) return;
+    const novas: typeof xmls = [];
+    const erros: string[] = [];
+    let ls = linhas;
+    for (const f of Array.from(arquivos)) {
+      if (!/\.xml$/i.test(f.name)) {
+        erros.push(`${f.name}: anexe o XML da nota.`);
+        continue;
+      }
+      const texto = await f.text();
+      const n = lerNotaCompra(texto);
+      if ("erro" in n) {
+        erros.push(`${f.name}: ${n.erro}`);
+        continue;
+      }
+      if (xmls.some((x) => x.numero === n.numero) || novas.some((x) => x.numero === n.numero)) continue;
+      const nf = `NF ${n.numero}`;
+      const fora: string[] = [];
+      for (const it of n.itens) {
+        const alvo = itens.find(
+          (i) =>
+            (it.codigo && i.codigos.some((c) => norm(c) === norm(it.codigo!))) || norm(i.descricao) === norm(it.descricao),
+        );
+        if (!alvo || !it.quantidade) {
+          fora.push(it.descricao);
+          continue;
+        }
+        // Primeira NF do item ocupa a linha vazia; as seguintes viram linhas novas.
+        const vazia = ls.find((l) => l.itemId === alvo.id && !l.nota.trim());
+        const linha = { chave: Math.max(0, ...ls.map((l) => l.chave)) + 1, itemId: alvo.id, qtd: qtd(it.quantidade), nota: nf };
+        if (vazia) ls = ls.map((l) => (l.chave === vazia.chave ? { ...linha, chave: l.chave } : l));
+        else {
+          const pos = ls.map((l) => l.itemId).lastIndexOf(alvo.id);
+          ls = [...ls.slice(0, pos + 1), linha, ...ls.slice(pos + 1)];
+        }
+      }
+      novas.push({ nome: f.name, numero: n.numero, texto, fora });
+    }
+    // Itens que nenhuma NF trouxe ficam com 0 (não chegaram).
+    const todas = [...xmls, ...novas];
+    if (todas.length) ls = ls.map((l) => (l.nota.trim() ? l : { ...l, qtd: "0" }));
+    setLinhas(ls);
+    setXmls(todas);
+    setEstado(erros.length ? { erro: erros.join(" ") } : {});
+  }
 
   function mudar(chave: number, campo: "qtd" | "nota", v: string) {
     setLinhas((ls) => ls.map((l) => (l.chave === chave ? { ...l, [campo]: v } : l)));
@@ -79,7 +133,7 @@ export function Receber({
     });
     if (!ok) return;
     iniciar(async () => {
-      const r = await receberCompra({ compraId, nota, itens: comQtd.map((l) => ({ itemId: l.itemId, quantidade: l.n ?? 0, nota: l.nota })) });
+      const r = await receberCompra({ compraId, nota, itens: comQtd.map((l) => ({ itemId: l.itemId, quantidade: l.n ?? 0, nota: l.nota })), xmls: xmls.map((x) => x.texto) });
       if (r.ok) {
         avisar(r.ok);
         router.refresh();
@@ -111,8 +165,26 @@ export function Receber({
           <h2 className="flex items-center gap-1.5 font-semibold">
             <PackageCheck className="size-5 text-marca" aria-hidden /> Chegou? Lançar a entrada
           </h2>
-          <p className="text-sm text-texto-suave">Já vem o que falta (0 = não chegou). Item em mais de uma NF: “+ outra NF”.</p>
-          <Campo rotulo="NF geral (vale para as linhas sem NF)" name="nota" value={nota} onChange={(e) => setNota(e.target.value)} placeholder="ex.: NF 12345" />
+          <label className="flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-borda-forte px-3 text-sm font-semibold text-marca">
+            <FileUp className="size-5" aria-hidden /> Anexar XML das notas (pode ser várias)
+            <input type="file" accept=".xml,text/xml,application/xml" multiple className="sr-only" onChange={(e) => { anexar(e.target.files); e.target.value = ""; }} />
+          </label>
+          {xmls.length ? (
+            <ul className="space-y-1 text-xs">
+              {xmls.map((x) => (
+                <li key={x.numero}>
+                  <span className="font-semibold">NF {x.numero}</span> anexada
+                  {x.fora.length ? <span className="text-alerta"> · fora desta compra: {x.fora.join(", ")}</span> : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <details className="text-sm">
+            <summary className="cursor-pointer text-texto-suave">Sem XML? Digitar a NF</summary>
+            <div className="mt-2">
+              <Campo rotulo="NF geral (vale para as linhas sem NF)" name="nota" value={nota} onChange={(e) => setNota(e.target.value)} placeholder="ex.: NF 12345" />
+            </div>
+          </details>
           <div className="divide-y divide-borda rounded-xl border border-borda">
             {lidas.map((l, k) => {
               const primeira = k === 0 || lidas[k - 1].itemId !== l.itemId;

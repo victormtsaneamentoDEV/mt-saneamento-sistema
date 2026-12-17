@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { lerNotaCompra } from "@/lib/nfe";
 import { fazPedidoPam, lancaEstoque, registraCompra } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
@@ -50,6 +51,7 @@ export async function receberCompra(d: {
   compraId: number;
   nota: string;
   itens: Array<{ itemId: number; quantidade: number; nota?: string }>;
+  xmls?: string[];
 }): Promise<{ erro?: string; ok?: string }> {
   const s = await exigirSessaoAtiva();
   if (!lancaEstoque(s.papel)) return { erro: "Só Admin, Gerente ou Estoque lançam a entrada da compra." };
@@ -64,9 +66,19 @@ export async function receberCompra(d: {
     nota: d.nota.trim(),
   });
   if (error) return { erro: erroBanco(error.message) };
+  // Os XMLs anexados também entram em Notas de compra (NCM de entrada); nota já guardada antes é ignorada.
+  for (const x of d.xmls ?? []) {
+    const n = lerNotaCompra(x);
+    if ("erro" in n) continue;
+    await supabase.rpc("registrar_nota_compra", {
+      nota: { chave: n.chave, numero: n.numero, serie: n.serie, emitida_em: n.emitidaEm, fornecedor_doc: n.fornecedorDoc, fornecedor_nome: n.fornecedorNome, valor: n.valor },
+      itens: n.itens.map((i) => ({ codigo: i.codigo, descricao: i.descricao, ncm: i.ncm, cfop: i.cfop, unidade: i.unidade, quantidade: i.quantidade, valor_unit: i.valorUnit, valor_total: i.valorTotal })),
+    });
+  }
   revalidatePath(`/estoque/compras/${d.compraId}`);
   revalidatePath("/estoque/compras");
   revalidatePath("/estoque");
+  revalidatePath("/estoque/notas");
   revalidatePath("/");
   return { ok: `Entrada lançada no estoque: ${data} ${data === 1 ? "item" : "itens"} (${nfs.length === 1 ? "NF" : "NFs"} ${nfs.join(", ")}).` };
 }
