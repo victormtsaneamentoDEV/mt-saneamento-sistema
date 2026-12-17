@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { FileUp, PackageCheck } from "lucide-react";
+import { FileUp, PackageCheck, X } from "lucide-react";
 import { useAvisar, useConfirmar } from "@/components/feedback";
 import { Aviso, Botao, Cartao } from "@/components/ui";
 import { qtd } from "@/lib/formato";
@@ -179,14 +179,21 @@ export function Receber({
             <input type="file" accept=".xml,text/xml,application/xml" multiple className="sr-only" onChange={(e) => { anexar(e.target.files); e.target.value = ""; }} />
           </label>
           {xmls.length ? (
-            <ul className="space-y-1 text-xs">
+            <ul className="divide-y divide-borda rounded-xl border border-borda text-xs">
               {xmls.map((x) => (
-                <li key={x.numero}>
-                  <span className="font-semibold">NF {x.numero}</span> anexada ·{" "}
-                  <button type="button" onClick={() => tirarXml(x.numero)} className="font-medium text-perigo">
-                    tirar
+                <li key={x.numero} className="flex items-center gap-2 px-3 py-2">
+                  <p className="min-w-0 flex-1">
+                    <span className="font-semibold">NF {x.numero}</span>
+                    {x.fora.length ? <span className="text-alerta"> · fora desta compra: {x.fora.join(", ")}</span> : null}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => tirarXml(x.numero)}
+                    aria-label={`Remover NF ${x.numero}`}
+                    className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-perigo/40 px-2.5 font-semibold text-perigo"
+                  >
+                    <X className="size-4" aria-hidden /> Remover
                   </button>
-                  {x.fora.length ? <span className="text-alerta"> · fora desta compra: {x.fora.join(", ")}</span> : null}
                 </li>
               ))}
             </ul>
