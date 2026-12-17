@@ -510,7 +510,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   toda misturada… a quantidade que chegou eu marco manualmente"): arrastar o XML grava em `compra_notas` (nº, fornecedor,
   valor, XML; `anexar_nota_compra`, migração 114), lista com "Remover"; não preenche nada nem vai para Notas de compra.
   Sem campo de digitar NF. "Lançar entrada" exige XML anexado e leva no documento as NFs ainda não lançadas ("NF 1, NF 2").
-  Cada nota mostra em amarelo os itens "fora desta compra" (só aviso) e tem botão "XML" para baixar (`/api/compras/notas/[id]`).
+  Cada nota mostra em amarelo os itens "fora desta compra" (só aviso) e tem botão "XML" para baixar (`/api/compras/notas/[id]`);
+  a ficha da compra lista sempre as NFs guardadas com "Baixar XML", mesmo depois de tudo recebido.
   **Conferir e corrigir** (Victor, 17/12/2026): anexar só preenche a tela (grava ao "Lançar entrada", que pede confirmação);
   XML errado → "Remover" ao lado da NF. Já lançada → na ficha, "Notas recebidas" → "Desfazer" na NF: AJUSTE_SAIDA "Estorno —
   Compra nº X" da quantidade líquida da nota, o item volta a a caminho e é só anexar a certa (`desfazer_entrada_compra`, migração 113).
