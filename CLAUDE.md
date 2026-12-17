@@ -268,6 +268,19 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   nunca repete. Anexam: Admin/Gerente/Vendas/Estoque/Logística; tiram: Admin/Gerente/Logística. Baixar: `/api/notas/[id]`.
   Tabela `pedido_notas`, `registrar_nota_pedido` (migração 102). Emitir direto na Sefaz fica para depois (certificado +
   emissor pago + contador).
+- **Emitir nota pelo sistema — PERÍODO DE TESTE** (Victor, 17/12/2026: "a gente não vai usar esse sistema de lá [TGA]…
+  migrar tudo para o nosso e pegar esse certificado"; "vai criando essa área… com uma nota gerada fictícia… se der certo a gente
+  pega esse certificado A1"; **só até a nota fiscal: sem transportadora e sem financeiro por agora**). No pedido → aba Entrega →
+  "Emitir nota pelo sistema" → "Gerar nota de teste": puxa cliente do cadastro e itens/preços do orçamento aprovado (valor
+  unitário sem IPI, IPI por fora), sugere **NCM** (do produto ou pela descrição, tabela da MT) e **CFOP** (MT 5101/5102; fora
+  contribuinte 6101/6102; fora não contribuinte 6107/6108; industrializado = item FABRICADO, tubo com flange) e calcula ICMS
+  (MT 17% base reduzida 85%; fora 12% base reduzida 70%; não contribuinte com IPI na base), PIS 0,65% e COFINS 3% sobre (produtos −
+  ICMS). Elas conferem em `/pedidos/nota/[id]` (mudam NCM, CFOP, descrição, natureza, pagamento, informações, contribuinte),
+  "Emitir (teste)" dá número da **série T** e trava; DANFE em PDF com "SEM VALOR FISCAL" (`/api/notas-fiscais/[id]`,
+  `lib/nota-fiscal/danfe.tsx`); cancelar pede motivo de 15+ letras. **Nada vai para a Sefaz.** Tabelas `notas_fiscais`,
+  `notas_fiscais_itens`; funções `gerar_nota_teste`, `ajustar_nota`, `ajustar_item_nota`, `emitir_nota_teste`,
+  `cancelar_nota_teste` (migração 111). Para produção: certificado A1 (.pfx + senha, nunca no chat) + serviço de emissão
+  (API) + regras conferidas pelo contador + continuar a numeração da série 1 do TGA (estava no 5545) + teste em homologação.
 - **Baixa da fábrica pela planilha do Taigner** (Victor, 14/12/2026): Google Sheets "requerimentos" (id
   1UshlJmk5ZzzE--FTckEfu7kA31_g3QUx33NAi1xas6Q, uma aba por requerimento "NNN- CLIENTE"; à direita os itens, "FABRICA" na
   observação). Enquanto houver orçamento feito fora do sistema, **conferir a planilha e dar baixa (SAIDA) só dos tubos/tocos
