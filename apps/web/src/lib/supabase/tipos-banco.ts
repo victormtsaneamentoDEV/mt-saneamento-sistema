@@ -777,6 +777,12 @@ export type Database = {
         }
         Relationships: []
       }
+      produto_codigos_fornecedor: {
+        Row: { fornecedor_doc: string; codigo: string; produto_id: string };
+        Insert: { fornecedor_doc: string; codigo: string; produto_id: string };
+        Update: { fornecedor_doc?: string; codigo?: string; produto_id?: string };
+        Relationships: [];
+      };
       notas_compra_itens: {
         Row: {
           id: number

@@ -25,7 +25,7 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
     supabase.from("compras").select("*").eq("id", id).maybeSingle(),
     supabase
       .from("compra_itens")
-      .select("id, ordem, quantidade, recebido, custo_com_ipi, desconto, produto_id, marca_id, produtos(codigo, descricao, unidade), marcas(nome)")
+      .select("id, ordem, quantidade, recebido, custo_com_ipi, desconto, produto_id, marca_id, produtos(codigo, codigo_sap, codigo_original, descricao, unidade), marcas(nome)")
       .eq("compra_id", id)
       .order("ordem"),
     supabase
@@ -35,6 +35,11 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
       .order("ocorrido_em"),
   ]);
   if (!c) notFound();
+  // Códigos do fornecedor já ligados aos produtos (das notas de compra), para achar o item ao anexar o XML.
+  const { data: codForn } = await supabase
+    .from("produto_codigos_fornecedor")
+    .select("codigo, produto_id")
+    .in("produto_id", (itens ?? []).map((i) => i.produto_id));
   const aberta = c.status === "PEDIDO" || c.status === "PARCIAL";
   const custo = veCusto(s.papel);
   const lista = itens ?? [];
@@ -161,6 +166,12 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
               descricao: i.produtos?.descricao ?? "",
               unidade: i.produtos?.unidade ?? "UN",
               falta: Number(i.quantidade) - Number(i.recebido),
+              codigos: [
+                i.produtos?.codigo,
+                i.produtos?.codigo_sap,
+                i.produtos?.codigo_original,
+                ...(codForn ?? []).filter((f) => f.produto_id === i.produto_id).map((f) => f.codigo),
+              ].filter((x): x is string => !!x),
             }))}
           podeReceber={lancaEstoque(s.papel)}
           podeCancelar={registraCompra(s.papel)}
