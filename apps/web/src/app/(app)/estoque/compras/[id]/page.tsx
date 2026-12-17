@@ -10,6 +10,7 @@ import { FileSpreadsheet, FileText } from "lucide-react";
 import { nomeArquivoPedido, numeroPedido } from "@/lib/compras/dados-pedido";
 import { COR_STATUS, NOME_STATUS, dataBr } from "../status";
 import { DescontoPedido } from "./desconto";
+import { lerNotaCompra } from "@/lib/nfe";
 import { DesfazerNf, Receber } from "./receber";
 import { ConfirmarRascunho, DescontoItem } from "./rascunho";
 
@@ -37,9 +38,28 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
   if (!c) notFound();
   const { data: notasXml } = await supabase
     .from("compra_notas")
-    .select("id, numero, fornecedor, valor")
+    .select("id, numero, fornecedor, valor, xml")
     .eq("compra_id", id)
     .order("criado_em");
+  // Itens de cada nota que não são desta compra (as notas vêm misturadas): pelo código (nosso, SAP, antigo ou do
+  // fornecedor já ligado) ou nome igual. Só aviso; a quantidade é digitada.
+  const { data: codForn } = await supabase
+    .from("produto_codigos_fornecedor")
+    .select("codigo, produto_id")
+    .in("produto_id", (itens ?? []).map((i) => i.produto_id));
+  const norm = (t: string) => t.toUpperCase().replace(/[\s\-_.]/g, "");
+  const conhecidos = new Set(
+    (itens ?? []).flatMap((i) =>
+      [i.produtos?.codigo, i.produtos?.codigo_sap, i.produtos?.codigo_original, i.produtos?.descricao, ...(codForn ?? []).filter((f) => f.produto_id === i.produto_id).map((f) => f.codigo)]
+        .filter((x): x is string => !!x)
+        .map(norm),
+    ),
+  );
+  const foraDaCompra = (xml: string) => {
+    const n = lerNotaCompra(xml);
+    if ("erro" in n) return [];
+    return n.itens.filter((it) => !(it.codigo && conhecidos.has(norm(it.codigo))) && !conhecidos.has(norm(it.descricao))).map((it) => it.descricao);
+  };
   const aberta = c.status === "PEDIDO" || c.status === "PARCIAL";
   const custo = veCusto(s.papel);
   const lista = itens ?? [];
@@ -189,6 +209,7 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
             numero: n.numero,
             fornecedor: n.fornecedor,
             valor: n.valor === null ? null : Number(n.valor),
+            fora: foraDaCompra(n.xml),
             usada: [...liquido.entries()].some(([k, q]) => q > 0 && k.split("|")[0].split(", ").includes(`NF ${n.numero}`)),
           }))}
           podeReceber={lancaEstoque(s.papel)}
