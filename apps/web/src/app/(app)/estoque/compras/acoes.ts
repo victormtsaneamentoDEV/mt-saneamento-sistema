@@ -83,6 +83,18 @@ export async function receberCompra(d: {
   return { ok: `Entrada lançada no estoque: ${data} ${data === 1 ? "item" : "itens"} (${nfs.length === 1 ? "NF" : "NFs"} ${nfs.join(", ")}).` };
 }
 
+export async function desfazerEntrada(compraId: number, nota: string): Promise<{ erro?: string; ok?: string }> {
+  const s = await exigirSessaoAtiva();
+  if (!lancaEstoque(s.papel)) return { erro: "Só Admin, Gerente ou Estoque desfazem a entrada." };
+  const supabase = await clienteServidor();
+  const { error } = await supabase.rpc("desfazer_entrada_compra", { compra: compraId, nota });
+  if (error) return { erro: erroBanco(error.message) };
+  revalidatePath(`/estoque/compras/${compraId}`);
+  revalidatePath("/estoque/compras");
+  revalidatePath("/estoque");
+  return { ok: `Entrada da ${nota} desfeita. Os itens voltaram a ficar a caminho.` };
+}
+
 export async function cancelarCompra(compraId: number): Promise<{ erro?: string; ok?: string }> {
   const s = await exigirSessaoAtiva();
   if (!registraCompra(s.papel)) return { erro: "Seu papel não permite cancelar compras." };

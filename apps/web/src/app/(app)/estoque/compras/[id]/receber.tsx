@@ -8,7 +8,7 @@ import { Aviso, Botao, Cartao } from "@/components/ui";
 import { qtd } from "@/lib/formato";
 import { lerNotaCompra } from "@/lib/nfe";
 import { erroQuantidade, lerQuantidade } from "@/lib/quantidade";
-import { cancelarCompra, receberCompra } from "../acoes";
+import { cancelarCompra, desfazerEntrada, receberCompra } from "../acoes";
 
 interface ItemFalta {
   id: number;
@@ -108,6 +108,20 @@ export function Receber({
     setEstado(erros.length ? { erro: erros.join(" ") } : {});
   }
 
+  // Tirar um XML anexado errado (antes de lançar): some com as linhas dessa NF.
+  function tirarXml(numero: string) {
+    const nf = `NF ${numero}`;
+    const resto = xmls.filter((x) => x.numero !== numero);
+    const ls = linhas.filter((l) => l.nota !== nf);
+    for (const i of itens)
+      if (!ls.some((l) => l.itemId === i.id))
+        ls.push({ chave: Math.max(0, ...ls.map((l) => l.chave)) + 1, itemId: i.id, qtd: resto.length ? "0" : qtd(i.falta), nota: "" });
+    const ordem = new Map(itens.map((i, k) => [i.id, k]));
+    ls.sort((a, b) => ordem.get(a.itemId)! - ordem.get(b.itemId)!);
+    setLinhas(ls);
+    setXmls(resto);
+  }
+
   function mudar(chave: number, campo: "qtd" | "nota", v: string) {
     setLinhas((ls) => ls.map((l) => (l.chave === chave ? { ...l, [campo]: v } : l)));
   }
@@ -168,7 +182,10 @@ export function Receber({
             <ul className="space-y-1 text-xs">
               {xmls.map((x) => (
                 <li key={x.numero}>
-                  <span className="font-semibold">NF {x.numero}</span> anexada
+                  <span className="font-semibold">NF {x.numero}</span> anexada ·{" "}
+                  <button type="button" onClick={() => tirarXml(x.numero)} className="font-medium text-perigo">
+                    tirar
+                  </button>
                   {x.fora.length ? <span className="text-alerta"> · fora desta compra: {x.fora.join(", ")}</span> : null}
                 </li>
               ))}
@@ -213,5 +230,36 @@ export function Receber({
         </button>
       ) : null}
     </div>
+  );
+}
+
+/** Desfaz a entrada de uma NF já lançada (estorno no estoque); depois é só anexar a nota certa. */
+export function DesfazerNf({ compraId, nota }: { compraId: number; nota: string }) {
+  const router = useRouter();
+  const confirmar = useConfirmar();
+  const avisar = useAvisar();
+  const [ocupado, iniciar] = useTransition();
+  return (
+    <button
+      type="button"
+      disabled={ocupado}
+      className="text-xs font-medium text-perigo"
+      onClick={async () => {
+        const ok = await confirmar({
+          titulo: `Desfazer a entrada da ${nota}?`,
+          texto: "Os itens dessa nota saem do estoque (estorno) e voltam a ficar a caminho. Depois é só anexar a nota certa.",
+          botao: "Desfazer entrada",
+          perigo: true,
+        });
+        if (!ok) return;
+        iniciar(async () => {
+          const r = await desfazerEntrada(compraId, nota);
+          avisar(r.ok ?? r.erro ?? "");
+          router.refresh();
+        });
+      }}
+    >
+      {ocupado ? "Desfazendo…" : "Desfazer"}
+    </button>
   );
 }

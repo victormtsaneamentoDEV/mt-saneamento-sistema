@@ -511,6 +511,9 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   nenhuma nota trouxe fica 0; item da nota fora da compra aparece em amarelo. Os XMLs também entram em Notas de compra
   (NCM de entrada). **Só arrastar o XML** (Victor, 17/12/2026: "tira esses aí, deixa só para arrastar"): sem campo de
   digitar NF nem "+ outra NF"; a quantidade de cada linha ainda pode ser corrigida.
+  **Conferir e corrigir** (Victor, 17/12/2026): anexar só preenche a tela (grava ao "Lançar entrada", que pede confirmação);
+  XML errado → "tirar" ao lado da NF. Já lançada → na ficha, "Notas recebidas" → "Desfazer" na NF: AJUSTE_SAIDA "Estorno —
+  Compra nº X" da quantidade líquida da nota, o item volta a a caminho e é só anexar a certa (`desfazer_entrada_compra`, migração 113).
 - **Pedido de compra PAM** (Compras → Pedido de compra PAM): itens acabando (saldo ≤ mínimo, ou zerado que já teve
   estoque, descontando o que está a caminho) aparecem sozinhos; só pôr quantidade. Gera compra a caminho com nº
   "033/2026" (continua a planilha) e baixa Excel/PDF no template da MT (`lib/compras`: modelo limpo em base64; aba
