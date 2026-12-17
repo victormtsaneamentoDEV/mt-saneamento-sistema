@@ -6,7 +6,7 @@ import { dataHora, moeda, qtd } from "@/lib/formato";
 import { fazPedidoPam, lancaEstoque, registraCompra, veCusto } from "@/lib/papeis";
 import { exigirSessaoAtiva } from "@/lib/sessao";
 import { clienteServidor } from "@/lib/supabase/servidor";
-import { FileSpreadsheet, FileText } from "lucide-react";
+import { Download, FileSpreadsheet, FileText } from "lucide-react";
 import { nomeArquivoPedido, numeroPedido } from "@/lib/compras/dados-pedido";
 import { COR_STATUS, NOME_STATUS, dataBr } from "../status";
 import { DescontoPedido } from "./desconto";
@@ -135,6 +135,25 @@ export default async function Compra({ params }: { params: Promise<{ id: string 
         </dl>
       </Cartao>
 
+      {notasXml?.length ? (
+        <Cartao className="mb-4 divide-y divide-borda">
+          {notasXml.map((n) => (
+            <div key={n.id} className="flex items-center gap-2 px-4 py-2.5 text-sm">
+              <p className="min-w-0 flex-1">
+                <span className="font-semibold">NF {n.numero}</span>
+                {n.fornecedor ? <span className="text-texto-suave"> · {n.fornecedor}</span> : null}
+              </p>
+              <a
+                href={`/api/compras/notas/${n.id}`}
+                download
+                className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-borda-forte px-2.5 text-xs font-semibold text-marca"
+              >
+                <Download className="size-4" aria-hidden /> Baixar XML
+              </a>
+            </div>
+          ))}
+        </Cartao>
+      ) : null}
       {c.status === "RASCUNHO" && fazPedidoPam(s.papel) ? <ConfirmarRascunho compraId={c.id} /> : null}
       {c.desconto !== null && (c.status === "PEDIDO" || c.status === "RASCUNHO") && fazPedidoPam(s.papel) && !lista.some((i) => Number(i.recebido) > 0) ? (
         <DescontoPedido key={`${c.desconto}-${total}`} compraId={c.id} desconto={Number(c.desconto)} total={total} cheio={cheio} />
