@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { FileUp, PackageCheck, X } from "lucide-react";
+import { Download, FileUp, PackageCheck, X } from "lucide-react";
 import { useAvisar, useConfirmar } from "@/components/feedback";
 import { Aviso, Botao, Cartao } from "@/components/ui";
 import { moeda, qtd } from "@/lib/formato";
@@ -22,6 +22,7 @@ interface NotaXml {
   fornecedor: string | null;
   valor: number | null;
   usada: boolean;
+  fora: string[];
 }
 
 /**
@@ -151,7 +152,15 @@ export function Receber({
                     {n.fornecedor ? ` · ${n.fornecedor}` : ""}
                     {n.valor !== null ? ` · ${moeda(n.valor)}` : ""}
                     {n.usada ? <span className="text-texto-suave"> · já lançada</span> : null}
+                    {n.fora.length ? <span className="block text-alerta">Fora desta compra: {n.fora.join(", ")}</span> : null}
                   </p>
+                  <a
+                    href={`/api/compras/notas/${n.id}`}
+                    download
+                    className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-borda-forte px-2.5 font-semibold text-marca"
+                  >
+                    <Download className="size-4" aria-hidden /> XML
+                  </a>
                   {!n.usada ? (
                     <button
                       type="button"
