@@ -605,6 +605,8 @@ nunca duplicar cadastro, dizer o que ficou de fora e por quê.
   fornecedores… quando tiver pronto… se todos autorizarem… vamos trocar tudo"): campo separado `produtos.ncm_entrada`,
   preenchido pelas notas de compra (só se vazio) e à mão em Estoque → Notas de compra → aba **"NCM de entrada"**
   (`definir_ncm_entrada`, migração 109). O NCM atual (`produtos.ncm`, tabela da MT) **não muda** até o Victor mandar trocar.
+- **Tubo ponta e bolsa da PAM vem com 1 anel JGS por barra** (Victor, 18/12/2026): ao dar entrada numa compra de tubos PB, lançar
+  também os anéis JGS do mesmo DN (metros ÷ 6), marca CBI, mesmo motivo/NF da compra (`supabase/dados/2026-12-18b`).
 - **Lista do estoque mostra "Valor unit."** antes do "Valor" (total) (Victor, 03/12/2026; só quem vê custo).
 - Estoque mínimo: anéis ABF e anéis JGS = 100 (gera o aviso de repor); **demais 20** (Victor, 30/11/2026: os 719 que
   estavam com 5 passaram a 20; `supabase/dados/2026-11-30d`). Produto novo já entra com 20 (migração 72).
