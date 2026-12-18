@@ -26,3 +26,7 @@ select o.id, o.numero, o.cliente_contribuinte, (select json_agg(json_build_objec
   (select sum(quantidade*preco_com_ipi) from public.orcamento_itens where orcamento_id=o.id) total
   from novo n join public.orcamentos o on o.id=n.id;
 commit;
+
+-- JÁ APLICADO em 18/12/2026: Victor "manda sem volante" → item 1 = RSGV R23FN_GTW_R08.10/16 100 (sem acionamento). Total R$ 8.635.
+update public.orcamento_itens i set codigo_fornecedor=v.codigo, descricao=v.descricao, custo_com_ipi=v.preco_com_ipi, aliquota_ipi=coalesce(v.ipi,0)
+ from public.precos_vigentes v where v.marca='PAM' and v.modalidade='CIF' and v.codigo='338349' and i.orcamento_id=606 and i.ordem=1;
