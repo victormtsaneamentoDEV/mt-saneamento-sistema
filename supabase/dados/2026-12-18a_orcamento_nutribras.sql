@@ -30,3 +30,9 @@ commit;
 -- JÁ APLICADO em 18/12/2026: Victor "manda sem volante" → item 1 = RSGV R23FN_GTW_R08.10/16 100 (sem acionamento). Total R$ 8.635.
 update public.orcamento_itens i set codigo_fornecedor=v.codigo, descricao=v.descricao, custo_com_ipi=v.preco_com_ipi, aliquota_ipi=coalesce(v.ipi,0)
  from public.precos_vigentes v where v.marca='PAM' and v.modalidade='CIF' and v.codigo='338349' and i.orcamento_id=606 and i.ordem=1;
+
+-- JÁ APLICADO em 18/12/2026: Victor "busca a versão pintada" → extremidades PF = EFP.10/16 100 (306402) e BF = EFJGS.10/16_EPDM 100
+-- (E304793-02). Curvas, tê e gaveta já eram as pintadas. Total R$ 8.753.
+update public.orcamento_itens i set codigo_fornecedor=v.codigo, descricao=v.descricao, custo_com_ipi=v.preco_com_ipi, aliquota_ipi=coalesce(v.ipi,0)
+ from (values (2,'306402'),(3,'E304793-02'),(4,'306402')) m(o,c) join public.precos_vigentes v on v.marca='PAM' and v.modalidade='CIF' and v.codigo=m.c
+ where i.orcamento_id=606 and i.ordem=m.o;
